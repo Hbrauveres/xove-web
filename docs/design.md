@@ -544,7 +544,10 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 
 ![The room on a desktop](images/design/room-desktop.png)
 
-- **Header** (see-through, full width): the wordmark on the left; **every button on the right**, in order: find someone (the magnifier, which unrolls leftward into a field), the bell, the people (a pill with the count) and my picture. The centre stays empty. The header's buttons are one glass, 40 px, the round buttons'. **Footer:** plain muted text, "Made by Hbrauveres", and white "Buy me a coffee" among muted links.
+- **Header** (see-through, full width): the wordmark on the left; **every button on the right**, in order: find someone (the magnifier, which unrolls leftward into a field), the bell, the people (a pill with the count) and my picture. The centre stays empty. The header's buttons are one glass, 40 px, the round buttons'.
+
+  ![Find someone: the field unrolled, a name's part and its result with its code](images/design/header-search.png) ![Someone's profile beside their row in Here now](images/design/profile-popup.png)
+ **Footer:** plain muted text, "Made by Hbrauveres", and white "Buy me a coffee" among muted links.
 - **The stage is three layers**: its **box**, the column's full width, takes the moves and presses and holds the settings sheet, the menus and the messages; a **view** inside it holds the picture, in its own shape, as big as the box allows, centred, with no black bars and its light around it; and the **picture's layer**, the view's size and place, holds **every control over the stream: they sit on the picture, never on the dark around it**, in fullscreen too. A wider picture makes the box shorter; a taller one keeps it as tall as the room allows, the picture narrower in it, its controls with it. When the picture's shape changes (the sharer resizes their window) the controls glide with its edges, at its speed (0.35 s; at once with reduced motion): the one time they move. A move or a press anywhere on the box, the dark sides included, shows them. On a window taller than 16:9 (a vertical monitor), the box may take all the height above the info row, so portrait pictures fill it. Empty and loading stages are 16:9.
 - **The ambilight** glows around the stage from the picture's edges, soft and slow.
 - **The info row** under the stage is exactly as wide as the 16:9 box.
@@ -585,6 +588,8 @@ Sign-in, request access (and request sent), the room's queue, admin and the prof
 
 - **A profile page** (`/profile` mine, `/u/<code>` someone's): the wide frame under the page bar ("profile"); the banner (3 : 1, or the person's hue, darker), the picture overlapping its bottom left with the name beside it (the arrow to the previous names right after it) and the actions at the right ("Copy profile code"; on mine, "Edit profile"); About on the left, "Find me on" on the right as rows (the brand tile, the name there, the network), one column on a narrow window. A code that finds no one: the heading "No one has this code".
 - **Edit mode** keeps that layout, each piece its control in place: the name and About as fields with their counter and a note under them (what's allowed, or what's wrong, in red); "Change picture" and "Change banner" (a crop in a `Modal`: drag, the arrow keys, a Zoom slider); the accounts as rows with a grip to drag (or the arrow keys), change and remove, a hairline where the popup stops showing them, and "Add an account" (a `Modal`: the networks as tiles, then the name there and an https link). One footer, under a hairline: Cancel and Save.
+
+![Someone's profile page](images/design/person-page.png) ![My profile page](images/design/profile-page.png) ![My profile in edit mode](images/design/profile-edit.png)
 
 ### Phones and tablets: see you on the big screen
 
