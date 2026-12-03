@@ -1,7 +1,7 @@
 import type { StreamKind } from "@services/xove-api-service";
 import type { VideoRoomState } from "@services/livekit-service";
 import type { ActivityEvent, Friend, Sharer } from "@features/room/types/room-view.types";
-import { hueOf } from "./utils/person-colour.util";
+import { hueOf } from "@shared/utils/person-colour.util";
 import { ACTIVITY_KEPT } from "../../constants/room.constants";
 import type { PersonId, RoomModel, RoomStream, Watch } from "../../types/room.types";
 import { feedOf } from "./utils/feed.util";

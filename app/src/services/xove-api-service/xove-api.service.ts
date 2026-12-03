@@ -11,6 +11,7 @@ import type {
   StreamsState,
   WatchingTarget,
 } from "./types/api.types";
+import type { ImageKind, MyProfile, PersonResult, Profile, ProfileUpdate } from "./types/profile.types";
 import { DEFAULT_ERROR_MESSAGE, FALLBACK_MESSAGES } from "./constants/api.constants";
 import { csrfTokenFrom } from "./utils/csrf-token.util";
 import { requestHeaders } from "./utils/request-headers.util";
@@ -63,6 +64,29 @@ class ApiClient {
     leave: () => this.#request<void>("POST", "/api/room/leave", undefined, { keepalive: true }),
   };
 
+  /** Members, by code or by name. */
+  readonly people = {
+    /** A whole code, or a name from 2 characters; 20 at most. */
+    search: (text: string, signal?: AbortSignal) =>
+      this.#request<PersonResult[]>("GET", `/api/people?q=${encodeURIComponent(text)}`, undefined, { signal }),
+    profile: (code: PersonCode) => this.#request<Profile>("GET", `/api/people/${encodeURIComponent(code)}`),
+  };
+
+  /** My own profile: only I change it. */
+  readonly myProfile = {
+    current: () => this.#request<MyProfile>("GET", "/api/me/profile"),
+    save: (update: ProfileUpdate) => this.#request<MyProfile>("PUT", "/api/me/profile", update),
+    hideName: (name: string) => this.#request<MyProfile>("POST", "/api/me/previous-names/hide", { name }),
+    hideAllNames: () => this.#request<MyProfile>("POST", "/api/me/previous-names/hide-all"),
+    /** The cropped image, as the page drew it. */
+    uploadImage: (kind: ImageKind, image: Blob) => {
+      const form = new FormData();
+      form.append("file", image, `${kind}.png`);
+      return this.#request<MyProfile>("PUT", `/api/me/${kind}`, form);
+    },
+    removeImage: (kind: ImageKind) => this.#request<MyProfile>("DELETE", `/api/me/${kind}`),
+  };
+
   readonly liveKitToken = () => this.#request<LiveKitAccess>("POST", "/api/livekit/token");
 
   readonly admin = {
@@ -84,12 +108,14 @@ class ApiClient {
     { keepalive, signal }: RequestOptions = {},
   ): Promise<T> {
     const token = method === "GET" ? undefined : this.#csrfToken();
+    // A form (an image) sets its own type, with the boundary between its parts.
+    const form = body instanceof FormData;
     const init: RequestInit = {
       method,
-      headers: requestHeaders(body !== undefined, token),
+      headers: requestHeaders(body !== undefined && !form, token),
       credentials: "same-origin",
     };
-    if (body !== undefined) init.body = JSON.stringify(body);
+    if (body !== undefined) init.body = form ? body : JSON.stringify(body);
     if (keepalive) init.keepalive = true;
     if (signal) init.signal = signal;
     const response = await fetch(path, init);

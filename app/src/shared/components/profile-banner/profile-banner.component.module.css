@@ -1,0 +1,22 @@
+/* The banner: the image, covering; under it (and with none) the person's hue, set by the component. */
+.banner {
+  position: relative;
+  overflow: hidden;
+}
+
+.card {
+  height: var(--profile-banner-card);
+}
+
+.page {
+  height: var(--profile-banner-page);
+  border-radius: var(--radius-3);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

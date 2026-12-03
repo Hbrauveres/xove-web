@@ -3,7 +3,7 @@ import { START } from "../../../../services/livekit-service";
 import type { VideoRoomState } from "../../../../services/livekit-service";
 import { aLiveStream, anAnswer } from "../../../../testing/factories/streams-state.factory";
 import { aTrack, someMedia } from "../../../../testing/factories/remote-media.factory";
-import { hueOf } from "./utils/person-colour.util";
+import { hueOf } from "@shared/utils/person-colour.util";
 import { initialRoom, withMe, withStreams, withVideo } from "./room.model";
 import { activityOf, knownPeopleOf, myLiveOf, peopleOf, sharersOf, watchingOf } from "./room.selectors";
 

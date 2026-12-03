@@ -1,9 +1,12 @@
 import { vi } from "vitest";
+import { codeOf, MY_CODE } from "../factories/person-code.factory";
+import { profileRoute } from "./profile-api.fake";
 import type {
   AccessRequestView,
   LiveStream,
   Me,
   MemberView,
+  Profile,
   StreamKind,
   StreamSettings,
 } from "@services/xove-api-service";
@@ -17,12 +20,7 @@ type Call = {
   keepalive?: boolean | undefined;
 };
 
-/** The signed-in user's id inside the fake API. /api/me doesn't expose ids, so tests never need it. */
-/** A made-up code for a test person: 7 → "P0000007". Real codes are random. */
-export const codeOf = (n: number) => `P${String(n).padStart(7, "0")}`;
-
-/** My code in the fake API. */
-export const MY_CODE = codeOf(999);
+export { codeOf, MY_CODE } from "../factories/person-code.factory";
 
 /**
  * A tiny in-memory version of the Java API, installed as window.fetch.
@@ -52,6 +50,11 @@ export function installFakeApi(
     myWatch: null as { sharerCode: string; kind: StreamKind } | null,
     /** What POST /api/room/enter answers: tests set "waiting" or "offered" to play a full room. */
     seat: { status: "in" } as SeatAnswer,
+    /** Every member's profile, mine included; tests add the people they look up. */
+    profiles: [] as Profile[],
+    /** How many renames I have left now, and when the next one is allowed when none. */
+    nameChangesLeft: 3,
+    nextNameChangeAt: null as string | null,
     calls: [] as Call[],
     /** Force the next matching request to fail: key is "POST /api/access-requests". */
     failures: new Map<string, Reply>(),
@@ -156,6 +159,9 @@ export function installFakeApi(
     }
     if (key === "POST /api/room/cancel" || key === "POST /api/room/leave") return { status: 204 };
 
+    const profileReply = profileRoute(server, method, path, body);
+    if (profileReply) return profileReply;
+
     if (key === "GET /api/admin/access-requests") return { status: 200, body: server.requests };
     if (key === "GET /api/admin/members") return { status: 200, body: server.members };
 
@@ -176,7 +182,12 @@ export function installFakeApi(
     const method = init?.method ?? "GET";
     const path = String(input);
     const headers = (init?.headers ?? {}) as Record<string, string>;
-    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    const body =
+      init?.body instanceof FormData
+        ? Object.fromEntries(init.body)
+        : init?.body
+          ? JSON.parse(String(init.body))
+          : undefined;
     server.calls.push({ method, path, headers, body, keepalive: init?.keepalive });
     const key = `${method} ${path}`;
     const missed = server.unreachableFor.get(key) ?? 0;

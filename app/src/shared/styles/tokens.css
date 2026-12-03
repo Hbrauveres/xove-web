@@ -108,6 +108,45 @@
   --text-shade-35: rgba(235, 235, 236, 0.35);
   --text-shade-40: rgba(235, 235, 236, 0.4);
   --text-shade-82: rgba(235, 235, 236, 0.82);
+  /* Brand colours: only on a network's tile in "Find me on" (X's and GitHub's black, lightened to
+     show on the dark). */
+  --brand-x: #e7e7e7;
+  --brand-instagram: #e1306c;
+  --brand-tiktok: #ff0050;
+  --brand-youtube: #ff0000;
+  --brand-twitch: #9146ff;
+  --brand-discord: #5865f2;
+  --brand-steam: #66c0f4;
+  --brand-xbox: #107c10;
+  --brand-playstation: #0070d1;
+  --brand-github: #e7e7e7;
+  --brand-reddit: #ff4500;
+  --brand-bluesky: #1185fe;
+  /* A network's tile: its colour over the surface, and a line of it. */
+  --brand-x-tile: color-mix(in srgb, var(--brand-x) 22%, var(--surface));
+  --brand-x-line: color-mix(in srgb, var(--brand-x) 35%, transparent);
+  --brand-instagram-tile: color-mix(in srgb, var(--brand-instagram) 22%, var(--surface));
+  --brand-instagram-line: color-mix(in srgb, var(--brand-instagram) 35%, transparent);
+  --brand-tiktok-tile: color-mix(in srgb, var(--brand-tiktok) 22%, var(--surface));
+  --brand-tiktok-line: color-mix(in srgb, var(--brand-tiktok) 35%, transparent);
+  --brand-youtube-tile: color-mix(in srgb, var(--brand-youtube) 22%, var(--surface));
+  --brand-youtube-line: color-mix(in srgb, var(--brand-youtube) 35%, transparent);
+  --brand-twitch-tile: color-mix(in srgb, var(--brand-twitch) 22%, var(--surface));
+  --brand-twitch-line: color-mix(in srgb, var(--brand-twitch) 35%, transparent);
+  --brand-discord-tile: color-mix(in srgb, var(--brand-discord) 22%, var(--surface));
+  --brand-discord-line: color-mix(in srgb, var(--brand-discord) 35%, transparent);
+  --brand-steam-tile: color-mix(in srgb, var(--brand-steam) 22%, var(--surface));
+  --brand-steam-line: color-mix(in srgb, var(--brand-steam) 35%, transparent);
+  --brand-xbox-tile: color-mix(in srgb, var(--brand-xbox) 22%, var(--surface));
+  --brand-xbox-line: color-mix(in srgb, var(--brand-xbox) 35%, transparent);
+  --brand-playstation-tile: color-mix(in srgb, var(--brand-playstation) 22%, var(--surface));
+  --brand-playstation-line: color-mix(in srgb, var(--brand-playstation) 35%, transparent);
+  --brand-github-tile: color-mix(in srgb, var(--brand-github) 22%, var(--surface));
+  --brand-github-line: color-mix(in srgb, var(--brand-github) 35%, transparent);
+  --brand-reddit-tile: color-mix(in srgb, var(--brand-reddit) 22%, var(--surface));
+  --brand-reddit-line: color-mix(in srgb, var(--brand-reddit) 35%, transparent);
+  --brand-bluesky-tile: color-mix(in srgb, var(--brand-bluesky) 22%, var(--surface));
+  --brand-bluesky-line: color-mix(in srgb, var(--brand-bluesky) 35%, transparent);
   --white: #ffffff;
   --white-00: rgba(255, 255, 255, 0);
   --white-04: rgba(255, 255, 255, 0.04);
@@ -207,6 +246,15 @@
   --size-8: 2rem;
 
   /* Things with a role. */
+  /* The profile: the popup's banner and face, a page's banner and face, the tiles. */
+  --profile-banner-card: 7.0625rem;
+  --profile-banner-page: 13.75rem;
+  --profile-face-ring: 0.25rem;
+  --brand-tile-sm: 1.875rem;
+  --brand-tile-md: 2.125rem;
+  --search-width: 21.25rem;
+  --previous-names-width: 15rem;
+  --banner-angle: 120deg;
   --admin-width: 62.5rem;
   --also-live-width: 17.5rem;
   --art-width: 9.375rem;
@@ -274,6 +322,7 @@
   --text-13-5: 0.84375rem;
   --text-14: 0.875rem;
   --text-23-2: 1.45rem;
+  --text-20: 1.25rem;
   --text-28: 1.75rem;
   --text-32: 2rem;
   --text-44: 2.75rem;

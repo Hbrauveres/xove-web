@@ -1,4 +1,5 @@
 import type { IconDrawing } from "../types/icon.types";
+import { PROFILE_ICONS } from "./profile-icons.constants";
 
 /** A line with round ends, in the text's colour. */
 const ROUND_ENDS = { fill: "none", stroke: "currentColor", strokeLinecap: "round" } as const;
@@ -285,4 +286,5 @@ export const ICONS = {
       ],
     ],
   },
+  ...PROFILE_ICONS,
 } as const satisfies Record<string, IconDrawing>;

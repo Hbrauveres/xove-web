@@ -98,4 +98,25 @@ describe("api client", () => {
     expect(error.status).toBe(401);
     expect(error.message).toBe("Your session ended. Sign in again.");
   });
+
+  it("sends a search's text as it was typed, safely in the address", async () => {
+    const server = installFakeApi();
+
+    await api.people.search("ana & bia");
+
+    expect(server.calls.at(-1)!.path).toBe("/api/people?q=ana%20%26%20bia");
+  });
+
+  it("uploads an image as a form, with the CSRF token and no JSON type", async () => {
+    const server = installFakeApi();
+    document.cookie = "XSRF-TOKEN=abc-123";
+
+    await api.myProfile.uploadImage("banner", new Blob(["png"], { type: "image/png" }));
+
+    const call = server.calls.at(-1)!;
+    expect(call).toMatchObject({ method: "PUT", path: "/api/me/banner" });
+    expect(call.headers["X-XSRF-TOKEN"]).toBe("abc-123");
+    expect(call.headers["Content-Type"]).toBeUndefined();
+    expect(call.body).toHaveProperty("file");
+  });
 });
