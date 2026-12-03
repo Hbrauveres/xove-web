@@ -18,7 +18,8 @@ const DROP = "var(--space-1-5)";
 const WORDS_WIDE = 20;
 
 /** The toast: the stage's live region, a pill while it says something. */
-const toastOf = (page: Page) => stageOf(page).locator("output");
+// Drawn over everything, in the page's top layer, placed over the player.
+const toastOf = (page: Page) => page.locator('body > output[aria-live="polite"]');
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
 /** A click with the mouse, as a person would: a greyed control reads as disabled to the test's own click. */

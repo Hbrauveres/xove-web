@@ -57,7 +57,10 @@ export function profileRoute(server: FakeServer, method: string, path: string, b
   const image = path.match(/^\/api\/me\/(picture|banner)$/);
   if (image && (method === "PUT" || method === "DELETE")) {
     const kind = image[1] as "picture" | "banner";
-    const address = method === "PUT" ? `/api/people/${MY_CODE}/${kind}?v=${Date.now()}` : null;
+    // In a browser (the e2e harness) the image is kept as an address of its own, so it shows.
+    const file = body && typeof body === "object" && "file" in body ? body.file : null;
+    const kept = file instanceof Blob && typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : null;
+    const address = method === "PUT" ? (kept ?? `/api/people/${MY_CODE}/${kind}?v=${Date.now()}`) : null;
     replaceMine({ [kind]: address });
     return myAnswer();
   }

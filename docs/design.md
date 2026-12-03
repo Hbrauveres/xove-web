@@ -129,7 +129,7 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 | `--radius-1-5` 6 px | Buttons, the small view, small boxes |
 | `--radius-2-5` 10 px | Cards, dialogs (the seat offer) |
 | `--radius-4` 16 px | Dropdown panels |
-| `--radius-pill` 999 px | Round buttons, the activity pill, badges, dots, bars |
+| `--radius-pill` 999 px | Round buttons, the header's buttons, badges, dots, bars |
 | `--gutter` 16 px | The page's side margin |
 
 - **Frosted glass** for things floating over the stage or the page: dark (72% for the round buttons, 87% for panels) with a plain blur (8 px for the round buttons, 22 px for panels), never a filter chain. Written as `backdrop-filter` only: the build adds the `-webkit-` line, and a hand-written one makes it drop the plain one (the style check refuses it).
@@ -168,7 +168,6 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 | The empty stage's neon corner flickering: a double blink, a single drop, a long stutter, each straight back on | an 11 s rhythm, each change tens of ms, opacity only; lit and still with reduced motion | `cubic-bezier(0.4, 0, 0.2, 1)` |
 | Go live's halo breathing on the empty stage | 3 s, opacity only; still with reduced motion | `cubic-bezier(0.4, 0, 0.2, 1)` |
 | The empty stage's scene shifting a few px away from the pointer | 900 ms, transform only; none with reduced motion | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| A new activity in the pill | 350 ms | ease |
 | The small view's buttons fading | 250 ms | ease |
 | The small view folding into its corner button (its box onto the button) | 220 ms, transform only; none with reduced motion | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | The controls gliding with the picture when its shape changes (their layer's width and height, with the view's) | 350 ms; none with reduced motion | ease |
@@ -434,7 +433,7 @@ The sliders' rules stay one browser per rule, checked by `npm run check:styles` 
 
 ![The people panel](images/design/panel-people.png) ![My menu, with the switch and a slider](images/design/panel-account.png)
 
-- On the [Panel](#the-panel): one piece of glass, its sections parted by a hairline. 340 px wide (the activity list: up to 440 px, centred under the pill).
+- On the [Panel](#the-panel): one piece of glass, its sections parted by a hairline. 340 px wide (the activity list: up to 440 px, under the bell).
 - Open 8 px under their button; **one thing on screen at a time** (the [floating rule](#drop-ups)); they unroll by their height (260 ms).
 - **Activity:** the latest events, each with its icon, what happened and when. **People:** the seats bar (green), who's here and what each is doing or watching, and the queue. **Account:** me and my connection, the ambilight's switch and brightness, Admin for admins, Sign out.
 
@@ -524,14 +523,14 @@ A number that changes takes the look of **its space**, and each space's look is 
 
 ## Notifications and status
 
-- **The activity pill** (desktop header, centre): 38 px tall, up to 440 px wide, frosted. It shows the latest event with its person and time, and a **red count** (18 px pill) of the ones not seen yet. A click opens the activity list; a live stream's event puts it on the stage.
-- **Losing the connection** takes over the pill: **yellow** (`--warn`), with a 12 px spinner, until it's back. The account button's dot is green when connected.
+- **The bell** (the header's right side, between the search and the people): a header button, with a **red count** of the events not seen yet on its corner. A click opens the activity list under it; a live stream's event puts it on the stage.
+- **Losing the connection** turns the bell **yellow** (`--warn`) until it's back. The account button's dot is green when connected.
 - **Stage messages** (`StageNotice`): centred over the stage, a title in `--text-lg` and a line under it (up to 42 characters wide, `--text-sm`), with a 22 px spinner while something loads ("Loading Marina's screen…"). **"Loading…" only while a stream starts:** when someone stops sharing, the stage goes straight to its empty state or the next stream, with no notice between.
 - **Times read in whole units passed, rounded down:** "now" under 45 s, then "1 min" up to 2 min, … "59 min", then "1 h" until 2 h (90 minutes is "1 h ago").
-- **The seat offer:** when a seat frees up for someone in the queue, a dialog (up to 400 px, `--radius-2-5`) offers it for 60 seconds, with the time running down.
+- **The seat offer:** when a seat frees up for someone in the queue, a dialog (the shared `Modal`, small: up to 400 px, `--radius-2-5`) offers it for 60 seconds, with the time running down.
 - **The waiting room:** the place in the queue, in plain words, while the room is full.
 - **Tooltips** (`shared/components/tooltip`, the app's only one; never the browser's own) say what a control does or why it can't be used, with a mouse after a **120 ms** rest (then at once along a row, for 400 ms after one hides) or on the keyboard's focus; they go the moment the pointer leaves or presses. A finger on a touch screen gets none (a tap leaves a button "hovered"); a greyed-out control says why in the toast instead. The round buttons' look: near-black `#070708`, 12 px text, 6 px corners, at most 260 px wide, **floating on its own layer** 10 px above its control (below it where there's no room), never clipped, and **it follows its control** while shown (a button moving into fullscreen takes its tooltip with it). **One floating thing at a time:** a tooltip showing closes any other tooltip and whatever opened on a mouse rest, never what you opened; one on a drop-up's own controls belongs to it. Told to keep quiet (a live button, whose drop-up takes its place), it still describes its control for screen readers.
-- **The toast** (`shared/components/toast`, shown with `toastStore.show`): a short message to the user, the app's one way to announce something briefly. The round buttons' glass (frosted, 8 px blur, their shadow), a pill up to 360 px wide and two lines, 13 px text, with the icon of what it's about (the control you touched, crossed out) and no alert sign. At the top centre of the player. It fades in and drops 6 px, stays **3 s** and fades out by itself; one at a time, the newest replacing it; screen readers hear it once. Today it says why a greyed-out control can't be used when a finger or a pen touches it ("This browser can't share a screen", the full room).
+- **The toast** (`shared/components/toast`, shown with `toastStore.show`): a short message to the user, the app's one way to announce something briefly. The round buttons' glass (frosted, 8 px blur, their shadow), a pill up to 360 px wide and two lines, 13 px text, with the icon of what it's about (the control you touched, crossed out) and no alert sign. At the top centre of the player, **drawn over everything** (a profile popup or a panel over the player doesn't hide it). It fades in and drops 6 px, stays **3 s** and fades out by itself; one at a time, the newest replacing it; screen readers hear it once. Today it says why a greyed-out control can't be used when a finger or a pen touches it ("This browser can't share a screen", the full room), and that a profile code was copied. On a page outside the room (`Toast page`) it's fixed at the window's top centre.
 
 ![The app's tooltip over my mic](images/design/tooltip.png)
 
@@ -545,7 +544,7 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 
 ![The room on a desktop](images/design/room-desktop.png)
 
-- **Header** (see-through, full width): the wordmark, the activity pill in the centre, the people button and my account on the right. **Footer:** plain muted text, "Made by Hbrauveres", and white "Buy me a coffee" among muted links.
+- **Header** (see-through, full width): the wordmark on the left; **every button on the right**, in order: find someone (the magnifier, which unrolls leftward into a field), the bell, the people (a pill with the count) and my picture. The centre stays empty. The header's buttons are one glass, 40 px, the round buttons'. **Footer:** plain muted text, "Made by Hbrauveres", and white "Buy me a coffee" among muted links.
 - **The stage is three layers**: its **box**, the column's full width, takes the moves and presses and holds the settings sheet, the menus and the messages; a **view** inside it holds the picture, in its own shape, as big as the box allows, centred, with no black bars and its light around it; and the **picture's layer**, the view's size and place, holds **every control over the stream: they sit on the picture, never on the dark around it**, in fullscreen too. A wider picture makes the box shorter; a taller one keeps it as tall as the room allows, the picture narrower in it, its controls with it. When the picture's shape changes (the sharer resizes their window) the controls glide with its edges, at its speed (0.35 s; at once with reduced motion): the one time they move. A move or a press anywhere on the box, the dark sides included, shows them. On a window taller than 16:9 (a vertical monitor), the box may take all the height above the info row, so portrait pictures fill it. Empty and loading stages are 16:9.
 - **The ambilight** glows around the stage from the picture's edges, soft and slow.
 - **The info row** under the stage is exactly as wide as the 16:9 box.
@@ -567,7 +566,7 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 
 ![The sign-in page on a desktop](images/design/sign-in.png)
 
-Sign-in, request access (and request sent), the room's queue and admin, each in the **Page shell** (`home`, `form`, `waiting`, `message`, `wide`); the queue's card is the [Panel](#the-panel). A centred page has the mark (40 px) above its heading, the heading a `Headline`, the line under it a `PageText` lead (muted, the body's size); an error is the `ErrorNotice` box; a quiet note is small and muted.
+Sign-in, request access (and request sent), the room's queue, admin and the profile pages, each in the **Page shell** (`home`, `form`, `waiting`, `message`, `wide`); the queue's card is the [Panel](#the-panel). A centred page has the mark (40 px) above its heading, the heading a `Headline`, the line under it a `PageText` lead (muted, the body's size); an error is the `ErrorNotice` box; a quiet note is small and muted.
 - **Sign-in:** "Go **LIVE** with your friends." and its line (see [Name and voice](#name-and-voice)), then "Continue with Google" (the white button, a link) and who can join.
 ![Request access](images/design/request-access.png) ![Request sent, waiting for approval](images/design/request-sent.png)
 
@@ -582,7 +581,10 @@ Sign-in, request access (and request sent), the room's queue and admin, each in 
 - **Request access:** "You need access" (or "Your request was declined"), its line, the note and Request access; once sent, "Request sent" with "Waiting for approval" in the soft label pill, its dot beating. At the foot, under a hairline, who's signed in (a person row) and "Use another account" (the quiet button).
 ![Admin, with someone waiting and an admin among the members](images/design/admin.png)
 
-- **Admin:** the wide frame, from the top: a bar (the mark at 32 px, "admin" in mono, "Back to the room" the quiet link) above the page's main region; who's waiting (each a card: a person row with the time, their note quoted with a red line, Approve and Decline) beside the members (person rows; Remove asks first; an admin says "Admin" in the solid label pill). One column on a narrow window.
+- **Admin:** the wide frame, from the top: the **page bar** (`PageBar`: the mark at 32 px, the page's word in mono, "admin", and "Back to the room" the quiet link) above the page's main region; who's waiting (each a card: a person row with the time, their note quoted with a red line, Approve and Decline) beside the members (person rows; Remove asks first; an admin says "Admin" in the solid label pill). One column on a narrow window.
+
+- **A profile page** (`/profile` mine, `/u/<code>` someone's): the wide frame under the page bar ("profile"); the banner (3 : 1, or the person's hue, darker), the picture overlapping its bottom left with the name beside it (the arrow to the previous names right after it) and the actions at the right ("Copy profile code"; on mine, "Edit profile"); About on the left, "Find me on" on the right as rows (the brand tile, the name there, the network), one column on a narrow window. A code that finds no one: the heading "No one has this code".
+- **Edit mode** keeps that layout, each piece its control in place: the name and About as fields with their counter and a note under them (what's allowed, or what's wrong, in red); "Change picture" and "Change banner" (a crop in a `Modal`: drag, the arrow keys, a Zoom slider); the accounts as rows with a grip to drag (or the arrow keys), change and remove, a hairline where the popup stops showing them, and "Add an account" (a `Modal`: the networks as tiles, then the name there and an https link). One footer, under a hairline: Cancel and Save.
 
 ### Phones and tablets: see you on the big screen
 
@@ -601,7 +603,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 
 - **Focus is always visible:** a 2 px red ring, 2 px out (3 px around the round buttons' pill, white 4 px out around sliders).
 - **Keyboard:** every control is a real button or input; a sound's button mutes on Enter and opens its slider on focus, which moves with the arrow keys; focusing a preview opens its row, Tab goes through it and on to the next preview, Shift+Tab and Escape back to the preview; the small view moves with the arrow keys; Escape closes panels.
-- **Names:** every control and picture has a spoken name; the mark is "Xovê"; videos are named by whose stream they are. **A control's name holds the words it shows, in their order** (the activity pill: "Activity: Ana joined, now, 2 new"), so a person who speaks to their computer can say what they see; the stories' check holds it. A face's initial is drawn, not text, so it never joins a name.
+- **Names:** every control and picture has a spoken name; the mark is "Xovê"; videos are named by whose stream they are. **A control's name holds the words it shows, in their order** (the bell: "Activity: Ana joined, now, 2 new"), so a person who speaks to their computer can say what they see; the stories' check holds it. A face's initial is drawn, not text, so it never joins a name.
 - **Contrast** as in [Colour](#colour), checked by a test.
 - **Reduced motion** as in [Motion](#motion).
 
@@ -626,7 +628,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A video in a frame is one frame** (`StageVideoFrame`): 16:9, black, **8 px corners**, the picture letterboxed inside under a hairline: Also live's cards and the camera's preview.
 - **Draft first:** a visual change starts as a draft approved before the work starts: a change to screens that exist, as a prototype in the app itself; a brand-new screen may start as a clickable HTML draft with these tokens and fonts. The approved draft is the reference the code must match.
 - **Check every size:** a 2K monitor both ways (2560 × 1440 and 1440 × 2560), 1920 × 1080, a narrow window, the empty room, and the phone and tablet screen.
-- **Reuse the components:** the shared blocks in `shared/components/`, each shown in Storybook: `Icon`, `IconButton` (the round button, L and M, and its other purposes), `ActionPill` (and its `LiveDot`), `LabelPill`, `PersonRow`, `PageText`, `Tabs`, `DropUpRow`, `Face`, `Switch`, `LiveBadge`, `Headline`, `ErrorNotice`, `Button`, `Slider`, `Segmented`, `Toast`, `Wordmark`, `Panel` and `PanelSection`, `PageShell`, `Field`, `StatPill`, `CountChip`, `ControlLabel`, `SectionHeading`, `MenuRow`, `Dropdown`, `Picker`, `DropUp`, `Tooltip`; and `StageNotice`. **One block per purpose** (ADR-0094): what does the same job is one block, even where today's values differ; what does a different job is its own block, however alike it looks, so changing one never changes another. A new control follows their sizes, motion and focus ring. A choice from a list is a `Picker` (one box, floating, with the slim scrollbar when long), a few options a `Segmented`, and a quick action over a live button a `DropUp`, everywhere in the app.
+- **Reuse the components:** the shared blocks in `shared/components/`, each shown in Storybook: `Icon`, `IconButton` (the round button, L and M, and its other purposes), `ActionPill` (and its `LiveDot`), `LabelPill`, `PersonRow`, `PageText`, `Tabs`, `DropUpRow`, `Face`, `Switch`, `LiveBadge`, `Headline`, `ErrorNotice`, `Button`, `Slider`, `Segmented`, `Toast`, `Wordmark`, `Panel` and `PanelSection`, `PageShell`, `Field`, `StatPill`, `CountChip`, `ControlLabel`, `SectionHeading`, `MenuRow`, `Dropdown`, `Picker`, `DropUp`, `Tooltip`, `Modal` (a window over everything), `PageBar` (a page's bar outside the room), `SearchField`, `BrandTile`, and the profile's pieces (`ProfileCard`, `ProfileName`, `ProfileActions`, `ProfileAccounts`, `ProfileBanner`); and `StageNotice`. **One block per purpose** (ADR-0094): what does the same job is one block, even where today's values differ; what does a different job is its own block, however alike it looks, so changing one never changes another. A new control follows their sizes, motion and focus ring. A choice from a list is a `Picker` (one box, floating, with the slim scrollbar when long), a few options a `Segmented`, and a quick action over a live button a `DropUp`, everywhere in the app.
 - **Panels open over the button that opened them,** never from a side. **Panels are frosted, never opaque**; nothing over the video hides the round buttons.
 - **Say what effects cost:** blur, canvases and animations run on every frame; keep them to what's here.
 - **A screen says only what matters.** No readouts that imitate real equipment (clocks, meters, rulers, format tags, made-up numbers), and no frame inside another frame.
@@ -661,6 +663,17 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A halo hugs its control** (a rule for the whole app): a thin line on the control's outside edge and a glow going outward from it, never drawn under a glass control and never a ring standing off it.
 - **A flickering light is a failing tube** (a rule for the whole app): quick bursts and straight back, never a slow fade or a breath; a light that breathes is a halo, not a flicker.
 - **Ambient motion costs nothing to draw** (a rule for the whole app): only transforms and opacity, never a canvas or anything drawn per frame; still with reduced motion.
+- **The header's right side holds every button** (a rule for the whole app, #278): search, bell, people, my picture, in that order; the centre stays empty.
+- **The header's buttons share one glass** (a rule for the whole app, #278): 40 px, the round buttons' glass; a button with a count or words is a pill of the same glass and height.
+- **A list whose rows do something lights them** (a rule for the whole app, #278): a row that opens something (a person in the people panel or the watchers) is a button, lit like a menu row when pointed at; a list of people that does nothing stays still.
+- **A profile's actions are icons beside the name** (a rule for the whole app, #278): in a popup, no footer or row of buttons; each icon has a tooltip that says its whole act ("Copy profile code", "Open Marina's profile", "Edit your profile"). On a page, the same acts are buttons with words.
+- **A profile code is never written out** (a rule for the whole app, #278): it's copied with an icon or "Copy profile code"; it shows only in the toast after copying ("Copied Marina's code K7Q4-M2XP") and in a search result, where it tells people with the same name apart; always in capitals, with its dash.
+- **Previous names sit behind an arrow** (a rule for the whole app, #278): a small arrow right after a name opens the names they had; on my own, each has an × and there's "Remove all".
+- **View first, edit on request** (a rule for the whole app, #278): something a person owns shows no text boxes until they ask to edit; edit mode keeps the view's layout, each piece its control in place, with one footer of Cancel and Save; a sub-task (adding an account) is a dialog (the shared `Modal`), never inline.
+- **On a profile page, the name sits beside the picture** (a rule for the whole app, #278), the picture overlapping the banner's bottom left.
+- **Another network is its brand tile** (a rule for the whole app, #278): its mark (from Simple Icons) on a small tile tinted with its brand colour, the only place brand colours appear; their owner orders them; a popup shows at most 5, then "+N" to their page.
+- **No banner is the person's hue, darker** (a rule for the whole app, #278), as their initial's circle is their hue.
+- **Words said, not shown, use `data-said`** (a rule for the whole app, #278): the one rule in `global.css` for a screen reader's words (a heading the layout makes plain, a counter's unit), never a copy of it.
 
 ## Keeping this page current
 

@@ -44,8 +44,10 @@
 }
 
 /* A page of lists (admin): from the top, its column as wide as the admin's, the gutters inside it. */
+/* Its column fills the frame up to that width, whatever it holds: centring it would shrink it to its content. */
 .wide {
   display: block;
+  place-items: normal;
   padding: 0;
 }
 
