@@ -337,7 +337,7 @@ describe("room: the viewer's quality and volume", () => {
     await connected();
     await screen.findByRole("heading", { name: "Bruno" });
     act(() => {
-      lastRoom().publishScreen("user-7", options);
+      lastRoom().publishScreen("P0000007", options);
     });
     await screen.findByLabelText("Bruno's shared screen");
     return view;
@@ -346,7 +346,7 @@ describe("room: the viewer's quality and volume", () => {
   it("a tap mutes the screen's sound; resting on it opens its own slider; the volume is remembered", async () => {
     const view = await watchBruno({ withSound: true });
     const user = clockUser();
-    const sound = lastRoom().remoteParticipants.get("user-7")!.tracks.get("screen_share_audio")!;
+    const sound = lastRoom().remoteParticipants.get("P0000007")!.tracks.get("screen_share_audio")!;
     const audio = () => sound.attached[0] as HTMLAudioElement;
 
     await user.click(within(stage()).getByRole("button", { name: "Mute the screen's sound" }));
@@ -379,7 +379,7 @@ describe("room: the viewer's quality and volume", () => {
     let voice!: ReturnType<ReturnType<typeof lastRoom>["publishVoice"]>;
     const sound = {} as MediaStreamTrack;
     act(() => {
-      voice = lastRoom().publishVoice("user-7", sound);
+      voice = lastRoom().publishVoice("P0000007", sound);
     });
     const button = await within(stage()).findByRole("button", { name: "Mute Bruno's voice" });
     await waitFor(() => expect(voice.attached).toHaveLength(1));

@@ -17,7 +17,7 @@ import { AuthProvider } from "@shared/stores/auth-store";
 import { AppRoutes } from "@routes/app-routes";
 import { isHandheld } from "@services/media-devices-service";
 import { PhoneNoticePage } from "@features/phone-notice";
-import { aUser, installFakeApi, MY_USER_ID, someoneSharing } from "@testing/fakes/api.fake";
+import { aUser, codeOf, installFakeApi, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
 import { POLL_MS } from "@features/room/constants/room.constants";
 import { installRoomPanel } from "./room";
@@ -191,7 +191,7 @@ const server = installFakeApi({
     ? {
         requests: [
           {
-            id: 1,
+            code: "P0000001",
             name: "Marina Costa",
             email: "marina@example.com",
             avatarUrl: null,
@@ -200,9 +200,9 @@ const server = installFakeApi({
           },
         ],
         members: [
-          { id: 2, name: "Rafa Lima", email: "rafa@example.com", avatarUrl: null, admin: false },
+          { code: "P0000002", name: "Rafa Lima", email: "rafa@example.com", avatarUrl: null, admin: false },
           ...(params.get("withAdmin") === "1"
-            ? [{ id: 3, name: "Bia Rocha", email: "bia@example.com", avatarUrl: null, admin: true }]
+            ? [{ code: "P0000003", name: "Bia Rocha", email: "bia@example.com", avatarUrl: null, admin: true }]
             : []),
         ],
       }
@@ -223,14 +223,14 @@ if (page === "waiting") server.seat = { status: "waiting", place: 2 };
 if (page === "offered")
   server.seat = { status: "offered", until: new Date(Date.now() + 30_000).toISOString(), seconds: 30 };
 server.here = [
-  { userId: MY_USER_ID, since: ago(24), mine: true },
-  { userId: 2, since: ago(18), mine: false },
-  { userId: 3, since: ago(0.2), mine: false },
+  { code: MY_CODE, name: "Henrique", picture: null, since: ago(24), mine: true },
+  { code: "P0000002", name: "Marina", picture: null, since: ago(18), mine: false },
+  { code: "P0000003", name: "Rafa", picture: null, since: ago(0.2), mine: false },
 ];
 server.seatsInfo = { total: 20, taken: 3, waiting: 0 };
 // Ana shares her camera there: she's here too, in a seat of her own.
 if (scenario === "live") {
-  server.here = [...server.here, { userId: 4, since: ago(2), mine: false }];
+  server.here = [...server.here, { code: "P0000004", name: "Ana", picture: null, since: ago(2), mine: false }];
   server.seatsInfo = { ...server.seatsInfo, taken: 4 };
 }
 if (scenario === "live")
@@ -241,7 +241,12 @@ if (scenario === "live")
   ];
 // Two others watch Marina's screen: the stage's info row shows who.
 if (scenario === "live")
-  server.watching = [3, 4].map((userId) => ({ userId, sharerId: 2, kind: "screen" as const, mine: false }));
+  server.watching = [3, 4].map((n) => ({
+    code: codeOf(n),
+    sharerCode: "P0000002",
+    kind: "screen" as const,
+    mine: false,
+  }));
 // Marina shares her screen and her camera: the camera is the facecam over her screen.
 if (scenario === "facecam")
   server.streams = [
@@ -263,21 +268,21 @@ const wait = () =>
 void wait().then(() =>
   setTimeout(() => {
     const room = lastRoom();
-    room.join("user-2", scenario === "portrait" ? "Matheus" : "Marina");
-    room.join("user-3", scenario === "portrait" ? "Ana" : "Rafa");
+    room.join("P0000002", scenario === "portrait" ? "Matheus" : "Marina");
+    room.join("P0000003", scenario === "portrait" ? "Ana" : "Rafa");
     if (scenario === "live") {
       // &sound=1: Marina's screen comes with its sound (the volume mixer).
-      pictureOf.set(room.publishScreen("user-2", { withSound: params.get("sound") === "1" }), "game");
-      pictureOf.set(room.publishScreen("user-3"), "code");
-      pictureOf.set(room.publishCamera("user-4"), "faceCam");
+      pictureOf.set(room.publishScreen("P0000002", { withSound: params.get("sound") === "1" }), "game");
+      pictureOf.set(room.publishScreen("P0000003"), "code");
+      pictureOf.set(room.publishCamera("P0000004"), "faceCam");
     }
     if (scenario === "facecam") {
-      pictureOf.set(room.publishScreen("user-2"), "game");
-      pictureOf.set(room.publishCamera("user-2"), "faceCam");
+      pictureOf.set(room.publishScreen("P0000002"), "game");
+      pictureOf.set(room.publishCamera("P0000002"), "faceCam");
     }
     if (scenario === "portrait") {
-      pictureOf.set(room.publishCamera("user-2", { height: 1280 }), "portraitCam");
-      pictureOf.set(room.publishCamera("user-3"), "faceCam");
+      pictureOf.set(room.publishCamera("P0000002", { height: 1280 }), "portraitCam");
+      pictureOf.set(room.publishCamera("P0000003"), "faceCam");
     }
     // &held=1: the room has a sound to play and the browser refuses it, as before any click.
     if (params.get("held") === "1") room.holdSound();
@@ -285,20 +290,19 @@ void wait().then(() =>
     (window as unknown as { __xove: Record<string, () => unknown> }).__xove = {
       // Everyone stops: the stage goes empty (fullscreen from the empty stage).
       everyoneStops: () => {
-        for (const s of server.streams)
-          room.unpublish(`user-${s.userId}`, s.kind === "camera" ? "camera" : "screen_share");
+        for (const s of server.streams) room.unpublish(s.code, s.kind === "camera" ? "camera" : "screen_share");
         server.streams = [];
         // The watches stay a moment, as the API's may: the app says "Watching" only for someone live.
       },
       // Marina starts sharing her screen (the room then watches her).
       marinaGoesLive: () => {
         server.streams = [...server.streams, someoneSharing("Marina", 2, "screen", undefined, new Date())];
-        pictureOf.set(room.publishScreen("user-2"), "game");
+        pictureOf.set(room.publishScreen("P0000002"), "game");
       },
       // Marina starts sharing, her video on its way for a moment (the stage's "Loading…" while it starts).
       marinaGoesLiveSlowly: () => {
         server.streams = [...server.streams, someoneSharing("Marina", 2, "screen", undefined, new Date())];
-        setTimeout(() => pictureOf.set(room.publishScreen("user-2"), "game"), SLOW_VIDEO_MS);
+        setTimeout(() => pictureOf.set(room.publishScreen("P0000002"), "game"), SLOW_VIDEO_MS);
       },
       // How many times the room was asked to start its sound (LiveKit's startAudio, after a click).
       soundStarts: () => room.startAudio.mock.calls.length,

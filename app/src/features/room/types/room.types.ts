@@ -2,7 +2,7 @@ import type { VideoRoomState, ConnectionState } from "@services/livekit-service"
 import type { RoomSeatsState, SeatStatus, StreamKind, StreamSettings } from "@services/xove-api-service";
 import type { ActivityEvent } from "@features/room/types/room-view.types";
 
-/** Everyone's id in the room, me included: their identity on the video server ("user-42"). */
+/** Everyone's id in the room, me included: their code ("K7Q4M2XP"), also their video-server identity. */
 export type PersonId = string;
 
 /**

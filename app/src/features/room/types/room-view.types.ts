@@ -2,7 +2,7 @@ import type { PersonId } from "./room.types";
 import type { StreamKind, StreamSettings } from "@services/xove-api-service";
 import type { MediaTrack, RemoteVideo } from "@services/livekit-service";
 
-/** A person in the room. `id` is their id in the room, their identity on the video server ("user-42"), me included. */
+/** A person in the room, me included. `id` is their code ("K7Q4M2XP"), also their video-server identity. */
 export type Friend = {
   id: PersonId;
   name: string;

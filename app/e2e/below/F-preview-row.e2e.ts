@@ -221,7 +221,7 @@ test("F-preview-row.10 the row's voice button follows the voice as the ring woul
   // A preview's voice plays once I turn it on.
   await row.getByRole("button", { name: "Unmute Rafa's voice" }).click();
   const voice = row.getByRole("button", { name: "Mute Rafa's voice" });
-  const stop = await recordCue(page, voice, '[data-cue="talking"]', "user-3");
+  const stop = await recordCue(page, voice, '[data-cue="talking"]', "P0000003");
   await observe(page, info, { voice }, () => spend(page, VOICE_LISTEN_MS), { strip: 8, gap: 400 });
   const frames = await stop();
   expect.soft(frames.some((f) => f.on) && frames.some((f) => !f.on)).toBe(true);

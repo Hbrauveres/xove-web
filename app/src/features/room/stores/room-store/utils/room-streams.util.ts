@@ -1,7 +1,6 @@
 import type { LiveStream } from "@services/xove-api-service";
 import type { ActivityEvent } from "@features/room/types/room-view.types";
 import type { RoomStream } from "../../../types/room.types";
-import { personIdOf } from "../../../utils/person-id.util";
 
 const keyOf = (s: RoomStream) => `${s.personId}|${s.kind}`;
 
@@ -16,7 +15,7 @@ export const sameStreams = (a: RoomStream[] | null, b: RoomStream[]) =>
   a !== null && a.length === b.length && a.every((s, i) => sameStream(s, b[i]));
 
 export const streamOf = (s: LiveStream): RoomStream => ({
-  personId: personIdOf(s.userId),
+  personId: s.code,
   kind: s.kind,
   since: Date.parse(s.since),
   settings: s.settings,

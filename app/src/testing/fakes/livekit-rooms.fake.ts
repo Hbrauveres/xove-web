@@ -1,4 +1,4 @@
-/** Every fake room a test created, so it can play the other people: `lastRoom().join("user-7", "Bruno")`. */
+/** Every fake room a test created, so it can play the other people: `lastRoom().join("P0000007", "Bruno")`. */
 import { resetFakeDevices } from "./livekit-devices.fake";
 import type { Room } from "./livekit-room.fake";
 

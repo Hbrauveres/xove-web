@@ -3,7 +3,6 @@ import type { ConnectionState, RoomPerson } from "@services/livekit-service";
 import { MAX_STREAM_PLACES } from "@services/app-config-service";
 import { NEXT_STEPS } from "../../constants/room.constants";
 import type { MyStreamStep, PersonId, RoomModel, SeatState } from "../../types/room.types";
-import { personIdOf } from "../../utils/person-id.util";
 import { firstName } from "@shared/utils/first-name.util";
 import { keepSame } from "./utils/keep-same.util";
 import { samePeople } from "./utils/same-people.util";
@@ -63,7 +62,7 @@ export function withStreams(model: RoomModel, answer: StreamsState, at: number, 
     me,
     names: withNames(
       model.names,
-      answer.streams.filter((s) => !s.mine).map((s) => [personIdOf(s.userId), firstName(s.name)]),
+      [...answer.streams, ...(answer.here ?? [])].filter((s) => !s.mine).map((s) => [s.code, firstName(s.name)]),
     ),
     polledAt: polled ? at : model.polledAt,
     streams,
@@ -74,7 +73,7 @@ export function withStreams(model: RoomModel, answer: StreamsState, at: number, 
     watching: watchesOf(model.watching, answer),
     arrivedAt: keepSame(
       model.arrivedAt,
-      Object.fromEntries((answer.here ?? []).map((h) => [personIdOf(h.userId), Date.parse(h.since)])),
+      Object.fromEntries((answer.here ?? []).map((h) => [h.code, Date.parse(h.since)])),
     ),
   };
   return withEvents(next, streamEvents(model.streams, now, at));

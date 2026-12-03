@@ -26,7 +26,7 @@ export type RemoteVideo = {
 /** The connection to the video server. */
 export type ConnectionState = "connecting" | "connected" | "reconnecting" | "disconnected";
 
-/** Someone in the room, by their identity ("user-42"). */
+/** Someone in the room, by their identity: their code ("K7Q4M2XP"). */
 export type RoomPerson = { identity: string; name: string };
 
 /** What this browser receives from someone else. */

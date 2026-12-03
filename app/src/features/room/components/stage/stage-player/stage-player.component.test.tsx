@@ -240,10 +240,10 @@ describe("room: viewers follow the sharer's changes", () => {
     await connected();
     await screen.findByRole("heading", { name: "Bruno" });
     act(() => {
-      lastRoom().publishScreen("user-7");
+      lastRoom().publishScreen("P0000007");
     });
     await screen.findByLabelText("Bruno's shared screen");
-    const publication = lastRoom().screenPublication("user-7")!;
+    const publication = lastRoom().screenPublication("P0000007")!;
 
     // Bruno lowers his quality; the API says so on the next poll.
     act(() => {

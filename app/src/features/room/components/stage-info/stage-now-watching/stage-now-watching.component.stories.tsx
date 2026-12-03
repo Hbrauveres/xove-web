@@ -9,7 +9,7 @@ const meta = {
   component: StageNowWatching,
   args: {
     sharer: aSharer({ kinds: ["screen", "camera"], hasVoice: true }),
-    watchers: [friend("user-2", "Henrique", 280), friend("user-3", "Rafa", 160)],
+    watchers: [friend("P0000002", "Henrique", 280), friend("P0000003", "Rafa", 160)],
   },
 } satisfies Meta<typeof StageNowWatching>;
 
@@ -20,5 +20,5 @@ type Story = StoryObj<typeof meta>;
 export const Watching: Story = {};
 /** Nobody live: an invitation, with who's here. */
 export const Nobody: Story = {
-  args: { sharer: null, watchers: [], others: [friend("user-2", "Henrique", 280), friend("user-3", "Rafa", 160)] },
+  args: { sharer: null, watchers: [], others: [friend("P0000002", "Henrique", 280), friend("P0000003", "Rafa", 160)] },
 };

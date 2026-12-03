@@ -4,7 +4,7 @@ import { onFakeClock } from "@testing/factories/clock.factory";
 import { TRAY_LEAVE_MS } from "../constants/preview-tray.constants";
 import { usePreviewTray } from "./use-preview-tray.hook";
 
-const anOpen = (id = "user-2") => {
+const anOpen = (id = "P0000002") => {
   const anchor = document.createElement("li");
   return { id, anchor, picture: anchor };
 };
@@ -14,7 +14,7 @@ describe("usePreviewTray", () => {
     onFakeClock();
     const { result } = renderHook(() => usePreviewTray());
     act(() => result.current.show(anOpen()));
-    expect(result.current.open?.id).toBe("user-2");
+    expect(result.current.open?.id).toBe("P0000002");
     act(() => result.current.leave());
     act(() => vi.advanceTimersByTime(TRAY_LEAVE_MS - 1));
     expect(result.current.open).not.toBeNull();

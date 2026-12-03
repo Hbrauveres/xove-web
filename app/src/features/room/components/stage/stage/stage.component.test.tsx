@@ -117,7 +117,7 @@ describe("room: watching", () => {
 
     let track!: ReturnType<ReturnType<typeof lastRoom>["publishScreen"]>;
     act(() => {
-      track = lastRoom().publishScreen("user-7");
+      track = lastRoom().publishScreen("P0000007");
     });
 
     const video = await screen.findByLabelText("Bruno's shared screen");
@@ -161,8 +161,8 @@ describe("room: what's on my stage is reported", () => {
     renderStage();
     await connected();
     act(() => {
-      lastRoom().publishScreen("user-3");
-      lastRoom().publishScreen("user-7");
+      lastRoom().publishScreen("P0000003");
+      lastRoom().publishScreen("P0000007");
     });
     await screen.findByLabelText("Ana's shared screen");
     return server;
@@ -174,7 +174,7 @@ describe("room: what's on my stage is reported", () => {
     const server = await anaAndBruno();
 
     await pass(REPORT_STILL_MS);
-    await waitFor(() => expect(server.myWatch).toEqual({ sharerId: 3, kind: "screen" }));
+    await waitFor(() => expect(server.myWatch).toEqual({ sharerCode: "P0000003", kind: "screen" }));
     expect(watchCalls(server)).toHaveLength(1);
   });
 
@@ -190,9 +190,9 @@ describe("room: what's on my stage is reported", () => {
     expect(watchCalls(server)).toHaveLength(0);
 
     act(() => {
-      lastRoom().publishScreen("user-3");
+      lastRoom().publishScreen("P0000003");
     });
     await pass(REPORT_STILL_MS);
-    await waitFor(() => expect(server.myWatch).toEqual({ sharerId: 3, kind: "screen" }));
+    await waitFor(() => expect(server.myWatch).toEqual({ sharerCode: "P0000003", kind: "screen" }));
   });
 });

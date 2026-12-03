@@ -3,6 +3,7 @@ import type {
   LiveKitAccess,
   Me,
   MemberView,
+  PersonCode,
   SeatStatus,
   SharingConnection,
   StreamKind,
@@ -66,10 +67,10 @@ class ApiClient {
 
   readonly admin = {
     pendingRequests: () => this.#request<AccessRequestView[]>("GET", "/api/admin/access-requests"),
-    approve: (id: number) => this.#request<void>("POST", `/api/admin/access-requests/${id}/approve`),
-    decline: (id: number) => this.#request<void>("POST", `/api/admin/access-requests/${id}/decline`),
+    approve: (code: PersonCode) => this.#request<void>("POST", `/api/admin/access-requests/${code}/approve`),
+    decline: (code: PersonCode) => this.#request<void>("POST", `/api/admin/access-requests/${code}/decline`),
     members: () => this.#request<MemberView[]>("GET", "/api/admin/members"),
-    removeMember: (id: number) => this.#request<void>("DELETE", `/api/admin/members/${id}`),
+    removeMember: (code: PersonCode) => this.#request<void>("DELETE", `/api/admin/members/${code}`),
   };
 
   /**

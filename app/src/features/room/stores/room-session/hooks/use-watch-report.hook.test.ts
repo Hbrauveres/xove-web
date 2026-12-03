@@ -11,7 +11,8 @@ type Props = { watching: Record<string, Watch> | null; inRoom: boolean; onStage:
 function reportingPage(report = vi.fn(async () => {}), watching: Record<string, Watch> | null = {}) {
   vi.useFakeTimers();
   const hook = renderHook(
-    ({ watching: w, inRoom, onStage }: Props) => useWatchReport({ watching: w, me: "user-7", inRoom, report, onStage }),
+    ({ watching: w, inRoom, onStage }: Props) =>
+      useWatchReport({ watching: w, me: "P0000007", inRoom, report, onStage }),
     { initialProps: { watching, inRoom: true, onStage: null } as Props },
   );
   /** What's on my stage changes, as the page would say. */
@@ -23,21 +24,21 @@ function reportingPage(report = vi.fn(async () => {}), watching: Record<string, 
 describe("the watch report", () => {
   it("reports once after a second of stillness, whatever I clicked before", () => {
     const { show, report } = reportingPage();
-    show({ personId: "user-2", kind: "screen" });
+    show({ personId: "P0000002", kind: "screen" });
     act(() => vi.advanceTimersByTime(500));
-    show({ personId: "user-3", kind: "camera" });
+    show({ personId: "P0000003", kind: "camera" });
     act(() => vi.advanceTimersByTime(999));
     expect(report).not.toHaveBeenCalled();
 
     act(() => vi.advanceTimersByTime(1));
     expect(report).toHaveBeenCalledTimes(1);
-    expect(report).toHaveBeenCalledWith({ sharerId: 3, kind: "camera" });
+    expect(report).toHaveBeenCalledWith({ sharerCode: "P0000003", kind: "camera" });
   });
 
   it("tries again a moment after a failure", async () => {
     const report = vi.fn().mockRejectedValueOnce(new Error("down")).mockResolvedValue(undefined);
     const { show } = reportingPage(report);
-    show({ personId: "user-2", kind: "screen" });
+    show({ personId: "P0000002", kind: "screen" });
     await act(() => vi.advanceTimersByTimeAsync(REPORT_STILL_MS));
     expect(report).toHaveBeenCalledTimes(1);
 
@@ -48,10 +49,10 @@ describe("the watch report", () => {
 
   it("reports again when the API lost it, and not while it knows", () => {
     const { show, report } = reportingPage();
-    const marina = { personId: "user-2", kind: "screen" } as const;
+    const marina = { personId: "P0000002", kind: "screen" } as const;
     show(marina);
     act(() => vi.advanceTimersByTime(REPORT_STILL_MS));
-    show(marina, { "user-7": { sharerId: "user-2", kind: "screen" } });
+    show(marina, { P0000007: { sharerId: "P0000002", kind: "screen" } });
     act(() => vi.advanceTimersByTime(3000));
     expect(report).toHaveBeenCalledTimes(1);
 
@@ -62,7 +63,7 @@ describe("the watch report", () => {
 
   it("says nothing from a page that isn't in the video room", () => {
     const { show, report } = reportingPage();
-    show({ personId: "user-2", kind: "screen" }, {}, false);
+    show({ personId: "P0000002", kind: "screen" }, {}, false);
     act(() => vi.advanceTimersByTime(5000));
     expect(report).not.toHaveBeenCalled();
   });

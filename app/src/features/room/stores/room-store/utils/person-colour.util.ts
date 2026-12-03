@@ -1,4 +1,4 @@
-/** The golden angle: ids that differ only at the end ("user-3", "user-7") land far apart on the wheel. */
+/** The golden angle: codes that differ only at the end ("K7Q4M2XP", "K7Q4M2XQ") land far apart on the wheel. */
 const GOLDEN_ANGLE = 137.508;
 const HASH_MULTIPLIER = 31;
 const HASH_MODULUS = 9973;

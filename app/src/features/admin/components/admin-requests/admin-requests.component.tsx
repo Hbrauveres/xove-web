@@ -21,7 +21,7 @@ export function AdminRequests({ requests, busy, onApprove, onDecline }: AdminReq
       ) : (
         <ul className={styles.list}>
           {requests.map((r) => (
-            <AdminRequestCard key={r.id} request={r} busy={busy} onApprove={onApprove} onDecline={onDecline} />
+            <AdminRequestCard key={r.code} request={r} busy={busy} onApprove={onApprove} onDecline={onDecline} />
           ))}
         </ul>
       )}

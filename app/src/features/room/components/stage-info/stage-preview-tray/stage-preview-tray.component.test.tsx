@@ -9,8 +9,8 @@ describe("the previews' tray", () => {
     expect(screen.queryByText(/Row of/)).not.toBeInTheDocument();
     const anchor = document.createElement("li");
     document.body.append(anchor);
-    act(() => hook.result.current.show({ id: "user-2", anchor, picture: anchor }));
+    act(() => hook.result.current.show({ id: "P0000002", anchor, picture: anchor }));
     rerender(<StagePreviewTray tray={hook.result.current} render={(id) => <p>Row of {id}</p>} />);
-    expect(screen.getByText("Row of user-2")).toBeInTheDocument();
+    expect(screen.getByText("Row of P0000002")).toBeInTheDocument();
   });
 });

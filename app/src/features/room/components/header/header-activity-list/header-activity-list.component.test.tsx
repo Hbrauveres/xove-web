@@ -5,10 +5,10 @@ import type { ActivityEvent, Friend } from "../../../types/room-view.types";
 import { HeaderActivityList } from "./header-activity-list.component";
 
 const people = (): Friend[] => [
-  { id: "user-99", name: "Henrique", hue: 210, online: true },
-  { id: "user-3", name: "Ana", hue: 300, online: true },
-  { id: "user-7", name: "Bruno", hue: 210, online: true },
-  { id: "user-9", name: "Diego", hue: 90, online: true },
+  { id: "P0000099", name: "Henrique", hue: 210, online: true },
+  { id: "P0000003", name: "Ana", hue: 300, online: true },
+  { id: "P0000007", name: "Bruno", hue: 210, online: true },
+  { id: "P0000009", name: "Diego", hue: 90, online: true },
 ];
 const ev = (
   id: string,
@@ -24,14 +24,14 @@ const ev = (
   ...(stream ? { stream } : {}),
 });
 const events = (): ActivityEvent[] => [
-  ev("1", "joined", "user-99", 15),
-  ev("2", "started", "user-7", 13, "screen"),
-  ev("3", "joined", "user-9", 9),
-  ev("4", "started", "user-7", 6, "camera"),
-  ev("5", "started", "user-3", 2, "screen"),
-  ev("6", "stopped", "user-9", 1, "screen"),
-  ev("7", "left", "user-9", 1),
-  ev("8", "reconnected", "user-99", 0),
+  ev("1", "joined", "P0000099", 15),
+  ev("2", "started", "P0000007", 13, "screen"),
+  ev("3", "joined", "P0000009", 9),
+  ev("4", "started", "P0000007", 6, "camera"),
+  ev("5", "started", "P0000003", 2, "screen"),
+  ev("6", "stopped", "P0000009", 1, "screen"),
+  ev("7", "left", "P0000009", 1),
+  ev("8", "reconnected", "P0000099", 0),
 ];
 
 function setup(watching: { personId: string; kind: "screen" | "camera" } | null = null) {
@@ -42,10 +42,12 @@ function setup(watching: { personId: string; kind: "screen" | "camera" } | null 
     <HeaderActivityList
       events={events()}
       people={people()}
-      meId="user-99"
+      meId="P0000099"
       unseen={new Set(["8", "7"])}
       // Bruno's screen and camera and Ana's screen are live; Diego's ended.
-      isLive={(personId, kind) => ["user-7|screen", "user-7|camera", "user-3|screen"].includes(`${personId}|${kind}`)}
+      isLive={(personId, kind) =>
+        ["P0000007|screen", "P0000007|camera", "P0000003|screen"].includes(`${personId}|${kind}`)
+      }
       watching={watching}
       onWatch={onWatch}
     />,
@@ -88,13 +90,13 @@ describe("the activity list", () => {
     const { onWatch, user } = setup();
 
     await user.click(screen.getByRole("button", { name: "Bruno turned on their camera, 6 min: watch" }));
-    expect(onWatch).toHaveBeenCalledWith("user-7", "camera");
+    expect(onWatch).toHaveBeenCalledWith("P0000007", "camera");
     await user.click(screen.getByRole("button", { name: "Ana started sharing, 2 min: watch" }));
-    expect(onWatch).toHaveBeenLastCalledWith("user-3", "screen");
+    expect(onWatch).toHaveBeenLastCalledWith("P0000003", "screen");
   });
 
   it("marks the stream being watched, and leaves ended streams and people events as text", () => {
-    setup({ personId: "user-7", kind: "screen" });
+    setup({ personId: "P0000007", kind: "screen" });
 
     const watched = screen.getByRole("button", { name: "Bruno started sharing: watching" });
     expect(watched).toHaveTextContent("WATCHING");
@@ -107,9 +109,9 @@ describe("the activity list", () => {
     onFakeClock();
     render(
       <HeaderActivityList
-        events={[ev("1", "stopped", "user-7", 1, "camera")]}
+        events={[ev("1", "stopped", "P0000007", 1, "camera")]}
         people={people()}
-        meId="user-99"
+        meId="P0000099"
         unseen={new Set()}
         isLive={() => false}
         watching={null}

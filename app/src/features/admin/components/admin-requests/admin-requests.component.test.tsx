@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { AdminRequests } from "./admin-requests.component";
 
-const aRequest = (id: number, name: string) => ({
-  id,
+const aRequest = (n: number, name: string) => ({
+  code: `P000000${n}`,
   email: `${name.toLowerCase()}@example.com`,
   name,
   avatarUrl: null,

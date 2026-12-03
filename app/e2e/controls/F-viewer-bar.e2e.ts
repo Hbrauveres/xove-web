@@ -178,7 +178,7 @@ test("F-viewer-bar.8 the voice button's cue follows Marina's voice: lit while it
 }, info) => {
   await openWithVoice(page);
   const voice = control(page, "Mute Marina's voice");
-  const stop = await recordCue(page, voice, '[data-cue="talking"]', "user-2");
+  const stop = await recordCue(page, voice, '[data-cue="talking"]', "P0000002");
   await observe(page, info, { voice }, () => spend(page, VOICE_LISTEN_MS), { strip: 8, gap: 400 });
   const frames = await stop();
   expect.soft(frames.some((f) => f.on) && frames.some((f) => !f.on)).toBe(true);
@@ -192,7 +192,7 @@ test("F-viewer-bar.9 a voice I mute shows no cue; with reduced motion the cue st
   await openWithVoice(page);
   const voice = control(page, "Mute Marina's voice");
   // Reduced motion: the same on and off with her sound, switched at once.
-  const stop = await recordCue(page, voice, '[data-cue="talking"]', "user-2");
+  const stop = await recordCue(page, voice, '[data-cue="talking"]', "P0000002");
   await spend(page, VOICE_LISTEN_MS);
   const frames = await stop();
   expect.soft(frames.some((f) => f.on) && frames.some((f) => !f.on)).toBe(true);
@@ -207,7 +207,7 @@ test("F-viewer-bar.9 a voice I mute shows no cue; with reduced motion the cue st
   await voice.click();
   const muted = control(page, "Unmute Marina's voice");
   await expect(muted).toBeVisible();
-  const stopMuted = await recordCue(page, muted, '[data-cue="talking"]', "user-2");
+  const stopMuted = await recordCue(page, muted, '[data-cue="talking"]', "P0000002");
   await observe(page, info, { muted }, () => spend(page, VOICE_LISTEN_MS), { strip: 8, gap: 400 });
   const heard = await stopMuted();
   expect.soft(heard.some((f) => f.sound)).toBe(true);

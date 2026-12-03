@@ -6,8 +6,8 @@ it("counts the members under its heading, lists each, and says what removing doe
   render(
     <AdminMembers
       members={[
-        { id: 1, email: "admin@example.com", name: "Henrique", avatarUrl: null, admin: true },
-        { id: 2, email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
+        { code: "P0000001", email: "admin@example.com", name: "Henrique", avatarUrl: null, admin: true },
+        { code: "P0000002", email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
       ]}
       busy={false}
       asking={null}
@@ -26,11 +26,11 @@ it("asks about one member at a time: only the member asked about shows Remove an
   render(
     <AdminMembers
       members={[
-        { id: 2, email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
-        { id: 3, email: "rafa@example.com", name: "Rafa Lima", avatarUrl: null, admin: false },
+        { code: "P0000002", email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
+        { code: "P0000003", email: "rafa@example.com", name: "Rafa Lima", avatarUrl: null, admin: false },
       ]}
       busy={false}
-      asking={3}
+      asking="P0000003"
       onAsk={() => undefined}
       onRemove={() => undefined}
     />,

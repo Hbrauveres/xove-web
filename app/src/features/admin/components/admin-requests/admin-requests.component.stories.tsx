@@ -7,7 +7,7 @@ const meta = {
   args: {
     requests: [
       {
-        id: 7,
+        code: "P0000007",
         email: "bruno@example.com",
         name: "Bruno",
         avatarUrl: null,

@@ -8,7 +8,7 @@ const feed = (kind: "screen" | "camera", minutesAgo: number) => ({
   settings: { quality: "1080p" as const, mode: "smooth" as const },
 });
 const bruno = (camera: boolean): Sharer => ({
-  person: { id: "user-7", name: "Bruno", hue: 210, online: true },
+  person: { id: "P0000007", name: "Bruno", hue: 210, online: true },
   isMe: false,
   since: Date.now() - 12 * 60_000 - 40_000,
   screen: feed("screen", 12),

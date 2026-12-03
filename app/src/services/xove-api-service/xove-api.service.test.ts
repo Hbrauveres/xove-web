@@ -60,11 +60,11 @@ describe("api client", () => {
     const server = installFakeApi();
     document.cookie = "XSRF-TOKEN=abc-123";
 
-    await api.streams.watching({ sharerId: 7, kind: "camera" });
+    await api.streams.watching({ sharerCode: "P0000007", kind: "camera" });
     expect(server.calls.at(-1)).toMatchObject({
       method: "PUT",
       path: "/api/streams/watching",
-      body: { sharerId: 7, kind: "camera" },
+      body: { sharerCode: "P0000007", kind: "camera" },
     });
     expect(server.calls.at(-1)!.headers["X-XSRF-TOKEN"]).toBe("abc-123");
 

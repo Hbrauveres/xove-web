@@ -1,21 +1,19 @@
-import { userIdOf } from "../../../utils/person-id.util";
 import type { PersonId, Watch } from "../../../types/room.types";
 import type { WatchingTarget } from "@services/xove-api-service";
 import type { OnStage } from "../../../types/watch-report.types";
 
-/** A report as a key, to compare: "42|screen", or "none"; undefined while there's nothing to say. */
+/** A report as a key, to compare: "K7Q4M2XP|screen", or "none"; undefined while there's nothing to say. */
 export function wantedKeyOf(onStage: OnStage | undefined): string | undefined {
   if (onStage === undefined) return undefined;
   if (onStage === null) return "none";
-  const userId = userIdOf(onStage.personId);
-  return Number.isNaN(userId) ? undefined : `${userId}|${onStage.kind}`;
+  return `${onStage.personId}|${onStage.kind}`;
 }
 
 /** What the API last knew of my stage, as a key; undefined from an older API that lists no watches. */
 export function knownKeyOf(watching: Record<PersonId, Watch> | null, me: PersonId | null): string | undefined {
   if (watching === null) return undefined;
   const mine = me ? watching[me] : undefined;
-  return mine ? `${userIdOf(mine.sharerId)}|${mine.kind}` : "none";
+  return mine ? `${mine.sharerId}|${mine.kind}` : "none";
 }
 
 /**
@@ -36,6 +34,6 @@ export function shouldReport(
 /** The report itself, from its key. */
 export function targetOf(key: string): WatchingTarget {
   if (key === "none") return null;
-  const [sharerId, kind] = key.split("|");
-  return { sharerId: Number(sharerId), kind: kind === "camera" ? "camera" : "screen" };
+  const [sharerCode = "", kind] = key.split("|");
+  return { sharerCode, kind: kind === "camera" ? "camera" : "screen" };
 }

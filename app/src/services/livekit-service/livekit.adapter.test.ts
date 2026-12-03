@@ -16,13 +16,13 @@ async function roomWithTwo({ suspended = false } = {}) {
   const voices = stubVoiceLevels({ suspended });
   const adapter = await connected();
   const room = lastRoom();
-  room.join("user-2", "Marina");
-  room.join("user-3", "Rafa");
+  room.join("P0000002", "Marina");
+  room.join("P0000003", "Rafa");
   const marina = {} as MediaStreamTrack;
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-  room.publishVoice("user-2", marina);
-  room.publishVoice("user-3", {} as MediaStreamTrack);
-  room.publishScreen("user-2");
+  room.publishVoice("P0000002", marina);
+  room.publishVoice("P0000003", {} as MediaStreamTrack);
+  room.publishScreen("P0000002");
   const speaks = (on: boolean) => {
     voices.speak(marina, on);
     vi.advanceTimersByTime(on ? ACTIVITY_TICK_MS : ACTIVITY_TICK_MS * 20);
@@ -51,7 +51,7 @@ describe("the connection", () => {
 
   it("starts each room afresh, and ignores one that finishes joining after it was left", async () => {
     const adapter = await connected();
-    lastRoom().join("user-2", "Marina");
+    lastRoom().join("P0000002", "Marina");
     const first = adapter.connect("wss://video.test", "late");
     adapter.disconnect();
     await first;
@@ -67,7 +67,7 @@ describe("the connection", () => {
     const before = adapter.getState();
     expect(before.connection).toBe("disconnected");
 
-    room.join("user-9", "Late");
+    room.join("P0000009", "Late");
 
     expect(room.disconnected).toBe(true);
     expect(adapter.getState()).toBe(before);
@@ -77,12 +77,12 @@ describe("the connection", () => {
     const adapter = await connected();
     const listener = vi.fn();
     const stop = adapter.subscribe(listener);
-    lastRoom().join("user-2", "Marina");
+    lastRoom().join("P0000002", "Marina");
     stop();
-    lastRoom().join("user-3", "Rafa");
+    lastRoom().join("P0000003", "Rafa");
     expect(listener).toHaveBeenCalled();
     const calls = listener.mock.calls.length;
-    lastRoom().join("user-4", "Ana");
+    lastRoom().join("P0000004", "Ana");
     expect(listener).toHaveBeenCalledTimes(calls);
   });
 });
@@ -91,30 +91,30 @@ describe("each event changes only what it's about", () => {
   it("a voice heard goes quiet: they stop talking once it has been silent for the hold", async () => {
     const { adapter, speaks } = await roomWithTwo();
     speaks(true);
-    expect(adapter.getState().remote["user-2"]?.speaking).toBe(true);
+    expect(adapter.getState().remote["P0000002"]?.speaking).toBe(true);
     speaks(false);
-    expect(adapter.getState().remote["user-2"]?.speaking).toBe(false);
+    expect(adapter.getState().remote["P0000002"]?.speaking).toBe(false);
   });
 
   it("a talking person keeps their entry when an event of theirs changes nothing", async () => {
     const { adapter, room, speaks } = await roomWithTwo();
     speaks(true);
-    const before = adapter.getState().remote["user-2"];
+    const before = adapter.getState().remote["P0000002"];
 
-    room.muteVoice("user-2", false);
+    room.muteVoice("P0000002", false);
 
-    expect(adapter.getState().remote["user-2"]).toBe(before);
+    expect(adapter.getState().remote["P0000002"]).toBe(before);
   });
 
   it("hears nobody until the page's first click starts its sound, then follows the voices", async () => {
     const { adapter, speaks } = await roomWithTwo({ suspended: true });
     speaks(true);
-    expect(adapter.getState().remote["user-2"]?.speaking).toBe(false);
+    expect(adapter.getState().remote["P0000002"]?.speaking).toBe(false);
 
     await adapter.unlockAudio();
     speaks(true);
 
-    expect(adapter.getState().remote["user-2"]?.speaking).toBe(true);
+    expect(adapter.getState().remote["P0000002"]?.speaking).toBe(true);
   });
 
   it("someone starting to talk (their voice heard) changes only their talking state", async () => {
@@ -124,9 +124,9 @@ describe("each event changes only what it's about", () => {
     speaks(true);
 
     const after = adapter.getState();
-    expect(after.remote["user-2"]?.speaking).toBe(true);
-    expect(after.remote["user-2"]?.screen).toBe(before.remote["user-2"]?.screen);
-    expect(after.remote["user-3"]).toBe(before.remote["user-3"]);
+    expect(after.remote["P0000002"]?.speaking).toBe(true);
+    expect(after.remote["P0000002"]?.screen).toBe(before.remote["P0000002"]?.screen);
+    expect(after.remote["P0000003"]).toBe(before.remote["P0000003"]);
     expect(after.others).toBe(before.others);
   });
 
@@ -134,11 +134,11 @@ describe("each event changes only what it's about", () => {
     const { adapter, room } = await roomWithTwo();
     const before = adapter.getState();
 
-    room.publishCamera("user-3");
+    room.publishCamera("P0000003");
 
     const after = adapter.getState();
-    expect(after.remote["user-3"]?.camera).toBeDefined();
-    expect(after.remote["user-2"]).toBe(before.remote["user-2"]);
+    expect(after.remote["P0000003"]?.camera).toBeDefined();
+    expect(after.remote["P0000002"]).toBe(before.remote["P0000002"]);
     expect(after.others).toBe(before.others);
   });
 
@@ -146,62 +146,62 @@ describe("each event changes only what it's about", () => {
     const { adapter, room } = await roomWithTwo();
     const before = adapter.getState();
 
-    room.join("user-5", "Bruno");
+    room.join("P0000005", "Bruno");
 
     const after = adapter.getState();
     expect(after.others.map((p) => p.name)).toEqual(["Marina", "Rafa", "Bruno"]);
-    expect(after.presence.at(-1)).toMatchObject({ kind: "joined", identity: "user-5" });
+    expect(after.presence.at(-1)).toMatchObject({ kind: "joined", identity: "P0000005" });
     expect(after.remote).toBe(before.remote);
   });
 
   it("someone leaving takes only them out", async () => {
     const { adapter, room } = await roomWithTwo();
-    const rafa = adapter.getState().remote["user-3"];
+    const rafa = adapter.getState().remote["P0000003"];
 
-    room.leave("user-2");
+    room.leave("P0000002");
 
     const after = adapter.getState();
-    expect(after.remote["user-2"]).toBeUndefined();
-    expect(after.remote["user-3"]).toBe(rafa);
-    expect(after.presence.at(-1)).toMatchObject({ kind: "left", identity: "user-2" });
+    expect(after.remote["P0000002"]).toBeUndefined();
+    expect(after.remote["P0000003"]).toBe(rafa);
+    expect(after.presence.at(-1)).toMatchObject({ kind: "left", identity: "P0000002" });
   });
 
   it("a voice muted by its person stops showing them talking", async () => {
     const { adapter, room, speaks } = await roomWithTwo();
     speaks(true);
 
-    room.muteVoice("user-2", true);
+    room.muteVoice("P0000002", true);
 
-    expect(adapter.getState().remote["user-2"]).toMatchObject({ hasVoice: false, speaking: false });
+    expect(adapter.getState().remote["P0000002"]).toMatchObject({ hasVoice: false, speaking: false });
   });
 });
 
 describe("events about what people send", () => {
   it("someone stopping their screen takes it out of their entry only", async () => {
     const { adapter, room } = await roomWithTwo();
-    const rafa = adapter.getState().remote["user-3"];
+    const rafa = adapter.getState().remote["P0000003"];
 
-    room.unpublish("user-2", "screen_share");
+    room.unpublish("P0000002", "screen_share");
 
-    expect(adapter.getState().remote["user-2"]?.screen).toBeUndefined();
-    expect(adapter.getState().remote["user-3"]).toBe(rafa);
+    expect(adapter.getState().remote["P0000002"]?.screen).toBeUndefined();
+    expect(adapter.getState().remote["P0000003"]).toBe(rafa);
   });
 
   it("a voice unmuted by its person can show them talking again", async () => {
     const { adapter, room, speaks } = await roomWithTwo();
-    room.muteVoice("user-2", true);
+    room.muteVoice("P0000002", true);
 
-    room.muteVoice("user-2", false);
+    room.muteVoice("P0000002", false);
     speaks(true);
 
-    expect(adapter.getState().remote["user-2"]).toMatchObject({ hasVoice: true, speaking: true });
+    expect(adapter.getState().remote["P0000002"]).toMatchObject({ hasVoice: true, speaking: true });
   });
 
   it("reads a sharer's picture size when asked, as it changes", async () => {
     const { adapter, room } = await roomWithTwo();
-    const screen = adapter.getState().remote["user-2"]!.screen!;
+    const screen = adapter.getState().remote["P0000002"]!.screen!;
 
-    room.screenPublication("user-2")!.dimensions = { width: 1280, height: 720 };
+    room.screenPublication("P0000002")!.dimensions = { width: 1280, height: 720 };
 
     expect(screen.height).toBe(720);
   });

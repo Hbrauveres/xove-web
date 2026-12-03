@@ -1,19 +1,19 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { aUser, installFakeApi, MY_USER_ID } from "../../../../../testing/fakes/api.fake";
+import { aUser, installFakeApi, MY_CODE } from "../../../../../testing/fakes/api.fake";
 import { aLiveStream, anAnswer } from "../../../../../testing/factories/streams-state.factory";
 import { withMe, withMyStep, withStreams, RoomStore } from "../../room-store";
 import { SettingsQueue } from "../../../../../services/settings-queue-service";
 import { useStreamSync } from "./use-stream-sync.hook";
 
 const PREFS = { screen: { quality: "1080p", mode: "smooth" }, camera: { quality: "720p", mode: "smooth" } } as const;
-const ME = `user-${MY_USER_ID}`;
+const ME = MY_CODE;
 
 /** The hook over a store whose model says what the API lists; `publishing` is what this browser sends. */
 function sync(listed: boolean, publishing: boolean) {
   const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
   const store = new RoomStore("Henrique", 60_000);
-  const streams = listed ? [aLiveStream({ userId: MY_USER_ID, mine: true })] : [];
+  const streams = listed ? [aLiveStream({ code: MY_CODE, mine: true })] : [];
   store.change((m) => withStreams(withMe(m, ME, "Henrique"), anAnswer({ streams }), Date.now(), true));
   const stopSending = vi.fn(async () => {});
   const hook = renderHook(() =>

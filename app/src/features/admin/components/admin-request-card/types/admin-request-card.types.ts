@@ -4,6 +4,6 @@ export interface AdminRequestCardProps {
   request: AccessRequestView;
   /** Another action is running: Approve and Decline wait. */
   busy: boolean;
-  onApprove: (id: number) => void;
-  onDecline: (id: number) => void;
+  onApprove: (code: string) => void;
+  onDecline: (code: string) => void;
 }

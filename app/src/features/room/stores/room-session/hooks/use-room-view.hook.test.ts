@@ -9,9 +9,9 @@ const AT = Date.parse("2026-10-29T10:05:00Z");
 
 describe("what the room shows", () => {
   it("lists me first and knows which of my streams are live", () => {
-    let model = withMe(initialRoom(), "user-7", "Henrique Brauveres");
-    model = withVideo(model, [{ identity: "user-2", name: "Marina Souza" }], "connected", AT);
-    model = withStreams(model, anAnswer({ streams: [aLiveStream({ userId: 7, mine: true })] }), AT);
+    let model = withMe(initialRoom(), "P0000007", "Henrique Brauveres");
+    model = withVideo(model, [{ identity: "P0000002", name: "Marina Souza" }], "connected", AT);
+    model = withStreams(model, anAnswer({ streams: [aLiveStream({ code: "P0000007", mine: true })] }), AT);
 
     const view = renderHook(() => useRoomView(model, START, "Henrique Brauveres")).result.current;
 
@@ -27,7 +27,7 @@ describe("what the room shows", () => {
   });
 
   it("gives the same value while nothing changes", () => {
-    const model = withMe(initialRoom(), "user-7", "Henrique");
+    const model = withMe(initialRoom(), "P0000007", "Henrique");
     const hook = renderHook(() => useRoomView(model, START, "Henrique"));
     const before = hook.result.current;
     hook.rerender();

@@ -5,21 +5,21 @@ import type { Friend } from "../../../types/room-view.types";
 import { HeaderPeopleButton } from "./header-people-button.component";
 
 const people = (): Friend[] => [
-  { id: "user-99", name: "Henrique", hue: 210, online: true },
-  { id: "user-7", name: "Bruno", hue: 210, online: true },
-  { id: "user-3", name: "Ana", hue: 300, online: true },
-  { id: "user-9", name: "Diego", hue: 90, online: true },
+  { id: "P0000099", name: "Henrique", hue: 210, online: true },
+  { id: "P0000007", name: "Bruno", hue: 210, online: true },
+  { id: "P0000003", name: "Ana", hue: 300, online: true },
+  { id: "P0000009", name: "Diego", hue: 90, online: true },
 ];
 
 function setup(props: Partial<Parameters<typeof HeaderPeopleButton>[0]> = {}) {
   render(
     <HeaderPeopleButton
       people={people()}
-      meId="user-99"
-      sharing={{ "user-7": { screen: true, camera: true }, "user-3": { screen: true, camera: false } }}
+      meId="P0000099"
+      sharing={{ P0000007: { screen: true, camera: true }, P0000003: { screen: true, camera: false } }}
       watchingOf={{
-        "user-99": { sharerId: "user-7", kind: "screen" },
-        "user-9": { sharerId: "user-3", kind: "screen" },
+        P0000099: { sharerId: "P0000007", kind: "screen" },
+        P0000009: { sharerId: "P0000003", kind: "screen" },
       }}
       seats={{ total: 20, taken: 4, waiting: 0 }}
       {...props}
@@ -67,7 +67,7 @@ describe("the people button", () => {
   it("rings my face green while my voice is sent, live, and nobody else's", async () => {
     const user = setup({
       meTalking: true,
-      sharing: { "user-99": { screen: true, camera: false }, "user-7": { screen: true, camera: false } },
+      sharing: { P0000099: { screen: true, camera: false }, P0000007: { screen: true, camera: false } },
     });
     await user.click(screen.getByRole("button", { name: "4 people here" }));
     expect(row("Henrique").querySelector("[data-talking]")).not.toBeNull();

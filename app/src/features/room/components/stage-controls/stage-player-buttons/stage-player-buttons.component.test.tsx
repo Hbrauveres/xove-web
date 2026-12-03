@@ -286,7 +286,7 @@ describe("room: my screen and camera buttons on the player", () => {
     });
     await screen.findByRole("heading", { name: "Bruno" });
     act(() => {
-      lastRoom().publishScreen("user-7", { withSound: true });
+      lastRoom().publishScreen("P0000007", { withSound: true });
     });
     await screen.findByLabelText("Bruno's shared screen");
     expect(row()).toEqual(["Mute the screen's sound", "Bruno's mic is off", "Go live"]);
@@ -316,7 +316,7 @@ describe("room: my screen and camera buttons on the player", () => {
     renderStage();
     await connected();
     act(() => {
-      lastRoom().publishScreen("user-7");
+      lastRoom().publishScreen("P0000007");
     });
     const frame = (await screen.findByLabelText("Bruno's shared screen")).closest("[data-chrome]")!;
 

@@ -16,7 +16,7 @@ function setup(props: Partial<HeaderMyMenuProps> = {}) {
         open
         anchor={createRef<HTMLElement>()}
         onClose={vi.fn()}
-        me={{ id: "user-99", name: "Henrique", hue: 210, online: true }}
+        me={{ id: "P0000099", name: "Henrique", hue: 210, online: true }}
         isAdmin
         connection={"connected" as ConnectionState}
         ambilight={{ on: true, brightness: 0.9 }}

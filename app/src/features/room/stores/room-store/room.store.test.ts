@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { aUser, installFakeApi, MY_USER_ID, someoneSharing } from "../../../../testing/fakes/api.fake";
+import { aUser, installFakeApi, MY_CODE, someoneSharing } from "../../../../testing/fakes/api.fake";
 import { lastRoom } from "../../../../testing/fakes/livekit.fake";
 import { appConfig } from "@services/app-config-service";
 import { RoomStore } from "./room.store";
@@ -123,8 +123,8 @@ describe("the room's store: in the room", () => {
     const { server, store } = openStore();
     await settle();
     await settle();
-    expect(store.getState().model.me).toBe(`user-${MY_USER_ID}`);
-    expect(store.getState().model.names[`user-${MY_USER_ID}`]).toBe("Henrique");
+    expect(store.getState().model.me).toBe(MY_CODE);
+    expect(store.getState().model.names[MY_CODE]).toBe("Henrique");
     expect(lastRoom().connectedWith?.token).toBe("test-token");
 
     await vi.advanceTimersByTimeAsync(POLL_MS * 2);
@@ -144,13 +144,13 @@ describe("the room's store: in the room", () => {
 
   it("keeps my account's name when the API names me before the video access", async () => {
     const { server, store } = openStore();
-    server.here = [{ userId: MY_USER_ID, since: "2026-10-29T10:00:00Z", mine: true }];
+    server.here = [{ code: MY_CODE, name: "Someone", picture: null, since: "2026-10-29T10:00:00Z", mine: true }];
     server.failures.set("POST /api/livekit/token", { status: 503, body: { detail: "Video isn't set up." } });
     await settle();
     await vi.advanceTimersByTimeAsync(POLL_MS);
 
-    expect(store.getState().model.me).toBe(`user-${MY_USER_ID}`);
-    expect(store.getState().model.names[`user-${MY_USER_ID}`]).toBe("Henrique");
+    expect(store.getState().model.me).toBe(MY_CODE);
+    expect(store.getState().model.names[MY_CODE]).toBe("Henrique");
     store.close();
   });
 
@@ -250,13 +250,13 @@ describe("the room's store: my streams at the API", () => {
     server.streams = [someoneSharing("Marina", 2, "screen", undefined, new Date())];
     await settle();
     const room = lastRoom();
-    room.join("user-2", "Marina");
-    room.publishScreen("user-2");
+    room.join("P0000002", "Marina");
+    room.publishScreen("P0000002");
     await vi.advanceTimersByTimeAsync(POLL_MS);
     const listed = () => (store.getState().model.streams ?? []).map((s) => `${s.personId}:${s.kind}`);
-    expect(listed()).toEqual(["user-2:screen"]);
+    expect(listed()).toEqual(["P0000002:screen"]);
     // Marina stops: her screen leaves the video room; the API still lists it until its next answer.
-    room.unpublish("user-2", "screen_share");
+    room.unpublish("P0000002", "screen_share");
     expect(listed()).toEqual([]);
     await vi.advanceTimersByTimeAsync(POLL_MS);
     expect(listed()).toEqual([]);
@@ -264,9 +264,9 @@ describe("the room's store: my streams at the API", () => {
     server.streams = [];
     await vi.advanceTimersByTimeAsync(POLL_MS);
     server.streams = [someoneSharing("Marina", 2, "screen", undefined, new Date())];
-    room.publishScreen("user-2");
+    room.publishScreen("P0000002");
     await vi.advanceTimersByTimeAsync(POLL_MS);
-    expect(listed()).toEqual(["user-2:screen"]);
+    expect(listed()).toEqual(["P0000002:screen"]);
     store.close();
   });
 
@@ -274,9 +274,9 @@ describe("the room's store: my streams at the API", () => {
     const { server, store } = openStore();
     server.streams = [someoneSharing("Marina", 2, "screen", undefined, new Date())];
     await settle();
-    lastRoom().join("user-2", "Marina");
+    lastRoom().join("P0000002", "Marina");
     await vi.advanceTimersByTimeAsync(POLL_MS);
-    expect((store.getState().model.streams ?? []).map((s) => s.personId)).toEqual(["user-2"]);
+    expect((store.getState().model.streams ?? []).map((s) => s.personId)).toEqual(["P0000002"]);
     store.close();
   });
 
@@ -302,8 +302,8 @@ describe("the room's store: my streams at the API", () => {
   it("reports what's on my stage", async () => {
     const { server, store } = openStore();
     await settle();
-    await store.reportWatching({ sharerId: 2, kind: "screen" });
-    expect(server.myWatch).toEqual({ sharerId: 2, kind: "screen" });
+    await store.reportWatching({ sharerCode: "P0000002", kind: "screen" });
+    expect(server.myWatch).toEqual({ sharerCode: "P0000002", kind: "screen" });
     store.close();
   });
 });

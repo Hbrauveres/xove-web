@@ -18,7 +18,11 @@ type Call = {
 };
 
 /** The signed-in user's id inside the fake API. /api/me doesn't expose ids, so tests never need it. */
-export const MY_USER_ID = 999;
+/** A made-up code for a test person: 7 → "P0000007". Real codes are random. */
+export const codeOf = (n: number) => `P${String(n).padStart(7, "0")}`;
+
+/** My code in the fake API. */
+export const MY_CODE = codeOf(999);
 
 /**
  * A tiny in-memory version of the Java API, installed as window.fetch.
@@ -40,11 +44,12 @@ export function installFakeApi(
     /** The room's seats: how many, taken and waiting; undefined plays an older API that doesn't count them. */
     seatsInfo: { total: 20, taken: 1, waiting: 0 } as { total: number; taken: number; waiting: number } | undefined,
     /** Who watches what, besides me; undefined plays an older API. */
-    watching: [] as { userId: number; sharerId: number; kind: StreamKind; mine: boolean }[] | undefined,
+    watching: [] as { code: string; sharerCode: string; kind: StreamKind; mine: boolean }[] | undefined,
     /** Who has a seat, since when; undefined plays an older API that doesn't say. */
-    here: undefined as { userId: number; since: string; mine: boolean }[] | undefined,
+    here: undefined as
+      { code: string; name: string; picture: string | null; since: string; mine: boolean }[] | undefined,
     /** What I reported with PUT /api/streams/watching. */
-    myWatch: null as { sharerId: number; kind: StreamKind } | null,
+    myWatch: null as { sharerCode: string; kind: StreamKind } | null,
     /** What POST /api/room/enter answers: tests set "waiting" or "offered" to play a full room. */
     seat: { status: "in" } as SeatAnswer,
     calls: [] as Call[],
@@ -76,7 +81,7 @@ export function installFakeApi(
     const streamsState = () => ({
       status: 200,
       body: {
-        streams: server.streams.map((st) => ({ ...st, mine: st.userId === MY_USER_ID })),
+        streams: server.streams.map((st) => ({ ...st, mine: st.code === MY_CODE })),
         free: (server.places ?? 6) - server.streams.length,
         places: server.places,
         seated: server.seated,
@@ -84,24 +89,22 @@ export function installFakeApi(
         here: server.here,
         watching:
           server.watching &&
-          (server.myWatch
-            ? [...server.watching, { userId: MY_USER_ID, ...server.myWatch, mine: true }]
-            : server.watching),
+          (server.myWatch ? [...server.watching, { code: MY_CODE, ...server.myWatch, mine: true }] : server.watching),
       },
     });
     const conflict = (detail: string, reason?: string) => ({ status: 409, body: { status: 409, detail, reason } });
-    const isMine = (kind: string) => (st: FakeStream) => st.userId === MY_USER_ID && st.kind === kind;
+    const isMine = (kind: string) => (st: FakeStream) => st.code === MY_CODE && st.kind === kind;
 
     if (key === "GET /api/streams") return streamsState();
     if (key === "PUT /api/streams/watching") {
-      const target = body as { sharerId?: number; kind?: StreamKind };
-      server.myWatch = target.sharerId && target.kind ? { sharerId: target.sharerId, kind: target.kind } : null;
+      const target = body as { sharerCode?: string; kind?: StreamKind };
+      server.myWatch = target.sharerCode && target.kind ? { sharerCode: target.sharerCode, kind: target.kind } : null;
       return { status: 204 };
     }
     if (key === "POST /api/livekit/token") {
       return {
         status: 200,
-        body: { url: "wss://rtc.test", room: "xove", identity: `user-${MY_USER_ID}`, token: "test-token" },
+        body: { url: "wss://rtc.test", room: "xove", identity: MY_CODE, token: "test-token" },
       };
     }
     if (key === "POST /api/streams") {
@@ -118,7 +121,7 @@ export function installFakeApi(
       }
       const places = server.places ?? 6;
       if (server.streams.length >= places) return conflict(`The room already has ${places} streams.`, "full");
-      server.streams = [...server.streams, myStream(wanted.kind, server.me?.name ?? null, settings)];
+      server.streams = [...server.streams, myStream(wanted.kind, server.me?.name ?? "Member", settings)];
       return streamsState();
     }
     const perKind = path.match(/^\/api\/streams\/(screen|camera)\/(settings|stop)$/);
@@ -156,14 +159,14 @@ export function installFakeApi(
     if (key === "GET /api/admin/access-requests") return { status: 200, body: server.requests };
     if (key === "GET /api/admin/members") return { status: 200, body: server.members };
 
-    const decide = path.match(/^\/api\/admin\/access-requests\/(\d+)\/(approve|decline)$/);
+    const decide = path.match(/^\/api\/admin\/access-requests\/(\w+)\/(approve|decline)$/);
     if (method === "POST" && decide) {
-      server.requests = server.requests.filter((r) => r.id !== Number(decide[1]));
+      server.requests = server.requests.filter((r) => r.code !== decide[1]);
       return { status: 204 };
     }
-    const remove = path.match(/^\/api\/admin\/members\/(\d+)$/);
+    const remove = path.match(/^\/api\/admin\/members\/(\w+)$/);
     if (method === "DELETE" && remove) {
-      server.members = server.members.filter((m) => m.id !== Number(remove[1]));
+      server.members = server.members.filter((m) => m.code !== remove[1]);
       return { status: 204 };
     }
     return { status: 404 };
@@ -205,29 +208,30 @@ type SeatAnswer =
 /** Someone else's live stream: a screen at 1080p Smooth unless said otherwise, started a minute ago. */
 export const someoneSharing = (
   name: string,
-  userId = 7,
+  person = 7,
   kind: StreamKind = "screen",
   settings: StreamSettings = { quality: kind === "camera" ? "720p" : "1080p", mode: "smooth" },
   since = new Date(Date.now() - 60_000),
-): FakeStream => ({ kind, userId, name, avatarUrl: null, since: since.toISOString(), settings });
+): FakeStream => ({ kind, code: codeOf(person), name, picture: null, since: since.toISOString(), settings });
 
-const myStream = (kind: StreamKind, name: string | null, settings: StreamSettings): FakeStream => ({
+const myStream = (kind: StreamKind, name: string, settings: StreamSettings): FakeStream => ({
   kind,
-  userId: MY_USER_ID,
+  code: MY_CODE,
   name,
-  avatarUrl: null,
+  picture: null,
   since: new Date().toISOString(),
   settings,
 });
 
 /** My stream of this kind, as the fake API has it. */
 export const myLiveStream = (server: { streams: FakeStream[] }, kind: StreamKind = "screen") =>
-  server.streams.find((st) => st.userId === MY_USER_ID && st.kind === kind);
+  server.streams.find((st) => st.code === MY_CODE && st.kind === kind);
 
 export const aUser = (overrides: Partial<Me> = {}): Me => ({
   email: "friend@example.com",
   name: "Friend Person",
-  avatarUrl: null,
+  code: MY_CODE,
+  picture: null,
   status: "NONE",
   admin: false,
   ...overrides,

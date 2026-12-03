@@ -27,11 +27,11 @@ export class AdminStore {
   };
 
   /** Asks about removing this member (closing any other question), or closes the question. */
-  readonly ask = (id: number | null) => this.set({ asking: id });
+  readonly ask = (id: string | null) => this.set({ asking: id });
 
-  readonly approve = (id: number) => this.act(() => api.admin.approve(id));
-  readonly decline = (id: number) => this.act(() => api.admin.decline(id));
-  readonly remove = (id: number) => this.act(() => api.admin.removeMember(id));
+  readonly approve = (code: string) => this.act(() => api.admin.approve(code));
+  readonly decline = (code: string) => this.act(() => api.admin.decline(code));
+  readonly remove = (code: string) => this.act(() => api.admin.removeMember(code));
 
   private async act(action: () => Promise<void>) {
     this.set({ busy: true, error: null });

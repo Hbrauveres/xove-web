@@ -14,10 +14,10 @@ export function AdminMembers({ members, busy, asking, onAsk, onRemove }: AdminMe
       <ul className={styles.list}>
         {members.map((m) => (
           <AdminMemberRow
-            key={m.id}
+            key={m.code}
             member={m}
             busy={busy}
-            asking={asking === m.id}
+            asking={asking === m.code}
             onAsk={onAsk}
             onRemove={onRemove}
           />

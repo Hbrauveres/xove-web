@@ -16,7 +16,7 @@ describe("what I hear from the person on the stage", () => {
     expect(voice).toMatchObject({ volume: 0.4, muted: true, name: "Bruno", talking: true });
     expect(sound.unavailable).toBeUndefined();
     sound.onChange({ volume: 0.2, muted: false });
-    expect(setHear).toHaveBeenLastCalledWith("user-7", { ...hear, sound: { volume: 0.2, muted: false } });
+    expect(setHear).toHaveBeenLastCalledWith("P0000007", { ...hear, sound: { volume: 0.2, muted: false } });
   });
 
   it("says why a sound can't be heard", () => {

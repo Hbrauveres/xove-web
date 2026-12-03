@@ -1,12 +1,12 @@
 // The room panel: a tab at the right edge that sets the app's state and makes the
 // fake people enter, leave and start or stop their screen and camera, so a published build of
 // the harness can be clicked through without the query string. Hidden with ?panel=0 (screenshots).
-import { MY_USER_ID, someoneSharing } from "@testing/fakes/api.fake";
+import { codeOf, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
 import type { Room as FakeRoom } from "@testing/fakes/livekit.fake";
 
 type Server = {
   streams: ReturnType<typeof someoneSharing>[];
-  here?: { userId: number; since: string; mine: boolean }[] | undefined;
+  here?: { code: string; name: string; picture: string | null; since: string; mine: boolean }[] | undefined;
   seatsInfo?: { total: number; taken: number; waiting: number } | undefined;
 };
 type Kind = "screen" | "camera";
@@ -59,9 +59,9 @@ function speaker(id: number): { track: MediaStreamTrack; gain: GainNode; level: 
 
 export function installRoomPanel(server: Server, room: FakeRoom, picture: (track: object, name: string) => void) {
   if (new URLSearchParams(location.search).get("panel") === "0") return;
-  const identity = (id: number) => `user-${id}`;
-  const here = (id: number) => (server.here ?? []).some((h) => h.userId === id);
-  const live = (id: number, kind: Kind) => server.streams.some((s) => s.userId === id && s.kind === kind);
+  const identity = (id: number) => codeOf(id);
+  const here = (id: number) => (server.here ?? []).some((h) => h.code === codeOf(id));
+  const live = (id: number, kind: Kind) => server.streams.some((s) => s.code === codeOf(id) && s.kind === kind);
   const voiced = new Set<number>();
   const talking = (id: number) => voiced.has(id);
   // Each voice really speaks: a tone whose loudness follows the person's pattern, so the app hears
@@ -110,7 +110,16 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
   function enter(id: number) {
     if (here(id)) return;
     room.join(identity(id), PEOPLE[id]?.name ?? `Person ${id}`);
-    server.here = [...(server.here ?? []), { userId: id, since: new Date().toISOString(), mine: false }];
+    server.here = [
+      ...(server.here ?? []),
+      {
+        code: codeOf(id),
+        name: PEOPLE[id]?.name ?? `Person ${id}`,
+        picture: null,
+        since: new Date().toISOString(),
+        mine: false,
+      },
+    ];
     seats();
   }
   function leave(id: number) {
@@ -118,7 +127,7 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
     set(id, "screen", false);
     set(id, "camera", false);
     room.leave(identity(id));
-    server.here = (server.here ?? []).filter((h) => h.userId !== id);
+    server.here = (server.here ?? []).filter((h) => h.code !== codeOf(id));
     seats();
   }
   function set(id: number, kind: Kind, on: boolean) {
@@ -135,7 +144,7 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
       picture(track, PEOPLE[id]?.[kind] ?? "faceCam");
     } else {
       room.unpublish(identity(id), SOURCE[kind]);
-      server.streams = server.streams.filter((s) => !(s.userId === id && s.kind === kind));
+      server.streams = server.streams.filter((s) => !(s.code === codeOf(id) && s.kind === kind));
       if (!live(id, "screen") && !live(id, "camera")) voice(id, false);
     }
   }
@@ -145,7 +154,7 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
     camera: { start: ["Turn on your camera"], stop: ["Turn off your camera"] },
   };
   function mine(kind: Kind, on: boolean) {
-    if (on === server.streams.some((s) => s.userId === MY_USER_ID && s.kind === kind)) return;
+    if (on === server.streams.some((s) => s.code === MY_CODE && s.kind === kind)) return;
     for (const label of LABELS[kind][on ? "start" : "stop"]) {
       const b = document.querySelector<HTMLButtonElement>(`#root button[aria-label="${label}"]`);
       if (b && b.getAttribute("aria-disabled") !== "true") {

@@ -4,7 +4,7 @@ export interface AdminMembersProps {
   members: MemberView[];
   busy: boolean;
   /** The member whose removal is being asked about. */
-  asking: number | null;
-  onAsk: (id: number | null) => void;
-  onRemove: (id: number) => void;
+  asking: string | null;
+  onAsk: (id: string | null) => void;
+  onRemove: (code: string) => void;
 }

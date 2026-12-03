@@ -13,7 +13,7 @@ describe("entering the room", () => {
 
   it("keeps looking for a seat while the room names me, then opens", () => {
     expect(roomEntry({ seat: { status: "in" }, me: null }, connecting())).toEqual({ ready: false, waiting: null });
-    expect(roomEntry({ seat: { status: "in" }, me: "user-7" }, connecting()).ready).toBe(true);
+    expect(roomEntry({ seat: { status: "in" }, me: "P0000007" }, connecting()).ready).toBe(true);
   });
 
   it("opens without my name when the video access failed, to say why", () => {

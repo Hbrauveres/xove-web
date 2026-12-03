@@ -9,7 +9,7 @@ function setup(connection: ConnectionState = "connected") {
   render(
     <MemoryRouter>
       <HeaderMyPictureButton
-        me={{ id: "user-99", name: "Henrique", hue: 210, online: true }}
+        me={{ id: "P0000099", name: "Henrique", hue: 210, online: true }}
         isAdmin={false}
         connection={connection}
         ambilight={{ on: true, brightness: 0.9 }}

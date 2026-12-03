@@ -17,7 +17,7 @@ function setup() {
     close: vi.fn(),
   } as unknown as VoiceActivity;
   const marina = { hasVoice: true, speaking: false } as RemoteMedia;
-  let state = { remote: { "user-2": marina } } as unknown as VideoRoomState;
+  let state = { remote: { P0000002: marina } } as unknown as VideoRoomState;
   const ctx = {
     state: () => state,
     update: (patch: Partial<VideoRoomState>) => (state = { ...state, ...patch }),
@@ -25,7 +25,7 @@ function setup() {
   vi.stubGlobal("AudioContext", class {});
   const voice = { isMuted: false, track: { mediaStreamTrack: {} as MediaStreamTrack } };
   const person = {
-    identity: "user-2",
+    identity: "P0000002",
     getTrackPublication: (s: Track.Source) => (s === Track.Source.Microphone ? voice : undefined),
   } as unknown as RemoteParticipant;
   return {
@@ -34,7 +34,7 @@ function setup() {
     stopped,
     voice,
     person,
-    speaking: () => state.remote["user-2"]?.speaking,
+    speaking: () => state.remote["P0000002"]?.speaking,
     activity,
   };
 }
@@ -45,7 +45,7 @@ describe("who's speaking among the others", () => {
     service.follow(person);
     said.get(voice.track.mediaStreamTrack)?.(true);
     expect(speaking()).toBe(true);
-    expect(service.now().has("user-2")).toBe(true);
+    expect(service.now().has("P0000002")).toBe(true);
     said.get(voice.track.mediaStreamTrack)?.(false);
     expect(speaking()).toBe(false);
   });
@@ -60,7 +60,7 @@ describe("who's speaking among the others", () => {
     expect(speaking()).toBe(false);
     voice.isMuted = false;
     service.follow(person);
-    service.forget("user-2");
+    service.forget("P0000002");
     expect(stopped).toHaveBeenCalledTimes(2);
   });
 

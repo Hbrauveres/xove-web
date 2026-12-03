@@ -169,7 +169,7 @@ test("F-also-live.8 a preview's ring follows its person's voice: lit while it so
   await page.getByRole("button", { name: "Unmute Rafa's voice" }).click();
   await pointAway(page);
   await page.getByRole("group", { name: "Rafa's sounds" }).waitFor({ state: "detached" });
-  const stop = await recordCue(page, item, "[data-talking]", "user-3");
+  const stop = await recordCue(page, item, "[data-talking]", "P0000003");
   // Who's talking is on the picture's line layer (the red ring is its own, above).
   const stopRing = await recordCueLooks(page, { ring: rafa.locator(":scope > span").first() }, "::after");
   await observe(page, info, { rafa }, () => spend(page, VOICE_LISTEN_MS), { strip: 8, gap: 400 });

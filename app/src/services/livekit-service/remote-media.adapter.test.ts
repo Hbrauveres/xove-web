@@ -6,7 +6,7 @@ import { RemoteMediaReader } from "./remote-media.adapter";
 /** Someone in a fresh fake room, as LiveKit hands them over. */
 function someone() {
   const room = new Room();
-  const person = room.join("user-2", "Marina") as unknown as RemoteParticipant;
+  const person = room.join("P0000002", "Marina") as unknown as RemoteParticipant;
   return { room, person };
 }
 
@@ -18,9 +18,9 @@ describe("reading what someone sends", () => {
 
   it("reads their screen, its sound and their voice; who's talking is measured elsewhere", () => {
     const { room, person } = someone();
-    room.publishScreen("user-2", { height: 1080, withSound: true, layers: 3 });
-    room.publishVoice("user-2");
-    room.setSpeaking("user-2", true);
+    room.publishScreen("P0000002", { height: 1080, withSound: true, layers: 3 });
+    room.publishVoice("P0000002");
+    room.setSpeaking("P0000002", true);
 
     const media = new RemoteMediaReader().read(person)!;
 
@@ -31,7 +31,7 @@ describe("reading what someone sends", () => {
 
   it("makes the same actions for the same publication, so an unchanged person stays equal", () => {
     const { room, person } = someone();
-    room.publishScreen("user-2", { withSound: true });
+    room.publishScreen("P0000002", { withSound: true });
     const reader = new RemoteMediaReader();
 
     const first = reader.read(person)!;
@@ -43,12 +43,12 @@ describe("reading what someone sends", () => {
 
   it("downloads their screen's sound only when asked, once", () => {
     const { room, person } = someone();
-    room.publishScreen("user-2", { withSound: true });
+    room.publishScreen("P0000002", { withSound: true });
     const media = new RemoteMediaReader().read(person)!;
 
     media.setSoundOn(false);
     media.setSoundOn(false);
 
-    expect(room.soundPublication("user-2")?.setSubscribed).toHaveBeenCalledTimes(1);
+    expect(room.soundPublication("P0000002")?.setSubscribed).toHaveBeenCalledTimes(1);
   });
 });

@@ -23,7 +23,7 @@ export function RoomPage({ pollMs }: RoomPageProps = {}) {
   const { signOut, state } = useAuth();
   const navigate = useNavigate();
   const me = state.status === "signedIn" ? state.me : null;
-  const room = useRoomStore(me?.name ?? me?.email ?? "You", pollMs);
+  const room = useRoomStore(me?.name ?? "You", pollMs);
   const seat = useRoomSeat(room.store, room.model);
   // From the waiting room on: a click while waiting already unlocks the sound.
   useSoundUnlock(room.store.video.unlockAudio);
