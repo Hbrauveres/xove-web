@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { blinks, drift } from "../support/frames.ts";
 import { FIXED_TIME, openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
-import { boxOf, centreX } from "../support/geometry.ts";
+import { boxOf, inside, windowBox } from "../support/geometry.ts";
 import { pxOf, SIZE } from "../support/looks.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { untilStill } from "../support/timing.ts";
@@ -21,106 +21,102 @@ import {
 /** How far past the scene's moment the clock goes: an hour and a half, which rounded to nearest would read 2 h. */
 const LATER_MS = 90 * 60_000;
 
-test("F-activity.1 at rest the pill shows the latest event, how long ago and how many are new", async ({
+test("F-activity.1 at rest the bell counts what's new, its name says the latest and how long ago", async ({
   page,
 }, info) => {
   await openScene(page, "s=live");
-  const { pill } = headerOf(page);
-  const seen = await observe(page, info, { pill }, () => pointAway(page));
-  await expect.soft(pill).toHaveAccessibleName("Activity: Ana joined, now, 3 new");
-  await expect.soft(pill.getByText("Ana joined", { exact: true })).toBeVisible();
-  await expect.soft(pill.locator("time")).toHaveText("now");
-  await expect.soft(pill.getByText("3", { exact: true })).toBeVisible();
-  await expect.soft(pill).toHaveAttribute("aria-expanded", "false");
-  // 38 px tall, at most 440 px wide.
-  const b = await boxOf(pill);
-  expect.soft(Math.round(b.height)).toBe(await pxOf(page, SIZE.headerPill));
-  expect.soft(b.width).toBeLessThanOrEqual(await pxOf(page, SIZE.card));
-  expect.soft(blinks(seen.frames, "pill")).toEqual([]);
+  const { bell } = headerOf(page);
+  const seen = await observe(page, info, { bell }, () => pointAway(page));
+  await expect.soft(bell).toHaveAccessibleName("Activity: Ana joined, now, 3 new");
+  await expect.soft(bell.getByText("3", { exact: true })).toBeVisible();
+  await expect.soft(bell).toHaveAttribute("aria-expanded", "false");
+  // A round header button: 40 px a side, its badge on the corner.
+  const b = await boxOf(bell);
+  const side = await pxOf(page, SIZE.headerButton);
+  expect.soft(Math.round(b.height)).toBe(side);
+  expect.soft(Math.round(b.width)).toBe(side);
+  expect.soft(blinks(seen.frames, "bell")).toEqual([]);
 });
 
-test("F-activity.2 pointed at, the pill's edge turns red and it stays put", async ({ page }, info) => {
+test("F-activity.2 pointed at, the bell lights and stays put; its tooltip says the latest", async ({ page }, info) => {
   await openScene(page, "s=live");
-  const { pill } = headerOf(page);
-  const rest = await styleOf(pill, "border-color");
-  const seen = await observe(page, info, { pill }, () => pointAt(page, pill));
-  const hover = await styleOf(pill, "border-color");
-  expect.soft(hover).not.toBe(rest);
+  const { bell } = headerOf(page);
+  const rest = await styleOf(bell, "background-color");
+  const seen = await observe(page, info, { bell }, () => pointAt(page, bell));
+  expect.soft(await styleOf(bell, "background-color")).not.toBe(rest);
+  await expect.soft(page.getByRole("tooltip")).toHaveText("Activity: Ana joined, now, 3 new");
   // The words and the count don't change on a hover.
-  await expect.soft(pill).toHaveAccessibleName("Activity: Ana joined, now, 3 new");
+  await expect.soft(bell).toHaveAccessibleName("Activity: Ana joined, now, 3 new");
   await expect.soft(activityList(page)).toHaveCount(0);
-  expect.soft(drift(seen.frames, "pill")).toBeLessThan(1);
-  expect.soft(blinks(seen.frames, "pill")).toEqual([]);
+  expect.soft(drift(seen.frames, "bell")).toBeLessThan(1);
+  expect.soft(blinks(seen.frames, "bell")).toEqual([]);
 });
 
 test("F-activity.3 a click opens the list, newest first, the new ones marked, the count gone", async ({
   page,
 }, info) => {
   await openScene(page, "s=live");
-  const { pill } = headerOf(page);
+  const { bell } = headerOf(page);
   const list = activityList(page);
-  const seen = await observe(page, info, { pill, list }, async () => {
-    await openFrom(pill, list);
+  const seen = await observe(page, info, { bell, list }, async () => {
+    await openFrom(bell, list);
   });
   await expect.soft(list).toBeVisible();
   await expect.soft(list.getByRole("listitem")).toHaveText([/Ana joined/, /Rafa joined/, /Marina joined/]);
   // The three new ones are marked while the list is open.
   await expect.soft(list.locator("[data-unseen]")).toHaveCount(3);
-  await expect.soft(pill).toHaveAccessibleName("Activity: Ana joined, now");
-  await expect.soft(pill).toHaveAttribute("aria-expanded", "true");
+  await expect.soft(bell).toHaveAccessibleName("Activity: Ana joined, now");
+  await expect.soft(bell).toHaveAttribute("aria-expanded", "true");
   await expect.soft(list).toBeFocused();
-  // Centred under the pill, at most 440 px wide.
-  const p = await boxOf(pill);
+  // Under the bell, its right edge on the bell's, inside the window.
+  const b = await boxOf(bell);
   const l = await boxOf(list);
-  expect.soft(Math.abs(centreX(l) - centreX(p))).toBeLessThan(1.5);
-  expect.soft(l.width).toBeLessThanOrEqual(await pxOf(page, SIZE.card));
-  expect.soft(drift(seen.frames, "pill")).toBeLessThan(1);
-  expect.soft(blinks(seen.frames, "pill")).toEqual([]);
+  expect.soft(Math.abs(l.x + l.width - (b.x + b.width))).toBeLessThan(1.5);
+  expect.soft(inside(l, windowBox(page))).toBe(true);
+  expect.soft(drift(seen.frames, "bell")).toBeLessThan(1);
+  expect.soft(blinks(seen.frames, "bell")).toEqual([]);
 });
 
 test("F-activity.4 closing the list counts everything seen", async ({ page }, info) => {
   await openScene(page, "s=live");
-  const { pill } = headerOf(page);
-  await openFrom(pill, activityList(page));
-  const seen = await observe(page, info, { pill }, async () => {
+  const { bell } = headerOf(page);
+  await openFrom(bell, activityList(page));
+  const seen = await observe(page, info, { bell }, async () => {
     await page.keyboard.press("Escape");
     await rolledUp(activityList(page));
   });
   await expect.soft(activityList(page)).toHaveCount(0);
-  await expect.soft(pill).toHaveAccessibleName("Activity: Ana joined, now");
-  await expect.soft(pill).toBeFocused();
+  await expect.soft(bell).toHaveAccessibleName("Activity: Ana joined, now");
+  await expect.soft(bell).toBeFocused();
   // Opened again, nothing is marked new.
-  await openFrom(pill, activityList(page));
+  await openFrom(bell, activityList(page));
   await expect.soft(activityList(page).locator("[data-unseen]")).toHaveCount(0);
-  expect.soft(blinks(seen.frames, "pill")).toEqual([]);
+  expect.soft(blinks(seen.frames, "bell")).toEqual([]);
 });
 
-test("F-activity.5 a new event slides into the pill and is counted, the pill staying put", async ({ page }, info) => {
+test("F-activity.5 a new event is counted on the bell, the bell staying put", async ({ page }, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
-  const seen = await observe(page, info, { pill: h.pill, people: h.people, me: h.me }, () => everyoneStops(page), {
+  const seen = await observe(page, info, { bell: h.bell, people: h.people, me: h.me }, () => everyoneStops(page), {
     strip: 10,
     gap: 60,
   });
-  // Three streams stopped: three more events, the latest in the pill.
-  await expect.soft(h.pill).toHaveAccessibleName("Activity: Ana turned off their camera, now, 6 new");
-  await expect.soft(h.pill.getByText("6", { exact: true })).toBeVisible();
-  for (const n of ["pill", "people", "me"]) {
+  // Three streams stopped: three more events, the latest in the bell.
+  await expect.soft(h.bell).toHaveAccessibleName("Activity: Ana turned off their camera, now, 6 new");
+  await expect.soft(h.bell.getByText("6", { exact: true })).toBeVisible();
+  for (const n of ["bell", "people", "me"]) {
     expect.soft(drift(seen.frames, n)).toBeLessThan(1);
     expect.soft(blinks(seen.frames, n)).toEqual([]);
   }
-  // The pill keeps its width whatever the words.
-  const widths = seen.frames.map((f) => f.seen.pill?.box?.w ?? 0);
-  expect.soft(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
 });
 
 test("F-activity.6 streams stopping and starting read in plain words", async ({ page }, info) => {
   await openScene(page, "s=live");
-  const { pill } = headerOf(page);
+  const { bell } = headerOf(page);
   await everyoneStops(page);
   await marinaGoesLive(page);
   const list = activityList(page);
-  await observe(page, info, { pill, list }, () => openFrom(pill, list));
+  await observe(page, info, { bell, list }, () => openFrom(bell, list));
   await expect
     .soft(list.getByRole("listitem"))
     .toHaveText([
@@ -144,13 +140,13 @@ test("F-activity.7 a live stream's event shows WATCH when pointed at, and a clic
   page,
 }, info) => {
   await openScene(page, "s=live");
-  const { pill } = headerOf(page);
+  const { bell } = headerOf(page);
   await everyoneStops(page);
   await marinaGoesLive(page);
   await iShareMyScreen(page);
   await expect.soft(page.getByRole("heading", { level: 2, name: "You" })).toBeVisible();
   const list = activityList(page);
-  await openFrom(pill, list);
+  await openFrom(bell, list);
   const row = list.getByRole("button", { name: "Marina started sharing, now: watch" });
   const watch = row.getByText("WATCH", { exact: true });
   await expect.soft(watch).toBeHidden();
@@ -158,26 +154,26 @@ test("F-activity.7 a live stream's event shows WATCH when pointed at, and a clic
   await untilStill(row);
   await expect.soft(watch).toBeVisible();
   await expect.soft(row.locator("time")).toBeHidden();
-  const seen = await observe(page, info, { pill, row }, async () => {
+  const seen = await observe(page, info, { bell, row }, async () => {
     await row.click();
     await rolledUp(list);
   });
   await expect.soft(page.getByRole("heading", { level: 2, name: "Marina" })).toBeVisible();
-  // The list closes; the keyboard stays on the pill.
+  // The list closes; the keyboard stays on the bell.
   await expect.soft(list).toHaveCount(0);
-  await expect.soft(pill).toBeFocused();
-  expect.soft(drift(seen.frames, "pill")).toBeLessThan(1);
+  await expect.soft(bell).toBeFocused();
+  expect.soft(drift(seen.frames, "bell")).toBeLessThan(1);
 });
 
 test("F-activity.8 an event that can't be watched is only read: no button, no hover", async ({ page }, info) => {
   await openScene(page, "s=live");
-  const { pill } = headerOf(page);
+  const { bell } = headerOf(page);
   const list = activityList(page);
-  await openFrom(pill, list);
+  await openFrom(bell, list);
   // Closed and opened again, so no row is marked new.
   await page.keyboard.press("Escape");
   await rolledUp(list);
-  await openFrom(pill, list);
+  await openFrom(bell, list);
   const row = list.getByRole("listitem").filter({ hasText: "Rafa joined" }).locator("> div");
   const rest = await styleOf(row, "background-color");
   const seen = await observe(page, info, { row }, () => pointAt(page, row));
@@ -190,7 +186,7 @@ test("F-activity.8 an event that can't be watched is only read: no button, no ho
 
 test("F-activity.9 it's one piece of glass, blurring on every frame of its unroll", async ({ page }) => {
   await openScene(page, "s=live");
-  const { broken, pieces } = await openAsGlass(page, headerOf(page).pill, activityList(page));
+  const { broken, pieces } = await openAsGlass(page, headerOf(page).bell, activityList(page));
   expect.soft(pieces).toBe(1);
   expect.soft(broken).toEqual([]);
 });
@@ -199,8 +195,8 @@ test("F-activity.10 a time reads in whole units passed: 90 minutes ago is 1 h", 
   await openScene(page, "s=live");
   // The room's people joined at the scene's moment: 90 minutes on, the newest joined 90 minutes ago.
   await page.clock.setFixedTime(new Date(FIXED_TIME.getTime() + LATER_MS));
-  const { pill } = headerOf(page);
+  const { bell } = headerOf(page);
   const list = activityList(page);
-  await observe(page, info, { pill, list }, () => openFrom(pill, list));
+  await observe(page, info, { bell, list }, () => openFrom(bell, list));
   await expect.soft(list.getByRole("listitem").first().locator("time")).toHaveText("1 h");
 });

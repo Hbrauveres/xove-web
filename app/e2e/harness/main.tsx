@@ -18,6 +18,7 @@ import { AppRoutes } from "@routes/app-routes";
 import { isHandheld } from "@services/media-devices-service";
 import { PhoneNoticePage } from "@features/phone-notice";
 import { aUser, codeOf, installFakeApi, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
+import { aProfile } from "@testing/factories/profile.factory";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
 import { POLL_MS } from "@features/room/constants/room.constants";
 import { installRoomPanel } from "./room";
@@ -228,6 +229,21 @@ server.here = [
   { code: "P0000003", name: "Rafa", picture: null, since: ago(0.2), mine: false },
 ];
 server.seatsInfo = { total: 20, taken: 3, waiting: 0 };
+// Everyone's profile, for the popup and the pages: Marina's filled in, the others plain.
+server.profiles = [
+  aProfile({
+    code: "P0000002",
+    name: "Marina",
+    previousNames: ["Mari"],
+    about: "Friday games and too much coffee.",
+    accounts: [
+      { network: "STEAM", handle: "marina.c", url: "https://steamcommunity.com/id/marina.c" },
+      { network: "DISCORD", handle: "marina", url: null },
+    ],
+  }),
+  aProfile({ code: "P0000003", name: "Rafa" }),
+  aProfile({ code: "P0000004", name: "Ana" }),
+];
 // Ana shares her camera there: she's here too, in a seat of her own.
 if (scenario === "live") {
   server.here = [...server.here, { code: "P0000004", name: "Ana", picture: null, since: ago(2), mine: false }];

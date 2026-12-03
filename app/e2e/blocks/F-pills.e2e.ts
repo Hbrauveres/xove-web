@@ -51,7 +51,8 @@ test("F-pills.2 the empty stage's Go live is the same M glass pill as the bar's,
 test("F-pills.3 a label pill names a preview: 22 px of glass, a face, then its words", async ({ page }, info) => {
   await watching(page);
   const preview = page.getByRole("button", { name: "Watch Rafa · screen" });
-  const pill = preview.getByText("Rafa · screen", { exact: true });
+  // Its own button over the picture: it opens Rafa's profile.
+  const pill = page.getByRole("button", { name: "Rafa's profile" }).getByText("Rafa · screen", { exact: true });
   await observe(page, info, { preview, pill }, async () => {
     await pointAway(page);
   });

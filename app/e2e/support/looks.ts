@@ -123,8 +123,8 @@ export const SIZE = {
   dropUpRow: "var(--control-md)",
   /** A control in a panel (the settings' pickers). */
   panelControl: "var(--size-7-5)",
-  /** The header's activity pill: its height, and its list's widest (a card's width). */
-  headerPill: "var(--control-lg)",
+  /** A header button (search, bell, people): its side; the activity list's widest is a card's width. */
+  headerButton: "var(--control-xl)",
   card: "var(--card-width)",
   /** A dropdown: its width (people), how far under its button it opens, its outer corners. */
   dropdown: "var(--dropdown-width)",

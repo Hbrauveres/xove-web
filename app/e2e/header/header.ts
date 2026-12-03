@@ -1,4 +1,4 @@
-// What the header's cases share: the bar and its three buttons, their panels, and the room's streams
+// What the header's cases share: the bar and its buttons, their panels, and the room's streams
 // stopping and starting (the harness's hooks) with the activity's news of it.
 import type { Locator, Page } from "@playwright/test";
 import { glassUnderBreakingParentsWhile } from "../support/glass.ts";
@@ -13,7 +13,8 @@ export function headerOf(page: Page) {
   return {
     bar,
     wordmark: bar.getByRole("img", { name: "Xovê" }),
-    pill: bar.getByRole("button", { name: /^Activity/ }),
+    search: bar.getByRole("button", { name: "Find someone" }),
+    bell: bar.getByRole("button", { name: /^Activity/ }),
     people: bar.getByRole("button", { name: /people? here$/ }),
     me: bar.getByRole("button", { name: /: account, / }),
   };
@@ -48,14 +49,14 @@ export async function openAsGlass(page: Page, button: Locator, panel: Locator) {
 /** A panel rolled back up: it leaves the page once it's rolled up. */
 export const rolledUp = (panel: Locator): Promise<void> => panel.waitFor({ state: "detached" });
 
-/** The header's news settled: what slides into the pill is in place. */
+/** The header's news settled: what slides into the bell is in place. */
 const newsIn = (page: Page) => untilStill(headerOf(page).bar);
 
 /** Every stream stops (the harness's hook), and the activity has the news. */
 export async function everyoneStops(page: Page): Promise<void> {
   await harness.everyoneStops(page);
   await headerOf(page)
-    .pill.and(page.getByRole("button", { name: /turned off their camera/ }))
+    .bell.and(page.getByRole("button", { name: /turned off their camera/ }))
     .waitFor();
   await newsIn(page);
 }
