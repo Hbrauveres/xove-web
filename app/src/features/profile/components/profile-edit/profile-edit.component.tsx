@@ -42,7 +42,12 @@ export function ProfileEdit(props: ProfileEditProps) {
           <ProfileImageControl kind="picture" set={!!profile.picture} {...images} />
         </>
       }
-      name={<ProfileNameField mine={mine} draft={draft} onName={(name) => onDraft({ ...draft, name })} />}
+      name={
+        <>
+          <h1 data-said>Edit your profile</h1>
+          <ProfileNameField mine={mine} draft={draft} onName={(name) => onDraft({ ...draft, name })} />
+        </>
+      }
       about={
         <Field
           label="About you"

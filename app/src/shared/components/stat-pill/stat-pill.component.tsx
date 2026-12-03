@@ -7,7 +7,7 @@ export function StatPill({ lead, count, unit }: StatPillProps) {
     <span className={styles.pill}>
       <span className={styles.lead}>{lead}</span>
       <b className={styles.count}>{count}</b>
-      <span className={styles.unit}> {unit}</span>
+      <span data-said> {unit}</span>
     </span>
   );
 }

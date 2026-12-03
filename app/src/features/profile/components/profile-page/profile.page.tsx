@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useSearchParams } from "react-router";
 import { api, type ImageKind } from "@services/xove-api-service";
 import { PageBar } from "@shared/components/page-bar";
@@ -19,11 +19,15 @@ export function ProfilePage() {
   const edit = useProfileDraft(mine, change);
   const [search, setSearch] = useSearchParams();
   const askedToEdit = search.has("edit");
-  useEffect(() => {
-    if (!mine || !askedToEdit) return;
+  // Once, when my profile is in and the address asks for edit mode: the address then drops `?edit`.
+  const startEditing = useEffectEvent(() => {
     edit.edit();
     setSearch({}, { replace: true });
-  }, [mine, askedToEdit, edit, setSearch]);
+  });
+  const ready = mine !== null;
+  useEffect(() => {
+    if (ready && askedToEdit) startEditing();
+  }, [ready, askedToEdit]);
 
   if (state.status === "loading") return <PageShell variant="message">Loading…</PageShell>;
   if (state.status === "failed") return <PageShell variant="message">{state.message}</PageShell>;

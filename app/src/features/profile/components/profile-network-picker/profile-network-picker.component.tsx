@@ -10,7 +10,7 @@ export function ProfileNetworkPicker({ picked, taken, onPick }: ProfileNetworkPi
   const group = useId();
   return (
     <fieldset className={styles.networks}>
-      <legend className={styles.legend}>Network</legend>
+      <legend data-said>Network</legend>
       {NETWORKS.map((n) => (
         <label key={n} className={styles.network}>
           <input

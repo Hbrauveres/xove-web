@@ -185,7 +185,9 @@ const server = installFakeApi({
       ? null
       : aUser({
           name: "Henrique Brauveres",
-          status: page === "request" ? "NONE" : page === "pending" ? "PENDING" : "MEMBER",
+          // &as=none: someone not let in yet, on any page (the profile pages send them away).
+          status:
+            page === "request" || params.get("as") === "none" ? "NONE" : page === "pending" ? "PENDING" : "MEMBER",
           admin: page === "admin" || params.get("admin") === "1",
         }),
   ...(page === "admin"
@@ -244,6 +246,17 @@ server.profiles = [
   aProfile({ code: "P0000003", name: "Rafa" }),
   aProfile({ code: "P0000004", name: "Ana" }),
 ];
+// &renames=0: my three name changes in 30 minutes used; the next in 22 minutes.
+if (params.get("renames") === "0") {
+  server.nameChangesLeft = 0;
+  server.nextNameChangeAt = new Date(Date.now() + 22 * 60_000).toISOString();
+}
+// &searches=used: the search's limit reached ("ma" is refused).
+if (params.get("searches") === "used")
+  server.failures.set("GET /api/people?q=ma", {
+    status: 429,
+    body: { status: 429, detail: "Too many searches. Try again in 40 s." },
+  });
 // Ana shares her camera there: she's here too, in a seat of her own.
 if (scenario === "live") {
   server.here = [...server.here, { code: "P0000004", name: "Ana", picture: null, since: ago(2), mine: false }];
@@ -375,6 +388,9 @@ createRoot(document.getElementById("root")!).render(
           request: "/request-access",
           pending: "/request-access",
           admin: "/admin",
+          // &page=profile (&edit=1 for edit mode); &page=person&code=P0000002 for someone's page.
+          profile: params.get("edit") === "1" ? "/profile?edit" : "/profile",
+          person: `/u/${params.get("code") ?? "P0000002"}`,
         }[page ?? ""] ?? "/room",
       ]}
     >

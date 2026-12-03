@@ -123,3 +123,18 @@ test("F-my-menu.7 it's one piece of glass, blurring on every frame of its unroll
   expect.soft(pieces).toBe(1);
   expect.soft(broken).toEqual([]);
 });
+
+test("F-my-menu.8 Your profile leads to my profile page", async ({ page }, info) => {
+  await openScene(page, "s=live");
+  const { me } = headerOf(page);
+  const menu = myMenu(page);
+  await openFrom(me, menu);
+  const mine = menu.getByRole("link", { name: "Your profile" });
+  await expect.soft(mine).toHaveAttribute("href", "/profile");
+  await observe(page, info, { mine }, async () => {
+    await mine.click();
+    await page.getByRole("article", { name: "Your profile" }).waitFor();
+  });
+  await expect.soft(page.getByRole("heading", { level: 1, name: "Henrique Brauveres" })).toBeVisible();
+  await expect.soft(page.getByRole("button", { name: "Edit profile" })).toBeVisible();
+});

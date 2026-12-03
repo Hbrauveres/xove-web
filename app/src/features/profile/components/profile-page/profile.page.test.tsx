@@ -91,10 +91,17 @@ it("says when the next rename is allowed after the third, and still saves the re
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 });
 
-it("opens in edit mode from the popup's pencil", async () => {
+it("opens in edit mode from the popup's pencil, and stays there as I type and until Cancel", async () => {
   await open("/profile?edit");
+  const user = userEvent.setup();
+  const name = await screen.findByRole("textbox", { name: "Name" });
 
-  expect(await screen.findByRole("textbox", { name: "Name" })).toHaveValue("Veres");
+  expect(name).toHaveValue("Veres");
+  await user.clear(name);
+  await user.type(name, "Mari");
+  expect(name).toHaveValue("Mari");
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 });
 
 it("hides a previous name of mine from everyone", async () => {
