@@ -32,3 +32,10 @@
   outline: var(--border-0-5) solid var(--accent);
   outline-offset: var(--border-0-5);
 }
+
+/* On a page: the buttons side by side, at the name's line end. */
+.page {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

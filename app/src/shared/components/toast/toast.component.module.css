@@ -70,3 +70,8 @@
     transition: opacity var(--duration-160) ease;
   }
 }
+
+/* On a page outside the room: held by the window, over the page as it scrolls. */
+.page {
+  position: fixed;
+}

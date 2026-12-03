@@ -273,6 +273,8 @@
   /* The small view on a narrow picture: never narrower than this, or than the picture when it's narrower. */
   --small-view-floor: 12.5rem;
   --seat-offer-width: 25rem;
+  --profile-dialog-width: 30rem;
+  --crop-picture: 17.5rem;
   --settings-min-height: 15rem;
   --settings-width: 17.5rem;
   --settings-width-wide: 20rem;

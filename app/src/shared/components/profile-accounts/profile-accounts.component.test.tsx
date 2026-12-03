@@ -43,3 +43,11 @@ it("shows the first ones in the owner's order, then how many more are on the pag
   expect(items[0]).toContainElement(screen.getByRole("link", { name: /Instagram/ }));
   expect(screen.getByRole("link", { name: "2 more on Marina's page" })).toHaveAttribute("href", "/u/K7Q4M2XP");
 });
+
+it("on a page, a row each with the name there and the network, the same action", () => {
+  render(<ProfileAccounts accounts={someAccounts().slice(0, 3)} owner="Marina" layout="rows" />);
+
+  const steam = screen.getByRole("button", { name: "Copy Marina's Steam name, marina" });
+  expect(steam).toHaveTextContent("marinaSteam");
+  expect(screen.getByRole("link", { name: /Open Marina's Instagram/ })).toHaveTextContent("@marinaInstagram");
+});

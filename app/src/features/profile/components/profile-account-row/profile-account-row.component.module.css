@@ -1,0 +1,73 @@
+/* An account in edit mode, on the raised surface; a hairline above the first the popup leaves out. */
+.row {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto auto;
+  align-items: center;
+  gap: var(--space-2-5);
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: var(--radius-3);
+  background: var(--surface-raised);
+}
+
+.row[data-past-popup] {
+  margin-top: var(--space-2);
+  box-shadow: 0 calc(var(--space-1-5) * -1) 0 calc(var(--hairline) * -1) var(--line);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.handle,
+.link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.handle {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.link {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.grip,
+.act {
+  display: grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* Held by the pointer, the page doesn't scroll under it. */
+.grip {
+  cursor: grab;
+  touch-action: none;
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.grip:hover,
+.act:hover {
+  background: var(--sel-hover);
+  color: var(--text);
+}
+
+.grip:focus-visible,
+.act:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--hairline);
+}

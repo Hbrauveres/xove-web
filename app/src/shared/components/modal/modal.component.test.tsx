@@ -1,0 +1,54 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import { Modal } from "./modal.component";
+
+const modal = (props: { keepOpen?: boolean; onCancel?: () => void } = {}) =>
+  render(
+    <Modal
+      title="Your banner"
+      onCancel={props.onCancel ?? (() => {})}
+      keepOpen={props.keepOpen}
+      actions={
+        <>
+          <button type="button">Cancel</button>
+          <button type="button">Save</button>
+        </>
+      }
+    >
+      <p>Drag to place</p>
+    </Modal>,
+  );
+
+it("opens as a modal dialog named by its heading; Escape asks its holder", () => {
+  const onCancel = vi.fn();
+  modal({ onCancel });
+  const dialog = screen.getByRole("dialog", { name: "Your banner" });
+
+  expect(dialog).toHaveAttribute("open");
+  fireEvent(dialog, new Event("cancel", { cancelable: true }));
+  expect(onCancel).toHaveBeenCalled();
+});
+
+it("keeps Tab round its controls, both ways", () => {
+  modal();
+  const dialog = screen.getByRole("dialog");
+  const cancel = screen.getByRole("button", { name: "Cancel" });
+  const save = screen.getByRole("button", { name: "Save" });
+
+  save.focus();
+  fireEvent.keyDown(dialog, { key: "Tab" });
+  expect(cancel).toHaveFocus();
+  fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+  expect(save).toHaveFocus();
+});
+
+it("opens again when the browser closes it, if it's still wanted", () => {
+  modal({ keepOpen: true });
+  const dialog = screen.getByRole("dialog");
+
+  act(() => {
+    dialog.removeAttribute("open");
+    fireEvent(dialog, new Event("close"));
+  });
+  expect(dialog).toHaveAttribute("open");
+});

@@ -1,0 +1,6 @@
+/* Nobody has this code: said plainly; the bar above holds the way back. */
+.none {
+  margin: var(--space-10) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-28);
+}

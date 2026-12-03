@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
@@ -31,7 +32,19 @@ it("on my own, edits instead: on my page in place, elsewhere on my page", async 
   expect(screen.queryByRole("link", { name: /Open/ })).not.toBeInTheDocument();
 
   rerender(<ProfileActions name="Veres" code="K7Q4M2XP" mine onPage onEdit={onEdit} />);
-  await userEvent.click(screen.getByRole("button", { name: "Edit your profile" }));
+  await userEvent.click(screen.getByRole("button", { name: "Edit profile" }));
 
   expect(onEdit).toHaveBeenCalled();
+});
+
+it("on a page, says its acts in words, with no way to the page it's on", () => {
+  render(
+    <MemoryRouter>
+      <ProfileActions name="Marina" code="K7Q4M2XP" mine={false} onPage />
+    </MemoryRouter>,
+  );
+
+  expect(screen.getByRole("button", { name: "Copy profile code" })).toBeInTheDocument();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Edit profile" })).not.toBeInTheDocument();
 });

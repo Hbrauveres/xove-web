@@ -8,6 +8,46 @@
   list-style: none;
 }
 
+/* A page's list: a row each, the tile, the name there and the network, lit when pointed at. */
+.rows {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows .tile {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-3);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.rows .tile:hover {
+  background: var(--sel-hover);
+}
+
+.handle {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.network {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
 .tile {
   display: block;
   padding: 0;

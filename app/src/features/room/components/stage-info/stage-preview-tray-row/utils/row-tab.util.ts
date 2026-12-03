@@ -1,4 +1,4 @@
-import { tabbableAfter, tabbables } from "../../../../utils/tabbables.util";
+import { tabbableAfter, tabbables } from "@shared/utils/tabbables.util";
 
 /**
  * Where Tab goes from inside a row: Shift+Tab from its first stop back to its preview, Tab from its

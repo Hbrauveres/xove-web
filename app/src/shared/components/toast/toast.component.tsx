@@ -2,13 +2,14 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { toastStore, type ToastMessage } from "@shared/stores/toast-store";
 import { FADE_MS } from "./constants/toast.constants";
 import styles from "./toast.component.module.css";
+import type { ToastProps } from "./types/toast.types";
 
 /**
- * The toast: a frosted pill at the top centre of what holds it, with an
+ * The toast: a frosted pill at the top centre of what holds it (of the window, on a page), with an
  * icon and a short message, read once by screen readers. The live region is always there,
  * so a message that arrives is announced.
  */
-export function Toast() {
+export function Toast({ page = false }: ToastProps) {
   const message = useSyncExternalStore(toastStore.subscribe, toastStore.current, toastStore.current);
   // Keeps the last message drawn while it fades out.
   const [shown, setShown] = useState<ToastMessage | null>(message);
@@ -20,7 +21,11 @@ export function Toast() {
   }, [message]);
 
   return (
-    <output className={styles.toast} aria-live="polite" data-show={message ? true : undefined}>
+    <output
+      className={page ? `${styles.toast} ${styles.page}` : styles.toast}
+      aria-live="polite"
+      data-show={message ? true : undefined}
+    >
       {shown && (
         <>
           {shown.icon && (

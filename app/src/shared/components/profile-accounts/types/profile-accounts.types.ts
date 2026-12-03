@@ -8,4 +8,6 @@ export interface ProfileAccountsProps {
   limit?: number | undefined;
   /** The owner's page, where the rest are. */
   page?: string | undefined;
+  /** tiles: a row of small tiles (the popup); rows: a tile, the name and the network, one a line (a page). */
+  layout?: "tiles" | "rows" | undefined;
 }
