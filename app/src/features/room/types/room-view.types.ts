@@ -8,6 +8,8 @@ export type Friend = {
   name: string;
   /** Hue for the avatar background, 0–360. */
   hue: number;
+  /** Their picture's address; none, or null, for their initial on their hue. */
+  picture?: string | null;
   online: boolean;
 };
 

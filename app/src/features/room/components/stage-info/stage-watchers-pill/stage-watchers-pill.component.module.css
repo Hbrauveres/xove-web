@@ -1,0 +1,48 @@
+/* Who's watching: a small dot apart, then the avatars side by side, never overlapping. Not placed
+   itself: its list is placed by the row, outside the line that cuts what spills. */
+.watchers {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.watchers::before {
+  content: "";
+  width: var(--size-0-75);
+  height: var(--size-0-75);
+  margin-right: var(--space-0-5);
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.button {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover,
+.button[aria-expanded="true"] {
+  filter: brightness(1.25);
+}
+
+.button:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}
+
+.face {
+  display: inline-flex;
+}
+
+/* Short of room, the dot gives way. */
+@container (--narrow) {
+  .watchers::before {
+    display: none;
+  }
+}

@@ -14,7 +14,7 @@ describe("the row under the stage", () => {
     const sharers = [aSharer(), aSharer({ id: "P0000003", name: "Ana", kinds: ["camera"] })];
     const stage = renderHook(() => useStage(sharers)).result.current;
     const hearing = renderHook(() => useHearing(sharers, stage.big?.person.id ?? null)).result.current;
-    render(<StageInfo sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} />);
+    render(<StageInfo meId="P0000999" sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} />);
     expect(screen.getByText("Bruno")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Also live" })).toBeInTheDocument();
   });
@@ -24,12 +24,14 @@ describe("the row under the stage", () => {
     const stage = renderHook(() => useStage(mine)).result.current;
     const hearing = renderHook(() => useHearing(mine, stage.big?.person.id ?? null)).result.current;
     const { container, rerender } = render(
-      <StageInfo sharers={mine} stage={stage} hearing={hearing} places={6} free={5} meTalking />,
+      <StageInfo meId="P0000999" sharers={mine} stage={stage} hearing={hearing} places={6} free={5} meTalking />,
     );
     expect(container.querySelector("[data-talking]")).not.toBeNull();
     const theirs = [aSharer()];
     const theirStage = renderHook(() => useStage(theirs)).result.current;
-    rerender(<StageInfo sharers={theirs} stage={theirStage} hearing={hearing} places={6} free={5} meTalking />);
+    rerender(
+      <StageInfo meId="P0000999" sharers={theirs} stage={theirStage} hearing={hearing} places={6} free={5} meTalking />,
+    );
     expect(container.querySelector("[data-talking]")).toBeNull();
   });
 
@@ -37,7 +39,9 @@ describe("the row under the stage", () => {
     const sharers = [aSharer(), aMe()];
     const stage = renderHook(() => useStage(sharers)).result.current;
     const hearing = renderHook(() => useHearing(sharers, stage.big?.person.id ?? null)).result.current;
-    render(<StageInfo sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} meTalking />);
+    render(
+      <StageInfo meId="P0000999" sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} meTalking />,
+    );
     const mine = screen.getByRole("button", { name: /^Watch You/ }).closest("li");
     expect(mine).toHaveAttribute("data-talking");
   });

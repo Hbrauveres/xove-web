@@ -26,6 +26,8 @@ export type RoomModel = {
   me: PersonId | null;
   /** Everyone the room has seen, by id: their first name. */
   names: Record<PersonId, string>;
+  /** The pictures of those who have one, by id, me included. */
+  pictures: Record<PersonId, string>;
   /** Everyone else connected to the video room, in the order they came. */
   present: PersonId[];
   /** When the streams' regular poll last answered, in ms: a poll that changed nothing still happened. */

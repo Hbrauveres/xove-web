@@ -1,0 +1,5 @@
+/* "(you)" after my name, quieter than the name. */
+.you {
+  color: var(--text-muted);
+  font-weight: 500;
+}

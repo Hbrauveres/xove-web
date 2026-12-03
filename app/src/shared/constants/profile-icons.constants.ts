@@ -11,6 +11,15 @@ const FINE = {
 
 /** The icons of profiles and search, part of the app's one set (`ICONS`). */
 export const PROFILE_ICONS = {
+  /** My profile: a person. */
+  person: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      ["circle", { cx: "12", cy: "8", r: "4" }],
+      ["path", { d: "M4.5 20.5a7.5 7.5 0 0 1 15 0" }],
+    ],
+  },
   /** Find someone: a magnifier. */
   search: {
     viewBox: "0 0 24 24",

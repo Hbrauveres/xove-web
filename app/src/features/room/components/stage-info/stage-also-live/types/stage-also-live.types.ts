@@ -11,6 +11,8 @@ export interface StageAlsoLiveProps {
   /** Places left. */
   free: number;
   onPick: (personId: string) => void;
+  /** A preview's label was pressed: open that person's profile under it. */
+  onProfile: (code: string, label: HTMLElement) => void;
   /** What I hear from each person, and muting it from their preview. */
   hearOf: (personId: string) => Hearing;
   onHear: (personId: string, hearing: Hearing) => void;

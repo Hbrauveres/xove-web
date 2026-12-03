@@ -69,6 +69,26 @@
   position: absolute;
   left: var(--space-1-25);
   bottom: var(--space-1-25);
+  z-index: var(--layer-raised);
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Pointed at, the label lights and rings, so it reads as its own button over the preview. */
+.chip:hover > span {
+  background: var(--sel-hover);
+  box-shadow: 0 0 0 var(--hairline) var(--white-22);
+}
+
+.chip:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
 }
 
 /* The preview whose row is open keeps its hover ring, drawn inside so nothing clips it: one ring,

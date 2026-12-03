@@ -102,7 +102,7 @@ describe("api client", () => {
   it("sends a search's text as it was typed, safely in the address", async () => {
     const server = installFakeApi();
 
-    await api.people.search("ana & bia");
+    await api.people.find("ana & bia");
 
     expect(server.calls.at(-1)!.path).toBe("/api/people?q=ana%20%26%20bia");
   });

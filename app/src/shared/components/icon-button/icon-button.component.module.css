@@ -130,18 +130,27 @@
   height: var(--size-4);
 }
 
-/* The header's buttons: a clear pill that lights when pointed at or open. */
+/* The header's buttons: one glass, as tall as the header's search; round, or a pill with words. */
 .header {
-  height: var(--control-lg);
-  border: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-xl);
+  height: var(--control-xl);
+  padding: 0;
+  border: var(--hairline) solid var(--panel-line);
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur-2));
+  color: var(--text);
   cursor: pointer;
+  font: inherit;
 }
 
 .header:hover,
 .header[aria-expanded="true"] {
-  background: var(--panel-line);
+  background: var(--sel-hover);
 }
 
 .header:focus-visible {

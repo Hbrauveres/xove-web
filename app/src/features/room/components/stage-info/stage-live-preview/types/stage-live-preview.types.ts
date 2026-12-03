@@ -11,4 +11,6 @@ export interface StageLivePreviewProps {
   talking: boolean;
   tray: PreviewTray;
   onPick: (personId: string) => void;
+  /** A preview's label was pressed: open that person's profile under it. */
+  onProfile: (code: string, label: HTMLElement) => void;
 }

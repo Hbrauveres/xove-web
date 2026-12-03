@@ -8,6 +8,7 @@ const meta = {
   title: "Room/Stage also live",
   component: StageAlsoLive,
   args: {
+    onProfile: () => undefined,
     others: [aSharer({ id: "P0000003", name: "Ana" }), aSharer({ id: "P0000009", name: "Diego", kinds: ["camera"] })],
     liveCount: 3,
     places: 6,

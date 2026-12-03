@@ -6,6 +6,29 @@
   min-width: 0;
 }
 
+/* A row that does something: a button the row's width, lit with a faint white like a menu row. */
+.pick {
+  width: 100%;
+  padding: var(--space-1-75) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-2-25);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick:hover,
+.pick:focus-visible {
+  background: var(--white-06);
+  outline: none;
+}
+
+.pick:focus-visible {
+  box-shadow: inset 0 0 0 var(--border-0-5) var(--accent);
+}
+
 .text {
   display: flex;
   flex: 1;

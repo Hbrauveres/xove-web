@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aLiveStream, anAnswer } from "../../../../../testing/factories/streams-state.factory";
-import { myIdIn, watchesOf, withNames } from "./room-answer.util";
+import { myIdIn, picturesIn, watchesOf, withNames } from "./room-answer.util";
 
 describe("withNames", () => {
   it("adds new names, and keeps the same record when nothing is new", () => {
@@ -31,5 +31,28 @@ describe("myIdIn", () => {
 
   it("is null when nothing is mine", () => {
     expect(myIdIn(anAnswer({ streams: [aLiveStream()] }))).toBeNull();
+  });
+});
+
+describe("picturesIn", () => {
+  it("keeps the pictures of those who have one, sharing or here, by code", () => {
+    const answer = anAnswer({
+      streams: [aLiveStream({ code: "P0000007", picture: "/api/people/P0000007/picture?v=2" })],
+      here: [
+        { code: "P0000003", name: "Ana", picture: null, since: "2026-12-03T10:00:00Z", mine: false },
+        {
+          code: "P0000999",
+          name: "Veres",
+          picture: "/api/people/P0000999/picture?v=1",
+          since: "2026-12-03T10:00:00Z",
+          mine: true,
+        },
+      ],
+    });
+
+    expect(picturesIn(answer)).toEqual({
+      P0000007: "/api/people/P0000007/picture?v=2",
+      P0000999: "/api/people/P0000999/picture?v=1",
+    });
   });
 });

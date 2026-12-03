@@ -13,8 +13,10 @@ import { stackOf } from "./utils/stack.util";
  * One small preview of someone else's stream: a click puts it on the stage. Someone sharing a screen
  * and a camera: the other picture peeks out behind, like a deck. Pointing at it (or the keyboard's
  * focus) opens its row of buttons, and Tab goes into it. My own preview has a row only for its swap.
+ * Its label opens the person's profile.
  */
-export function StageLivePreview({ sharer: s, swapped, swapping, talking, tray, onPick }: StageLivePreviewProps) {
+export function StageLivePreview(props: StageLivePreviewProps) {
+  const { sharer: s, swapped, swapping, talking, tray, onPick, onProfile } = props;
   const { both, feed, video, back, backVideo } = stackOf(s, swapped);
   const { item, picture, isOpen, ...on } = usePreviewRow(s.person.id, hasRow(s), tray);
   if (!feed) return null;
@@ -51,7 +53,15 @@ export function StageLivePreview({ sharer: s, swapped, swapping, talking, tray, 
             <span className={styles.loading}>Loading…</span>
           )}
         </StageVideoFrame>
-        <LabelPill className={styles.chip} lead={<Face name={s.person.name} hue={s.person.hue} size={16} />}>
+      </button>
+      {/* Beside the preview's button, not in it: the label opens the person's profile, the rest picks. */}
+      <button
+        type="button"
+        className={styles.chip}
+        aria-label={words.profile}
+        onClick={(e) => onProfile(s.person.id, e.currentTarget)}
+      >
+        <LabelPill lead={<Face name={s.person.name} hue={s.person.hue} photo={s.person.picture} size={16} />}>
           {words.pill}
         </LabelPill>
       </button>

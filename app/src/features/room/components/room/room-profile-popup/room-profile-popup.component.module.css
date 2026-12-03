@@ -1,0 +1,23 @@
+/* The popup: a panel the dropdowns' width, fixed over the room where its opener says; hidden until placed. */
+.popup {
+  position: fixed;
+  z-index: var(--layer-profile);
+  width: var(--dropdown-width);
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.popup[data-placed] {
+  visibility: visible;
+}
+
+.popup:focus {
+  outline: none;
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

@@ -18,6 +18,7 @@ const meta = {
   title: "Room/Stage live preview",
   component: WithTray,
   args: {
+    onProfile: () => undefined,
     sharer: aSharer({ name: "Ana", hasVoice: true }),
     swapped: false,
     swapping: false,

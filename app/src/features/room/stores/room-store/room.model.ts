@@ -7,7 +7,7 @@ import { firstName } from "@shared/utils/first-name.util";
 import { keepSame } from "./utils/keep-same.util";
 import { samePeople } from "./utils/same-people.util";
 import { sameStreams, streamOf, streamEvents } from "./utils/room-streams.util";
-import { withNames, watchesOf, myIdIn } from "./utils/room-answer.util";
+import { withNames, watchesOf, myIdIn, picturesIn } from "./utils/room-answer.util";
 import { withEvents } from "./utils/activity-events.util";
 import { placesOf } from "./utils/places-of.util";
 
@@ -15,6 +15,7 @@ import { placesOf } from "./utils/places-of.util";
 export const initialRoom = (placesSetting: number | null = null): RoomModel => ({
   me: null,
   names: {},
+  pictures: {},
   present: [],
   polledAt: 0,
   streams: null,
@@ -64,6 +65,7 @@ export function withStreams(model: RoomModel, answer: StreamsState, at: number, 
       model.names,
       [...answer.streams, ...(answer.here ?? [])].filter((s) => !s.mine).map((s) => [s.code, firstName(s.name)]),
     ),
+    pictures: keepSame(model.pictures, picturesIn(answer)),
     polledAt: polled ? at : model.polledAt,
     streams,
     places: placesOf(model.placesSetting, answer),

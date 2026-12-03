@@ -5,7 +5,7 @@ import type { SearchFieldProps } from "./types/search-field.types";
 
 /**
  * A one-line search: a magnifier, the text in the body's font, and an × once something is typed,
- * which empties it and keeps the keyboard in it.
+ * which empties it and keeps the keyboard in it (or does what its holder says instead).
  */
 export function SearchField({
   value,
@@ -14,6 +14,7 @@ export function SearchField({
   variant,
   inputRef,
   onKeyDown,
+  onClear,
   controls,
 }: SearchFieldProps) {
   const own = useRef<HTMLInputElement | null>(null);
@@ -40,6 +41,7 @@ export function SearchField({
           className={styles.clear}
           aria-label="Clear"
           onClick={() => {
+            if (onClear) return onClear();
             onChange("");
             field.current?.focus();
           }}

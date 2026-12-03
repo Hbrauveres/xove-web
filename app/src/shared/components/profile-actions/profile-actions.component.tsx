@@ -1,7 +1,7 @@
 import { Icon } from "@shared/components/icon";
 import { Tooltip } from "@shared/components/tooltip";
 import { useCopy } from "@shared/hooks/use-copy.hook";
-import { writtenCode } from "./utils/code-format.util";
+import { writtenCode } from "@shared/utils/code-format.util";
 import styles from "./profile-actions.component.module.css";
 import type { ProfileActionsProps } from "./types/profile-actions.types";
 import { codeCopied, openLabel } from "./utils/profile-actions-copy.util";

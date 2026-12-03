@@ -4,17 +4,8 @@
 }
 
 .button {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-2);
-  padding: 0 var(--space-3);
-  color: var(--text-muted);
-  font: inherit;
-}
-
-.button:hover,
-.button[aria-expanded="true"] {
-  color: var(--text);
+  padding: 0 var(--space-3-5) 0 var(--space-3);
 }
 
 .count {
@@ -29,22 +20,21 @@
   padding: var(--space-3-5) var(--space-4) var(--space-3);
 }
 
+.find {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+}
+
+/* About 8 rows, then it scrolls. */
+.list {
+  max-height: var(--search-results-height);
+}
+
 .people {
   list-style: none;
   margin: 0;
   padding: var(--space-2);
   display: grid;
   gap: var(--space-0-5);
-}
-
-.person {
-  padding: var(--space-2);
-  border-radius: var(--radius-2-5);
-}
-
-.you {
-  color: var(--text-muted);
-  font-weight: 500;
 }
 
 .foot {

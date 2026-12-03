@@ -19,6 +19,7 @@ export function Dropdown({
   label,
   role = "dialog",
   align = "end",
+  up = false,
   className,
   width,
   children,
@@ -44,7 +45,7 @@ export function Dropdown({
       role={role}
       aria-label={label}
       tabIndex={-1}
-      className={[styles.panel, styles[align], className].filter(Boolean).join(" ")}
+      className={[styles.panel, styles[align], up && styles.up, className].filter(Boolean).join(" ")}
       // The roll is the height only: a clip, fade or filter here would stop the glass's blur.
       style={{ gridTemplateRows: rolledOut ? "1fr" : "0fr", width }}
       data-rolled={rolledOut ? "out" : "up"}

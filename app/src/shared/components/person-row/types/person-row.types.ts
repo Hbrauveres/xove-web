@@ -11,6 +11,10 @@ export interface PersonRowProps {
   line?: ReactNode;
   /** What ends the row: a time, a button, a badge, icons. */
   end?: ReactNode;
+  /** A row that does something (opens the person's profile): pressed, with the row itself. */
+  onPick?: ((row: HTMLElement) => void) | undefined;
+  /** What pressing the row does, said to screen readers ("Marina's profile"). */
+  pickLabel?: string | undefined;
   /** Its place, set by what holds it. */
   className?: string | undefined;
 }

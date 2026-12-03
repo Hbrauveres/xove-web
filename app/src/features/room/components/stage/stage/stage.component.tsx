@@ -14,7 +14,8 @@ import { shapeStyle } from "./utils/stage-look.util";
  * from each person is the stage's, for the player and the row alike.
  */
 export function Stage() {
-  const { sharers, controls, stage, ambilight, watchers, others } = useRoomSession().stage;
+  const session = useRoomSession();
+  const { sharers, controls, stage, ambilight, watchers, others } = session.stage;
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const shape = useVideoShape(video);
   const hearing = useHearing(sharers, stage.big?.person.id ?? null);
@@ -42,6 +43,7 @@ export function Stage() {
         watchers={watchers}
         here={others}
         meTalking={controls.speaking}
+        meId={session.header.people.meId}
       />
     </section>
   );

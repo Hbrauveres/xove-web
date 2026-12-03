@@ -19,13 +19,9 @@
   list-style: none;
 }
 
+/* The heading's place in the list; its look is the panels' label. */
 .label {
   margin: var(--space-1-5) var(--space-2) var(--space-2);
-  color: var(--text-muted);
-  font-size: var(--text-11);
-  font-weight: 600;
-  letter-spacing: var(--tracking-8);
-  text-transform: uppercase;
 }
 
 .row {

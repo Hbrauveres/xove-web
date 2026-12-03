@@ -21,7 +21,7 @@ export function HeaderMyPictureButton(props: HeaderMyPictureButtonProps) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <Face name={me.name} hue={me.hue} size={32} />
+        <Face name={me.name} hue={me.hue} photo={me.picture} size={40} />
         <i className={styles.dot} data-state={connection} aria-hidden="true" />
       </IconButton>
       <HeaderMyMenu {...props} open={open} anchor={anchor} onClose={() => setOpen(false)} />

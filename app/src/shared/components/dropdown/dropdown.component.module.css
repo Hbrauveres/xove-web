@@ -29,6 +29,16 @@
   right: 0;
 }
 
+.start {
+  left: 0;
+}
+
+/* Over its button: near the window's bottom, there's no room under it. */
+.up {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
+}
+
 .center {
   left: 50%;
   width: min(var(--card-width), var(--vw-92));

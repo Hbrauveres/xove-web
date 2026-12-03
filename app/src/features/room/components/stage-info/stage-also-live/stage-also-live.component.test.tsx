@@ -54,6 +54,7 @@ function Harness({
   const [swapped, setSwapped] = useState<Record<string, boolean>>({});
   return (
     <StageAlsoLive
+      onProfile={() => undefined}
       others={others}
       liveCount={live}
       places={places}
@@ -88,7 +89,8 @@ describe("also live", () => {
     };
     render(<Harness others={[me]} />);
 
-    expect(preview(/Watch You · screen/)).toHaveTextContent("You · screen");
+    expect(preview(/Watch You · screen/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Your profile" })).toHaveTextContent("You · screen");
     expect((local as unknown as FakeTrack).attached).toHaveLength(1);
     expect(screen.queryByRole("button", { name: /Mute/ })).not.toBeInTheDocument();
     // Only a screen: pointing at it opens nothing.

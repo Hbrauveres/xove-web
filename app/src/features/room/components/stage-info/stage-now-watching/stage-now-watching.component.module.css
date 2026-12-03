@@ -1,5 +1,6 @@
 /* Who is on the stage. */
 .now {
+  position: relative;
   /* The left grows and gives way first. */
   flex: 1 1 auto;
   display: flex;
@@ -50,20 +51,40 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Who's watching: a small dot apart, then the avatars side by side, never overlapping. */
-.watchers {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+/* The face and the name open the person's profile: no look of their own, a ring for the keyboard. */
+.faceButton,
+.nameButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
 }
 
-.watchers::before {
-  content: "";
-  width: var(--size-0-75);
-  height: var(--size-0-75);
-  margin-right: var(--space-0-5);
+.faceButton {
+  display: inline-flex;
+  flex: none;
   border-radius: 50%;
-  background: var(--text-muted);
+}
+
+.nameButton {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.nameButton:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.faceButton:focus-visible,
+.nameButton:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
 }
 
 .row {
@@ -87,8 +108,7 @@
 
 /* Short of room, the avatars give way. */
 @container (--narrow) {
-  .row,
-  .watchers::before {
+  .row {
     display: none;
   }
 }

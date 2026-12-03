@@ -1,6 +1,7 @@
 import type { RoomHearing } from "../../../../types/room-hearing.types";
 import type { Friend, Sharer } from "../../../../types/room-view.types";
 import type { StagePick } from "../../../../types/stage.types";
+import type { PersonId } from "../../../../types/room.types";
 
 export interface StageInfoProps {
   /** Everyone live. */
@@ -17,4 +18,5 @@ export interface StageInfoProps {
   meTalking?: boolean | undefined;
   /** The others in the room. */
   here?: Friend[] | undefined;
+  meId: PersonId;
 }

@@ -1,0 +1,6 @@
+/* The search: its button, or its field in the button's place, growing leftward. */
+.wrap {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}

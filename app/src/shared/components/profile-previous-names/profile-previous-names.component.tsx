@@ -1,3 +1,4 @@
+import { ControlLabel } from "@shared/components/control-label";
 import { Icon } from "@shared/components/icon";
 import styles from "./profile-previous-names.component.module.css";
 import type { ProfilePreviousNamesProps } from "./types/profile-previous-names.types";
@@ -6,7 +7,7 @@ import type { ProfilePreviousNamesProps } from "./types/profile-previous-names.t
 export function ProfilePreviousNames({ previousNames, hiddenNames, onRemove, onRemoveAll }: ProfilePreviousNamesProps) {
   return (
     <section className={styles.list} aria-label="Previous names">
-      <p className={styles.label}>Previous names</p>
+      <ControlLabel className={styles.label}>Previous names</ControlLabel>
       <ul>
         {previousNames.map((previous) => (
           <li key={previous} className={styles.row}>

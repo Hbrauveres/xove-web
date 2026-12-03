@@ -1,13 +1,16 @@
 import { useRef, useState } from "react";
 import { Dropdown } from "@shared/components/dropdown";
-import { Face } from "@shared/components/face";
-import { PersonRow } from "@shared/components/person-row";
 import { Icon } from "@shared/components/icon";
 import { IconButton } from "@shared/components/icon-button";
 import { PanelSection } from "@shared/components/panel-section";
+import { SearchField } from "@shared/components/search-field";
+import { nameHolds } from "../../../utils/name-filter.util";
+import { FIND_A_NAME, FIND_A_NAME_PAST } from "../../../constants/find-a-name.constants";
+import { useProfilePopup } from "../../../hooks/use-profile-popup.hook";
+import { RoomProfilePopup } from "../../room/room-profile-popup";
 import { personName } from "../../../utils/person-name.util";
+import { HeaderPersonRow } from "../header-person-row";
 import { HeaderSeats } from "../header-seats";
-import { HeaderStreamIcons } from "../header-stream-icons";
 import styles from "./header-people-button.component.module.css";
 import { STREAMS } from "./constants/people-button.constants";
 import type { HeaderPeopleButtonProps } from "./types/header-people-button.types";
@@ -18,13 +21,19 @@ import { queueLine } from "./utils/queue-line.util";
 
 /**
  * Who's here: a people icon and the number. It opens the seats, everyone with what they share or
- * watch, and the queue.
+ * watch (each row opens their profile), and the queue; past 8 people, a field finds a name.
  */
 export function HeaderPeopleButton({ people, meId, sharing, watchingOf, seats, meTalking }: HeaderPeopleButtonProps) {
   const [open, setOpen] = useState(false);
+  const [find, setFind] = useState("");
+  const popup = useProfilePopup("beside");
   const anchor = useRef<HTMLDivElement>(null);
   const count = people.length;
   const nameOf = (id: string) => (id === meId ? "you" : personName(people, id, "someone"));
+  const close = () => {
+    setOpen(false);
+    setFind("");
+  };
 
   return (
     <div ref={anchor} className={styles.wrap}>
@@ -40,41 +49,39 @@ export function HeaderPeopleButton({ people, meId, sharing, watchingOf, seats, m
         <span className={styles.count}>{count}</span>
       </IconButton>
 
-      <Dropdown open={open} label="Here now" anchor={anchor} onClose={() => setOpen(false)}>
+      <Dropdown open={open} label="Here now" anchor={anchor} onClose={close}>
         {seats && (
           <PanelSection className={styles.head}>
             <HeaderSeats seats={seats} />
           </PanelSection>
         )}
-        <PanelSection scroll>
+        {count > FIND_A_NAME_PAST && (
+          <PanelSection className={styles.find}>
+            <SearchField value={find} onChange={setFind} placeholder={FIND_A_NAME} variant="panel" />
+          </PanelSection>
+        )}
+        <PanelSection scroll className={styles.list}>
           <ul className={styles.people}>
-            {peopleOrder(people, meId, sharing).map((p) => (
-              <li key={p.id} className={styles.person}>
-                <PersonRow
-                  face={
-                    <Face
-                      name={p.name}
-                      hue={p.hue}
-                      size={30}
-                      onAir={isSharing(sharing[p.id])}
-                      talking={p.id === meId && meTalking}
-                    />
-                  }
-                  name={
-                    <>
-                      {p.name}
-                      {p.id === meId && <span className={styles.you}> (you)</span>}
-                    </>
-                  }
-                  line={personNote(p.id, sharing, watchingOf, nameOf)}
-                  end={<HeaderStreamIcons kinds={STREAMS.filter((kind) => sharing[p.id]?.[kind])} />}
-                />
-              </li>
-            ))}
+            {peopleOrder(people, meId, sharing)
+              .filter((p) => nameHolds(p.name, find))
+              .map((p) => (
+                <li key={p.id}>
+                  <HeaderPersonRow
+                    person={p}
+                    mine={p.id === meId}
+                    onAir={isSharing(sharing[p.id])}
+                    talking={p.id === meId && !!meTalking}
+                    note={personNote(p.id, sharing, watchingOf, nameOf)}
+                    kinds={STREAMS.filter((kind) => sharing[p.id]?.[kind])}
+                    onProfile={(row) => popup.open(p.id, row)}
+                  />
+                </li>
+              ))}
           </ul>
         </PanelSection>
         {seats && <PanelSection className={styles.foot}>{queueLine(seats.waiting)}</PanelSection>}
       </Dropdown>
+      {popup.opened && <RoomProfilePopup opened={popup.opened} meId={meId} onClose={popup.close} />}
     </div>
   );
 }

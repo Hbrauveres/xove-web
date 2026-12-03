@@ -10,7 +10,10 @@ import { CONNECTION_WORDS } from "./constants/connection-words.constants";
 import styles from "./header-my-menu.component.module.css";
 import type { HeaderMyMenuProps } from "./types/header-my-menu.types";
 
-/** My menu: my name, role and connection; the ambilight's switch and brightness; Admin for admins; Sign out. */
+/**
+ * My menu: my name, role and connection; the ambilight's switch and brightness; my profile; Admin
+ * for admins; Sign out.
+ */
 export function HeaderMyMenu(props: HeaderMyMenuProps) {
   const { open, anchor, onClose, me, isAdmin, connection, ambilight, onAmbilightChange, onSignOut } = props;
 
@@ -19,7 +22,7 @@ export function HeaderMyMenu(props: HeaderMyMenuProps) {
       <PanelSection className={styles.me}>
         <PersonRow
           className={styles.who}
-          face={<Face name={me.name} hue={me.hue} size={40} />}
+          face={<Face name={me.name} hue={me.hue} photo={me.picture} size={40} />}
           name={me.name}
           line={isAdmin ? "Admin" : "Member"}
         />
@@ -48,6 +51,7 @@ export function HeaderMyMenu(props: HeaderMyMenuProps) {
       </PanelSection>
 
       <PanelSection className={styles.actions}>
+        <MenuRow icon="person" label="Your profile" to="/profile" />
         {isAdmin && <MenuRow icon="shield" label="Admin" to="/admin" />}
         <MenuRow icon="sign-out" label="Sign out" onPick={onSignOut} />
       </PanelSection>

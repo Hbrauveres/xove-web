@@ -67,7 +67,7 @@ class ApiClient {
   /** Members, by code or by name. */
   readonly people = {
     /** A whole code, or a name from 2 characters; 20 at most. */
-    search: (text: string, signal?: AbortSignal) =>
+    find: (text: string, signal?: AbortSignal) =>
       this.#request<PersonResult[]>("GET", `/api/people?q=${encodeURIComponent(text)}`, undefined, { signal }),
     profile: (code: PersonCode) => this.#request<Profile>("GET", `/api/people/${encodeURIComponent(code)}`),
   };

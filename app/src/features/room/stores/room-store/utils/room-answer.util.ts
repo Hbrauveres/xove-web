@@ -24,3 +24,9 @@ export function myIdIn(answer: StreamsState): PersonId | null {
   const mine = [...answer.streams, ...(answer.here ?? []), ...(answer.watching ?? [])].find((x) => x.mine);
   return mine ? mine.code : null;
 }
+
+/** Who has a picture, from the streams and who's here, me included. */
+export const picturesIn = (answer: StreamsState): Record<PersonId, string> =>
+  Object.fromEntries(
+    [...answer.streams, ...(answer.here ?? [])].flatMap((s) => (s.picture ? [[s.code, s.picture]] : [])),
+  );

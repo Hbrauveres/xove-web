@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { SearchField } from "./search-field.component";
 
 function Field() {
@@ -25,4 +25,15 @@ it("empties with the ×, keeping the keyboard in the field", async () => {
 
   expect(field).toHaveValue("");
   expect(field).toHaveFocus();
+});
+
+it("does what its holder says with the × instead, when told", async () => {
+  const onClear = vi.fn();
+  const onChange = vi.fn();
+  render(<SearchField value="mar" onChange={onChange} onClear={onClear} placeholder="Find" variant="header" />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+
+  expect(onClear).toHaveBeenCalled();
+  expect(onChange).not.toHaveBeenCalled();
 });

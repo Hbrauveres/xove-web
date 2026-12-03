@@ -10,6 +10,8 @@ export interface SearchFieldProps {
   /** The field itself, for what holds it to focus it. */
   inputRef?: RefObject<HTMLInputElement | null> | undefined;
   onKeyDown?: ((e: KeyboardEvent<HTMLInputElement>) => void) | undefined;
+  /** What the × does instead of emptying it (the header's folds the search). */
+  onClear?: (() => void) | undefined;
   /** The list it filters or fills, for screen readers. */
   controls?: string | undefined;
 }

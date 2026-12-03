@@ -9,6 +9,7 @@ describe("previewWords", () => {
       label: "Watch Ana · screen",
       picture: "Ana's shared screen",
       pill: "Ana · screen",
+      profile: "Ana's profile",
     });
   });
 
@@ -18,6 +19,7 @@ describe("previewWords", () => {
       label: "Watch You · camera",
       picture: "Your camera",
       pill: "You · camera",
+      profile: "Your profile",
     });
   });
 });
