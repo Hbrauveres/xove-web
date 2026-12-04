@@ -35,13 +35,15 @@ it("copies a name with no link, and says so", async () => {
   expect(toastStore.current()?.text).toBe("Copied Marina's Discord name marina");
 });
 
-it("shows the first ones in the owner's order, then how many more are on the page", () => {
-  render(<ProfileAccounts accounts={someAccounts()} owner="Marina" limit={5} page="/u/K7Q4M2XP" />);
+it("shows the first ones in the owner's order, then how many more, which opens the full profile", async () => {
+  const onMore = vi.fn();
+  render(<ProfileAccounts accounts={someAccounts()} owner="Marina" limit={5} onMore={onMore} />);
 
   const items = screen.getAllByRole("listitem");
   expect(items).toHaveLength(6);
   expect(items[0]).toContainElement(screen.getByRole("link", { name: /Instagram/ }));
-  expect(screen.getByRole("link", { name: "2 more on Marina's page" })).toHaveAttribute("href", "/u/K7Q4M2XP");
+  await userEvent.click(screen.getByRole("button", { name: "2 more on Marina's profile" }));
+  expect(onMore).toHaveBeenCalled();
 });
 
 it("on a page, a row each with the name there and the network, the same action", () => {

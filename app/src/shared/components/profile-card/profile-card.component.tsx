@@ -1,6 +1,5 @@
 import { Face } from "@shared/components/face";
 import { ProfileAccounts } from "@shared/components/profile-accounts";
-import { ProfileActions } from "@shared/components/profile-actions";
 import { ProfileBanner } from "@shared/components/profile-banner";
 import { ProfileName } from "@shared/components/profile-name";
 import { hueOf } from "@shared/utils/person-colour.util";
@@ -9,10 +8,10 @@ import styles from "./profile-card.component.module.css";
 import type { ProfileCardProps } from "./types/profile-card.types";
 
 /**
- * A profile in a popup: the banner, the picture over its bottom left, the name with its previous
- * names and the actions beside it, About, and the first accounts.
+ * A profile in a popup: the banner fading out at the top, the picture and the name beside it on its
+ * foot, About, and the first accounts. No icons: the name is the way into the full profile.
  */
-export function ProfileCard({ profile, mine }: ProfileCardProps) {
+export function ProfileCard({ profile, mine, onOpen }: ProfileCardProps) {
   const hue = hueOf(profile.code);
   const owner = mine ? "your" : profile.name;
   return (
@@ -22,23 +21,20 @@ export function ProfileCard({ profile, mine }: ProfileCardProps) {
         <span className={styles.face}>
           <Face name={profile.name} hue={hue} photo={profile.picture} size={POPUP_FACE} />
         </span>
-        <ProfileName
-          name={profile.name}
-          previousNames={profile.previousNames}
-          hiddenNames={profile.hiddenNames}
-          place="popup"
-        >
-          <ProfileActions name={profile.name} code={profile.code} mine={mine} />
-        </ProfileName>
+        <div className={styles.name}>
+          <ProfileName
+            name={profile.name}
+            previousNames={profile.previousNames}
+            hiddenNames={profile.hiddenNames}
+            place="popup"
+            onOpen={onOpen}
+            openLabel={mine ? "Open your profile" : `Open ${profile.name}'s profile`}
+          />
+        </div>
         {profile.about && <p className={styles.about}>{profile.about}</p>}
         {profile.accounts.length > 0 && (
           <div className={styles.accounts}>
-            <ProfileAccounts
-              accounts={profile.accounts}
-              owner={owner}
-              limit={POPUP_ACCOUNTS}
-              page={`/u/${profile.code}`}
-            />
+            <ProfileAccounts accounts={profile.accounts} owner={owner} limit={POPUP_ACCOUNTS} onMore={onOpen} />
           </div>
         )}
       </div>

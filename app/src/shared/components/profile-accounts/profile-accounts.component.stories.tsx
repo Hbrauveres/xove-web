@@ -23,7 +23,7 @@ type Story = StoryObj<typeof meta>;
 
 /** On a page: every account. */
 export const All: Story = {};
-/** In the popup: the first 5, then "+2" to the page. */
-export const FirstFive: Story = { args: { limit: 5, page: "/u/K7Q4M2XP" } };
+/** In the popup: the first 5, then "+2", which opens the full profile. */
+export const FirstFive: Story = { args: { limit: 5, onMore: () => {} } };
 /** On a page: a row each, the tile, the name there and the network. */
 export const Rows: Story = { args: { layout: "rows" } };

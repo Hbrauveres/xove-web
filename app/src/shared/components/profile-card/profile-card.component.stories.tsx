@@ -6,6 +6,7 @@ const meta = {
   component: ProfileCard,
   args: {
     mine: false,
+    onOpen: () => {},
     profile: {
       code: "K7Q4M2XP",
       name: "Marina",

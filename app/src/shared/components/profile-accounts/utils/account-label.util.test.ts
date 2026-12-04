@@ -19,6 +19,6 @@ it("names the network and the name when pointed at, and after copying", () => {
   expect(accountCopied("Marina", discord)).toBe("Copied Marina's Discord name marina");
 });
 
-it("says how many more are on the page", () => {
-  expect(moreLabel("Marina", 2)).toBe("2 more on Marina's page");
+it("says how many more are on the full profile", () => {
+  expect(moreLabel("Marina", 2)).toBe("2 more on Marina's profile");
 });

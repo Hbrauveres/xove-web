@@ -1,4 +1,5 @@
 import { Face } from "@shared/components/face";
+import { NameButton } from "@shared/components/name-button";
 import { LabelPill } from "@shared/components/label-pill";
 import { PersonRow } from "@shared/components/person-row";
 import { AdminRemoveConfirm } from "../admin-remove-confirm";
@@ -14,14 +15,7 @@ export function AdminMemberRow({ member, busy, asking, onAsk, onRemove, onOpen }
         face={<Face name={member.name} photo={member.avatarUrl} size={32} />}
         name={
           // The row ends with Remove, so it can't be one button: the name is what opens the profile.
-          <button
-            type="button"
-            className={styles.open}
-            aria-label={`Open ${member.name}'s profile`}
-            onClick={() => onOpen(member.code)}
-          >
-            {member.name}
-          </button>
+          <NameButton name={member.name} label={`Open ${member.name}'s profile`} onOpen={() => onOpen(member.code)} />
         }
         line={member.email}
         end={

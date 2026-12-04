@@ -29,4 +29,4 @@ export const accountCopied = (owner: string, account: Account) =>
 
 /** "+2", and what it says: "2 more on Marina's page". */
 export const moreLabel = (owner: string, more: number) =>
-  `${more} more on ${owner === "your" ? "your" : `${owner}'s`} page`;
+  `${more} more on ${owner === "your" ? "your" : `${owner}'s`} profile`;
