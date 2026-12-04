@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { imageService } from "@services/image-service";
 import { ProfileImageCrop } from "./profile-image-crop.component";
-import type { CropHandle } from "./types/crop.types";
+import type { CropHandle } from "../../types/crop-handle.types";
 
 const photo = { width: 2000, height: 1000, close: () => {} } as ImageBitmap;
 

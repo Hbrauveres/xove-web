@@ -3,8 +3,8 @@ import { Button } from "@shared/components/button";
 import { Modal } from "@shared/components/modal";
 import { ProfileImageCrop } from "../profile-image-crop";
 import { ProfileImageLook } from "../profile-image-look";
-import type { CropHandle } from "../profile-image-crop/types/crop.types";
-import { IMAGE_WORDS } from "./constants/image-popup.constants";
+import type { CropHandle } from "../../types/crop-handle.types";
+import { IMAGE_WORDS } from "../../constants/image-popup.constants";
 import { useImagePopup } from "./hooks/use-image-popup.hook";
 import type { ProfileImagePopupProps } from "./types/profile-image-popup.types";
 

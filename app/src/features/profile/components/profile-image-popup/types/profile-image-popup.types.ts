@@ -14,3 +14,11 @@ export interface ProfileImagePopupProps {
   onRemove: (kind: ImageKind) => Promise<void>;
   onClose: () => void;
 }
+
+/** What the popup's hook calls: its image's kind, then the page's. */
+export interface ImagePopupCalls {
+  kind: ImageKind;
+  onUpload: (kind: ImageKind, crop: Blob) => Promise<void>;
+  onRemove: (kind: ImageKind) => Promise<void>;
+  onClose: () => void;
+}

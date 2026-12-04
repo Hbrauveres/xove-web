@@ -137,6 +137,6 @@ test("F-my-menu.8 Your profile opens my profile over the room", async ({ page },
   });
   const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
   await expect.soft(layer.getByRole("heading", { level: 1, name: "Henrique Brauveres" })).toBeVisible();
-  await expect.soft(layer.getByRole("button", { name: "Edit profile" })).toBeVisible();
+  await expect.soft(layer.getByRole("button", { name: "Edit your name" })).toBeAttached();
   await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeAttached();
 });

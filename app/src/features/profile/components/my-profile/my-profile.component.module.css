@@ -1,8 +1,0 @@
-/* Edit mode keeps today's form, under the layer's bar or the header. */
-.edit {
-  padding: var(--space-18) var(--space-10) var(--space-10);
-}
-
-.alone {
-  padding-inline: var(--profile-edge-alone);
-}

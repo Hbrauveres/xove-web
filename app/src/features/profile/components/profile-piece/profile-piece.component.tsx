@@ -7,8 +7,9 @@ import type { ProfilePieceProps } from "./types/profile-piece.types";
 
 /**
  * One piece of my profile, edited where it is. At rest it shows as anyone sees it, with a pencil
- * when pointed at or focused; the pencil spreads over the whole piece, so a click anywhere on it opens it. Open, its field with a ✓ and a
- * × (at the field's end, or under it); Esc is the ×, and a click elsewhere leaves it open.
+ * when pointed at or focused; the pencil spreads over the whole piece, so a click anywhere on it
+ * opens it. Open, its field with a ✓ and a × (at the field's end, or under it); Esc is the ×, and
+ * a click elsewhere leaves it open.
  */
 export function ProfilePiece(props: ProfilePieceProps) {
   const { label, view, field, open, place, canSave, error, aside, onOpen, onSave, onCancel } = props;

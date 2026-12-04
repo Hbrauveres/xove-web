@@ -22,3 +22,7 @@ export const ACCOUNTS_EMPTY = {
   add: "Add an account",
 };
 export const ACCOUNTS_NOTE = "Where to reach you outside Xovê. Drag to order.";
+export const ABOUT_EMPTY = {
+  line: "A line about you, for friends who find you.",
+  add: "Add a line",
+};

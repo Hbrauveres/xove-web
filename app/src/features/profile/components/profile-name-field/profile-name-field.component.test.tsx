@@ -9,8 +9,7 @@ const mine = (left: number) => ({
   nameChangesLeft: left,
   nextNameChangeAt: new Date(2026, 11, 3, 14, 52).toISOString(),
 });
-const field = (name: string, left = 3) =>
-  render(<ProfileNameField mine={mine(left)} draft={{ name, about: "", accounts: [] }} onName={() => {}} />);
+const field = (name: string, left = 3) => render(<ProfileNameField mine={mine(left)} name={name} onName={() => {}} />);
 
 it("says what any name may be while this one is fine", () => {
   field("Veres 🎮");

@@ -21,7 +21,7 @@ it("shows someone's profile read-only: no edit control anywhere", async () => {
   expect(await screen.findByRole("heading", { level: 1, name: "Marina" })).toBeInTheDocument();
   expect(screen.getByText("Friday games.")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Copy profile code" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Edit profile" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Edit|^Change your/ })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
   expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();

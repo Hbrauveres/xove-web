@@ -5,7 +5,7 @@ import type { Account } from "@services/xove-api-service";
  * My accounts' edits: which one's dialog is open (or a new one's), which one asks before it goes.
  * Each done change is passed up at once.
  */
-export function useAccountEdits(accounts: Account[], onChange: (accounts: Account[]) => void) {
+export function useAccountEdits(accounts: Account[], onChange: (accounts: Account[]) => void | Promise<void>) {
   const [open, setOpen] = useState<Account | "new" | null>(null);
   const [asking, setAsking] = useState<Account | null>(null);
   return {
@@ -18,11 +18,11 @@ export function useAccountEdits(accounts: Account[], onChange: (accounts: Accoun
     keep: () => setAsking(null),
     put: (account: Account) => {
       const at = accounts.findIndex((a) => a.network === account.network);
-      onChange(at < 0 ? [...accounts, account] : accounts.map((a, i) => (i === at ? account : a)));
+      void onChange(at < 0 ? [...accounts, account] : accounts.map((a, i) => (i === at ? account : a)));
       setOpen(null);
     },
     remove: (account: Account) => {
-      onChange(accounts.filter((a) => a !== account));
+      void onChange(accounts.filter((a) => a !== account));
       setAsking(null);
     },
   };

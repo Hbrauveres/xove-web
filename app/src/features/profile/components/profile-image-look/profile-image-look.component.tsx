@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { IMAGE_TYPES } from "@services/image-service";
 import { Button } from "@shared/components/button";
 import { Icon } from "@shared/components/icon";
-import { IMAGE_WORDS } from "../profile-image-popup/constants/image-popup.constants";
+import { IMAGE_WORDS } from "../../constants/image-popup.constants";
 import styles from "./profile-image-look.component.module.css";
 import type { ProfileImageLookProps } from "./types/profile-image-look.types";
 

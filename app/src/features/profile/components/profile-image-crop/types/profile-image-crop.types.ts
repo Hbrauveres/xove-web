@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import type { ImageKind } from "@services/xove-api-service";
-import type { CropHandle } from "./crop.types";
+import type { CropHandle } from "../../../types/crop-handle.types";
 
 export interface ProfileImageCropProps {
   kind: ImageKind;

@@ -9,7 +9,7 @@
   position: relative;
 }
 
-/* The picture, then the name, About and Joined, over the banner's faded foot; Edit at the right. */
+/* The picture, then the name, About and Joined, over the banner's faded foot. */
 .id {
   position: relative;
   display: flex;
@@ -25,6 +25,7 @@
 }
 
 .face {
+  position: relative;
   flex: none;
   border-radius: 50%;
 }
@@ -62,9 +63,24 @@
   color: var(--over-banner-quiet);
 }
 
-.edit {
-  flex: none;
-  padding-bottom: var(--space-2);
+/* On my own, the images' round buttons (under the header, at the banner's top right; on the picture's
+   lower edge), shown when their image is pointed at or they're focused. */
+.bannerButton {
+  position: absolute;
+  top: var(--space-18);
+  right: var(--space-4);
+}
+
+.pictureButton {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-1);
+}
+
+/* The banner's when the top is pointed at, but not its picture: that one shows its own. */
+.top:hover:not(:has(.face:hover)) .bannerButton > *,
+.face:hover .pictureButton > * {
+  opacity: 1;
 }
 
 /* Find me on and the code on the left; Comments on the right. One column on a narrow window. */

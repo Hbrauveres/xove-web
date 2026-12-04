@@ -52,7 +52,7 @@ export function ProfileAccountList({ accounts, onChange }: ProfileAccountListPro
   return (
     <SoftCard title={ACCOUNTS_EMPTY.title} note={ACCOUNTS_NOTE}>
       <ol ref={list} className={styles.rows}>
-        {accounts.map((a, i) => (
+        {order.shown.map((a, i) => (
           <ProfileAccountRow
             key={a.network}
             account={a}

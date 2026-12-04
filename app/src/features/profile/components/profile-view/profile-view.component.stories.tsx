@@ -27,8 +27,8 @@ type Story = StoryObj<typeof meta>;
 
 /** Someone's page. */
 export const Someone: Story = {};
-/** Mine: Edit profile, and an × on my previous names. */
-export const Mine: Story = { args: { mine: true, onEdit: () => {}, onHideName: () => {}, onHideAll: () => {} } };
+/** Mine, with no pieces given: as others see it, with an × on my previous names. */
+export const Mine: Story = { args: { mine: true, onHideName: () => {}, onHideAll: () => {} } };
 /** A plain profile: no banner, About or accounts. */
 export const Plain: Story = { args: { profile: aProfile({ name: "Rafa" }) } };
 /** Opened alone: the banner from the screen's very top. */

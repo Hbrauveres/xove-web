@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { imageService, ImageRefused } from "@services/image-service";
+import { IMAGE_REFUSED, imageService, ImageRefused } from "@services/image-service";
 import { toastStore } from "@shared/stores/toast-store";
 import { useImagePopup } from "./use-image-popup.hook";
 
 const photo = { width: 600, height: 600, close: () => {} } as ImageBitmap;
-const png = new File([new Uint8Array(8)], "me.png", { type: "image/png" });
+const png = () => new File([new Uint8Array(8)], "me.png", { type: "image/png" });
 const popup = (calls: Partial<Parameters<typeof useImagePopup>[0]> = {}) => {
   const all = {
     kind: "picture" as const,
@@ -24,7 +24,7 @@ it("a chosen file opens in the crop; Save uploads it and closes", async () => {
   const kept = new Blob();
   const { hook, onUpload, onClose } = popup();
 
-  await act(() => hook.result.current.choose(png));
+  await act(() => hook.result.current.choose(png()));
   expect(hook.result.current.step).toBe("crop");
   expect(hook.result.current.image).toBe(photo);
   await act(() => hook.result.current.save(kept));
@@ -38,9 +38,9 @@ it("a refused file is said in the toast, and the popup stays on its image", asyn
   const show = vi.spyOn(toastStore, "show");
   const { hook } = popup();
 
-  await act(() => hook.result.current.choose(png));
+  await act(() => hook.result.current.choose(png()));
 
-  expect(show).toHaveBeenCalled();
+  expect(show).toHaveBeenCalledWith(IMAGE_REFUSED);
   expect(hook.result.current.step).toBe("look");
 });
 
@@ -64,7 +64,7 @@ it("a failed upload is said in the toast, and the crop stays open to try again",
   const show = vi.spyOn(toastStore, "show");
   const { hook, onClose } = popup({ onUpload: vi.fn().mockRejectedValue(new Error("Over 5 MB.")) });
 
-  await act(() => hook.result.current.choose(png));
+  await act(() => hook.result.current.choose(png()));
   await act(() => hook.result.current.save(new Blob()));
 
   expect(show).toHaveBeenCalledWith("Over 5 MB.");

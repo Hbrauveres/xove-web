@@ -11,7 +11,7 @@ const mine = (left: number) => ({
 const meta = {
   title: "Profile/Name field",
   component: ProfileNameField,
-  args: { mine: mine(3), draft: { name: "Veres", about: "", accounts: [] }, onName: () => {} },
+  args: { mine: mine(3), name: "Veres", onName: () => {} },
   decorators: [(Story) => <div style={{ width: "var(--card-width)" }}>{<Story />}</div>],
 } satisfies Meta<typeof ProfileNameField>;
 
@@ -21,6 +21,6 @@ type Story = StoryObj<typeof meta>;
 /** What any name may be. */
 export const Fine: Story = {};
 /** Too short. */
-export const TooShort: Story = { args: { draft: { name: "V", about: "", accounts: [] } } };
+export const TooShort: Story = { args: { name: "V" } };
 /** Past the third change in 30 minutes. */
-export const Limit: Story = { args: { mine: mine(0), draft: { name: "Veres the 4th", about: "", accounts: [] } } };
+export const Limit: Story = { args: { mine: mine(0), name: "Veres the 4th" } };

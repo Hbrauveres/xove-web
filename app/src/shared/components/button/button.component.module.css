@@ -66,7 +66,7 @@
 }
 
 /* A pill of light fill, white words: an action on a banner, a card or the header, where red would
-   shout (Edit profile, Leave a comment, Enter room). */
+   shout (+ Add an account, Leave a comment, Enter room). */
 .soft {
   height: var(--soft-height);
   padding: 0 var(--space-3-5);

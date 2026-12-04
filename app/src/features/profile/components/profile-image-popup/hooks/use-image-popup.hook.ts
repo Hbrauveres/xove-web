@@ -1,18 +1,8 @@
 import { useState } from "react";
 import { imageService } from "@services/image-service";
-import type { ImageKind } from "@services/xove-api-service";
 import { toastStore } from "@shared/stores/toast-store";
-import { IMAGE_FAILED } from "../../../constants/profile-words.constants";
-import type { ImageStep } from "../types/profile-image-popup.types";
-
-interface ImagePopupCalls {
-  kind: ImageKind;
-  onUpload: (kind: ImageKind, crop: Blob) => Promise<void>;
-  onRemove: (kind: ImageKind) => Promise<void>;
-  onClose: () => void;
-}
-
-const said = (e: unknown) => toastStore.show(e instanceof Error && e.message ? e.message : IMAGE_FAILED);
+import type { ImagePopupCalls, ImageStep } from "../types/profile-image-popup.types";
+import { failureText } from "../utils/failure-text.util";
 
 /**
  * The image's popup: its image and acts, then the chosen file's crop, or asking before removing.
@@ -28,7 +18,7 @@ export function useImagePopup({ kind, onUpload, onRemove, onClose }: ImagePopupC
       await act();
       onClose();
     } catch (e) {
-      said(e);
+      toastStore.show(failureText(e));
     } finally {
       setBusy(false);
     }
@@ -38,7 +28,7 @@ export function useImagePopup({ kind, onUpload, onRemove, onClose }: ImagePopupC
       setImage(await imageService.open(file));
       setStep("crop");
     } catch (e) {
-      said(e);
+      toastStore.show(failureText(e));
     }
   };
   return {
