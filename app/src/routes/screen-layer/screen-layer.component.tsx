@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Modal } from "@shared/components/modal";
+import { floatingStore } from "@shared/stores/floating-store";
 import { reducedMotion } from "@shared/utils/reduced-motion.util";
 import { placeOf } from "@shared/utils/underneath.util";
 import type { ScreenLayerProps } from "./types/screen-layer.types";
@@ -10,7 +11,7 @@ import { GROW_MS, growFrames } from "./utils/grow.util";
  * A screen over the room: the shared Modal's layer, the room dimmed and still playing
  * behind it. Back (the arrow, Esc, the browser's) goes one step through the history. Opened from a
  * popup, it grows from the popup's box. A stage in fullscreen leaves it first: a layer can't show
- * inside it.
+ * inside it. Whatever floated over the room (a menu, a popup) closes first.
  */
 export function ScreenLayer({ title, children }: ScreenLayerProps) {
   const navigate = useNavigate();
@@ -18,7 +19,9 @@ export function ScreenLayer({ title, children }: ScreenLayerProps) {
   const layer = useRef<HTMLDialogElement>(null);
   const from = placeOf(location.state);
 
+  // Nothing of the room's stays open under it: the next Escape is the layer's own.
   useEffect(() => {
+    floatingStore.closeAll();
     if (document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined);
   }, []);
 

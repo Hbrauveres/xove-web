@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { expect, it, vi } from "vitest";
+import { floatingStore } from "@shared/stores/floating-store";
 import { ScreenLayer } from "./screen-layer.component";
 
 const room = { pathname: "/room", search: "", hash: "" };
@@ -46,4 +47,18 @@ it("leaves fullscreen as it opens: a layer can't show inside it", () => {
     Reflect.deleteProperty(document, "fullscreenElement");
     Reflect.deleteProperty(document, "exitFullscreen");
   }
+});
+
+it("closes what floated over the room as it opens", () => {
+  const close = vi.fn();
+  const floating = {
+    kind: "opened" as const,
+    close: () => (floatingStore.remove(floating), close()),
+    area: () => null,
+  };
+  floatingStore.add(floating);
+
+  layerOver();
+
+  expect(close).toHaveBeenCalled();
 });
