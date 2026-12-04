@@ -37,7 +37,10 @@ export class ProfileCacheStore {
     this.whileLoading.set(code, waiting);
     try {
       const answer: ProfileEntry = { status: "ready", profile: await api.people.profile(code) };
-      this.set(code, waiting.reduce<ProfileEntry>((entry, event) => profileAfter(entry, event) ?? entry, answer));
+      this.set(
+        code,
+        waiting.reduce<ProfileEntry>((entry, event) => profileAfter(entry, event) ?? entry, answer),
+      );
     } catch (e) {
       const missing = e instanceof ApiError && e.status === NOT_FOUND;
       const message = apiErrorMessage(e, PROFILE_UNREACHABLE);
