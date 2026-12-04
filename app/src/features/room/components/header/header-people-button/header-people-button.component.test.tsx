@@ -61,7 +61,7 @@ describe("the people button", () => {
 
     const rows = within(screen.getByRole("dialog", { name: "Here now" })).getAllByRole("listitem");
     const order = ["Bruno", "Ana", "Henrique", "Diego"];
-    expect(rows.map((li) => order.find((name) => li.textContent?.startsWith(name)))).toEqual(order);
+    expect(rows.map((li) => order.find((name) => li.textContent?.includes(`: ${name}`)))).toEqual(order);
   });
 
   it("rings my face green while my voice is sent, live, and nobody else's", async () => {

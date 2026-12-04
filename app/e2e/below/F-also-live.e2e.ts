@@ -13,9 +13,12 @@ import { stageUpFor } from "./below.ts";
 
 const previewsOf = (page: Page) =>
   page.getByRole("list", { name: "Other streams" }).getByRole("button", { name: /^Watch / });
-/** Each preview's label, its own button: the words shown, and it opens that person's profile. */
+/** Each preview's label, its own button: the words shown (its pill), and it opens that person's profile. */
 const labelsOf = (page: Page) =>
-  page.getByRole("list", { name: "Other streams" }).getByRole("button", { name: /profile$/ });
+  page
+    .getByRole("list", { name: "Other streams" })
+    .getByRole("button", { name: /profile:/ })
+    .locator(":scope > :not([data-said])");
 const placesOf = (page: Page) => page.getByRole("figure");
 /** The red ring drawn inside a preview's picture, pointed or open (its own layer). */
 const ringOf = (preview: Locator) =>

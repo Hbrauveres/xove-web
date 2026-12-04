@@ -13,7 +13,7 @@ it("tells two people with the same name apart by their codes, and opens the one 
   render(<HeaderSearchResults id="r" search={{ status: "done", text: "mar", results: results() }} onPick={onPick} />);
 
   expect(screen.getByText('2 people named "mar"')).toBeInTheDocument();
-  const second = screen.getByRole("button", { name: "Marina, Q3RA-7HXN" });
+  const second = screen.getByRole("button", { name: "Marina Q3RA-7HXN" });
   await userEvent.click(second);
 
   expect(onPick).toHaveBeenCalledWith("Q3RA7HXN", second);

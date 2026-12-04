@@ -14,7 +14,7 @@ test("F-find-by-code.1 a whole code, in any case and with or without its dash, f
     await search.click();
     await field(page).fill("p000-0004");
   });
-  const ana = page.getByRole("button", { name: "Ana, P000-0004" });
+  const ana = page.getByRole("button", { name: "Ana P000-0004" });
   await expect.soft(ana).toBeVisible();
   await ana.click();
   await expect.soft(page.getByRole("dialog", { name: "Ana's profile" })).toBeVisible();
@@ -27,8 +27,8 @@ test("F-find-by-code.2 part of a name finds everyone with it, each with their co
     await search.click();
     await field(page).fill("ma");
   });
-  await expect.soft(page.getByRole("button", { name: "Marina, P000-0002" })).toBeVisible();
-  await expect.soft(page.getByRole("button", { name: "Rafa, P000-0003" })).toHaveCount(0);
+  await expect.soft(page.getByRole("button", { name: "Marina P000-0002" })).toBeVisible();
+  await expect.soft(page.getByRole("button", { name: "Rafa P000-0003" })).toHaveCount(0);
 });
 
 test("F-find-by-code.3 nothing found says so: part of a code, or a name no one has", async ({ page }, info) => {

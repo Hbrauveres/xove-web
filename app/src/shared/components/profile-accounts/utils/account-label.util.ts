@@ -14,6 +14,15 @@ export const accountAction = (owner: string, account: Account) =>
     ? `Open ${whose(owner, account)}, ${account.handle}, in a new tab`
     : `Copy ${whose(owner, account)} name, ${account.handle}`;
 
+/**
+ * A row's name for a screen reader: the words it shows (the name there, then the network), then
+ * what pressing it does, so a voice saying what it sees finds it.
+ */
+export const accountRowAction = (owner: string, account: Account) =>
+  `${account.handle}, ${BRAND_ICONS[account.network].title}: ${
+    account.url ? `open ${whose(owner, account)} in a new tab` : `copy ${whose(owner, account)} name`
+  }`;
+
 /** The toast after copying a name. */
 export const accountCopied = (owner: string, account: Account) =>
   `Copied ${whose(owner, account)} name ${account.handle}`;

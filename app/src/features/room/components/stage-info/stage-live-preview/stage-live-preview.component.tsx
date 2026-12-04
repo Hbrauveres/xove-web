@@ -55,12 +55,8 @@ export function StageLivePreview(props: StageLivePreviewProps) {
         </StageVideoFrame>
       </button>
       {/* Beside the preview's button, not in it: the label opens the person's profile, the rest picks. */}
-      <button
-        type="button"
-        className={styles.chip}
-        aria-label={words.profile}
-        onClick={(e) => onProfile(s.person.id, e.currentTarget)}
-      >
+      <button type="button" className={styles.chip} onClick={(e) => onProfile(s.person.id, e.currentTarget)}>
+        <span data-said>{words.profile}:</span>{" "}
         <LabelPill lead={<Face name={s.person.name} hue={s.person.hue} photo={s.person.picture} size={16} />}>
           {words.pill}
         </LabelPill>

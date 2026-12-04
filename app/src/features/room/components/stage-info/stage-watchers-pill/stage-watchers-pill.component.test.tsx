@@ -12,8 +12,8 @@ it("opens who's watching, me first, and a row opens that person's profile", asyn
 
   await userEvent.click(screen.getByRole("button", { name: "2 watching" }));
   expect(screen.getByRole("dialog", { name: "Watching Bruno" })).toHaveTextContent("Watching Bruno · 2");
-  const rows = screen.getAllByRole("button", { name: /profile$/ });
-  expect(rows.map((b) => b.getAttribute("aria-label"))).toEqual(["Your profile", "Ana's profile"]);
+  const rows = screen.getAllByRole("button", { name: /profile:/ });
+  expect(rows.map((b) => b.textContent?.split(":")[0])).toEqual(["Your profile", "Ana's profile"]);
 
   await userEvent.click(rows[1]!);
   expect(onProfile).toHaveBeenCalledWith("P0000003", rows[1]);

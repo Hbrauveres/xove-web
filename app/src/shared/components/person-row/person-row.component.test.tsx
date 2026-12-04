@@ -7,20 +7,29 @@ it("reads as the face, the name, the line under it, then what ends the row", () 
   const { container } = render(
     <PersonRow face={<i>face</i>} name="Rafa" line="rafa@example.com" end={<button type="button">Remove</button>} />,
   );
-  expect(container.firstElementChild).toHaveTextContent(/^faceRafarafa@example\.comRemove$/);
+  expect(container.firstElementChild).toHaveTextContent(/^faceRafa rafa@example\.comRemove$/);
   expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 });
 
 it("can say what the row is above the name: Signed in as", () => {
   const { container } = render(<PersonRow face={<i>face</i>} label="Signed in as" name="friend@example.com" />);
-  expect(container.firstElementChild).toHaveTextContent(/^faceSigned in asfriend@example\.com$/);
+  expect(container.firstElementChild).toHaveTextContent(/^faceSigned in as friend@example\.com$/);
 });
 
 it("is a button when it does something, giving what holds it the row that was pressed", async () => {
   const onPick = vi.fn();
-  render(<PersonRow face={<i>face</i>} name="Marina" onPick={onPick} pickLabel="Marina's profile" />);
+  render(
+    <PersonRow
+      face={<i aria-hidden="true">face</i>}
+      name="Marina"
+      line="Watching Rafa"
+      onPick={onPick}
+      pickLabel="Marina's profile"
+    />,
+  );
 
-  const row = screen.getByRole("button", { name: "Marina's profile" });
+  // What it does, then the words it shows, so a voice saying what it sees finds it.
+  const row = screen.getByRole("button", { name: "Marina's profile: Marina Watching Rafa" });
   await userEvent.click(row);
 
   expect(onPick).toHaveBeenCalledWith(row);

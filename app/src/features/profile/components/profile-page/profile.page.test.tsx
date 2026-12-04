@@ -30,7 +30,7 @@ it("shows my page as others see it, with no text boxes", async () => {
 
   expect(screen.getByRole("heading", { level: 1, name: "Veres" })).toBeInTheDocument();
   expect(screen.getByText("Building Xovê.")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Copy your Steam name, veres" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "veres, Steam: copy your Steam name" })).toBeInTheDocument();
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Back to the room" })).toHaveAttribute("href", "/room");
 });

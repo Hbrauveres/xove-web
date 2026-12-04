@@ -12,7 +12,10 @@ export function PersonRow({ face, label, name, line, end, onPick, pickLabel, cla
       {face}
       <span className={styles.text}>
         {label && <span className={styles.quiet}>{label}</span>}
+        {label && " "}
         <span className={styles.name}>{name}</span>
+        {/* A space between the words, so they're read apart: "Rafa Sharing their screen". */}
+        {line && " "}
         {line && <span className={styles.quiet}>{line}</span>}
       </span>
       {end}
@@ -20,7 +23,10 @@ export function PersonRow({ face, label, name, line, end, onPick, pickLabel, cla
   );
   if (onPick)
     return (
-      <button type="button" className={look} aria-label={pickLabel} onClick={(e) => onPick(e.currentTarget)}>
+      <button type="button" className={look} onClick={(e) => onPick(e.currentTarget)}>
+        {/* What it does, said first; the words it shows follow, so a voice saying them finds it. */}
+        {pickLabel && <span data-said>{pickLabel}:</span>}
+        {pickLabel && " "}
         {content}
       </button>
     );

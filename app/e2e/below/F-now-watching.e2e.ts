@@ -61,7 +61,9 @@ test("F-now-watching.3 who's watching opens as a list over the row, me first", a
     await untilStill(list);
   });
   await expect.soft(list).toContainText("Watching Marina · 3");
-  await expect.soft(list.getByRole("listitem")).toHaveText([/^Henrique\s*\(you\)$/, /^Rafa$/, /^Ana$/]);
+  await expect
+    .soft(list.getByRole("listitem"))
+    .toHaveText([/^Your profile:\s*Henrique\s*\(you\)$/, /^Rafa's profile:\s*Rafa$/, /^Ana's profile:\s*Ana$/]);
   // The sharer isn't among them; few watching, no field.
   await expect.soft(list.getByRole("listitem").filter({ hasText: "Marina" })).toHaveCount(0);
   await expect.soft(list.getByRole("searchbox")).toHaveCount(0);

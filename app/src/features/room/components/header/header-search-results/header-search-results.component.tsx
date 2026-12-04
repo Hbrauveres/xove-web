@@ -31,7 +31,6 @@ export function HeaderSearchResults({ search, id, onPick }: HeaderSearchResultsP
                     face={<Face name={person.name} hue={hueOf(person.code)} photo={person.picture} size={32} />}
                     name={person.name}
                     line={writtenCode(person.code)}
-                    pickLabel={`${person.name}, ${writtenCode(person.code)}`}
                     onPick={(row) => onPick(person.code, row)}
                   />
                 </li>

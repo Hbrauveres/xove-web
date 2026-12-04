@@ -13,7 +13,7 @@ it("opens the person's profile from the row", async () => {
   const onProfile = vi.fn();
   row(false, onProfile);
 
-  const button = screen.getByRole("button", { name: "Ana's profile" });
+  const button = screen.getByRole("button", { name: /^Ana's profile:/ });
   await userEvent.click(button);
 
   expect(onProfile).toHaveBeenCalledWith(button);
@@ -22,5 +22,5 @@ it("opens the person's profile from the row", async () => {
 it("marks my own row and names it my profile", () => {
   row(true);
 
-  expect(screen.getByRole("button", { name: "Your profile" })).toHaveTextContent("Ana (you)");
+  expect(screen.getByRole("button", { name: /^Your profile:/ })).toHaveTextContent("Ana (you)");
 });

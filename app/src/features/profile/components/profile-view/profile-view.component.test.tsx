@@ -18,7 +18,7 @@ it("shows someone's profile with no way to change it", () => {
   expect(screen.getByRole("article", { name: "Marina's profile" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { level: 1, name: "Marina" })).toBeInTheDocument();
   expect(screen.getByText("Friday games.")).toBeInTheDocument();
-  expect(screen.getByRole("list", { name: "Find me on" })).toHaveTextContent("marinaSteam");
+  expect(screen.getByRole("list", { name: "Find me on" })).toHaveTextContent("marina Steam");
   expect(screen.queryByRole("button", { name: "Edit profile" })).not.toBeInTheDocument();
 });
 

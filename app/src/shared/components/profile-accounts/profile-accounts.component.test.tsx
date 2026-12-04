@@ -47,7 +47,7 @@ it("shows the first ones in the owner's order, then how many more are on the pag
 it("on a page, a row each with the name there and the network, the same action", () => {
   render(<ProfileAccounts accounts={someAccounts().slice(0, 3)} owner="Marina" layout="rows" />);
 
-  const steam = screen.getByRole("button", { name: "Copy Marina's Steam name, marina" });
-  expect(steam).toHaveTextContent("marinaSteam");
-  expect(screen.getByRole("link", { name: /Open Marina's Instagram/ })).toHaveTextContent("@marinaInstagram");
+  const steam = screen.getByRole("button", { name: "marina, Steam: copy Marina's Steam name" });
+  expect(steam).toHaveTextContent("marina Steam");
+  expect(screen.getByRole("link", { name: /open Marina's Instagram/ })).toHaveTextContent("@marina Instagram");
 });

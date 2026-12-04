@@ -35,7 +35,7 @@ it("finds a person by their code in any case, and opens their profile", async ()
   await you.click(screen.getByRole("button", { name: "Find someone" }));
   await you.type(screen.getByRole("searchbox"), codeOf(7).toLowerCase());
   await pause();
-  await you.click(await screen.findByRole("button", { name: "Marina, P000-0007" }));
+  await you.click(await screen.findByRole("button", { name: "Marina P000-0007" }));
 
   expect(screen.getByText("Code")).toBeInTheDocument();
   expect(await screen.findByRole("dialog", { name: "Marina's profile" })).toBeInTheDocument();

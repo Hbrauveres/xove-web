@@ -68,10 +68,10 @@ test("F-people.3 who's here: the sharers first, then me, each with what they do"
   await expect
     .soft(panel.getByRole("listitem"))
     .toHaveText([
-      /^Marina\s*Sharing their screen$/,
-      /^Rafa\s*Sharing their screen$/,
-      /^Ana\s*Sharing their camera$/,
-      /^Henrique\s*\(you\)\s*Watching Marina$/,
+      /^Marina's profile:\s*Marina\s*Sharing their screen$/,
+      /^Rafa's profile:\s*Rafa\s*Sharing their screen$/,
+      /^Ana's profile:\s*Ana\s*Sharing their camera$/,
+      /^Your profile:\s*Henrique\s*\(you\)\s*Watching Marina$/,
     ]);
 });
 

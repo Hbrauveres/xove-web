@@ -39,7 +39,7 @@ describe("one small preview", () => {
   it("opens the person's profile from its label, and still picks from the rest", async () => {
     const { onPick, onProfile } = setup();
 
-    const label = screen.getByRole("button", { name: "Ana's profile" });
+    const label = screen.getByRole("button", { name: /^Ana's profile:/ });
     await userEvent.click(label);
 
     expect(onProfile).toHaveBeenCalledWith(aSharer({ name: "Ana" }).person.id, label);

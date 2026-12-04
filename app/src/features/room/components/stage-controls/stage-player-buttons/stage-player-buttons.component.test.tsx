@@ -277,6 +277,7 @@ describe("room: my screen and camera buttons on the player", () => {
         // The player's own: not the name under the stage, the watchers or the previews' labels.
         .filter((b) => !b.closest("[inert]") && !b.closest("h2"))
         .filter((b) => !/(profile| watching)$/.test(b.getAttribute("aria-label") ?? ""))
+        .filter((b) => !/profile:/.test(b.textContent ?? ""))
         .map((b) => b.getAttribute("aria-label") ?? b.textContent?.trim())
         .filter((name) => name !== "Fullscreen" && name !== "Exit fullscreen" && !name?.startsWith("Watch "));
     // Nobody live: Go live on the stage, the settings in the corner.

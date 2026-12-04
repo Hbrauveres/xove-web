@@ -31,7 +31,7 @@ it("has no field for a few, and opens a person's profile from their row", async 
   list(many(3), onProfile);
 
   expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-  const row = screen.getByRole("button", { name: "Person 1's profile" });
+  const row = screen.getByRole("button", { name: /^Person 1's profile:/ });
   await userEvent.click(row);
 
   expect(onProfile).toHaveBeenCalledWith("P0000001", row);
