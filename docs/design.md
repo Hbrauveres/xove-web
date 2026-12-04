@@ -400,6 +400,7 @@ The settings for what you send, from the cog on my own stream or, with nobody li
 | Primary | Red fill, deep-red text; lighter red (`#f36a6a`) on hover | The one main action on a page ("Get Xovê", "Request access") |
 | Ghost | Transparent, muted text, a `--line` border; raised surface on hover | Secondary actions |
 | Danger | Transparent, red text and a red border at 55% | Removing a member, stopping |
+| Soft | A pill of white at 8% (13% when pointed at), 34 px high, 13 px semibold words, an icon after or before them | Acts on a banner, a card or the header: Edit profile, Enter room, Leave a comment, a section's round "…" |
 | Quiet | Muted words alone, 13 px, no box and no press; white and underlined when pointed at | A quiet way out or back ("Use another account", "Back to the room") |
 | White | White fill, dark words, a soft red ring (the accent at 14%, 3 px) when pointed at | Google's sign-in only, its "G" in Google's own colours: the one place outside the tokens |
 
@@ -467,13 +468,13 @@ The sliders' rules stay one browser per rule, checked by `npm run check:styles` 
 
 ### Counters by space
 
-![Admin's section headings with their chips](images/design/section-headings.png)
+![Admin alone: its head, and its lists in soft cards with their counts](images/design/admin-page.png)
 
 A number that changes takes the look of **its space**, and each space's look is its own: changing one never changes another.
 
 - **On a control:** the number belongs to the control (the people button's "4"), in its words' size and weight.
 - **Over a stream:** the `StatPill`, a small glass pill: the people's faces overlapping a little (or the eye where faces can't show), then the number. What it counts ("watching") is said to screen readers; the names are in its tooltip.
-- **In a heading:** the `CountChip`, a round chip centred with the heading's words, neutral, **red only when it needs you** (requests waiting).
+- **Beside a card's title:** the `CountChip`, a round chip centred with the title's words, neutral, **red only when it needs you** (requests waiting).
 
 ### Labels by space
 
@@ -481,7 +482,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 
 - **Over a control in a panel:** the `ControlLabel`, 11 px capitals, muted (Quality, Mode, Camera).
 - **Over a field in a form:** the `Field`'s label, 13 px, bright and semibold, **starting exactly at the box's border**; a quiet word after it ("(optional)") in muted. Its counter sits under the box, the form's button at the row's end.
-- **Starting a part of a page:** the `SectionHeading`, 12 px capitals, muted, **no line**, its count in a chip.
+- **Starting a part of a page:** a `SoftCard`'s title, 16 px in the display type, its count beside it and a quiet 13 px line under it saying what it holds.
 
 ### Readable text
 
@@ -572,9 +573,9 @@ A profile and Admin never take you out of the room: opened from it, they are a *
 
 ![My profile over the room](images/design/profile-layer.png) ![Admin over the room](images/design/admin-layer.png)
 
-- **The layer** fills the window but a margin, its own ground, rounded corners and a shadow. At its top left a **back arrow beside the screen's name**, in a bar of glass (a small blur over the still banner only); the arrow, Esc and the browser's back each close **one step** (a profile opened from Admin goes back to Admin, then the room). Opening it closes what floats and leaves fullscreen.
+- **The layer** fills the window but a margin, **at most 1200 px wide**, centred, so its words keep their proportions on a big screen; it scrolls with the app's slim scrollbar. A screen opened alone keeps its words in the same column, its banner from edge to edge. The layer has its own ground, rounded corners and a shadow. At its top left a **back arrow beside the screen's name**, in a bar of glass (a small blur over the still banner only); the arrow, Esc and the browser's back each close **one step** (a profile opened from Admin goes back to Admin, then the room). Opening it closes what floats and leaves fullscreen.
 - **It grows from where it was opened:** from a popup's box to the layer in about 250 ms, moving and scaling only; from elsewhere it simply appears.
-- **Opened alone** (a link, a new tab), the same screen shows on its own **under the room's header**: the wordmark, the search, a small red **Enter room** button before the bell, the bell and my picture; no people button, no line under the header and no back arrow. On a profile the banner starts at the window's very top, the header floating over it.
+- **Opened alone** (a link, a new tab), the same screen shows on its own **under the room's header**: the wordmark, the search, a soft **Enter room** pill before the bell, the bell and my picture; no people button, no line under the header and no back arrow. On a profile the banner starts at the window's very top, the header floating over it.
 
   ![Someone's profile opened alone, under the room's header, with comments](images/design/person-page.png)
 
@@ -646,7 +647,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A video in a frame is one frame** (`StageVideoFrame`): 16:9, black, **8 px corners**, the picture letterboxed inside under a hairline: Also live's cards and the camera's preview.
 - **Draft first:** a visual change starts as a draft approved before the work starts: a change to screens that exist, as a prototype in the app itself; a brand-new screen may start as a clickable HTML draft with these tokens and fonts. The approved draft is the reference the code must match.
 - **Check every size:** a 2K monitor both ways (2560 × 1440 and 1440 × 2560), 1920 × 1080, a narrow window, the empty room, and the phone and tablet screen.
-- **Reuse the components:** the shared blocks in `shared/components/`, each shown in Storybook: `Icon`, `IconButton` (the round button, L and M, and its other purposes), `ActionPill` (and its `LiveDot`), `LabelPill`, `PersonRow`, `PageText`, `Tabs`, `DropUpRow`, `Face`, `Switch`, `LiveBadge`, `Headline`, `ErrorNotice`, `Button`, `Slider`, `Segmented`, `Toast`, `Wordmark`, `Panel` and `PanelSection`, `PageShell`, `Field`, `StatPill`, `CountChip`, `ControlLabel`, `SectionHeading`, `MenuRow`, `Dropdown`, `Picker`, `DropUp`, `Tooltip`, `Modal` (a window over everything; its `layer` size a screen over the room, with `LayerBar`), `NameButton` (a name that opens a profile), `SoftCard` (a borderless card), `SearchField`, `BrandTile`, and the profile's pieces (`ProfileCard`, `ProfileName`, `ProfileAccounts`, `ProfileBanner`); and `StageNotice`. **One block per purpose** (ADR-0094): what does the same job is one block, even where today's values differ; what does a different job is its own block, however alike it looks, so changing one never changes another. A new control follows their sizes, motion and focus ring. A choice from a list is a `Picker` (one box, floating, with the slim scrollbar when long), a few options a `Segmented`, and a quick action over a live button a `DropUp`, everywhere in the app.
+- **Reuse the components:** the shared blocks in `shared/components/`, each shown in Storybook: `Icon`, `IconButton` (the round button, L and M, and its other purposes), `ActionPill` (and its `LiveDot`), `LabelPill`, `PersonRow`, `PageText`, `Tabs`, `DropUpRow`, `Face`, `Switch`, `LiveBadge`, `Headline`, `ErrorNotice`, `Button`, `Slider`, `Segmented`, `Toast`, `Wordmark`, `Panel` and `PanelSection`, `PageShell`, `Field`, `StatPill`, `CountChip`, `ControlLabel`, `MenuRow`, `Dropdown`, `Picker`, `DropUp`, `Tooltip`, `Modal` (a window over everything; its `layer` size a screen over the room, with `LayerBar`), `NameButton` (a name that opens a profile), `SoftCard` (a borderless card, its title with a count and a quiet line), `SearchField`, `BrandTile`, and the profile's pieces (`ProfileCard`, `ProfileName`, `ProfileAccounts`, `ProfileBanner`); and `StageNotice`. **One block per purpose** (ADR-0094): what does the same job is one block, even where today's values differ; what does a different job is its own block, however alike it looks, so changing one never changes another. A new control follows their sizes, motion and focus ring. A choice from a list is a `Picker` (one box, floating, with the slim scrollbar when long), a few options a `Segmented`, and a quick action over a live button a `DropUp`, everywhere in the app.
 - **Panels open over the button that opened them,** never from a side. **Panels are frosted, never opaque**; nothing over the video hides the round buttons.
 - **Say what effects cost:** blur, canvases and animations run on every frame; keep them to what's here.
 - **A screen says only what matters.** No readouts that imitate real equipment (clocks, meters, rulers, format tags, made-up numbers), and no frame inside another frame.
@@ -702,6 +703,17 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **Cards have no border** (a rule for the whole app, #283): a soft fill sets them apart, with no dividing lines inside (`SoftCard`).
 - **A count is plain grey** (a rule for the whole app, #283): red is for notices, never a count.
 - **Writing opens from a button** (a rule for the whole app, #283): a box to write in opens from its button ("Leave a comment", Reply) with a round send button, and no empty box is left open.
+- **A banner is as tall as what stands on it** (a rule for the whole app, #283): it ends with the words on it (a profile's name, About and Joined; Admin's title and counts) and fades to dark just under them.
+- **Soft pills on banners, cards and the header** (a rule for the whole app, #283): an act there (Edit profile, Enter room, Leave a comment) is the soft button, never red; red stays for the one act a screen is about (Approve).
+- **A section's options hide under a round "…"** (a rule for the whole app, #283): a setting of a section (turning comments off) is a menu row in it, never a switch left on the card.
+
+  ![My Comments card with its options open](images/design/comment-options.png)
+
+- **A reply joins its comment by a line** (a rule for the whole app, #283): from the comment's picture down, turning rounded into each reply's.
+
+  ![A comment and its reply, joined by a line](images/design/comment-thread.png)
+
+- **A screen with no person gets a head like a profile's** (a rule for the whole app, #283): Admin has a dark red banner, a round shield where a profile has its picture, its title and its counts, then its parts in soft cards.
 
 ## Keeping this page current
 
