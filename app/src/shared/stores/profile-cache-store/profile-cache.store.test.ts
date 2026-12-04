@@ -68,3 +68,16 @@ it("shows anyone's change in place, as the event stream tells it", async () => {
   });
   expect(told).toHaveBeenCalledTimes(1);
 });
+
+it("keeps a change told while the profile was on its way", async () => {
+  const server = installFakeApi();
+  server.profiles = [aProfile({ code: codeOf(7), name: "Marina" })];
+  const cache = new ProfileCacheStore();
+  eventStream.connect();
+
+  const loading = cache.load(codeOf(7));
+  sendEvent("person.changed", { code: codeOf(7), name: "Nina", picture: null });
+  await loading;
+
+  expect(cache.entry(codeOf(7))).toMatchObject({ profile: { name: "Nina" } });
+});

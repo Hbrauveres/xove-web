@@ -135,8 +135,13 @@ test("F-profile-page.9 someone not let in is sent to ask for access", async ({ p
 
 /** Whether the picture is what shows where it overlaps the banner (a little inside its top edge). */
 async function pictureInFront(page: Page): Promise<boolean> {
-  const face = page.getByRole("article").locator("img, [data-initial]").first();
-  return face.evaluate((el) => {
+  return page.getByRole("article").evaluate((article: Element) => {
+    // The picture: the round one (as wide as tall), not the banner's image.
+    const el = [...article.querySelectorAll("img, [data-initial]")].find((e) => {
+      const b = e.getBoundingClientRect();
+      return b.width > 0 && Math.abs(b.width - b.height) < 1;
+    });
+    if (!el) return false;
     const box = el.getBoundingClientRect();
     const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 6);
     return top !== null && (el === top || el.contains(top));
