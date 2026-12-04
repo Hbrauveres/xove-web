@@ -103,7 +103,7 @@ const scenes: Record<string, Scene> = {
     },
   },
 };
-const STILL = new URLSearchParams(location.search).get("still") === "1";
+const STILL = new URLSearchParams(harnessQuery()).get("still") === "1";
 const pictureOf = new WeakMap<object, string>();
 const streamFor = new Map<string, MediaStream>();
 function stream(name: string) {
@@ -133,7 +133,7 @@ FakeTrack.prototype.attach = function (el: HTMLMediaElement) {
   const source = (this as unknown as { source?: string }).source;
   // &mycam=portrait, or #mycam on a published build, where a link can't carry a query:
   // my camera is a phone's, held upright.
-  const upright = new URLSearchParams(location.search).get("mycam") === "portrait" || location.hash === "#mycam";
+  const upright = new URLSearchParams(harnessQuery()).get("mycam") === "portrait" || location.hash === "#mycam";
   const myCam = upright ? "portraitCam" : "faceCam";
   const name = pictureOf.get(this) ?? (source === "camera" ? myCam : source === "screen_share" ? "code" : undefined);
   if (name && el instanceof HTMLVideoElement) {
@@ -148,7 +148,7 @@ if (navigator.mediaDevices) {
   navigator.mediaDevices.getDisplayMedia = async () => stream("code").clone();
   // Nor cameras: six to pick from in the settings and the camera's drop-up, so a list scrolls.
   // &cams=emeet: Henrique's two cameras, with long names.
-  const cams = new URLSearchParams(location.search).get("cams");
+  const cams = new URLSearchParams(harnessQuery()).get("cams");
   const emeet = cams === "emeet";
   // One name too long for a picker's option, cut there.
   const long =
@@ -178,7 +178,7 @@ if (navigator.mediaDevices) {
         ].map((m) => ({ ...m, kind: "audioinput", groupId: "", toJSON: () => m })),
       ) as MediaDeviceInfo[];
 }
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(harnessQuery());
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 const scenario = params.get("s") ?? "empty";
 
@@ -453,7 +453,8 @@ const startAt =
     person: `/u/${params.get("code") ?? "P0000002"}`,
   }[page ?? ""] ?? "/room";
 const onBrowserHistory = params.get("router") === "browser";
-if (onBrowserHistory) history.replaceState(null, "", `${startAt}${location.search}`);
+// The first load starts at its scene; a reload keeps its address and its history entry, as a real one does.
+if (onBrowserHistory && location.pathname === "/") history.replaceState(null, "", `${startAt}${location.search}`);
 const app = (
   <AuthProvider>
     <AppRoutes />
@@ -470,3 +471,9 @@ createRoot(document.getElementById("root")!).render(
     <MemoryRouter initialEntries={[startAt]}>{app}</MemoryRouter>
   ),
 );
+
+/** The scene's query, kept for the tab: the app's addresses drop it, so a reload reads it back. */
+function harnessQuery(): string {
+  if (location.search) sessionStorage.setItem("harness-query", location.search);
+  return location.search || (sessionStorage.getItem("harness-query") ?? "");
+}

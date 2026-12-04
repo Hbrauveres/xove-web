@@ -1,4 +1,5 @@
 import { Icon } from "@shared/components/icon";
+import { ProfileBanner } from "@shared/components/profile-banner";
 import { adminCounts } from "./utils/admin-counts.util";
 import styles from "./admin-head.component.module.css";
 import type { AdminHeadProps } from "./types/admin-head.types";
@@ -11,7 +12,7 @@ export function AdminHead({ place, waiting, members }: AdminHeadProps) {
   const counted = waiting !== undefined && members !== undefined;
   return (
     <div className={`${styles.top} ${styles[place]}`}>
-      <div className={styles.banner} aria-hidden="true" />
+      <ProfileBanner ground="var(--admin-banner)" size="screen" />
       <div className={styles.id}>
         <span className={styles.badge}>
           <Icon name="shield" size={36} />

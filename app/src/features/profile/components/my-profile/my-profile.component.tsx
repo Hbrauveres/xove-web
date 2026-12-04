@@ -9,8 +9,8 @@ import styles from "./my-profile.component.module.css";
 import type { MyProfileProps } from "./types/my-profile.types";
 
 /**
- * My own profile: as others see it, with Edit profile, the × on my previous names and the switch
- * on my comments. A picture or banner saves after its crop; the name, About and accounts by Save.
+ * My own profile: as others see it, with Edit profile, the × on my previous names and the "…"
+ * with the options on my comments. A picture or banner saves after its crop; the name, About and accounts by Save.
  */
 export function MyProfile({ place }: MyProfileProps) {
   const { state, change } = useMyProfile();

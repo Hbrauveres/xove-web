@@ -19,5 +19,7 @@ export interface UnderneathAddress {
  */
 export interface ScreenState {
   underneath: UnderneathAddress;
+  /** The page load that opened it: a reload's entry, from an earlier load, shows the screen alone. */
+  load: string;
   from?: ScreenPlace | undefined;
 }

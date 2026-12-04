@@ -290,3 +290,22 @@ test("F-app-shell.14 back closes one step at a time: the arrow, Esc and the brow
   await expect.soft(page.getByRole("dialog")).toHaveCount(0);
   expect.soft(new URL(page.url()).pathname).toBe("/room");
 });
+
+test("F-app-shell.15 a screen opened over the room, reloaded, shows alone", async ({ page }, info) => {
+  await openScene(page, "s=live&router=browser");
+  await headerOf(page).search.fill("ma");
+  await page.getByRole("button", { name: "Marina P000-0002" }).click();
+  await page.getByRole("dialog", { name: "Marina" }).waitFor();
+  const heading = page.getByRole("heading", { level: 1, name: "Marina" });
+  // The recording lives in the page, which a reload replaces: it watches the page that came back.
+  await page.reload();
+  await heading.waitFor();
+  await observe(page, info, { heading }, async () => {
+    await page.mouse.move(1, 1);
+  });
+  expect.soft(new URL(page.url()).pathname).toBe("/u/P0000002");
+  // Alone: the room's header with Enter room, no layer and no room under it.
+  await expect.soft(page.getByRole("dialog")).toHaveCount(0);
+  await expect.soft(page.getByRole("link", { name: "Enter room" })).toBeVisible();
+  await expect.soft(page.getByRole("region", { name: "Shared screen" })).toHaveCount(0);
+});

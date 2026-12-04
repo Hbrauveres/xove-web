@@ -15,3 +15,11 @@ export type CommentsState =
 
 /** What the hook last heard, and for whose profile: another profile's answer reads as loading. */
 export type HeardComments = CommentsState & { code: PersonCode };
+
+/** One of the comments' acts on the API, answering the comments as they are after it. */
+export type CommentsCall = () => Promise<ProfileComments>;
+
+export interface CommentBoxesProps {
+  /** Adds a comment, or a reply to one; answers null when it worked, or why it didn't. */
+  add: (text: string, replyTo?: string) => Promise<string | null>;
+}

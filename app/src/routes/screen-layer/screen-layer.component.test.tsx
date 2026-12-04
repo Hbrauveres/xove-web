@@ -1,3 +1,4 @@
+import { PAGE_LOAD } from "@shared/constants/page-load.constants";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -9,7 +10,10 @@ const room = { pathname: "/room", search: "", hash: "" };
 
 const layerOver = () =>
   render(
-    <MemoryRouter initialEntries={["/room", { pathname: "/admin", state: { underneath: room } }]} initialIndex={1}>
+    <MemoryRouter
+      initialEntries={["/room", { pathname: "/admin", state: { underneath: room, load: PAGE_LOAD } }]}
+      initialIndex={1}
+    >
       <Routes>
         <Route path="/room" element={<p>the room</p>} />
         <Route

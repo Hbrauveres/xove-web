@@ -4,15 +4,6 @@
   position: relative;
 }
 
-/* Admin's own banner, dark red; it runs from edge to edge, behind the header or the layer's bar,
-   and fades out as a profile's does. Drawn once, it costs nothing. */
-.banner {
-  position: absolute;
-  inset: 0 0 calc(-1 * var(--profile-banner-run-on));
-  background: var(--admin-banner);
-  mask-image: var(--banner-fade-screen);
-}
-
 /* The shield, then the title and its counts, on the banner's foot. */
 .id {
   position: relative;

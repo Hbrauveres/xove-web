@@ -56,3 +56,14 @@ it("deletes the comment asked about once confirmed", async () => {
   expect(server.comments).toHaveLength(0);
   await waitFor(() => expect(result.current.count).toBe(0));
 });
+
+it("keeps the same card while nothing changed", async () => {
+  installFakeApi({ me: aUser({ status: "MEMBER", code: MY_CODE, name: "Me" }) });
+  const { result, rerender } = renderHook(() => useCommentsCard(MY_CODE));
+  await waitFor(() => expect(result.current.read).toBe(true));
+  const first = result.current;
+
+  rerender();
+
+  expect(result.current).toBe(first);
+});

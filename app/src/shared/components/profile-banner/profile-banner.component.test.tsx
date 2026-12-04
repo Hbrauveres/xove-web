@@ -20,3 +20,10 @@ it("with none, draws the person's own banner from their colour and code", () => 
   expect(background).toContain("linear-gradient");
   expect(background).not.toBe((other.container.firstElementChild as HTMLElement).style.background);
 });
+
+it("on a screen with no person, paints the ground it's given instead", () => {
+  const { container } = render(<ProfileBanner ground="rgb(122, 31, 42)" size="screen" />);
+
+  expect(container.querySelector("img")).toBeNull();
+  expect((container.firstElementChild as HTMLElement).style.background).toBe("rgb(122, 31, 42)");
+});

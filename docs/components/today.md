@@ -333,7 +333,7 @@ Asking to join, and the wait for an answer.
 <td><img src="img/today/page-admin.webp" width="720" alt="Requests and members, over the room"><br><sub>Requests and members, over the room</sub></td>
 </tr></table>
 
-For the admin: the access requests and the members, over the room (opened from my menu) or alone at `/admin`, under the room's header; a member's name opens their profile.
+For the admin, under its head as a profile's (a dark red banner, a shield, "Admin" and its counts, `admin-head/`): the access requests and the members in soft cards, over the room (opened from my menu) or alone at `/admin`, under the room's header; a member's name opens their profile.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
@@ -361,11 +361,11 @@ One screen at `/u/<code>` (the code taken as typed; `/profile` opens mine; one n
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/`: `profile-screen/` choosing `my-profile/` (my profile asked once, `hooks/use-my-profile`) or `someones-profile/`, the frame `profile-layout/`, view mode `profile-view/` with `profile-code-card/` | Here | New (#278); one screen, over the room or alone, layout B (#283) |
+| `features/profile/`: `profile-screen/` (with `profile-message/` for loading, a failure or no one with the code) choosing `my-profile/` (my profile asked once, `hooks/use-my-profile`) or `someones-profile/`, the frame `profile-layout/`, view mode `profile-view/` with `profile-code-card/` | Here | New (#278); one screen, over the room or alone, layout B (#283) |
 
 ### Comments
 
-Comments on a profile: each with its replies set in under it, one level; "Leave a comment" and Reply open a box with a round send button; Delete for its author, the owner and an admin, asked first; on mine, a switch turns them off and on; the count plain grey.
+Comments on a profile: each with its replies set in under it, one level; "Leave a comment" and Reply open a box with a round send button; Delete for its author, the owner and an admin, asked first; on mine, the "…" beside "Leave a comment" holds "Turn comments off" (or on); a line joins each reply to its comment; the count plain grey.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |

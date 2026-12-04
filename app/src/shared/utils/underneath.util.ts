@@ -1,3 +1,4 @@
+import { PAGE_LOAD } from "@shared/constants/page-load.constants";
 import type { ScreenPlace, ScreenState, UnderneathAddress } from "@shared/types/screen-state.types";
 
 /** The room's address. */
@@ -9,8 +10,12 @@ const fieldOf = (value: unknown, key: string): unknown =>
 
 const textOr = (value: unknown, otherwise: string) => (typeof value === "string" ? value : otherwise);
 
-/** What a history entry keeps underneath its screen, or null: opened alone (a link, a reload). */
+/**
+ * What a history entry keeps underneath its screen, or null: opened alone (a link, a bookmark),
+ * or in an earlier page load (a reload), whose entry the browser kept.
+ */
 export function underneathOf(state: unknown): UnderneathAddress | null {
+  if (fieldOf(state, "load") !== PAGE_LOAD) return null;
   const under = fieldOf(state, "underneath");
   const pathname = fieldOf(under, "pathname");
   if (typeof pathname !== "string") return null;
@@ -33,8 +38,8 @@ export function placeOf(state: unknown): ScreenPlace | null {
  */
 export function screenStateFrom(here: UnderneathAddress & { state?: unknown }, from?: ScreenPlace): ScreenState | null {
   const already = underneathOf(here.state);
-  if (already) return { underneath: already, from };
+  if (already) return { underneath: already, load: PAGE_LOAD, from };
   if (here.pathname === ROOM_PATH)
-    return { underneath: { pathname: here.pathname, search: here.search, hash: here.hash }, from };
+    return { underneath: { pathname: here.pathname, search: here.search, hash: here.hash }, load: PAGE_LOAD, from };
   return null;
 }

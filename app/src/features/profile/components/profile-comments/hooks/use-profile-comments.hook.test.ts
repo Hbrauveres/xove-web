@@ -64,3 +64,14 @@ it("says why an act was refused", async () => {
 
   expect(answer).toBe("Comments are off on this profile.");
 });
+
+it("keeps the same answer and acts while nothing changed, so what uses them doesn't redo its work", async () => {
+  withMarina();
+  const { result, rerender } = renderHook(() => useProfileComments(MARINA));
+  await waitFor(() => expect(result.current.state.status).toBe("ready"));
+  const first = result.current;
+
+  rerender();
+
+  expect(result.current).toBe(first);
+});

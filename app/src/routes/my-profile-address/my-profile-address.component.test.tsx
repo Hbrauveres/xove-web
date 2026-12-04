@@ -1,3 +1,4 @@
+import { PAGE_LOAD } from "@shared/constants/page-load.constants";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { expect, it } from "vitest";
@@ -13,7 +14,9 @@ function Where() {
 it("sends an old link to /profile on to mine, keeping what lies underneath", async () => {
   installFakeApi({ me: aUser({ status: "MEMBER", code: MY_CODE }) });
   render(
-    <MemoryRouter initialEntries={[{ pathname: "/profile", state: { underneath: { pathname: "/room" } } }]}>
+    <MemoryRouter
+      initialEntries={[{ pathname: "/profile", state: { underneath: { pathname: "/room" }, load: PAGE_LOAD } }]}
+    >
       <AuthProvider>
         <Routes>
           <Route path="/profile" element={<MyProfileAddress />} />
@@ -23,5 +26,7 @@ it("sends an old link to /profile on to mine, keeping what lies underneath", asy
     </MemoryRouter>,
   );
 
-  expect(await screen.findByText(`at /u/${MY_CODE} {"underneath":{"pathname":"/room"}}`)).toBeInTheDocument();
+  expect(
+    await screen.findByText(`at /u/${MY_CODE} {"underneath":{"pathname":"/room"},"load":"${PAGE_LOAD}"}`),
+  ).toBeInTheDocument();
 });

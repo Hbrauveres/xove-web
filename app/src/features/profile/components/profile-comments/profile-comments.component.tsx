@@ -10,8 +10,8 @@ import { commentsNote } from "./utils/comments-note.util";
 
 /**
  * A profile's Comments card: the plain count, Leave a comment (which opens the box),
- * each comment with its replies, Reply and Delete; on my own, the switch that turns them off and
- * on. Off, they're hidden from everyone, me included.
+ * each comment with its replies, Reply and Delete; on my own, the "…" whose option turns them off
+ * and on. Off, they're hidden from everyone, me included.
  */
 export function ProfileComments({ code, ownerName, mine }: ProfileCommentsProps) {
   const card = useCommentsCard(code);

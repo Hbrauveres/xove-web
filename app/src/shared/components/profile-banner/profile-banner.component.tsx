@@ -3,13 +3,16 @@ import type { ProfileBannerProps } from "./types/profile-banner.types";
 import { generatedBanner } from "./utils/generated-banner.util";
 
 /**
- * A profile's banner: the image, covering; with none, the one drawn from the person's colour and
- * code. In the popup and on the profile screen it fades out under the name.
+ * A banner: a person's image, covering; with none, the one drawn from their colour and code; on a
+ * screen with no person (Admin), the ground it's given. In the popup and on a screen it fades out
+ * under the words on it.
  */
-export function ProfileBanner({ banner, code, hue, size, children }: ProfileBannerProps) {
+export function ProfileBanner(props: ProfileBannerProps) {
+  const { size, children } = props;
+  const background = props.ground !== undefined ? props.ground : generatedBanner(props.code, props.hue);
   return (
-    <div className={`${styles.banner} ${styles[size]}`} style={{ background: generatedBanner(code, hue) }}>
-      {banner && <img className={styles.image} src={banner} alt="" />}
+    <div className={`${styles.banner} ${styles[size]}`} style={{ background }}>
+      {props.banner && <img className={styles.image} src={props.banner} alt="" />}
       {children}
     </div>
   );
