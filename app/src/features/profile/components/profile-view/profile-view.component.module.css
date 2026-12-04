@@ -4,6 +4,11 @@
   min-height: 100%;
 }
 
+/* The banner's ground: as tall as the picture and the words on it, so its fade ends just under them. */
+.top {
+  position: relative;
+}
+
 /* The picture, then the name, About and Joined, over the banner's faded foot; Edit at the right. */
 .id {
   position: relative;
@@ -14,7 +19,9 @@
 }
 
 .alone .id {
-  padding: var(--profile-id-top-alone) var(--profile-edge-alone) 0;
+  /* Its words within a layer's width, centred: the banner still runs from edge to edge. */
+  padding: var(--profile-id-top-alone)
+    max(var(--profile-edge-alone), calc((100% - var(--screen-layer-max)) / 2 + var(--space-10))) 0;
 }
 
 .face {
@@ -71,7 +78,7 @@
 }
 
 .alone .grid {
-  padding-inline: var(--profile-edge-alone);
+  padding-inline: max(var(--profile-edge-alone), calc((100% - var(--screen-layer-max)) / 2 + var(--space-10)));
 }
 
 .side,

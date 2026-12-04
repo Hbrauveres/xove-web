@@ -47,6 +47,7 @@ export function Modal({ title, children, onCancel, actions, describedBy, keepOpe
     <dialog
       ref={setDialog}
       className={`${styles.window} ${styles[size]}`}
+      data-scroll={layer ? "slim" : undefined}
       aria-modal="true"
       aria-labelledby={heading}
       aria-describedby={describedBy}

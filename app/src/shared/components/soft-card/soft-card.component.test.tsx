@@ -14,3 +14,13 @@ it("is a section named by its title, holding its count, its act and what it hold
   expect(card).toContainElement(screen.getByRole("button", { name: "Leave a comment" }));
   expect(card).toHaveTextContent("first");
 });
+
+it("says what it holds in a quiet line under its title, which describes the section", () => {
+  render(
+    <SoftCard title="Profile code" note="Friends find them by it.">
+      <p>P000-0002</p>
+    </SoftCard>,
+  );
+
+  expect(screen.getByRole("region", { name: "Profile code" })).toHaveAccessibleDescription("Friends find them by it.");
+});

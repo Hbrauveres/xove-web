@@ -10,7 +10,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** On my own: the switch, then Leave a comment. */
+/** On my own: Leave a comment, then the "…" with the section's options. */
 export const Mine: Story = {};
 
 /** On someone's: Leave a comment only. */

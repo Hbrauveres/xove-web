@@ -71,21 +71,23 @@ it("on my own, turns them off for everyone and back on", async () => {
   server.comments.push(aComment({ code: "C1", owner: MY_CODE, author: GABI, replyTo: null, text: "kept" }));
   render(<ProfileComments code={MY_CODE} ownerName="Me" mine />);
 
-  await userEvent.click(await screen.findByRole("switch", { name: "On" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Comment options" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Turn comments off" }));
   expect(await screen.findByText(/Comments are off/)).toBeInTheDocument();
   expect(screen.queryByText("kept")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Leave a comment" })).not.toBeInTheDocument();
   expect(server.commentsOff.has(MY_CODE)).toBe(true);
 
-  await userEvent.click(screen.getByRole("switch", { name: "On" }));
+  await userEvent.click(screen.getByRole("button", { name: "Comment options" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Turn comments on" }));
   expect(await screen.findByText("kept")).toBeInTheDocument();
 });
 
-it("shows no switch on someone else's, and says when theirs are off", async () => {
+it("shows no options on someone else's, and says when theirs are off", async () => {
   const server = room();
   server.commentsOff.add(MARINA);
   render(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
 
   expect(await screen.findByText("Comments are off.")).toBeInTheDocument();
-  expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Comment options" })).not.toBeInTheDocument();
 });

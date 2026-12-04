@@ -11,7 +11,7 @@ import type { ProfileCodeCardProps } from "./types/profile-code-card.types";
 export function ProfileCodeCard({ name, code, mine }: ProfileCodeCardProps) {
   const copy = useCopy();
   return (
-    <SoftCard title="Profile code">
+    <SoftCard title="Profile code" note={`Friends find ${mine ? "you" : "them"} by it.`}>
       <div className={styles.line}>
         <span className={styles.code}>{writtenCode(code)}</span>
         <Tooltip text="Copy profile code">

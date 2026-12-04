@@ -13,8 +13,8 @@ import styles from "./profile-view.component.module.css";
 import type { ProfileViewProps } from "./types/profile-view.types";
 
 /**
- * A profile as everyone sees it, mine included: the banner behind the top,
- * fading into the page; on its foot the picture, the name with its previous names, About and when
+ * A profile as everyone sees it, mine included: the banner behind the top, as tall as what
+ * stands on it and fading out just under it; on its foot the picture, the name with its previous names, About and when
  * they joined; then Find me on and the code on the left, Comments on the right. On my own, Edit
  * profile and the × on my previous names.
  */
@@ -26,40 +26,37 @@ export function ProfileView({ profile, mine, place, comments, onEdit, onHideName
       className={`${styles.profile} ${styles[place]}`}
       aria-label={mine ? "Your profile" : `${profile.name}'s profile`}
     >
-      <ProfileBanner
-        banner={profile.banner}
-        code={profile.code}
-        hue={hue}
-        size={place === "alone" ? "alone" : "screen"}
-      />
-      <div className={styles.id}>
-        <span className={styles.face}>
-          <Face name={profile.name} hue={hue} photo={profile.picture} size={PAGE_FACE} />
-        </span>
-        <div className={styles.who}>
-          <ProfileName
-            name={profile.name}
-            previousNames={profile.previousNames}
-            hiddenNames={profile.hiddenNames}
-            place="page"
-            onRemove={onHideName}
-            onRemoveAll={onHideAll}
-          />
-          {profile.about && <p className={styles.about}>{profile.about}</p>}
-          {joined && <p className={styles.joined}>{joined}</p>}
-        </div>
-        {mine && onEdit && (
-          <span className={styles.edit}>
-            <Button size="sm" onClick={onEdit}>
-              Edit profile <Icon name="pencil" size={16} />
-            </Button>
+      <div className={styles.top}>
+        <ProfileBanner banner={profile.banner} code={profile.code} hue={hue} size="screen" />
+        <div className={styles.id}>
+          <span className={styles.face}>
+            <Face name={profile.name} hue={hue} photo={profile.picture} size={PAGE_FACE} />
           </span>
-        )}
+          <div className={styles.who}>
+            <ProfileName
+              name={profile.name}
+              previousNames={profile.previousNames}
+              hiddenNames={profile.hiddenNames}
+              place="page"
+              onRemove={onHideName}
+              onRemoveAll={onHideAll}
+            />
+            {profile.about && <p className={styles.about}>{profile.about}</p>}
+            {joined && <p className={styles.joined}>{joined}</p>}
+          </div>
+          {mine && onEdit && (
+            <span className={styles.edit}>
+              <Button variant="soft" onClick={onEdit}>
+                Edit profile <Icon name="pencil" size={15} />
+              </Button>
+            </span>
+          )}
+        </div>
       </div>
       <div className={styles.grid}>
         <div className={styles.side}>
           {profile.accounts.length > 0 && (
-            <SoftCard title="Find me on">
+            <SoftCard title="Find me on" note={`Where to reach ${mine ? "you" : "them"} outside Xovê.`}>
               <ProfileAccounts accounts={profile.accounts} owner={mine ? "your" : profile.name} layout="rows" />
             </SoftCard>
           )}

@@ -1,7 +1,49 @@
-/* A comment, then its replies, then the box to answer: no lines between them. */
+/* A comment, then its replies, then the box to answer. A line runs down from the comment's picture
+   and turns, rounded, into each reply's picture; each piece draws its own part, so replies of any
+   height join up. */
 .thread {
   display: grid;
   gap: var(--space-4);
+}
+
+.thread > article {
+  position: relative;
+}
+
+.thread > article::before,
+.thread > article::after {
+  position: absolute;
+  left: calc(var(--comment-face) / 2 - var(--border-0-5) / 2);
+  pointer-events: none;
+}
+
+/* From under the comment's picture down to its first reply. */
+.threaded > article:first-child::after {
+  content: "";
+  top: calc(var(--comment-face) + var(--space-1-5));
+  bottom: calc(-1 * var(--space-4));
+  border-left: var(--border-0-5) solid var(--thread-line);
+}
+
+/* Each reply: the turn into its own picture. */
+.thread > article:not(:first-child)::before {
+  content: "";
+  top: 0;
+  left: calc(var(--comment-face) / 2 - var(--border-0-5) / 2 - var(--space-12));
+  width: calc(var(--space-12) - var(--comment-face) / 2 - var(--space-1-5));
+  height: calc(var(--reply-face) / 2);
+  border-bottom: var(--border-0-5) solid var(--thread-line);
+  border-left: var(--border-0-5) solid var(--thread-line);
+  border-bottom-left-radius: var(--radius-2-5);
+}
+
+/* A reply with more under it: the line goes on down past it. */
+.thread > article:not(:first-child):not(:last-of-type)::after {
+  content: "";
+  top: 0;
+  bottom: calc(-1 * var(--space-4));
+  left: calc(var(--comment-face) / 2 - var(--border-0-5) / 2 - var(--space-12));
+  border-left: var(--border-0-5) solid var(--thread-line);
 }
 
 .replyBox {

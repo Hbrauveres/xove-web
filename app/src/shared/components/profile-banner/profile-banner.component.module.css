@@ -14,20 +14,12 @@
   border-radius: var(--radius-3);
 }
 
-/* Behind the profile screen's top, fading into the page: drawn once, it costs nothing. */
-.screen,
-.alone {
-  position: absolute;
-  inset: 0 0 auto;
-  mask-image: var(--banner-fade-screen);
-}
-
+/* Behind the profile screen's top, as tall as what stands on it and a little more, fading out just
+   under it: drawn once, it costs nothing. */
 .screen {
-  height: var(--profile-banner-screen);
-}
-
-.alone {
-  height: var(--profile-banner-alone);
+  position: absolute;
+  inset: 0 0 calc(-1 * var(--profile-banner-run-on));
+  mask-image: var(--banner-fade-screen);
 }
 
 .image {

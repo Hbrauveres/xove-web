@@ -18,7 +18,7 @@ export function HeaderAlone({ me, onSignOut }: HeaderAloneProps) {
   const friend = { id: me.code, name: firstName(me.name), hue: hueOf(me.code), picture: me.picture, online: true };
   return (
     <HeaderFrame alone>
-      <Button size="sm" to="/room">
+      <Button variant="soft" to="/room">
         Enter room
       </Button>
       <HeaderBell

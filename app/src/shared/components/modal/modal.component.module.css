@@ -47,7 +47,7 @@
 .layer {
   position: relative;
   display: block;
-  width: calc(100% - 2 * var(--screen-layer-side));
+  width: min(calc(100% - 2 * var(--screen-layer-side)), var(--screen-layer-max));
   height: calc(100% - 2 * var(--screen-layer-top));
   max-height: none;
   padding: 0;

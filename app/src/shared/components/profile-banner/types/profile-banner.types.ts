@@ -8,9 +8,9 @@ export interface ProfileBannerProps {
   hue: number;
   /**
    * card: the popup's, fading under the name; page: edit mode's, with rounded corners; screen: the
-   * profile screen's, behind its top, fading into the page; alone: the same, from the screen's top.
+   * profile screen's, behind its top (over the room or alone), fading out just under its words.
    */
-  size: "card" | "page" | "screen" | "alone";
+  size: "card" | "page" | "screen";
   /** What sits on it (the edit buttons). */
   children?: ReactNode;
 }

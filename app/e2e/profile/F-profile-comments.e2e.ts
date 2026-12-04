@@ -94,16 +94,17 @@ test("F-profile-comments.4 Delete shows only on what I may delete, and asks firs
 
 test("F-profile-comments.5 turning mine off hides them; on, the same comments are back", async ({ page }, info) => {
   await openScene(page, "page=profile&comments=1");
-  const turn = card(page).getByRole("switch", { name: "On" });
+  const options = card(page).getByRole("button", { name: "Comment options" });
+  const turnTo = (name: string) => page.getByRole("menu", { name: "Comment options" }).getByRole("menuitem", { name });
   await expect.soft(commentBy(page, "Rafa", "Nice stream yesterday.")).toBeVisible();
-  await observe(page, info, { turn }, async () => {
-    await turn.click();
+  await observe(page, info, { comments: card(page) }, async () => {
+    await options.click();
+    await turnTo("Turn comments off").click();
   });
-  await expect.soft(turn).not.toBeChecked();
   await expect.soft(card(page)).toContainText("Comments are off: no one sees them, you included.");
   await expect.soft(commentBy(page, "Rafa", "Nice stream yesterday.")).toHaveCount(0);
-  await turn.click();
-  await expect.soft(turn).toBeChecked();
+  await options.click();
+  await turnTo("Turn comments on").click();
   await expect.soft(commentBy(page, "Rafa", "Nice stream yesterday.")).toBeVisible();
 });
 
@@ -113,7 +114,8 @@ test("F-profile-comments.6 on a profile whose comments are off, no one can leave
   await observe(page, info, { comments }, async () => {
     await page.mouse.move(1, 1);
   });
-  await expect.soft(comments.getByRole("switch", { name: "On" })).not.toBeChecked();
+  await comments.getByRole("button", { name: "Comment options" }).click();
+  await expect.soft(page.getByRole("menuitem", { name: "Turn comments on" })).toBeVisible();
   await expect.soft(comments.getByRole("button", { name: "Leave a comment" })).toHaveCount(0);
   await expect.soft(comments.getByRole("article")).toHaveCount(0);
 });

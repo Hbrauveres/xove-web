@@ -247,9 +247,8 @@
   --profile-banner-card: 7.0625rem;
   --profile-banner-page: 13.75rem;
   --profile-face-ring: 0.25rem;
-  /* The banner behind a profile screen's top, taller alone (from the very top). */
-  --profile-banner-screen: 23.75rem;
-  --profile-banner-alone: 27.5rem;
+  /* How far the banner behind a profile screen's top runs on under its words before it's gone. */
+  --profile-banner-run-on: 1.5rem;
   /* Where the picture and name sit on the banner's foot, and the screen's side edge (40 px in a layer). */
   --profile-id-top: 9.375rem;
   --profile-id-top-alone: 11.875rem;
@@ -261,11 +260,22 @@
   --over-banner-shadow: 0 0.125rem 1.125rem rgb(0 0 0 / 0.45);
   --over-banner-text: rgb(235 235 236 / 0.86);
   --over-banner-quiet: rgb(235 235 236 / 0.62);
+  /* A comment's thread: its pictures' sizes (as in comment.constants), and the line from a comment
+     down into each of its replies' pictures. */
+  --comment-face: 2.125rem;
+  --reply-face: 1.875rem;
+  --thread-line: rgb(255 255 255 / 0.14);
+  /* A soft button: a pill of light fill on whatever is under it (a banner, a card, the header). */
+  --soft-fill: rgb(255 255 255 / 0.08);
+  --soft-fill-hover: rgb(255 255 255 / 0.13);
+  --soft-height: 2.125rem;
   /* A card set apart by a soft fill: no border, no dividing lines. */
   --soft-card: rgb(255 255 255 / 0.045);
   /* A screen over the room: its margins, its ground, the dim behind it (no blur), its bar. */
   --screen-layer-top: 1.75rem;
   --screen-layer-side: 7.5rem;
+  /* Its widest, so its words keep their proportions on a big screen (the sketch's 1200 px). */
+  --screen-layer-max: 75rem;
   --screen-layer-ground: #0f0f10;
   --screen-layer-dim: rgb(6 6 7 / 0.62);
   --screen-layer-shadow: 0 1.875rem 5.625rem rgb(0 0 0 / 0.6);
@@ -367,6 +377,7 @@
   --text-11: 0.6875rem;
   --text-13-5: 0.84375rem;
   --text-14: 0.875rem;
+  --text-16: 1rem;
   --text-23-2: 1.45rem;
   --text-20: 1.25rem;
   --text-28: 1.75rem;

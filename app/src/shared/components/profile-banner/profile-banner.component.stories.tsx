@@ -26,7 +26,7 @@ export const Screen: Story = {
   args: { size: "screen", code: "T9RB3NQV", hue: 265 },
   decorators: [
     (Story) => (
-      <div style={{ position: "relative", width: "var(--admin-width)", height: "var(--profile-banner-screen)" }}>
+      <div style={{ position: "relative", width: "var(--admin-width)", height: "23.75rem" }}>
         <Story />
       </div>
     ),
