@@ -1,9 +1,8 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { aUser, installFakeApi } from "../../../../testing/fakes/api.fake";
 import { renderApp } from "../../../../testing/factories/app-render.factory";
-import { APPROVAL_CHECK_MS } from "./constants/request-access.constants";
 
 describe("the request access page", () => {
   it("shows the drawn mark and who is signed in", async () => {
@@ -27,18 +26,17 @@ describe("the request access page", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Waiting for approval");
   });
 
-  it("moves a waiting person into the room once approved", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+  it("moves a waiting person into the room the moment they're approved, without asking again", async () => {
     const server = installFakeApi({ me: aUser({ status: "PENDING" }) });
     renderApp("/request-access");
     expect(await screen.findByRole("heading", { name: "Request sent" })).toBeInTheDocument();
+    const asked = server.calls.filter((c) => c.path === "/api/me").length;
 
     server.me = aUser({ status: "MEMBER" });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(APPROVAL_CHECK_MS);
-    });
+    act(() => server.tell());
 
-    await waitFor(() => expect(screen.getByRole("button", { name: /(people|person) here/i })).toBeInTheDocument());
+    expect(await screen.findByRole("button", { name: /(people|person) here/i })).toBeInTheDocument();
+    expect(server.calls.filter((c) => c.path === "/api/me")).toHaveLength(asked);
   });
 
   it("uses another account: signs out and goes to the sign-in page", async () => {

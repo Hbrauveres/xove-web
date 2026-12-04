@@ -8,15 +8,16 @@ import { MARK_PAGE_PX } from "@shared/constants/mark.constants";
 import { useAuth } from "@shared/stores/auth-store";
 import { RequestAccessForm } from "../request-access-form";
 import { RequestAccessWaiting } from "../request-access-waiting";
-import { useApprovalCheck } from "./hooks/use-approval-check.hook";
 import styles from "./request-access.page.module.css";
 
-/** "You need access", like Google Drive's: ask once, then wait for the owner; or switch accounts. */
+/**
+ * "You need access", like Google Drive's: ask once, then wait for the owner; or switch accounts. An
+ * approval takes the person in at once: the tab's event stream says it.
+ */
 export function RequestAccessPage() {
   const { state, refresh, signOut } = useAuth();
   const navigate = useNavigate();
   const me = state.status === "signedIn" ? state.me : null;
-  useApprovalCheck(me?.status === "PENDING", refresh);
 
   if (!me) return null;
 

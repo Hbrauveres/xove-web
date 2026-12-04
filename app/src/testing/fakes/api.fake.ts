@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import { codeOf, MY_CODE } from "../factories/person-code.factory";
 import { profileRoute } from "./profile-api.fake";
+import { sendEvent, whenEventSourceOpens } from "./event-source.fake";
 import type {
   AccessRequestView,
   LiveStream,
@@ -23,8 +24,11 @@ type Call = {
 export { codeOf, MY_CODE } from "../factories/person-code.factory";
 
 /**
- * A tiny in-memory version of the Java API, installed as window.fetch.
- * Tests change `server.me`, `server.requests`... and assert on `server.calls`.
+ * A tiny in-memory version of the Java API, installed as window.fetch, with its event stream.
+ * Tests change `server.me`, `server.requests`... and assert on `server.calls`. Each stream opened gets
+ * a snapshot of the fake's state, and so does every open one after each change a request makes;
+ * after changing the fake directly, a test calls `server.tell()` (a fresh snapshot to every stream),
+ * or sends one event with `server.send(type, data)`.
  */
 export function installFakeApi(
   initial: { me?: Me | null; requests?: AccessRequestView[]; members?: MemberView[] } = {},
@@ -56,6 +60,10 @@ export function installFakeApi(
     nameChangesLeft: 3,
     nextNameChangeAt: null as string | null,
     calls: [] as Call[],
+    /** A fresh snapshot to every open stream, as the API sends after a change. */
+    tell: () => sendEvent("snapshot", snapshot()),
+    /** One event to every open stream. */
+    send: (type: string, data: unknown) => sendEvent(type, data),
     /** Force the next matching request to fail: key is "POST /api/access-requests". */
     failures: new Map<string, Reply>(),
     /** Requests that get no answer at all, as when the network is down: key is "GET /api/me". */
@@ -65,6 +73,30 @@ export function installFakeApi(
     /** The next N matching requests get no answer, then the API answers again: key is "GET /api/me". */
     unreachableFor: new Map<string, number>(),
   };
+
+  const roomOf = () => ({
+    streams: server.streams.map((st) => ({ ...st, mine: st.code === MY_CODE })),
+    free: (server.places ?? 6) - server.streams.length,
+    places: server.places,
+    seated: server.seated,
+    seats: server.seatsInfo,
+    here: server.here,
+    watching:
+      server.watching &&
+      (server.myWatch ? [...server.watching, { code: MY_CODE, ...server.myWatch, mine: true }] : server.watching),
+  });
+  // What a stream opens with: the API forgot my seat when it doesn't count me seated.
+  const snapshot = () => {
+    const member = server.me?.status === "MEMBER";
+    return {
+      me: server.me,
+      seat: member && server.seated ? server.seat : null,
+      room: member ? roomOf() : null,
+      admin: server.me?.admin ? { requests: server.requests, members: server.members } : null,
+    };
+  };
+  // Sent once the service is listening, as a real stream's first message comes after it opens.
+  whenEventSourceOpens((source) => queueMicrotask(() => source.send("snapshot", snapshot())));
 
   const route = (method: string, path: string, body: unknown): Reply => {
     const key = `${method} ${path}`;
@@ -81,20 +113,7 @@ export function installFakeApi(
       void body;
       return { status: 201 };
     }
-    const streamsState = () => ({
-      status: 200,
-      body: {
-        streams: server.streams.map((st) => ({ ...st, mine: st.code === MY_CODE })),
-        free: (server.places ?? 6) - server.streams.length,
-        places: server.places,
-        seated: server.seated,
-        seats: server.seatsInfo,
-        here: server.here,
-        watching:
-          server.watching &&
-          (server.myWatch ? [...server.watching, { code: MY_CODE, ...server.myWatch, mine: true }] : server.watching),
-      },
-    });
+    const streamsState = () => ({ status: 200, body: roomOf() });
     const conflict = (detail: string, reason?: string) => ({ status: 409, body: { status: 409, detail, reason } });
     const isMine = (kind: string) => (st: FakeStream) => st.code === MY_CODE && st.kind === kind;
 
@@ -199,6 +218,8 @@ export function installFakeApi(
       });
 
     const reply = route(method, path, body);
+    // A change the API made is told on every stream, after its answer.
+    if (method !== "GET" && reply.status < 300) queueMicrotask(() => server.tell());
     const text = reply.body === undefined ? "" : JSON.stringify(reply.body);
     return new Response(text || null, {
       status: reply.status,
