@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import { codeOf, MY_CODE } from "../factories/person-code.factory";
 import { profileRoute } from "./profile-api.fake";
+import { sendEvent, whenEventSourceOpens } from "./event-source.fake";
 import type {
   AccessRequestView,
   LiveStream,
@@ -17,14 +18,16 @@ type Call = {
   path: string;
   headers: Record<string, string>;
   body: unknown;
-  keepalive?: boolean | undefined;
 };
 
 export { codeOf, MY_CODE } from "../factories/person-code.factory";
 
 /**
- * A tiny in-memory version of the Java API, installed as window.fetch.
- * Tests change `server.me`, `server.requests`... and assert on `server.calls`.
+ * A tiny in-memory version of the Java API, installed as window.fetch, with its event stream.
+ * Tests change `server.me`, `server.requests`... and assert on `server.calls`. Each stream opened gets
+ * a snapshot of the fake's state, and so does every open one after each change a request makes;
+ * after changing the fake directly, a test calls `server.tell()` (a fresh snapshot to every stream),
+ * or sends one event with `server.send(type, data)`.
  */
 export function installFakeApi(
   initial: { me?: Me | null; requests?: AccessRequestView[]; members?: MemberView[] } = {},
@@ -50,12 +53,18 @@ export function installFakeApi(
     myWatch: null as { sharerCode: string; kind: StreamKind } | null,
     /** What POST /api/room/enter answers: tests set "waiting" or "offered" to play a full room. */
     seat: { status: "in" } as SeatAnswer,
+    /** True once I left the queue (Cancel), until I enter again: the API has no seat or place for me. */
+    left: false,
     /** Every member's profile, mine included; tests add the people they look up. */
     profiles: [] as Profile[],
     /** How many renames I have left now, and when the next one is allowed when none. */
     nameChangesLeft: 3,
     nextNameChangeAt: null as string | null,
     calls: [] as Call[],
+    /** A fresh snapshot to every open stream, as the API sends after a change. */
+    tell: () => sendEvent("snapshot", snapshot()),
+    /** One event to every open stream. */
+    send: (type: string, data: unknown) => sendEvent(type, data),
     /** Force the next matching request to fail: key is "POST /api/access-requests". */
     failures: new Map<string, Reply>(),
     /** Requests that get no answer at all, as when the network is down: key is "GET /api/me". */
@@ -65,6 +74,30 @@ export function installFakeApi(
     /** The next N matching requests get no answer, then the API answers again: key is "GET /api/me". */
     unreachableFor: new Map<string, number>(),
   };
+
+  const roomOf = () => ({
+    streams: server.streams.map((st) => ({ ...st, mine: st.code === MY_CODE })),
+    free: (server.places ?? 6) - server.streams.length,
+    places: server.places,
+    seated: server.seated,
+    seats: server.seatsInfo,
+    here: server.here,
+    watching:
+      server.watching &&
+      (server.myWatch ? [...server.watching, { code: MY_CODE, ...server.myWatch, mine: true }] : server.watching),
+  });
+  // What a stream opens with: the API forgot my seat when it doesn't count me seated.
+  const snapshot = () => {
+    const member = server.me?.status === "MEMBER";
+    return {
+      me: server.me,
+      seat: member && server.seated && !server.left ? server.seat : null,
+      room: member ? roomOf() : null,
+      admin: server.me?.admin ? { requests: server.requests, members: server.members } : null,
+    };
+  };
+  // Sent once the service is listening, as a real stream's first message comes after it opens.
+  whenEventSourceOpens((source) => queueMicrotask(() => source.send("snapshot", snapshot())));
 
   const route = (method: string, path: string, body: unknown): Reply => {
     const key = `${method} ${path}`;
@@ -81,24 +114,10 @@ export function installFakeApi(
       void body;
       return { status: 201 };
     }
-    const streamsState = () => ({
-      status: 200,
-      body: {
-        streams: server.streams.map((st) => ({ ...st, mine: st.code === MY_CODE })),
-        free: (server.places ?? 6) - server.streams.length,
-        places: server.places,
-        seated: server.seated,
-        seats: server.seatsInfo,
-        here: server.here,
-        watching:
-          server.watching &&
-          (server.myWatch ? [...server.watching, { code: MY_CODE, ...server.myWatch, mine: true }] : server.watching),
-      },
-    });
+    const streamsState = () => ({ status: 200, body: roomOf() });
     const conflict = (detail: string, reason?: string) => ({ status: 409, body: { status: 409, detail, reason } });
     const isMine = (kind: string) => (st: FakeStream) => st.code === MY_CODE && st.kind === kind;
 
-    if (key === "GET /api/streams") return streamsState();
     if (key === "PUT /api/streams/watching") {
       const target = body as { sharerCode?: string; kind?: StreamKind };
       server.myWatch = target.sharerCode && target.kind ? { sharerCode: target.sharerCode, kind: target.kind } : null;
@@ -147,6 +166,7 @@ export function installFakeApi(
         server.seated = true;
       }
       if (server.seat.status === "in") server.seated = true;
+      server.left = false;
       return { status: 200, body: server.seat };
     }
     if (key === "POST /api/room/accept") {
@@ -157,7 +177,10 @@ export function installFakeApi(
       server.seated = true;
       return { status: 200, body: server.seat };
     }
-    if (key === "POST /api/room/cancel" || key === "POST /api/room/leave") return { status: 204 };
+    if (key === "POST /api/room/cancel") {
+      server.left = true;
+      return { status: 204 };
+    }
 
     const profileReply = profileRoute(server, method, path, body);
     if (profileReply) return profileReply;
@@ -188,7 +211,7 @@ export function installFakeApi(
         : init?.body
           ? JSON.parse(String(init.body))
           : undefined;
-    server.calls.push({ method, path, headers, body, keepalive: init?.keepalive });
+    server.calls.push({ method, path, headers, body });
     const key = `${method} ${path}`;
     const missed = server.unreachableFor.get(key) ?? 0;
     if (missed > 0) server.unreachableFor.set(key, missed - 1);
@@ -199,6 +222,9 @@ export function installFakeApi(
       });
 
     const reply = route(method, path, body);
+    // A change the API made is told on every stream after its answer has arrived: on the real one,
+    // events go through Kafka, so they come after the direct answer.
+    if (method !== "GET" && reply.status < 300) window.setTimeout(() => server.tell(), 0);
     const text = reply.body === undefined ? "" : JSON.stringify(reply.body);
     return new Response(text || null, {
       status: reply.status,

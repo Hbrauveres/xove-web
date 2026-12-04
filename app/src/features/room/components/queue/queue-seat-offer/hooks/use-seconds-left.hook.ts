@@ -4,7 +4,7 @@ import { secondsLeft } from "../utils/seconds-left.util";
 
 /**
  * The seconds left, counted from when the answer arrived on this browser's own clock (a wrong
- * clock can't shorten it). Every poll brings the API's count again, and the count starts over.
+ * clock can't shorten it). Each new offer from the API brings its count again, and the count starts over.
  */
 export function useSecondsLeft(seconds: number): number {
   const [left, setLeft] = useState(seconds);

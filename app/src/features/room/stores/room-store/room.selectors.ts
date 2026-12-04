@@ -42,7 +42,10 @@ export function myLiveOf(model: Pick<RoomModel, "streams" | "me">): Record<Strea
 }
 
 /** Everyone with a live stream, the longest sharing first, with what the video room has of them. */
-export function sharersOf(model: Pick<RoomModel, "streams" | "me" | "names">, video: VideoRoomState): Sharer[] {
+export function sharersOf(
+  model: Pick<RoomModel, "streams" | "me" | "names" | "pictures">,
+  video: VideoRoomState,
+): Sharer[] {
   const byPerson = new Map<PersonId, RoomStream[]>();
   for (const s of model.streams ?? []) byPerson.set(s.personId, [...(byPerson.get(s.personId) ?? []), s]);
   return [...byPerson].map(([id, streams]) => {

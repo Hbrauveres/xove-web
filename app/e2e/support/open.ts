@@ -43,6 +43,13 @@ async function settled(page: Page, query: string): Promise<void> {
       await expect
         .poll(() => video.evaluate((v) => (v instanceof HTMLVideoElement ? v.readyState : 0)))
         .toBeGreaterThanOrEqual(HAS_FRAME);
+      // My page reports what I watch once my stage is still; the room then counts me among its
+      // watchers. Settled means that's done, so no case sees the count change under it.
+      await page.waitForFunction(() => {
+        // (An older harness, without events, has no such report: nothing to wait for.)
+        const w = window as unknown as { __server?: { myWatch?: unknown; tell?: unknown } };
+        return typeof w.__server?.tell !== "function" || Boolean(w.__server.myWatch);
+      });
     }
   }
   await untilStill(page);

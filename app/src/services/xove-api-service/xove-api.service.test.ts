@@ -3,14 +3,6 @@ import { installFakeApi } from "../../testing/fakes/api.fake";
 import { api, ApiError } from "./xove-api.service";
 
 describe("api client", () => {
-  it("sends the request to leave the queue even while the page closes", async () => {
-    const server = installFakeApi();
-
-    await api.room.leave();
-
-    expect(server.calls.at(-1)).toMatchObject({ method: "POST", path: "/api/room/leave", keepalive: true });
-  });
-
   it("reads an empty answer as nothing", async () => {
     installFakeApi();
 

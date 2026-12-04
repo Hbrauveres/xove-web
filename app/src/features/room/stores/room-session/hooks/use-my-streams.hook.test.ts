@@ -18,7 +18,7 @@ const aCapture = (kind: "screen" | "camera"): Capture => ({
 /** The hook over a fresh store and fake API; the video sends what it's given, with or without sound. */
 function myStreams({ picked = true, hasSound = true } = {}) {
   const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
-  const store = new RoomStore("Henrique", 60_000);
+  const store = new RoomStore("Henrique");
   const video = {
     publishCapture: vi.fn(async () => ({ participantSid: "PA_me", trackSid: "TR_1", hasSound })),
     stop: vi.fn(async () => {}),

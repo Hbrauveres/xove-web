@@ -1,2 +1,2 @@
-/** How long the roll takes; the panel leaves the page once it's rolled up. */
-export const ROLL_MS = 260;
+/** The least room a panel keeps from the window's edges, in px (the tokens' `--space-2`). */
+export const WINDOW_MARGIN_PX = 8;

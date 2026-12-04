@@ -10,7 +10,7 @@ const member = () => aUser({ name: "Henrique Brauveres", status: "MEMBER" });
 describe("the room's store on the page", () => {
   it("gets a seat, names me and joins the video room, once even when React mounts the page twice", async () => {
     installFakeApi({ me: member() });
-    const hook = renderHook(() => useRoomStore("Henrique Brauveres", 50), { wrapper: StrictMode });
+    const hook = renderHook(() => useRoomStore("Henrique Brauveres"), { wrapper: StrictMode });
 
     await waitFor(() => expect(hook.result.current.video.connection).toBe("connected"));
 
@@ -22,7 +22,7 @@ describe("the room's store on the page", () => {
 
   it("gives the same value while nothing changes", async () => {
     installFakeApi({ me: member() });
-    const hook = renderHook(() => useRoomStore("Henrique Brauveres", 60_000));
+    const hook = renderHook(() => useRoomStore("Henrique Brauveres"));
     await waitFor(() => expect(hook.result.current.video.connection).toBe("connected"));
 
     const before = hook.result.current;
@@ -33,7 +33,7 @@ describe("the room's store on the page", () => {
 
   it("leaves the video room when the page closes", async () => {
     installFakeApi({ me: member() });
-    const hook = renderHook(() => useRoomStore("Henrique Brauveres", 50));
+    const hook = renderHook(() => useRoomStore("Henrique Brauveres"));
     await waitFor(() => expect(hook.result.current.video.connection).toBe("connected"));
 
     hook.unmount();

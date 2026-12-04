@@ -163,4 +163,19 @@ describe("checking who's signed in, and trying again", () => {
     rerender();
     expect(result.current).toBe(first);
   });
+
+  it("changes who's signed in from what it is, when something tells it", async () => {
+    onFakeClock();
+    installFakeApi({ me: aUser({ status: "PENDING" }) });
+    const { result } = renderHook(() => useWhoCheck());
+    await pass(0);
+
+    act(() =>
+      result.current.update((state) =>
+        state.status === "signedIn" ? { ...state, me: { ...state.me, status: "MEMBER" } } : state,
+      ),
+    );
+
+    expect(result.current.state).toMatchObject({ status: "signedIn", me: { status: "MEMBER" } });
+  });
 });

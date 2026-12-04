@@ -3,8 +3,10 @@
   margin-top: var(--space-6);
 }
 
-/* The picture over the banner's bottom left, the name beside it, the actions at the right. */
+/* The picture over the banner's bottom left, the name beside it, the actions at the right. Positioned,
+   like the banner, so it's drawn after it: in front, whatever the banner holds. */
 .head {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: end;

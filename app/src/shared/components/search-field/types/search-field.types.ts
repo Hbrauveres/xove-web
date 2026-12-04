@@ -14,4 +14,6 @@ export interface SearchFieldProps {
   onClear?: (() => void) | undefined;
   /** The list it filters or fills, for screen readers. */
   controls?: string | undefined;
+  /** Its holder's own look on top (the header's unrolling). */
+  className?: string | undefined;
 }

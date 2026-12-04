@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { blinks, drift } from "../support/frames.ts";
 import { FIXED_TIME, openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
-import { boxOf, inside, windowBox } from "../support/geometry.ts";
+import { boxOf, centreX, inside, windowBox } from "../support/geometry.ts";
+import { WINDOW_MARGIN_PX } from "../../src/shared/components/dropdown/constants/dropdown.constants.ts";
 import { pxOf, SIZE } from "../support/looks.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { untilStill } from "../support/timing.ts";
@@ -68,11 +69,14 @@ test("F-activity.3 a click opens the list, newest first, the new ones marked, th
   await expect.soft(bell).toHaveAccessibleName("Activity: Ana joined, now");
   await expect.soft(bell).toHaveAttribute("aria-expanded", "true");
   await expect.soft(list).toBeFocused();
-  // Under the bell, its right edge on the bell's, inside the window.
+  // Centred under the bell, unless the window needs it moved in: inside the window, either way.
   const b = await boxOf(bell);
   const l = await boxOf(list);
-  expect.soft(Math.abs(l.x + l.width - (b.x + b.width))).toBeLessThan(1.5);
-  expect.soft(inside(l, windowBox(page))).toBe(true);
+  const win = windowBox(page);
+  const centred = Math.abs(centreX(l) - centreX(b)) < 1;
+  const pushedIn = Math.abs(l.x + l.width - (win.width - WINDOW_MARGIN_PX)) < 1;
+  expect.soft(centred || pushedIn).toBe(true);
+  expect.soft(inside(l, win)).toBe(true);
   expect.soft(drift(seen.frames, "bell")).toBeLessThan(1);
   expect.soft(blinks(seen.frames, "bell")).toEqual([]);
 });

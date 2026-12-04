@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { AccessRequestView, MemberView } from "@services/xove-api-service";
 import { aUser, installFakeApi } from "../../../../testing/fakes/api.fake";
+import { eventStream } from "@services/event-stream-service";
+import { sendEvent } from "../../../../testing/fakes/event-source.fake";
 import { AdminStore } from "./admin.store";
 
 const anAdmin = () => aUser({ email: "admin@example.com", name: "Admin", status: "MEMBER", admin: true });
@@ -94,5 +96,20 @@ describe("the admin store", () => {
     expect(store.getState().asking).toBe("P0000001");
     await store.approve("P0000007");
     expect(store.getState().asking).toBeNull();
+  });
+
+  it("adds a new request as the event stream tells it, while followed, and stops after", async () => {
+    installFakeApi({ me: anAdmin(), requests: [], members: someMembers() });
+    const store = new AdminStore();
+    await store.load();
+    eventStream.connect();
+    const stop = store.follow();
+
+    sendEvent("access.requested", { request: aRequest() });
+    expect(store.getState().lists?.requests.map((r) => r.code)).toEqual(["P0000007"]);
+
+    stop();
+    sendEvent("access.decided", { code: "P0000007" });
+    expect(store.getState().lists?.requests).toHaveLength(1);
   });
 });

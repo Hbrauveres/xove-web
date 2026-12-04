@@ -19,8 +19,8 @@ import { isHandheld } from "@services/media-devices-service";
 import { PhoneNoticePage } from "@features/phone-notice";
 import { aUser, codeOf, installFakeApi, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
 import { aProfile } from "@testing/factories/profile.factory";
+import { FakeEventSource } from "@testing/fakes/event-source.fake";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
-import { POLL_MS } from "@features/room/constants/room.constants";
 import { installRoomPanel } from "./room";
 
 type Scene = { w: number; h: number; draw: (c: CanvasRenderingContext2D, t: number) => void };
@@ -211,6 +211,10 @@ const server = installFakeApi({
       }
     : {}),
 });
+// The tab's event stream is the fake's too: every change the fake makes reaches the page as the
+// API's events would, and a test changes the fake through `__server`, then `tell()`s it.
+(globalThis as Record<string, unknown>).EventSource = FakeEventSource;
+(window as unknown as { __server: typeof server }).__server = server;
 const meAnswer = params.get("me");
 if (meAnswer === "down") server.unreachable.add("GET /api/me");
 if (meAnswer === "fail") server.failures.set("GET /api/me", { status: 500 });
@@ -282,13 +286,18 @@ if (scenario === "facecam")
     someoneSharing("Marina", 2, "screen", undefined, new Date(Date.now() - 4_360_000)),
     someoneSharing("Marina", 2, "camera", undefined, new Date(Date.now() - 4_300_000)),
   ];
+// The portrait scene's people are Matheus and Ana, in the room's list as on the stage.
+if (scenario === "portrait")
+  server.here = (server.here ?? []).map((h) =>
+    h.code === "P0000002" ? { ...h, name: "Matheus" } : h.code === "P0000003" ? { ...h, name: "Ana" } : h,
+  );
 if (scenario === "portrait")
   server.streams = [
     someoneSharing("Matheus", 2, "camera", undefined, new Date(Date.now() - 212_000)),
     someoneSharing("Ana", 3, "camera", undefined, new Date(Date.now() - 95_000)),
   ];
-/** How long a slow stream's video takes to arrive: two of the room's polls, so it has listed the stream first. */
-const SLOW_VIDEO_MS = POLL_MS * 2;
+/** How long a slow stream's video takes to arrive, after the room has listed the stream. */
+const SLOW_VIDEO_MS = 4000;
 const wait = () =>
   new Promise<void>((r) => {
     const go = () => (rooms.length ? r() : setTimeout(go, 50));
@@ -316,23 +325,42 @@ void wait().then(() =>
     // &held=1: the room has a sound to play and the browser refuses it, as before any click.
     if (params.get("held") === "1") room.holdSound();
     // For /validate: things that happen while the pointer rests on the page.
-    (window as unknown as { __xove: Record<string, () => unknown> }).__xove = {
+    (window as unknown as { __xove: Record<string, (...a: never[]) => unknown> }).__xove = {
       // Everyone stops: the stage goes empty (fullscreen from the empty stage).
       everyoneStops: () => {
         for (const s of server.streams) room.unpublish(s.code, s.kind === "camera" ? "camera" : "screen_share");
         server.streams = [];
+        server.tell();
         // The watches stay a moment, as the API's may: the app says "Watching" only for someone live.
       },
       // Marina starts sharing her screen (the room then watches her).
       marinaGoesLive: () => {
         server.streams = [...server.streams, someoneSharing("Marina", 2, "screen", undefined, new Date())];
+        server.tell();
         pictureOf.set(room.publishScreen("P0000002"), "game");
       },
       // Marina starts sharing, her video on its way for a moment (the stage's "Loading…" while it starts).
       marinaGoesLiveSlowly: () => {
         server.streams = [...server.streams, someoneSharing("Marina", 2, "screen", undefined, new Date())];
+        server.tell();
         setTimeout(() => pictureOf.set(room.publishScreen("P0000002"), "game"), SLOW_VIDEO_MS);
       },
+      // Marina renames herself and sets a picture: the API tells everyone (person.changed).
+      marinaChanges: (name: string, picture: string) => {
+        const who = (p: { code: string }) => p.code === "P0000002";
+        server.here = (server.here ?? []).map((h) => (who(h) ? { ...h, name, picture } : h));
+        server.streams = server.streams.map((s) => (who(s) ? { ...s, name, picture } : s));
+        server.profiles = server.profiles.map((p) => (who(p) ? { ...p, name, picture } : p));
+        server.send("person.changed", { code: "P0000002", name, picture });
+      },
+      // I rename myself (from my own page, in another tab): the API tells everyone, me too.
+      iRename: (name: string) => {
+        server.here = (server.here ?? []).map((h) => (h.code === MY_CODE ? { ...h, name } : h));
+        if (server.me) server.me = { ...server.me, name };
+        server.send("person.changed", { code: MY_CODE, name, picture: null });
+      },
+      // Every request the page made to the API so far, as "METHOD path".
+      requests: () => server.calls.map((c) => `${c.method} ${c.path}`),
       // How many times the room was asked to start its sound (LiveKit's startAudio, after a click).
       soundStarts: () => room.startAudio.mock.calls.length,
     };

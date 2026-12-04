@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { ROLL_MS } from "../constants/dropdown.constants";
+import { ROLL_MS } from "../constants/roll.constants";
 
-/** A panel's roll: it stays on the page while it rolls up, and unrolls a frame after it appears. */
+/**
+ * Something that unrolls (a panel, the header's search): it stays on the page while it rolls up, and
+ * unrolls a frame after it appears.
+ */
 export function useRoll(open: boolean) {
   const [mounted, setMounted] = useState(open);
   const [unrolled, setUnrolled] = useState(false);

@@ -3,14 +3,15 @@ import { api } from "@services/xove-api-service";
 import type { AuthProviderProps } from "./types/auth.types";
 import { AuthContext } from "./hooks/use-auth.hook";
 import { useWhoCheck } from "./hooks/use-who-check.hook";
+import { useAuthEvents } from "./hooks/use-auth-events.hook";
 import { checkOutcome } from "./utils/check-outcome.util";
 
 /**
  * Asks the API who is signed in when the page opens (trying again while it can't be reached) and
- * whenever `refresh` is called.
+ * whenever `refresh` is called; then follows the tab's event stream while someone is signed in.
  */
 export function AuthProvider({ children }: AuthProviderProps) {
-  const { state, settle, retry } = useWhoCheck();
+  const { state, settle, retry, update } = useWhoCheck();
 
   const refresh = useCallback(async () => {
     try {
@@ -22,6 +23,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       else throw error;
     }
   }, [settle]);
+  // A refused stream: asked again, and a failure to reach the API changes nothing.
+  const checkAgain = useCallback(() => void refresh().catch(() => undefined), [refresh]);
+  useAuthEvents(state.status === "signedIn", update, checkAgain);
 
   const signOut = useCallback(async () => {
     try {

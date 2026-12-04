@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { aProfile } from "../../../../../testing/factories/profile.factory";
 import { codeOf, installFakeApi, MY_CODE } from "../../../../../testing/fakes/api.fake";
+import { ROLL_MS } from "@shared/constants/roll.constants";
 import { SEARCH_PAUSE_MS } from "./constants/header-search.constants";
 import { HeaderSearch } from "./header-search.component";
 
@@ -20,8 +21,12 @@ it("unrolls into a field with the keyboard in it, and folds back with Escape", a
 
   await you.click(screen.getByRole("button", { name: "Find someone" }));
   expect(screen.getByRole("searchbox", { name: "Find someone by name or code" })).toHaveFocus();
+  await act(() => vi.advanceTimersByTimeAsync(ROLL_MS));
+  expect(screen.getByRole("searchbox").closest("[data-rolled]")).toHaveAttribute("data-rolled", "out");
 
   await you.keyboard("{Escape}");
+  expect(screen.getByRole("searchbox").closest("[data-rolled]")).toHaveAttribute("data-rolled", "up");
+  await act(() => vi.advanceTimersByTimeAsync(ROLL_MS));
   expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Find someone" })).toHaveFocus();
 });
@@ -49,6 +54,7 @@ it("folds back with the ×, emptied", async () => {
   await you.click(screen.getByRole("button", { name: "Find someone" }));
   await you.type(screen.getByRole("searchbox"), "ma");
   await you.click(screen.getByRole("button", { name: "Clear" }));
+  await act(() => vi.advanceTimersByTimeAsync(ROLL_MS));
 
   expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
 });

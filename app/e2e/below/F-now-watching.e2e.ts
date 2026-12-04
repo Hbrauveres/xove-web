@@ -168,6 +168,8 @@ test("F-now-watching.9 the name opens their profile by it, never over it; a watc
     await untilStill(popup);
   });
   await expect.soft(popup).toContainText("Marina");
+  // The name is never underlined, pointed at or open: the pointer says it opens something.
+  await expect.soft(name).toHaveCSS("text-decoration-line", "none");
   // Under the name, or over it where the window's bottom is too near: never covering it.
   expect.soft(overlap(await boxOf(popup), await boxOf(name))).toBe(false);
   await expect.soft(popup).toBeInViewport({ ratio: 1 });

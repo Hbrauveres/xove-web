@@ -12,7 +12,7 @@ const NOT_LIVE = { screen: false, camera: false };
 async function sending() {
   const server = installFakeApi({ me: aUser({ name: "Henrique Brauveres", status: "MEMBER" }) });
   const hook = renderHook(() => {
-    const room = useRoomStore("Henrique Brauveres", 60_000);
+    const room = useRoomStore("Henrique Brauveres");
     const camera = useRememberedCamera(room.store.video);
     return { room, sending: useMySending(room, camera, NOT_LIVE) };
   });

@@ -5,7 +5,7 @@ import { boxOf, inside, windowBox } from "../support/geometry.ts";
 import { pxOf } from "../support/looks.ts";
 import { openScene } from "../support/open.ts";
 import { untilStill } from "../support/timing.ts";
-import { AFTER_POLL, OFFER, answerSeat, clockAt } from "./room.ts";
+import { AFTER_EVENT, OFFER, answerSeat, clockAt } from "./room.ts";
 
 /** How far the clock moves on while the seconds are watched (ms), and past the whole offer. */
 const LATER_MS = 3000;
@@ -23,7 +23,7 @@ const dialogOf = (page: Page) => page.getByRole("dialog", { name: "It's your tur
 async function offered(page: Page) {
   await openScene(page, QUEUE);
   await answerSeat(page, OFFER);
-  await dialogOf(page).waitFor(AFTER_POLL);
+  await dialogOf(page).waitFor(AFTER_EVENT);
   await untilStill(page);
 }
 
@@ -32,7 +32,7 @@ test("F-seat-offer.1 a seat frees: a dialog offers it for 60 seconds, Enter room
   const dialog = dialogOf(page);
   await observe(page, info, { dialog }, async () => {
     await answerSeat(page, OFFER);
-    await dialog.waitFor(AFTER_POLL);
+    await dialog.waitFor(AFTER_EVENT);
   });
   await expect.soft(dialog).toBeVisible();
   await expect.soft(dialog).toHaveAttribute("aria-modal", "true");
@@ -86,8 +86,8 @@ test("F-seat-offer.4 Enter room takes the seat: the room opens, the tab's title 
   await observe(page, info, { dialog, enter }, async () => {
     await enter.click();
   });
-  await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeVisible(AFTER_POLL);
-  await expect.soft(page.getByLabel("Marina's shared screen")).toBeVisible(AFTER_POLL);
+  await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeVisible(AFTER_EVENT);
+  await expect.soft(page.getByLabel("Marina's shared screen")).toBeVisible(AFTER_EVENT);
   await expect.soft(dialog).toHaveCount(0);
   await expect.soft(page).not.toHaveTitle("Your turn — Xovê");
 });

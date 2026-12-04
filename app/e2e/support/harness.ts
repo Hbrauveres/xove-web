@@ -12,6 +12,9 @@ interface Hooks {
   marinaGoesLive: () => void;
   marinaGoesLiveSlowly: () => void;
   soundStarts: () => number;
+  marinaChanges: (name: string, picture: string) => void;
+  requests: () => string[];
+  iRename: (name: string) => void;
 }
 
 /** Waits for the harness's hooks: its fake room is up and its people have joined. */
@@ -21,6 +24,27 @@ export const hooksReady = (page: Page): Promise<unknown> => page.waitForFunction
 export async function everyoneStops(page: Page): Promise<void> {
   await hooksReady(page);
   await page.evaluate(() => (window as unknown as { __xove: Hooks }).__xove.everyoneStops());
+}
+
+/** Marina renames herself and sets a picture, as she would from her own page. */
+export async function marinaChanges(page: Page, name: string, picture: string): Promise<void> {
+  await hooksReady(page);
+  await page.evaluate(
+    ({ name, picture }) => (window as unknown as { __xove: Hooks }).__xove.marinaChanges(name, picture),
+    { name, picture },
+  );
+}
+
+/** I rename myself, as from my own page in another tab. */
+export async function iRename(page: Page, name: string): Promise<void> {
+  await hooksReady(page);
+  await page.evaluate((n) => (window as unknown as { __xove: Hooks }).__xove.iRename(n), name);
+}
+
+/** Every request the page has made to the API so far, as "METHOD path". */
+export async function requestsSoFar(page: Page): Promise<string[]> {
+  await hooksReady(page);
+  return page.evaluate(() => (window as unknown as { __xove: Hooks }).__xove.requests());
 }
 
 /** Marina starts sharing her screen. */

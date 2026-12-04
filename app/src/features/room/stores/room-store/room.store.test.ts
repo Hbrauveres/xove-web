@@ -1,18 +1,26 @@
+import { act } from "@testing-library/react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { aUser, installFakeApi, MY_CODE, someoneSharing } from "../../../../testing/fakes/api.fake";
 import { lastRoom } from "../../../../testing/fakes/livekit.fake";
+import { whenEventSourceOpens } from "../../../../testing/fakes/event-source.fake";
 import { appConfig } from "@services/app-config-service";
 import { RoomStore } from "./room.store";
-import { POLL_MS } from "../../constants/room.constants";
+import { SEAT_RETRY_MS } from "../../constants/room.constants";
 
-/** A fresh store over a fresh fake API, opened, and closed when the test ends; fake timers drive its polls. */
-function openStore(seat: { status: "in" } | { status: "waiting"; place: number } = { status: "in" }) {
+const TEN_MINUTES = 10 * 60_000;
+
+/** A fresh store over a fresh fake API and its event stream, opened, and closed when the test ends. */
+function openStore(
+  seat: { status: "in" } | { status: "waiting"; place: number } = { status: "in" },
+  prepare: (server: ReturnType<typeof installFakeApi>) => void = () => undefined,
+) {
   vi.useFakeTimers();
   const server = installFakeApi({ me: aUser({ name: "Henrique Brauveres", status: "MEMBER" }) });
   server.seat = seat;
-  const store = new RoomStore("Henrique Brauveres", POLL_MS);
+  prepare(server);
+  const store = new RoomStore("Henrique Brauveres");
   store.open();
-  // Closed when the test ends, even when it fails before its own close: no poll or listener outlives it.
+  // Closed when the test ends, even when it fails before its own close: no listener outlives it.
   onTestFinished(() => store.close());
   return { server, store };
 }
@@ -21,6 +29,12 @@ const calls = (server: ReturnType<typeof installFakeApi>, key: string) =>
   server.calls.filter((c) => `${c.method} ${c.path}` === key).length;
 
 const settle = () => vi.advanceTimersByTimeAsync(0);
+
+/** The fake API tells every stream how things are now, as the real one does after a change. */
+const told = async (server: ReturnType<typeof installFakeApi>) => {
+  act(() => server.tell());
+  await settle();
+};
 
 /**
  * Holds the next request to `path`: the API answers at once (as things were then), but the
@@ -47,41 +61,52 @@ afterEach(() => {
 });
 
 describe("the room's store: my seat", () => {
-  it("asks for a seat every interval while waiting, and stops once in", async () => {
+  it("asks for a seat once, then follows its place as the API tells it", async () => {
     const { server, store } = openStore({ status: "waiting", place: 2 });
     await settle();
-    await vi.advanceTimersByTimeAsync(POLL_MS * 2);
-    expect(calls(server, "POST /api/room/enter")).toBe(3);
     expect(store.getState().model.seat).toEqual({ status: "waiting", place: 2 });
 
-    server.seat = { status: "in" };
-    await vi.advanceTimersByTimeAsync(POLL_MS);
-    const asked = calls(server, "POST /api/room/enter");
-    await vi.advanceTimersByTimeAsync(POLL_MS * 3);
-    expect(calls(server, "POST /api/room/enter")).toBe(asked);
-    store.close();
+    server.send("seat.updated", { status: "waiting", place: 1 });
+    expect(store.getState().model.seat).toEqual({ status: "waiting", place: 1 });
+    server.send("seat.updated", { status: "offered", until: "2026-12-04T20:01:00Z", seconds: 60 });
+    expect(store.getState().model.seat).toMatchObject({ status: "offered", seconds: 60 });
+
+    expect(calls(server, "POST /api/room/enter")).toBe(1);
   });
 
-  it("leaves the queue on Cancel, even with a poll on its way, and joins again after", async () => {
+  it("asks nothing while nothing happens: ten minutes waiting, and ten in the room", async () => {
+    const waiting = openStore({ status: "waiting", place: 2 });
+    await settle();
+    const asked = waiting.server.calls.length;
+    await vi.advanceTimersByTimeAsync(TEN_MINUTES);
+    expect(waiting.server.calls.length).toBe(asked);
+    waiting.store.close();
+
+    const seated = openStore();
+    await settle();
+    await settle();
+    const before = seated.server.calls.length;
+    await vi.advanceTimersByTimeAsync(TEN_MINUTES);
+    expect(seated.server.calls.length).toBe(before);
+  });
+
+  it("leaves the queue on Cancel, even with a seat request on its way, and joins again after", async () => {
     const { server, store } = openStore({ status: "waiting", place: 2 });
     await settle();
-    await vi.advanceTimersByTimeAsync(POLL_MS);
     await store.cancel();
-    await vi.advanceTimersByTimeAsync(POLL_MS * 2);
+    server.send("seat.updated", { status: "out" });
     expect(store.getState().model.seat).toEqual({ status: "left" });
     expect(calls(server, "POST /api/room/cancel")).toBe(1);
 
     store.rejoin();
     await settle();
     expect(store.getState().model.seat).toEqual({ status: "waiting", place: 2 });
-    store.close();
   });
 
-  it("keeps Cancel when a poll that left before it answers after", async () => {
+  it("keeps Cancel when a seat request that left before it answers after", async () => {
     const { store } = openStore({ status: "waiting", place: 2 });
-    await settle();
     const release = holdNext("/api/room/enter");
-    await vi.advanceTimersByTimeAsync(POLL_MS);
+    await settle();
 
     const cancelled = store.cancel();
     release();
@@ -89,10 +114,9 @@ describe("the room's store: my seat", () => {
     await settle();
 
     expect(store.getState().model.seat).toEqual({ status: "left" });
-    store.close();
   });
 
-  it("starts nothing once closed, even when a poll on its way answers after", async () => {
+  it("starts nothing once closed, even when a request on its way answers after", async () => {
     const { server, store } = openStore({ status: "waiting", place: 2 });
     const release = holdNext("/api/room/enter");
     await settle();
@@ -102,64 +126,99 @@ describe("the room's store: my seat", () => {
     await settle();
     const asked = server.calls.length;
 
-    await vi.advanceTimersByTimeAsync(POLL_MS * 5);
+    await told(server);
+    await vi.advanceTimersByTimeAsync(TEN_MINUTES);
 
     expect(server.calls.length).toBe(asked);
     expect(calls(server, "POST /api/livekit/token")).toBe(0);
   });
 
-  it("tells the API when the waiting page closes, so the place is kept", async () => {
-    const { server, store } = openStore({ status: "waiting", place: 1 });
+  it("tries again in a moment when the API can't be reached, and stops once it answers", async () => {
+    // The stream stays silent: only the retry can ask again.
+    const { server, store } = openStore({ status: "waiting", place: 3 }, (s) => {
+      s.unreachableFor.set("POST /api/room/enter", 1);
+      whenEventSourceOpens(null);
+    });
     await settle();
-    window.dispatchEvent(new Event("pagehide"));
-    await settle();
-    expect(calls(server, "POST /api/room/leave")).toBe(1);
-    store.close();
+    expect(store.getState().model.seatError).not.toBeNull();
+
+    await vi.advanceTimersByTimeAsync(SEAT_RETRY_MS);
+    expect(store.getState().model.seat).toEqual({ status: "waiting", place: 3 });
+    await vi.advanceTimersByTimeAsync(TEN_MINUTES);
+    expect(calls(server, "POST /api/room/enter")).toBe(2);
   });
 });
 
 describe("the room's store: in the room", () => {
-  it("names me from the video access, joins the video room with it, and polls the streams", async () => {
+  it("names me from the video access, joins the video room with it, and shows the room the stream described", async () => {
     const { server, store } = openStore();
+    server.streams = [someoneSharing("Marina", 2)];
     await settle();
     await settle();
     expect(store.getState().model.me).toBe(MY_CODE);
     expect(store.getState().model.names[MY_CODE]).toBe("Henrique");
     expect(lastRoom().connectedWith?.token).toBe("test-token");
-
-    await vi.advanceTimersByTimeAsync(POLL_MS * 2);
-    expect(calls(server, "GET /api/streams")).toBe(3);
-    store.close();
+    expect(store.getState().model.streams?.map((s) => s.kind)).toEqual(["screen"]);
+    expect(calls(server, "GET /api/streams")).toBe(0);
   });
 
-  it("keeps the app's setting for the places, over what the API's answer says", async () => {
+  it("follows each change as an event: a stream starts, is renamed, ends", async () => {
+    const { server, store } = openStore();
+    await settle();
+    await settle();
+    const marina = someoneSharing("Marina", 2);
+    const listed = () => (store.getState().model.streams ?? []).map((s) => s.personId);
+
+    server.send("stream.updated", marina);
+    expect(listed()).toEqual([marina.code]);
+    server.send("person.changed", { code: marina.code, name: "Nina Souza", picture: null });
+    expect(store.getState().model.names[marina.code]).toBe("Nina");
+    server.send("stream.ended", { code: marina.code, kind: "screen" });
+    expect(listed()).toEqual([]);
+  });
+
+  it("shows my own new name once I rename myself", async () => {
+    const { server, store } = openStore({ status: "in" }, (s) => {
+      s.here = [{ code: MY_CODE, name: "Henrique", picture: null, since: "2026-10-29T10:00:00Z", mine: true }];
+    });
+    await settle();
+    await settle();
+    const me = store.getState().model.me;
+    expect(me).toBeTruthy();
+
+    server.send("person.changed", { code: MY_CODE, name: "Nina Souza", picture: null });
+
+    expect(store.getState().model.names[me ?? ""]).toBe("Nina");
+    expect(store.myName).toBe("Nina Souza");
+  });
+
+  it("keeps the app's setting for the places, over what the API says", async () => {
     vi.stubGlobal("fetch", async () => Response.json({ streamPlaces: 4 }));
     await appConfig.load();
     const { store } = openStore();
     await settle();
     await settle();
     expect(store.getState().model.places).toBe(4);
-    store.close();
   });
 
-  it("keeps my account's name when the API names me before the video access", async () => {
+  it("names me as the room does, even before the video access", async () => {
     const { server, store } = openStore();
-    server.here = [{ code: MY_CODE, name: "Someone", picture: null, since: "2026-10-29T10:00:00Z", mine: true }];
+    server.here = [{ code: MY_CODE, name: "Nina Souza", picture: null, since: "2026-10-29T10:00:00Z", mine: true }];
     server.failures.set("POST /api/livekit/token", { status: 503, body: { detail: "Video isn't set up." } });
     await settle();
-    await vi.advanceTimersByTimeAsync(POLL_MS);
+    await told(server);
 
     expect(store.getState().model.me).toBe(MY_CODE);
-    expect(store.getState().model.names[MY_CODE]).toBe("Henrique");
-    store.close();
+    expect(store.getState().model.names[MY_CODE]).toBe("Nina");
   });
 
-  it("stops every poll and leaves the video room when closed", async () => {
+  it("stops following and leaves the video room when closed", async () => {
     const { server, store } = openStore();
     await settle();
     store.close();
     const asked = server.calls.length;
-    await vi.advanceTimersByTimeAsync(POLL_MS * 3);
+    server.seated = false;
+    await told(server);
     expect(server.calls.length).toBe(asked);
     expect(lastRoom().disconnected).toBe(true);
   });
@@ -170,51 +229,32 @@ describe("the room's store: in the room", () => {
     const room = lastRoom();
     server.seated = false;
     server.seat = { status: "waiting", place: 1 };
-    await vi.advanceTimersByTimeAsync(POLL_MS);
+    await told(server);
     await settle();
     expect(store.getState().model.seat).toEqual({ status: "waiting", place: 1 });
     expect(room.disconnected).toBe(true);
-    store.close();
   });
 
-  it("enters again with my video connection when the API forgot my seat, until it knows again", async () => {
+  it("enters again once, with my video connection, when the API forgot my seat", async () => {
     const { server, store } = openStore();
     await settle();
+    await settle();
     server.seated = false;
-    await vi.advanceTimersByTimeAsync(POLL_MS);
+    await told(server);
     await settle();
     const enters = server.calls.filter((c) => c.path === "/api/room/enter");
     expect(enters.at(-1)?.body).toEqual({ participantSid: "PA_me" });
     expect(server.seated).toBe(true);
 
-    await vi.advanceTimersByTimeAsync(POLL_MS * 2);
     const after = calls(server, "POST /api/room/enter");
-    await vi.advanceTimersByTimeAsync(POLL_MS * 2);
+    server.send("seats.updated", { total: 20, taken: 2, waiting: 0 });
+    await vi.advanceTimersByTimeAsync(TEN_MINUTES);
     expect(calls(server, "POST /api/room/enter")).toBe(after);
-    store.close();
+    expect(store.getState().model.seat).toEqual({ status: "in" });
   });
 });
 
 describe("the room's store: my streams at the API", () => {
-  it("drops a poll answer that was on its way when I started a stream", async () => {
-    const { store } = openStore();
-    await settle();
-    const release = holdNext("/api/streams");
-    await vi.advanceTimersByTimeAsync(POLL_MS);
-
-    await store.startStream(
-      "screen",
-      { participantSid: "PA_me", trackSid: "TR" },
-      { quality: "1080p", mode: "smooth" },
-    );
-    release();
-    await settle();
-
-    expect(store.getState().model.streams?.map((s) => s.kind)).toEqual(["screen"]);
-    expect(store.getState().model.activity.filter((e) => e.kind === "stopped")).toEqual([]);
-    store.close();
-  });
-
   it("starts, changes and stops a stream", async () => {
     const { server, store } = openStore();
     await settle();
@@ -228,7 +268,6 @@ describe("the room's store: my streams at the API", () => {
     expect(server.calls.map((c) => c.path)).toEqual(
       expect.arrayContaining(["/api/streams", "/api/streams/screen/settings", "/api/streams/screen/stop"]),
     );
-    store.close();
   });
 
   it("is busy while a stream starts or stops, never while its settings change", async () => {
@@ -242,42 +281,39 @@ describe("the room's store: my streams at the API", () => {
     expect(store.getState().model.streamsBusy).toBe(false);
     expect(await changing).toBe(true);
     expect(store.getState().model.streamsBusy).toBe(false);
-    store.close();
   });
 
   it("ends a stream at once when its sharer stops sending it, before the API says so", async () => {
     const { server, store } = openStore();
-    server.streams = [someoneSharing("Marina", 2, "screen", undefined, new Date())];
+    const marina = someoneSharing("Marina", 2, "screen", undefined, new Date());
+    server.streams = [marina];
+    await settle();
     await settle();
     const room = lastRoom();
-    room.join("P0000002", "Marina");
-    room.publishScreen("P0000002");
-    await vi.advanceTimersByTimeAsync(POLL_MS);
+    room.join(marina.code, "Marina");
+    room.publishScreen(marina.code);
     const listed = () => (store.getState().model.streams ?? []).map((s) => `${s.personId}:${s.kind}`);
-    expect(listed()).toEqual(["P0000002:screen"]);
-    // Marina stops: her screen leaves the video room; the API still lists it until its next answer.
-    room.unpublish("P0000002", "screen_share");
+    expect(listed()).toEqual([`${marina.code}:screen`]);
+    // Marina stops: her screen leaves the video room; the API still lists it until its event comes.
+    room.unpublish(marina.code, "screen_share");
     expect(listed()).toEqual([]);
-    await vi.advanceTimersByTimeAsync(POLL_MS);
+    await told(server);
     expect(listed()).toEqual([]);
     // The API catches up, then she starts again: listed once more.
-    server.streams = [];
-    await vi.advanceTimersByTimeAsync(POLL_MS);
-    server.streams = [someoneSharing("Marina", 2, "screen", undefined, new Date())];
-    room.publishScreen("P0000002");
-    await vi.advanceTimersByTimeAsync(POLL_MS);
-    expect(listed()).toEqual(["P0000002:screen"]);
-    store.close();
+    server.send("stream.ended", { code: marina.code, kind: "screen" });
+    room.publishScreen(marina.code);
+    server.send("stream.updated", marina);
+    expect(listed()).toEqual([`${marina.code}:screen`]);
   });
 
   it("keeps a stream the API lists before its video arrives: it's starting", async () => {
     const { server, store } = openStore();
-    server.streams = [someoneSharing("Marina", 2, "screen", undefined, new Date())];
+    const marina = someoneSharing("Marina", 2, "screen", undefined, new Date());
+    server.streams = [marina];
     await settle();
-    lastRoom().join("P0000002", "Marina");
-    await vi.advanceTimersByTimeAsync(POLL_MS);
-    expect((store.getState().model.streams ?? []).map((s) => s.personId)).toEqual(["P0000002"]);
-    store.close();
+    await settle();
+    lastRoom().join(marina.code, "Marina");
+    expect((store.getState().model.streams ?? []).map((s) => s.personId)).toEqual([marina.code]);
   });
 
   it("says why a start failed, and whether the places are full", async () => {
@@ -296,7 +332,6 @@ describe("the room's store: my streams at the API", () => {
       ),
     ).toBe("full");
     expect(store.getState().model).toMatchObject({ streamsError: "The 6 places are taken.", streamsBusy: false });
-    store.close();
   });
 
   it("reports what's on my stage", async () => {
@@ -304,6 +339,5 @@ describe("the room's store: my streams at the API", () => {
     await settle();
     await store.reportWatching({ sharerCode: "P0000002", kind: "screen" });
     expect(server.myWatch).toEqual({ sharerCode: "P0000002", kind: "screen" });
-    store.close();
   });
 });

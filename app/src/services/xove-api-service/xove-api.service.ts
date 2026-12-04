@@ -39,7 +39,6 @@ class ApiClient {
     this.#request<void>("POST", "/api/access-requests", { message: message.trim() || null });
 
   readonly streams = {
-    current: () => this.#request<StreamsState>("GET", "/api/streams"),
     start: (kind: StreamKind, connection: SharingConnection, settings: StreamSettings) =>
       this.#request<StreamsState>("POST", "/api/streams", { kind, ...connection, ...settings }),
     settings: (kind: StreamKind, settings: StreamSettings) =>
@@ -51,7 +50,7 @@ class ApiClient {
 
   readonly room = {
     /**
-     * Asks for a seat, or polls the queue. A page already connected to LiveKit says on
+     * Asks for a seat, or a place in the queue. A page already connected to LiveKit says on
      * which connection: after an API restart, that confirms its seat.
      */
     enter: (participantSid?: string) =>
@@ -60,8 +59,6 @@ class ApiClient {
     accept: () => this.#request<SeatStatus>("POST", "/api/room/accept"),
     /** Leaves the queue, or turns the seat down. */
     cancel: () => this.#request<void>("POST", "/api/room/cancel"),
-    /** The waiting page is closing: keep my place for 30 seconds. */
-    leave: () => this.#request<void>("POST", "/api/room/leave", undefined, { keepalive: true }),
   };
 
   /** Members, by code or by name. */
@@ -98,15 +95,9 @@ class ApiClient {
   };
 
   /**
-   * `keepalive`: the request still goes out while the page is closing; `signal`: the caller can give up
-   * waiting. An empty answer reads as null.
+   * `signal`: the caller can give up waiting. An empty answer reads as null.
    */
-  async #request<T>(
-    method: string,
-    path: string,
-    body?: unknown,
-    { keepalive, signal }: RequestOptions = {},
-  ): Promise<T> {
+  async #request<T>(method: string, path: string, body?: unknown, { signal }: RequestOptions = {}): Promise<T> {
     const token = method === "GET" ? undefined : this.#csrfToken();
     // A form (an image) sets its own type, with the boundary between its parts.
     const form = body instanceof FormData;
@@ -116,7 +107,6 @@ class ApiClient {
       credentials: "same-origin",
     };
     if (body !== undefined) init.body = form ? body : JSON.stringify(body);
-    if (keepalive) init.keepalive = true;
     if (signal) init.signal = signal;
     const response = await fetch(path, init);
     if (!response.ok) throw await this.#errorFrom(response);

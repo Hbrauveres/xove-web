@@ -10,7 +10,8 @@ import { whoWithin } from "../utils/who-within.util";
  * of the waits, then stops; nothing a person does makes it try sooner. On a failure it waits for a
  * press, and ignores presses while that try runs and for a moment after it fails again. `retry` is
  * that press: a new round once it stopped, one try on a failure, nothing otherwise. `settle` sets the
- * state from elsewhere (an answer on refresh, signing out), ending any wait first.
+ * state from elsewhere (an answer on refresh, signing out), ending any wait first; `update` changes it
+ * from what it is (an event about me).
  */
 export function useWhoCheck() {
   const [state, setState] = useState<AuthState>({ status: "loading" });
@@ -78,5 +79,7 @@ export function useWhoCheck() {
     [stopWaiting],
   );
 
-  return useMemo(() => ({ state, settle, retry }), [state, settle, retry]);
+  const update = useCallback((next: (current: AuthState) => AuthState) => setState(next), []);
+
+  return useMemo(() => ({ state, settle, retry, update }), [state, settle, retry, update]);
 }

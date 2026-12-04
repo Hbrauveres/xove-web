@@ -8,7 +8,6 @@ import { clockUser, onFakeClock } from "../../../../../testing/factories/clock.f
 import { startFrom } from "../../../../../testing/factories/stage-steps.factory";
 import { RoomPage } from "./room-page.page";
 const member = () => aUser({ name: "Henrique Brauveres", status: "MEMBER" });
-const FAST_POLL = 50;
 
 // Every test runs on a fake, fixed clock: nothing waits in real time, and Testing Library's
 // findBy and waitFor move the clock on themselves (src/testing/setup.ts).
@@ -19,12 +18,12 @@ beforeEach(() => {
 /** Moves the fake clock on, and lets what was waiting on it happen. */
 const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
-/** The room on its own, polling fast so tests don't wait 2 seconds. */
+/** The room on its own, over the fake API and its event stream. */
 function renderRoom() {
   return render(
     <MemoryRouter>
       <AuthProvider>
-        <RoomPage pollMs={FAST_POLL} />
+        <RoomPage />
       </AuthProvider>
     </MemoryRouter>,
   );
@@ -87,6 +86,7 @@ describe("room: waiting for a seat", () => {
 
     act(() => {
       server.seat = { status: "waiting", place: 1 };
+      server.tell();
     });
     expect(await screen.findByText(/you're next/i)).toBeInTheDocument();
   });
@@ -102,6 +102,7 @@ describe("room: waiting for a seat", () => {
     act(() => {
       server.seat = { status: "in" };
       server.seated = true;
+      server.tell();
     });
     await connected();
     fireEvent.pointerUp(document.body);
@@ -116,6 +117,7 @@ describe("room: waiting for a seat", () => {
 
     act(() => {
       server.seat = offered(60);
+      server.tell();
     });
 
     const offer = await screen.findByRole("dialog", { name: /it's your turn/i });
@@ -141,9 +143,9 @@ describe("room: waiting for a seat", () => {
 
     expect(await screen.findByText(/you left the queue/i)).toBeInTheDocument();
     expect(server.calls.some((c) => c.method === "POST" && c.path === "/api/room/cancel")).toBe(true);
-    const polls = server.calls.filter((c) => c.path === "/api/room/enter").length;
-    await pass(FAST_POLL * 3);
-    expect(server.calls.filter((c) => c.path === "/api/room/enter")).toHaveLength(polls);
+    const asked = server.calls.filter((c) => c.path === "/api/room/enter").length;
+    await pass(60_000);
+    expect(server.calls.filter((c) => c.path === "/api/room/enter")).toHaveLength(asked);
 
     server.seat = { status: "waiting", place: 4 };
     await user.click(screen.getByRole("button", { name: /join the queue again/i }));
@@ -158,6 +160,7 @@ describe("room: waiting for a seat", () => {
 
     act(() => {
       server.seat = { status: "waiting", place: 2 };
+      server.tell();
     });
 
     expect(await screen.findByText(/you're number 2 in line/i)).toBeInTheDocument();
@@ -195,6 +198,7 @@ describe("room: theater mode", () => {
     await connected();
     act(() => {
       server.streams = [someoneSharing("Bruno Lima", 7, "screen"), someoneSharing("Bruno Lima", 7, "camera")];
+      server.tell();
     });
     await screen.findByRole("heading", { name: "Bruno" });
     act(() => {
@@ -263,16 +267,11 @@ describe("room: watching", () => {
   it("picks up a new sharer from the API without reloading", async () => {
     const server = installFakeApi({ me: member() });
     renderRoom();
-    expect(await screen.findByLabelText("0 of 6 live, 6 seats open")).toBeInTheDocument();
-    // "0 of 6 live" shows before the first answer too; the feed only logs changes
-    // after it, so wait until it's in. The fake answers at once, so by the second
-    // poll the first answer has arrived, and act() below renders it first.
-    await waitFor(() =>
-      expect(server.calls.filter((c) => c.method === "GET" && c.path === "/api/streams").length).toBeGreaterThan(1),
-    );
+    await connected();
 
     act(() => {
       server.streams = [someoneSharing("Duda", 9)];
+      server.tell();
     });
 
     expect(await screen.findByRole("heading", { name: "Duda" })).toBeInTheDocument();
