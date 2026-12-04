@@ -38,6 +38,7 @@ function setup(watching: { personId: string; kind: "screen" | "camera" } | null 
   // A fixed clock: "13 min" is the same whenever the test runs.
   const user = onFakeClock();
   const onWatch = vi.fn();
+  const onOpenMyProfile = vi.fn();
   render(
     <HeaderActivityList
       events={events()}
@@ -50,9 +51,10 @@ function setup(watching: { personId: string; kind: "screen" | "camera" } | null 
       }
       watching={watching}
       onWatch={onWatch}
+      onOpenMyProfile={onOpenMyProfile}
     />,
   );
-  return { onWatch, user };
+  return { onWatch, onOpenMyProfile, user };
 }
 
 describe("the activity list", () => {
@@ -116,8 +118,34 @@ describe("the activity list", () => {
         isLive={() => false}
         watching={null}
         onWatch={vi.fn()}
+        onOpenMyProfile={vi.fn()}
       />,
     );
     expect(screen.getByText("Bruno turned off their camera")).toBeInTheDocument();
+  });
+
+  it("opens my profile from a comment's notice", async () => {
+    const onOpenMyProfile = vi.fn();
+    const user = onFakeClock();
+    render(
+      <HeaderActivityList
+        events={[ev("9", "comment", "P0000003", 0)]}
+        people={people()}
+        meId="P0000099"
+        unseen={new Set()}
+        isLive={() => false}
+        watching={null}
+        onWatch={vi.fn()}
+        onOpenMyProfile={onOpenMyProfile}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: (name) => name.includes("commented on your profile") && name.endsWith(": open your profile"),
+      }),
+    );
+
+    expect(onOpenMyProfile).toHaveBeenCalled();
   });
 });

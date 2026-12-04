@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clockUser, onFakeClock } from "../../../../../testing/factories/clock.factory";
 import type { ConnectionState } from "@services/livekit-service";
 import type { ActivityEvent, Friend } from "../../../types/room-view.types";
+import { MemoryRouter } from "react-router";
 import { HeaderBell } from "./header-bell.component";
 
 const people = (): Friend[] => [
@@ -21,15 +22,17 @@ const ev = (kind: ActivityEvent["kind"], actorId: string, stream?: "screen" | "c
 
 function Bell({ events, connection = "connected" }: { events: ActivityEvent[]; connection?: ConnectionState }) {
   return (
-    <HeaderBell
-      events={events}
-      people={people()}
-      meId="P0000099"
-      connection={connection}
-      isLive={() => true}
-      watching={null}
-      onWatch={vi.fn()}
-    />
+    <MemoryRouter initialEntries={["/room"]}>
+      <HeaderBell
+        events={events}
+        people={people()}
+        meId="P0000099"
+        connection={connection}
+        isLive={() => true}
+        watching={null}
+        onWatch={vi.fn()}
+      />
+    </MemoryRouter>
   );
 }
 

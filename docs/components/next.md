@@ -138,7 +138,7 @@ Small pieces used in many places. Each is built once and reused everywhere.
 
 ### Section label
 
-*Building block* · by space (ADR-0094): `shared/components/section-heading/` starting a part of a page, `control-label/` over a control in a panel, the `field/`'s label in a form
+*Building block* · by space (ADR-0094): a `soft-card/`'s title starting a part of a page, `control-label/` over a control in a panel, the `field/`'s label in a form
 
 <table><tr>
 <td><img src="img/next/section-label.webp" width="252" alt="&quot;In the room · 6&quot;"><br><sub>&quot;In the room · 6&quot;</sub></td>

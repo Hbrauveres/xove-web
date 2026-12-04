@@ -137,7 +137,8 @@ export const SIZE = {
   /** The words of a menu row, a control's name, a section heading, a notice. */
   rowText: "var(--text-13-5)",
   labelText: "var(--text-11)",
-  headingText: "var(--text-xs)",
+  cardTitle: "var(--text-16)",
+  cardNote: "var(--text-sm)",
   noticeText: "var(--text-sm)",
   hairline: "var(--hairline)",
   /** A primary button pressed: how far it goes down. */

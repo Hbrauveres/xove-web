@@ -42,3 +42,26 @@
   gap: var(--space-2);
   justify-content: flex-end;
 }
+
+/* A layer: a whole screen over the room, a margin all round, the room dimmed behind with no blur. */
+.layer {
+  position: relative;
+  display: block;
+  width: min(calc(100% - 2 * var(--screen-layer-side)), var(--screen-layer-max));
+  height: calc(100% - 2 * var(--screen-layer-top));
+  max-height: none;
+  padding: 0;
+  background: var(--screen-layer-ground);
+  border-radius: var(--radius-4);
+  box-shadow: var(--screen-layer-shadow);
+}
+
+.layer::backdrop {
+  background: var(--screen-layer-dim);
+}
+
+@media (--narrow) {
+  .layer {
+    width: calc(100% - 2 * var(--space-4));
+  }
+}

@@ -9,9 +9,9 @@ import { accountAction, accountCopied, accountRowAction, accountTip, moreLabel }
 /**
  * "Find me on": a tile per account, in its owner's order. A link opens in a new tab and passes
  * nothing back; without one, a press copies the name. On a page, a row each: the tile, the name there
- * and the network. Past the limit, "+N" goes to the page.
+ * and the network. Past the limit, "+N" opens the full profile.
  */
-export function ProfileAccounts({ accounts, owner, limit, page, layout = "tiles" }: ProfileAccountsProps) {
+export function ProfileAccounts({ accounts, owner, limit, onMore, layout = "tiles" }: ProfileAccountsProps) {
   const copy = useCopy();
   const shown = limit === undefined ? accounts : accounts.slice(0, limit);
   const more = accounts.length - shown.length;
@@ -56,12 +56,12 @@ export function ProfileAccounts({ accounts, owner, limit, page, layout = "tiles"
           </li>
         );
       })}
-      {more > 0 && page && (
+      {more > 0 && onMore && (
         <li>
           <Tooltip text={moreLabel(owner, more)}>
-            <a className={styles.more} href={page} target="_blank" rel="noopener" aria-label={moreLabel(owner, more)}>
+            <button type="button" className={styles.more} aria-label={moreLabel(owner, more)} onClick={onMore}>
               +{more}
-            </a>
+            </button>
           </Tooltip>
         </li>
       )}

@@ -30,3 +30,13 @@ it("goes under a name, or over it near the window's bottom, always inside the wi
     top: 292,
   });
 });
+
+it("goes over the stage's info row, its left edge lined up, or under it with no room above", () => {
+  const row = { left: 24, right: 1256, top: 560, bottom: 640 };
+
+  expect(popupPlace({ anchor: row, side: "above", ...size, window })).toEqual({ left: 24, top: 252 });
+  expect(popupPlace({ anchor: { ...row, top: 100, bottom: 180 }, side: "above", ...size, window })).toEqual({
+    left: 24,
+    top: 188,
+  });
+});

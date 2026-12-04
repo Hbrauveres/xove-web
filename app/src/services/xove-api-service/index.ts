@@ -21,6 +21,8 @@ export type {
   Network,
   PersonResult,
   Profile,
+  ProfileComment,
+  ProfileComments,
   ProfileUpdate,
 } from "./types/profile.types";
 export type { PersonCode } from "./types/api.types";

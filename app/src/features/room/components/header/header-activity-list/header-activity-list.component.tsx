@@ -7,6 +7,7 @@ import styles from "./header-activity-list.component.module.css";
 import type { HeaderActivityListProps } from "./types/header-activity-list.types";
 import { activityIconOf } from "./utils/activity-icon.util";
 import { activityRow } from "./utils/activity-row.util";
+import { rowLabel } from "./utils/row-label.util";
 
 /**
  * Everything that happened in the room, newest first. An event about a stream that's still live is
@@ -20,6 +21,7 @@ export function HeaderActivityList({
   isLive,
   watching,
   onWatch,
+  onOpenMyProfile,
 }: HeaderActivityListProps) {
   const now = useNow(ACTIVITY_TICK_MS);
   const nameOf = (id: string) => personName(people, id);
@@ -41,16 +43,17 @@ export function HeaderActivityList({
           </>
         );
         const unseenMark = unseen.has(e.id) || undefined;
+        const press = row.watchable ? () => onWatch(e.actorId, row.kind) : onOpenMyProfile;
         return (
           <li key={e.id}>
-            {row.watchable ? (
+            {row.watchable || row.opensProfile ? (
               <button
                 type="button"
                 className={`${styles.row} ${styles.link}`}
-                aria-label={row.watched ? `${row.text}: watching` : `${row.text}, ${ago}: watch`}
+                aria-label={rowLabel(row, ago)}
                 data-watching={row.watched || undefined}
                 data-unseen={unseenMark}
-                onClick={() => onWatch(e.actorId, row.kind)}
+                onClick={press}
               >
                 {inside}
               </button>

@@ -1,0 +1,12 @@
+/* Said plainly, at the screen's left edge under its bar. */
+.message {
+  margin: 0;
+  padding: var(--space-18) var(--space-10) var(--space-10);
+  color: var(--text-muted);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-28);
+  color: var(--text);
+}

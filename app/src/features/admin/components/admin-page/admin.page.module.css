@@ -1,8 +1,23 @@
+/* Admin's head from edge to edge, then its cards in a column as wide as Admin reads well. */
+.admin {
+  position: relative;
+  min-height: 100%;
+}
+
+.body {
+  position: relative;
+  padding: 0 var(--admin-edge) var(--space-10);
+}
+
+.loading {
+  color: var(--text-muted);
+}
+
 /* Requests the wider column, members beside it; one column on a narrow window. */
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: var(--space-8);
+  gap: var(--space-4);
   align-items: start;
 }
 

@@ -25,6 +25,7 @@ const meta = {
     isLive: (personId) => personId !== "diego",
     watching: { personId: "bruno", kind: "screen" },
     onWatch: () => undefined,
+    onOpenMyProfile: () => undefined,
   },
   decorators: [
     (Story) => (

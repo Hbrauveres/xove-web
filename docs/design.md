@@ -400,7 +400,8 @@ The settings for what you send, from the cog on my own stream or, with nobody li
 | Primary | Red fill, deep-red text; lighter red (`#f36a6a`) on hover | The one main action on a page ("Get Xovê", "Request access") |
 | Ghost | Transparent, muted text, a `--line` border; raised surface on hover | Secondary actions |
 | Danger | Transparent, red text and a red border at 55% | Removing a member, stopping |
-| Quiet | Muted words alone, 13 px, no box and no press; white and underlined when pointed at | A quiet way out or back ("Use another account", "Back to the room") |
+| Soft | A pill of white at 8% (13% when pointed at), 34 px high, 13 px semibold words, an icon after or before them | Acts on a banner, a card or the header: Edit profile, Enter room, Leave a comment, a section's round "…" |
+| Quiet | Muted words alone, 13 px, no box and no press; white and underlined when pointed at | A quiet way out or back ("Use another account") |
 | White | White fill, dark words, a soft red ring (the accent at 14%, 3 px) when pointed at | Google's sign-in only, its "G" in Google's own colours: the one place outside the tokens |
 
 Two sizes: **md** (10 × 18 px padding, 15 px text) and **sm** (6 × 12 px, 13 px). Weight 600, `--radius-1-5`, 45% opacity when disabled. **A button that goes somewhere is a link with its look** (`to` in the app, `href` out of it): screen readers hear a link, the eye sees the button.
@@ -467,13 +468,13 @@ The sliders' rules stay one browser per rule, checked by `npm run check:styles` 
 
 ### Counters by space
 
-![Admin's section headings with their chips](images/design/section-headings.png)
+![Admin alone: its head, and its lists in soft cards with their counts](images/design/admin-page.png)
 
 A number that changes takes the look of **its space**, and each space's look is its own: changing one never changes another.
 
 - **On a control:** the number belongs to the control (the people button's "4"), in its words' size and weight.
 - **Over a stream:** the `StatPill`, a small glass pill: the people's faces overlapping a little (or the eye where faces can't show), then the number. What it counts ("watching") is said to screen readers; the names are in its tooltip.
-- **In a heading:** the `CountChip`, a round chip centred with the heading's words, neutral, **red only when it needs you** (requests waiting).
+- **Beside a card's title:** the `CountChip`, a round chip centred with the title's words, neutral, **red only when it needs you** (requests waiting).
 
 ### Labels by space
 
@@ -481,7 +482,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 
 - **Over a control in a panel:** the `ControlLabel`, 11 px capitals, muted (Quality, Mode, Camera).
 - **Over a field in a form:** the `Field`'s label, 13 px, bright and semibold, **starting exactly at the box's border**; a quiet word after it ("(optional)") in muted. Its counter sits under the box, the form's button at the row's end.
-- **Starting a part of a page:** the `SectionHeading`, 12 px capitals, muted, **no line**, its count in a chip.
+- **Starting a part of a page:** a `SoftCard`'s title, 16 px in the display type, its count beside it and a quiet 13 px line under it saying what it holds.
 
 ### Readable text
 
@@ -545,9 +546,9 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 
 ![The room on a desktop](images/design/room-desktop.png)
 
-- **Header** (see-through, full width): the wordmark on the left; **every button on the right**, in order: find someone (the magnifier, which unrolls leftward into a field, growing from the button's width with its right end fixed, and rolls back into the button as it closes; with reduced motion, at once), the bell, the people (a pill with the count) and my picture. The centre stays empty. The header's buttons are one glass, 40 px, the round buttons'.
+- **Header** (see-through, full width): the wordmark on the left; **the search in the true middle**, always open (a field: "Find someone by name or code"; its results under it, under the heading "People", each with their code; a click, or Enter for the first, opens the full profile with no popup in between; Escape hides them, keeping the words); **the buttons on the right**, in order: the bell, the people (a pill with the count) and my picture. The header's buttons are one glass, 40 px, the round buttons'.
 
-  ![Find someone: the field unrolled, a name's part and its result with its code](images/design/header-search.png) ![Someone's profile beside their row in Here now](images/design/profile-popup.png)
+  ![Find someone: a name's part and its results under "People"](images/design/header-search.png) ![Someone's profile beside their row in Here now](images/design/profile-popup.png)
  **Footer:** plain muted text, "Made by Hbrauveres", and white "Buy me a coffee" among muted links.
 - **The stage is three layers**: its **box**, the column's full width, takes the moves and presses and holds the settings sheet, the menus and the messages; a **view** inside it holds the picture, in its own shape, as big as the box allows, centred, with no black bars and its light around it; and the **picture's layer**, the view's size and place, holds **every control over the stream: they sit on the picture, never on the dark around it**, in fullscreen too. A wider picture makes the box shorter; a taller one keeps it as tall as the room allows, the picture narrower in it, its controls with it. When the picture's shape changes (the sharer resizes their window) the controls glide with its edges, at its speed (0.35 s; at once with reduced motion): the one time they move. A move or a press anywhere on the box, the dark sides included, shows them. On a window taller than 16:9 (a vertical monitor), the box may take all the height above the info row, so portrait pictures fill it. Empty and loading stages are 16:9.
 - **The ambilight** glows around the stage from the picture's edges, soft and slow.
@@ -566,11 +567,23 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 - **The scene shifts a touch with the pointer** (up to 10 px across and 6 px up and down, away from it, eased).
 - **Nothing lights the wall:** the ambilight is only for a shared picture. **Nothing is redrawn while it runs:** every motion is a transform or an opacity, so the graphics card moves the layers; with reduced motion, nothing moves.
 
+### Screens over the room
+
+A profile and Admin never take you out of the room: opened from it, they are a **layer over it**, the room dimmed behind (a plain dim, no blur over a playing video), its sound and pictures going on and the call never dropped.
+
+![My profile over the room](images/design/profile-layer.png) ![Admin over the room](images/design/admin-layer.png)
+
+- **The layer** fills the window but a margin, **at most 1200 px wide**, centred, so its words keep their proportions on a big screen; it scrolls with the app's slim scrollbar. A screen opened alone keeps its words in the same column, its banner from edge to edge. The layer has its own ground, rounded corners and a shadow. At its top left a **back arrow beside the screen's name**, in a bar of glass (a small blur over the still banner only); the arrow, Esc and the browser's back each close **one step** (a profile opened from Admin goes back to Admin, then the room). Opening it closes what floats and leaves fullscreen.
+- **It grows from where it was opened:** from a popup's box to the layer in about 250 ms, moving and scaling only; from elsewhere it simply appears.
+- **Opened alone** (a link, a new tab), the same screen shows on its own **under the room's header**: the wordmark, the search, a soft **Enter room** pill before the bell, the bell and my picture; no people button, no line under the header and no back arrow. On a profile the banner starts at the window's very top, the header floating over it.
+
+  ![Someone's profile opened alone, under the room's header, with comments](images/design/person-page.png)
+
 ### Pages outside the room
 
 ![The sign-in page on a desktop](images/design/sign-in.png)
 
-Sign-in, request access (and request sent), the room's queue, admin and the profile pages, each in the **Page shell** (`home`, `form`, `waiting`, `message`, `wide`); the queue's card is the [Panel](#the-panel). A centred page has the mark (40 px) above its heading, the heading a `Headline`, the line under it a `PageText` lead (muted, the body's size); an error is the `ErrorNotice` box; a quiet note is small and muted.
+Sign-in, request access (and request sent) and the room's queue, each in the **Page shell** (`home`, `form`, `waiting`, `message`, `wide`); the queue's card is the [Panel](#the-panel). A centred page has the mark (40 px) above its heading, the heading a `Headline`, the line under it a `PageText` lead (muted, the body's size); an error is the `ErrorNotice` box; a quiet note is small and muted.
 - **Sign-in:** "Go **LIVE** with your friends." and its line (see [Name and voice](#name-and-voice)), then "Continue with Google" (the white button, a link) and who can join.
 ![Request access](images/design/request-access.png) ![Request sent, waiting for approval](images/design/request-sent.png)
 
@@ -583,14 +596,14 @@ Sign-in, request access (and request sent), the room's queue, admin and the prof
 ![Can't reach Xovê, retrying](images/design/cant-reach.png) ![Something went wrong](images/design/something-went-wrong.png)
 
 - **Request access:** "You need access" (or "Your request was declined"), its line, the note and Request access; once sent, "Request sent" with "Waiting for approval" in the soft label pill, its dot beating. At the foot, under a hairline, who's signed in (a person row) and "Use another account" (the quiet button).
-![Admin, with someone waiting and an admin among the members](images/design/admin.png)
 
-- **Admin:** the wide frame, from the top: the **page bar** (`PageBar`: the mark at 32 px, the page's word in mono, "admin", and "Back to the room" the quiet link) above the page's main region; who's waiting (each a card: a person row with the time, their note quoted with a red line, Approve and Decline) beside the members (person rows; Remove asks first; an admin says "Admin" in the solid label pill). One column on a narrow window.
+- **Admin:** over the room or alone (above): who's waiting (each a card: a person row with the time, their note quoted with a red line, Approve and Decline) beside the members (person rows, each name opening their profile; Remove asks first; an admin says "Admin" in the solid label pill). One column on a narrow window.
 
-- **A profile page** (`/profile` mine, `/u/<code>` someone's): the wide frame under the page bar ("profile"); the banner (3 : 1, or the person's hue, darker), the picture overlapping its bottom left with the name beside it (the arrow to the previous names right after it) and the actions at the right ("Copy profile code"; on mine, "Edit profile"); About on the left, "Find me on" on the right as rows (the brand tile, the name there, the network), one column on a narrow window. A code that finds no one: the heading "No one has this code".
+- **A profile** (`/u/<code>`; `/profile` opens mine), over the room or alone, in **layout B**: the banner behind the top (3 : 1; the person's own, or one **generated** from their colour and code: a gradient of two or three colours with one or two soft light foci, the same on every visit), **fading out under the name** (a tall, eased blend that starts gently above the name and is gone at its foot, with a faint shadow behind the name) so whatever lies behind shows through, with no seam; the picture with the name beside it (the arrow to the previous names right after it), About and "Joined <month year>" on the banner's foot; then, kept in from the window's edges and lined up with the name, "Find me on" (rows: the brand tile, the name there, the network) and the **Profile code** card (the code, with its copy button) on the left, **Comments** on the right; on mine, "Edit profile". The cards are borderless, set apart by a soft fill, with no dividing lines. One column on a narrow window. A code that finds no one: the heading "No one has this code".
+- **Comments:** each comment a person's face, name, time and words, their replies set in under it (one level), joined to it by a line; "Leave a comment" opens a box with a round send button (no box left open), and Reply opens one under its comment; Delete (for its author, the profile's owner and an admin) asks first. The count beside the title is plain grey; "Leave a comment" is a soft pill. On mine, the "…" beside it holds "Turn comments off" ("Comments are off: no one sees them, you included. Turn them on and they're back.") and "Turn comments on".
 - **Edit mode** keeps that layout, each piece its control in place: the name and About as fields with their counter and a note under them (what's allowed, or what's wrong, in red); "Change picture" and "Change banner" (a crop in a `Modal`: drag, the arrow keys, a Zoom slider); the accounts as rows with a grip to drag (or the arrow keys), change and remove, a hairline where the popup stops showing them, and "Add an account" (a `Modal`: the networks as tiles, then the name there and an https link). One footer, under a hairline: Cancel and Save.
 
-![Someone's profile page](images/design/person-page.png) ![My profile page](images/design/profile-page.png) ![My profile in edit mode](images/design/profile-edit.png)
+![My profile, with a comment](images/design/profile-page.png) ![My profile in edit mode](images/design/profile-edit.png)
 
 ### Phones and tablets: see you on the big screen
 
@@ -634,7 +647,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A video in a frame is one frame** (`StageVideoFrame`): 16:9, black, **8 px corners**, the picture letterboxed inside under a hairline: Also live's cards and the camera's preview.
 - **Draft first:** a visual change starts as a draft approved before the work starts: a change to screens that exist, as a prototype in the app itself; a brand-new screen may start as a clickable HTML draft with these tokens and fonts. The approved draft is the reference the code must match.
 - **Check every size:** a 2K monitor both ways (2560 × 1440 and 1440 × 2560), 1920 × 1080, a narrow window, the empty room, and the phone and tablet screen.
-- **Reuse the components:** the shared blocks in `shared/components/`, each shown in Storybook: `Icon`, `IconButton` (the round button, L and M, and its other purposes), `ActionPill` (and its `LiveDot`), `LabelPill`, `PersonRow`, `PageText`, `Tabs`, `DropUpRow`, `Face`, `Switch`, `LiveBadge`, `Headline`, `ErrorNotice`, `Button`, `Slider`, `Segmented`, `Toast`, `Wordmark`, `Panel` and `PanelSection`, `PageShell`, `Field`, `StatPill`, `CountChip`, `ControlLabel`, `SectionHeading`, `MenuRow`, `Dropdown`, `Picker`, `DropUp`, `Tooltip`, `Modal` (a window over everything), `PageBar` (a page's bar outside the room), `SearchField`, `BrandTile`, and the profile's pieces (`ProfileCard`, `ProfileName`, `ProfileActions`, `ProfileAccounts`, `ProfileBanner`); and `StageNotice`. **One block per purpose** (ADR-0094): what does the same job is one block, even where today's values differ; what does a different job is its own block, however alike it looks, so changing one never changes another. A new control follows their sizes, motion and focus ring. A choice from a list is a `Picker` (one box, floating, with the slim scrollbar when long), a few options a `Segmented`, and a quick action over a live button a `DropUp`, everywhere in the app.
+- **Reuse the components:** the shared blocks in `shared/components/`, each shown in Storybook: `Icon`, `IconButton` (the round button, L and M, and its other purposes), `ActionPill` (and its `LiveDot`), `LabelPill`, `PersonRow`, `PageText`, `Tabs`, `DropUpRow`, `Face`, `Switch`, `LiveBadge`, `Headline`, `ErrorNotice`, `Button`, `Slider`, `Segmented`, `Toast`, `Wordmark`, `Panel` and `PanelSection`, `PageShell`, `Field`, `StatPill`, `CountChip`, `ControlLabel`, `MenuRow`, `Dropdown`, `Picker`, `DropUp`, `Tooltip`, `Modal` (a window over everything; its `layer` size a screen over the room, with `LayerBar`), `NameButton` (a name that opens a profile), `SoftCard` (a borderless card, its title with a count and a quiet line), `SearchField`, `BrandTile`, and the profile's pieces (`ProfileCard`, `ProfileName`, `ProfileAccounts`, `ProfileBanner`); and `StageNotice`. **One block per purpose** (ADR-0094): what does the same job is one block, even where today's values differ; what does a different job is its own block, however alike it looks, so changing one never changes another. A new control follows their sizes, motion and focus ring. A choice from a list is a `Picker` (one box, floating, with the slim scrollbar when long), a few options a `Segmented`, and a quick action over a live button a `DropUp`, everywhere in the app.
 - **Panels open over the button that opened them,** never from a side. **Panels are frosted, never opaque**; nothing over the video hides the round buttons.
 - **Say what effects cost:** blur, canvases and animations run on every frame; keep them to what's here.
 - **A screen says only what matters.** No readouts that imitate real equipment (clocks, meters, rulers, format tags, made-up numbers), and no frame inside another frame.
@@ -657,7 +670,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A person is one row** (`PersonRow`), wherever people are listed.
 - **A quiet way out or back is the quiet button** (`Button` quiet: muted, underlined only when pointed at), a link when it goes to a page.
 - **A status or a role is a label pill** in red (soft for a status, solid for a role), or grey (quiet) for a status that isn't red news ("Reconnecting"), never a pill of its own; a dot that beats uses the app's one beat (`@keyframes beat` in `global.css`), as LIVE's does.
-- **Every page outside the room is on the Page shell;** a page of lists is its wide frame, its bar above the main region. The phone notice is the one exception: it stands in for the whole app on a phone, with its own frame clear of the phone's bars.
+- **Every page outside the room is on the Page shell;** a profile and Admin are screens over the room instead (or alone under its header). The phone notice is the one exception: it stands in for the whole app on a phone, with its own frame clear of the phone's bars.
 - **One exception to the tokens:** Google's sign-in button, white with Google's "G" in Google's own colours, as their rules ask.
 - **One page for every "can't tell who you are"** (a rule for the whole app): the request-sent page's layout, never the sign-in page, which only a real "not signed in" shows.
 - **What the app retries on its own offers nothing to press** (a rule for the whole app): automatic retries are paced by the app alone, so nobody can set them off faster than their timers.
@@ -669,18 +682,38 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A halo hugs its control** (a rule for the whole app): a thin line on the control's outside edge and a glow going outward from it, never drawn under a glass control and never a ring standing off it.
 - **A flickering light is a failing tube** (a rule for the whole app): quick bursts and straight back, never a slow fade or a breath; a light that breathes is a halo, not a flicker.
 - **Ambient motion costs nothing to draw** (a rule for the whole app): only transforms and opacity, never a canvas or anything drawn per frame; still with reduced motion.
-- **The header's right side holds every button** (a rule for the whole app, #278): search, bell, people, my picture, in that order; the centre stays empty.
+- **The header: the mark left, the search in the middle, the buttons right** (a rule for the whole app, #283): the search always open in the true middle; the bell, people and my picture at the right, in that order. A search's results are headed "People" and open the full profile.
 - **The header's buttons share one glass** (a rule for the whole app, #278): 40 px, the round buttons' glass; a button with a count or words is a pill of the same glass and height.
 - **A list whose rows do something lights them** (a rule for the whole app, #278): a row that opens something (a person in the people panel or the watchers) is a button, lit like a menu row when pointed at; a list of people that does nothing stays still.
-- **A profile's actions are icons beside the name** (a rule for the whole app, #278): in a popup, no footer or row of buttons; each icon has a tooltip that says its whole act ("Copy profile code", "Open Marina's profile", "Edit your profile"). On a page, the same acts are buttons with words.
-- **A profile code is never written out** (a rule for the whole app, #278): it's copied with an icon or "Copy profile code"; it shows only in the toast after copying ("Copied Marina's code K7Q4-M2XP") and in a search result, where it tells people with the same name apart; always in capitals, with its dash.
-- **A name that opens a profile isn't underlined** (#282), pointed at or open: the pointer says it can be clicked. Underlining stays with the quiet button.
+- **A popup has no icons; its name is the way in** (a rule for the whole app, #283): pointed at, the name in a popup shows a subtle underline (thin, half see-through) and a click grows the popup into the full profile; the acts (copy, edit) live on the full profile, as buttons with words. The popup's name sits beside the face, on the banner's foot.
+- **A profile code is written in few places** (a rule for the whole app, #278, #283): the full profile's Profile code card (with "Copy profile code"), the toast after copying ("Copied Marina's code K7Q4-M2XP") and a search result, where it tells people with the same name apart; never in a popup; always in capitals, with its dash.
+- **A name that opens a popup isn't underlined** (#282, narrowed by #283), pointed at or open (the stage's name): the pointer says it can be clicked. A name that opens the **full** profile (a popup's, Admin's members) shows the subtle underline when pointed at (`NameButton`).
 - **Previous names sit behind an arrow** (a rule for the whole app, #278): a small arrow right after a name opens the names they had; on my own, each has an × and there's "Remove all".
 - **View first, edit on request** (a rule for the whole app, #278): something a person owns shows no text boxes until they ask to edit; edit mode keeps the view's layout, each piece its control in place, with one footer of Cancel and Save; a sub-task (adding an account) is a dialog (the shared `Modal`), never inline.
-- **On a profile page, the name sits beside the picture** (a rule for the whole app, #278), the picture overlapping the banner's bottom left.
-- **Another network is its brand tile** (a rule for the whole app, #278): its mark (from Simple Icons) on a small tile tinted with its brand colour, the only place brand colours appear; their owner orders them; a popup shows at most 5, then "+N" to their page.
-- **No banner is the person's hue, darker** (a rule for the whole app, #278), as their initial's circle is their hue.
+- **On a profile, the name sits beside the picture** on the banner's faded foot (a rule for the whole app, #278, #283), in a popup and on the full profile alike; the banner fades out under it, so the name always reads.
+- **Another network is its brand tile** (a rule for the whole app, #278): its mark (from Simple Icons) on a small tile tinted with its brand colour, the only place brand colours appear; their owner orders them; a popup shows at most 5, then "+N" to their full profile.
+- **No banner is a generated one** (a rule for the whole app, #283): a gradient of two or three colours from the person's hue, with one or two soft light foci, drawn from their code, so it's the same on every visit; a still picture, costing nothing.
 - **Words said, not shown, use `data-said`** (a rule for the whole app, #278): the one rule in `global.css` for a screen reader's words (a heading the layout makes plain, a counter's unit), never a copy of it.
+
+- **Never leave the room** (a rule for the whole app, #283): a screen opened from the room (a profile, Admin, and any later one) is a layer over it, the room going on, dimmed (no blur over video), behind; back closes one step, with the arrow at the layer's top left, Esc or the browser's back.
+- **A screen opened alone wears the room's header** (a rule for the whole app, #283), without the people button or a line under it, with Enter room before the bell and no back arrow.
+- **A popup grows into what it opens** (a rule for the whole app, #283): from its own box, about 250 ms, moving and scaling only.
+- **A popup opens in one place for one thing** (a rule for the whole app, #283): whatever opened it (the stage's face or name), it sits in the same place, lined up with what it's about (the stage's details, just above them).
+- **Sections keep a margin** (a rule for the whole app, #283): under a profile's banner, the sections line up with the name, never at the window's edge.
+- **Cards have no border** (a rule for the whole app, #283): a soft fill sets them apart, with no dividing lines inside (`SoftCard`).
+- **A count is plain grey** (a rule for the whole app, #283): red is for notices, never a count.
+- **Writing opens from a button** (a rule for the whole app, #283): a box to write in opens from its button ("Leave a comment", Reply) with a round send button, and no empty box is left open.
+- **A banner is as tall as what stands on it** (a rule for the whole app, #283): it ends with the words on it (a profile's name, About and Joined; Admin's title and counts) and fades to dark just under them.
+- **Soft pills on banners, cards and the header** (a rule for the whole app, #283): an act there (Edit profile, Enter room, Leave a comment) is the soft button, never red; red stays for the one act a screen is about (Approve).
+- **A section's options hide under a round "…"** (a rule for the whole app, #283): a setting of a section (turning comments off) is a menu row in it, never a switch left on the card.
+
+  ![My Comments card with its options open](images/design/comment-options.png)
+
+- **A reply joins its comment by a line** (a rule for the whole app, #283): from the comment's picture down, turning rounded into each reply's.
+
+  ![A comment and its reply, joined by a line](images/design/comment-thread.png)
+
+- **A screen with no person gets a head like a profile's** (a rule for the whole app, #283): Admin has a dark red banner, a round shield where a profile has its picture, its title and its counts, then its parts in soft cards.
 
 ## Keeping this page current
 

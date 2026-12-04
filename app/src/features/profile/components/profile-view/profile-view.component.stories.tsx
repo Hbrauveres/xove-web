@@ -12,13 +12,14 @@ const marina = aProfile({
     { network: "STEAM", handle: "Mari", url: null },
     { network: "DISCORD", handle: "marina_", url: null },
   ],
+  joined: "2024-01-15",
 });
 
 const meta = {
   title: "Profile/View",
   component: ProfileView,
-  args: { profile: marina, mine: false },
-  decorators: [(Story) => <div style={{ maxWidth: "var(--admin-width)" }}>{<Story />}</div>],
+  args: { profile: marina, mine: false, place: "layer" },
+  decorators: [(Story) => <div style={{ maxWidth: "var(--admin-width)", position: "relative" }}>{<Story />}</div>],
 } satisfies Meta<typeof ProfileView>;
 
 export default meta;
@@ -30,3 +31,5 @@ export const Someone: Story = {};
 export const Mine: Story = { args: { mine: true, onEdit: () => {}, onHideName: () => {}, onHideAll: () => {} } };
 /** A plain profile: no banner, About or accounts. */
 export const Plain: Story = { args: { profile: aProfile({ name: "Rafa" }) } };
+/** Opened alone: the banner from the screen's very top. */
+export const Alone: Story = { args: { place: "alone" } };

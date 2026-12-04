@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Icon } from "@shared/components/icon";
+import { NameButton } from "@shared/components/name-button";
 import { ProfilePreviousNames } from "@shared/components/profile-previous-names";
 import { Tooltip } from "@shared/components/tooltip";
 import { useFloating } from "@shared/stores/floating-store";
@@ -8,7 +9,8 @@ import type { ProfileNameProps } from "./types/profile-name.types";
 
 /**
  * A person's name, and a small arrow right after it when they had others: it opens their previous
- * names under it, one floating thing inside what holds it (Escape or a press outside closes it).
+ * names under it, one floating thing inside what holds it (Escape or a press outside closes it). In
+ * the popup, the name itself opens the full profile.
  */
 export function ProfileName({
   name,
@@ -17,6 +19,8 @@ export function ProfileName({
   place,
   onRemove,
   onRemoveAll,
+  onOpen,
+  openLabel,
   children,
 }: ProfileNameProps) {
   const [open, setOpen] = useState(false);
@@ -28,7 +32,9 @@ export function ProfileName({
 
   return (
     <div className={`${styles.line} ${styles[place]}`}>
-      <Heading className={styles.name}>{name}</Heading>
+      <Heading className={styles.name}>
+        {onOpen ? <NameButton name={name} label={openLabel ?? name} onOpen={onOpen} /> : name}
+      </Heading>
       {previousNames.length + hiddenNames.length > 0 && (
         <span ref={anchor} className={styles.anchor}>
           <Tooltip text="Previous names" hidden={open}>

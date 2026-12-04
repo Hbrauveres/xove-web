@@ -11,6 +11,10 @@ export interface ProfileNameProps {
   /** On my own: each name has an ×, and there's "Remove all". */
   onRemove?: ((name: string) => void) | undefined;
   onRemoveAll?: (() => void) | undefined;
-  /** What follows the name on its line (the actions). */
+  /** The name opens the full profile (the popup's): a button, underlined subtly when pointed at. */
+  onOpen?: (() => void) | undefined;
+  /** What the name's button says: "Open Marina's profile". */
+  openLabel?: string | undefined;
+  /** What follows the name on its line. */
   children?: ReactNode;
 }

@@ -80,6 +80,7 @@
   font-size: var(--text-xs);
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .more:hover {

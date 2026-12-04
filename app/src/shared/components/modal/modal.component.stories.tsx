@@ -25,3 +25,12 @@ type Story = StoryObj<typeof meta>;
 export const Form: Story = {};
 /** A short question. */
 export const Question: Story = { args: { size: "sm", title: "It's your turn" } };
+
+/** A whole screen over the room: the bar floating at its top, the back arrow, Esc. */
+export const Layer: Story = {
+  args: {
+    size: "layer",
+    title: "Marina",
+    children: <p style={{ padding: "var(--space-18) var(--space-10)" }}>Her profile</p>,
+  },
+};

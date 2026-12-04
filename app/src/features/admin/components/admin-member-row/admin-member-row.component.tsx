@@ -1,4 +1,5 @@
 import { Face } from "@shared/components/face";
+import { NameButton } from "@shared/components/name-button";
 import { LabelPill } from "@shared/components/label-pill";
 import { PersonRow } from "@shared/components/person-row";
 import { AdminRemoveConfirm } from "../admin-remove-confirm";
@@ -6,13 +7,16 @@ import styles from "./admin-member-row.component.module.css";
 import type { AdminMemberRowProps } from "./types/admin-member-row.types";
 import { firstName } from "@shared/utils/first-name.util";
 
-/** A member: their face, name and email, and Remove; an admin says Admin instead. */
-export function AdminMemberRow({ member, busy, asking, onAsk, onRemove }: AdminMemberRowProps) {
+/** A member: their face, name and email, and Remove; an admin says Admin instead. Their name opens their profile. */
+export function AdminMemberRow({ member, busy, asking, onAsk, onRemove, onOpen }: AdminMemberRowProps) {
   return (
     <li className={styles.member}>
       <PersonRow
         face={<Face name={member.name} photo={member.avatarUrl} size={32} />}
-        name={member.name}
+        name={
+          // The row ends with Remove, so it can't be one button: the name is what opens the profile.
+          <NameButton name={member.name} label={`Open ${member.name}'s profile`} onOpen={() => onOpen(member.code)} />
+        }
         line={member.email}
         end={
           member.admin ? (

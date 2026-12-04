@@ -6,8 +6,9 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
  * - ghost: a second action beside the main one
  * - quiet: words alone, muted, underlined when pointed at ("Use another account", "Back to the room")
  * - light: white with dark words, a soft red ring when pointed at (Continue with Google)
+ * - soft: a pill of light fill with white words, on a banner, a card or the header (Edit profile)
  */
-export type ButtonVariant = "primary" | "danger" | "ghost" | "quiet" | "light";
+export type ButtonVariant = "primary" | "danger" | "ghost" | "quiet" | "light" | "soft";
 
 interface ButtonLook {
   variant?: ButtonVariant;

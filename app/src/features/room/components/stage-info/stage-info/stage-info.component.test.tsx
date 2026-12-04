@@ -1,4 +1,6 @@
 import { render, renderHook, screen, act } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, beforeEach } from "vitest";
 import { aMe, aSharer } from "../../../../../testing/factories/sharer.factory";
 import { useHearing } from "../../../hooks/use-hearing.hook";
@@ -17,6 +19,37 @@ describe("the row under the stage", () => {
     render(<StageInfo meId="P0000999" sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} />);
     expect(screen.getByText("Bruno")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Also live" })).toBeInTheDocument();
+  });
+
+  it("opens the stage's popup in one place from the face and the name: over the row, lined up with it", async () => {
+    installFakeApi();
+    const sharers = [aSharer()];
+    const stage = renderHook(() => useStage(sharers)).result.current;
+    const hearing = renderHook(() => useHearing(sharers, stage.big?.person.id ?? null)).result.current;
+    const { container } = render(
+      <MemoryRouter initialEntries={["/room"]}>
+        <StageInfo meId="P0000999" sharers={sharers} stage={stage} hearing={hearing} places={6} free={5} />
+      </MemoryRouter>,
+    );
+    const row = container.firstElementChild as HTMLElement;
+    row.getBoundingClientRect = () =>
+      ({ left: 24, top: 560, right: 1256, bottom: 640, width: 1232, height: 80 }) as DOMRect;
+    const user = userEvent.setup();
+    const placeAfter = async (press: HTMLElement) => {
+      await user.click(press);
+      const popup = await screen.findByRole("dialog");
+      const at = { left: popup.style.left, top: popup.style.top };
+      await user.keyboard("{Escape}");
+      return at;
+    };
+
+    const name = screen.getByRole("button", { name: "Bruno" });
+    const fromName = await placeAfter(name);
+    const face = row.querySelector<HTMLElement>("button[aria-hidden='true']");
+    const fromFace = await placeAfter(face as HTMLElement);
+
+    expect(fromName).toEqual({ left: "24px", top: "552px" });
+    expect(fromFace).toEqual(fromName);
   });
 
   it("rings the face on the stage green only when it's mine and my voice is sent", () => {

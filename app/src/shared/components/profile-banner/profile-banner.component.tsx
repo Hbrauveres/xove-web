@@ -1,12 +1,18 @@
 import styles from "./profile-banner.component.module.css";
 import type { ProfileBannerProps } from "./types/profile-banner.types";
-import { hueBanner } from "./utils/hue-banner.util";
+import { generatedBanner } from "./utils/generated-banner.util";
 
-/** A profile's banner, 3 : 1 as it was cropped; with none, the person's own hue, darker. */
-export function ProfileBanner({ banner, hue, size, children }: ProfileBannerProps) {
+/**
+ * A banner: a person's image, covering; with none, the one drawn from their colour and code; on a
+ * screen with no person (Admin), the ground it's given. In the popup and on a screen it fades out
+ * under the words on it.
+ */
+export function ProfileBanner(props: ProfileBannerProps) {
+  const { size, children } = props;
+  const background = props.ground !== undefined ? props.ground : generatedBanner(props.code, props.hue);
   return (
-    <div className={`${styles.banner} ${styles[size]}`} style={{ background: hueBanner(hue) }}>
-      {banner && <img className={styles.image} src={banner} alt="" />}
+    <div className={`${styles.banner} ${styles[size]}`} style={{ background }}>
+      {props.banner && <img className={styles.image} src={props.banner} alt="" />}
       {children}
     </div>
   );

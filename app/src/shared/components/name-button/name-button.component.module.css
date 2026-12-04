@@ -1,0 +1,28 @@
+/* The plain name, in its place's font, cut short with an ellipsis when it doesn't fit. */
+.name {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Pointed at: the subtle underline. */
+.name:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--white-40);
+  text-decoration-thickness: var(--hairline);
+  text-underline-offset: var(--space-1-25);
+}
+
+.name:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+  border-radius: var(--radius-1-25);
+}

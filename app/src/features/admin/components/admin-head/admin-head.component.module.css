@@ -1,0 +1,47 @@
+/* The banner's ground: as tall as what stands on it, so its fade ends just under it. Its words
+   line up with Admin's column, the banner runs from edge to edge. */
+.top {
+  position: relative;
+}
+
+/* The shield, then the title and its counts, on the banner's foot. */
+.id {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--admin-head-top) var(--admin-edge) var(--space-8);
+}
+
+/* Alone, under the room's header, which the banner runs behind. */
+.alone .id {
+  padding-top: var(--admin-head-top-alone);
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--admin-badge);
+  height: var(--admin-badge);
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--admin-badge-fill);
+  box-shadow: 0 0 0 var(--profile-face-ring) var(--ground);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--profile-name-size);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: var(--over-banner-shadow);
+}
+
+.counts {
+  margin: var(--space-1-5) 0 0;
+  font-size: var(--text-md);
+  color: var(--over-banner-text);
+  text-shadow: var(--over-banner-shadow);
+}

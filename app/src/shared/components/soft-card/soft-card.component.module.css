@@ -1,0 +1,45 @@
+/* A soft fill sets it apart: no border, no lines inside. */
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5) var(--space-5-5) var(--space-5-5);
+  background: var(--soft-card);
+  border-radius: var(--radius-4);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-height: var(--control-sm);
+}
+
+.titles {
+  min-width: 0;
+}
+
+/* The title, and what sits beside it (a count), on one line. */
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-16);
+  font-weight: 700;
+}
+
+.note {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.action {
+  margin-left: auto;
+}

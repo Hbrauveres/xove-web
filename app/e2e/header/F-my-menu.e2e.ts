@@ -48,21 +48,22 @@ test("F-my-menu.2 a click opens my menu: my name, Member, Connected, the ambilig
   expect.soft(drift(seen.frames, "me")).toBeLessThan(1);
 });
 
-test("F-my-menu.3 an admin's menu says Admin and leads to the admin page", async ({ page }, info) => {
+test("F-my-menu.3 an admin's menu says Admin and opens Admin over the room", async ({ page }, info) => {
   await openScene(page, "s=live&admin=1");
   const { me } = headerOf(page);
   const menu = myMenu(page);
   await openFrom(me, menu);
-  const admin = menu.getByRole("link", { name: "Admin" });
+  const admin = menu.getByRole("button", { name: "Admin" });
   await expect.soft(menu.getByText("Admin", { exact: true }).first()).toBeVisible();
   await expect.soft(menu.getByText("Member", { exact: true })).toHaveCount(0);
-  await expect.soft(admin).toHaveAttribute("href", "/admin");
   await observe(page, info, { admin }, async () => {
     await admin.click();
     await page.getByRole("heading", { name: /^Waiting for access/ }).waitFor();
   });
-  await expect.soft(page.getByRole("heading", { name: /^Waiting for access/ })).toBeVisible();
-  await expect.soft(page.getByRole("link", { name: "Back to the room" })).toBeVisible();
+  const layer = page.getByRole("dialog", { name: "Admin" });
+  await expect.soft(layer.getByRole("heading", { name: /^Waiting for access/ })).toBeVisible();
+  await expect.soft(layer.getByRole("button", { name: "Back" })).toBeVisible();
+  await expect.soft(menu).toHaveCount(0);
 });
 
 test("F-my-menu.4 the ambilight's switch turns it off and greys its brightness", async ({ page }, info) => {
@@ -124,17 +125,18 @@ test("F-my-menu.7 it's one piece of glass, blurring on every frame of its unroll
   expect.soft(broken).toEqual([]);
 });
 
-test("F-my-menu.8 Your profile leads to my profile page", async ({ page }, info) => {
+test("F-my-menu.8 Your profile opens my profile over the room", async ({ page }, info) => {
   await openScene(page, "s=live");
   const { me } = headerOf(page);
   const menu = myMenu(page);
   await openFrom(me, menu);
-  const mine = menu.getByRole("link", { name: "Your profile" });
-  await expect.soft(mine).toHaveAttribute("href", "/profile");
+  const mine = menu.getByRole("button", { name: "Your profile" });
   await observe(page, info, { mine }, async () => {
     await mine.click();
-    await page.getByRole("article", { name: "Your profile" }).waitFor();
+    await page.getByRole("article", { name: /Your profile/ }).waitFor();
   });
-  await expect.soft(page.getByRole("heading", { level: 1, name: "Henrique Brauveres" })).toBeVisible();
-  await expect.soft(page.getByRole("button", { name: "Edit profile" })).toBeVisible();
+  const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
+  await expect.soft(layer.getByRole("heading", { level: 1, name: "Henrique Brauveres" })).toBeVisible();
+  await expect.soft(layer.getByRole("button", { name: "Edit profile" })).toBeVisible();
+  await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeAttached();
 });

@@ -7,7 +7,9 @@ const ana = () => ({ code: "P0000002", email: "ana@example.com", name: "Ana Souz
 
 it("shows a member's name and email, and asks about their removal by their id", async () => {
   const onAsk = vi.fn();
-  render(<AdminMemberRow member={ana()} busy={false} asking={false} onAsk={onAsk} onRemove={vi.fn()} />);
+  render(
+    <AdminMemberRow member={ana()} busy={false} asking={false} onAsk={onAsk} onRemove={vi.fn()} onOpen={vi.fn()} />,
+  );
   expect(screen.getByText("Ana Souza")).toBeInTheDocument();
   expect(screen.getByText("ana@example.com")).toBeInTheDocument();
   await userEvent.setup().click(screen.getByRole("button", { name: "Remove" }));
@@ -17,7 +19,7 @@ it("shows a member's name and email, and asks about their removal by their id", 
 it("while asked about, removes them by their id, or takes the question back", async () => {
   const onAsk = vi.fn();
   const onRemove = vi.fn();
-  render(<AdminMemberRow member={ana()} busy={false} asking onAsk={onAsk} onRemove={onRemove} />);
+  render(<AdminMemberRow member={ana()} busy={false} asking onAsk={onAsk} onRemove={onRemove} onOpen={vi.fn()} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Remove Ana" }));
   expect(onRemove).toHaveBeenCalledWith("P0000002");
@@ -33,8 +35,20 @@ it("never offers to remove an admin: it says Admin instead", () => {
       asking={false}
       onAsk={vi.fn()}
       onRemove={vi.fn()}
+      onOpen={vi.fn()}
     />,
   );
   expect(screen.getByText("Admin")).toBeInTheDocument();
-  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
+});
+
+it("opens a member's profile from their name", async () => {
+  const onOpen = vi.fn();
+  render(
+    <AdminMemberRow member={ana()} busy={false} asking={false} onAsk={vi.fn()} onRemove={vi.fn()} onOpen={onOpen} />,
+  );
+
+  await userEvent.click(screen.getByRole("button", { name: `Open ${ana().name}'s profile` }));
+
+  expect(onOpen).toHaveBeenCalledWith("P0000002");
 });

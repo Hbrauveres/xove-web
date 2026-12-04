@@ -1,73 +1,62 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { Icon } from "@shared/components/icon";
-import { IconButton } from "@shared/components/icon-button";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
+import type { PersonCode } from "@services/xove-api-service";
 import { SearchField } from "@shared/components/search-field";
-import { Tooltip } from "@shared/components/tooltip";
-import { useRoll } from "@shared/hooks/use-roll.hook";
+import { useOpenScreen } from "@shared/hooks/use-open-screen.hook";
 import { useFloating } from "@shared/stores/floating-store";
-import { useProfilePopup } from "../../../hooks/use-profile-popup.hook";
-import { RoomProfilePopup } from "../../room/room-profile-popup";
 import { HeaderSearchResults } from "../header-search-results";
-import { SEARCH_BUTTON, SEARCH_PLACEHOLDER } from "./constants/header-search.constants";
+import { SEARCH_PLACEHOLDER } from "./constants/header-search.constants";
 import styles from "./header-search.component.module.css";
 import { usePeopleSearch } from "./hooks/use-people-search.hook";
-import type { HeaderSearchProps } from "./types/header-search.types";
 
 /**
- * Find someone: the magnifier unrolls leftward into a field, its right end where the button was, and
- * rolls back into the button as it folds (at once with reduced motion).
- * What it finds shows under it; a result opens that person's profile beside it. Escape, the × or a
- * press elsewhere folds it back.
+ * Find someone: a field always open in the header's middle. What it finds shows under it; a
+ * result, clicked or with Enter, opens that person's full profile: over the room from the room,
+ * alone from a screen alone. Enter in the field opens the first. Escape or a press elsewhere hides
+ * the results; the × empties it.
  */
-export function HeaderSearch({ meId }: HeaderSearchProps) {
-  const [open, setOpen] = useState(false);
+export function HeaderSearch() {
   const [text, setText] = useState("");
+  const [shown, setShown] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
   const listId = useId();
-  const { mounted, rolledOut } = useRoll(open);
-  const search = usePeopleSearch(open ? text : "");
-  const popup = useProfilePopup("beside");
-  const fold = () => {
-    setOpen(false);
+  const search = usePeopleSearch(text);
+  const openScreen = useOpenScreen();
+  const listing = shown && search.status !== "idle";
+  useFloating({
+    open: listing,
+    kind: "opened",
+    close: () => setShown(false),
+    area: () => wrap.current,
+    // The field itself: Escape gives the focus back to it, not to its ×.
+    anchor: () => field.current,
+  });
+  const pick = (code: PersonCode) => {
     setText("");
+    setShown(false);
+    openScreen(`/u/${code}`);
   };
-  useFloating({ open, kind: "opened", close: fold, area: () => wrap.current, anchor: () => wrap.current });
-  // Opening puts the keyboard in the field; folding gives it back to the button once it's back.
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    if (open) {
-      field.current?.focus();
-      wasOpen.current = true;
-    } else if (!mounted && wasOpen.current) {
-      button.current?.focus();
-      wasOpen.current = false;
-    }
-  }, [open, mounted]);
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    const first = search.status === "done" ? search.results[0] : undefined;
+    if (e.key === "Enter" && first) pick(first.code);
+  };
 
   return (
-    <div ref={wrap} className={styles.wrap} data-rolled={rolledOut ? "out" : "up"}>
-      {mounted ? (
-        <SearchField
-          className={[styles.field, rolledOut && styles.out].filter(Boolean).join(" ")}
-          value={text}
-          onChange={setText}
-          placeholder={SEARCH_PLACEHOLDER}
-          variant="header"
-          inputRef={field}
-          controls={listId}
-          onClear={fold}
-        />
-      ) : (
-        <Tooltip text={SEARCH_BUTTON}>
-          <IconButton ref={button} variant="header" aria-label={SEARCH_BUTTON} onClick={() => setOpen(true)}>
-            <Icon name="search" size={18} />
-          </IconButton>
-        </Tooltip>
-      )}
-      {open && search.status !== "idle" && <HeaderSearchResults id={listId} search={search} onPick={popup.open} />}
-      {popup.opened && <RoomProfilePopup opened={popup.opened} meId={meId} onClose={popup.close} />}
+    <div ref={wrap} className={styles.wrap} onFocus={() => setShown(true)}>
+      <SearchField
+        className={styles.field}
+        value={text}
+        onChange={(typed) => {
+          setText(typed);
+          setShown(true);
+        }}
+        placeholder={SEARCH_PLACEHOLDER}
+        variant="header"
+        inputRef={field}
+        controls={listing ? listId : undefined}
+        onKeyDown={onKeyDown}
+      />
+      {listing && <HeaderSearchResults id={listId} search={search} onPick={pick} />}
     </div>
   );
 }

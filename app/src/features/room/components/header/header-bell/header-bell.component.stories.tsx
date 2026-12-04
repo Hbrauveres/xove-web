@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { MemoryRouter } from "react-router";
 import { HeaderBell } from "./header-bell.component";
 
 const now = Date.now();
@@ -22,6 +23,13 @@ const meta = {
     watching: null,
     onWatch: () => undefined,
   },
+  decorators: [
+    (Story) => (
+      <MemoryRouter>
+        <Story />
+      </MemoryRouter>
+    ),
+  ],
 } satisfies Meta<typeof HeaderBell>;
 
 export default meta;

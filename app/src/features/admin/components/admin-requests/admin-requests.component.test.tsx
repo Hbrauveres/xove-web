@@ -20,7 +20,9 @@ it("counts who's waiting under its heading, and lists each", () => {
       onDecline={vi.fn()}
     />,
   );
-  expect(screen.getByRole("region", { name: /Waiting for access/ })).toHaveTextContent("2");
+  const card = screen.getByRole("region", { name: "Waiting for access" });
+  expect(card).toHaveTextContent("2");
+  expect(card).toHaveAccessibleDescription("Approve lets them into the room.");
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
 });
 

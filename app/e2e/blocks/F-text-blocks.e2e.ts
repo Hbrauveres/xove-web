@@ -20,22 +20,30 @@ test("F-text-blocks.1 a headline's key words are red capitals, written as a word
   await expect.soft(heading).toHaveCSS("font-family", await computed(page, "font-family", LOOK.fontDisplay));
 });
 
-test("F-text-blocks.2 a section heading: 12 px muted capitals, no line, its count's chip centred beside it", async ({
+test("F-text-blocks.2 a card's title: 16 px in the display type, its count's chip centred beside it, a quiet line under it", async ({
   page,
 }, info) => {
   await openScene(page, "page=admin");
-  const heading = page.getByRole("heading", { level: 2, name: /^Members/ });
-  const chip = heading.locator("span");
-  await observe(page, info, { heading, chip }, async () => {
+  const card = page.getByRole("region", { name: "Members" });
+  const heading = card.getByRole("heading", { level: 2, name: "Members" });
+  const chip = card.locator("[data-tone]");
+  const note = card.getByText("Everyone who can enter the room.", { exact: true });
+  await observe(page, info, { heading, chip, note }, async () => {
     await pointAway(page);
   });
-  await expect.soft(heading).toHaveCSS("text-transform", "uppercase");
-  await expect.soft(heading).toHaveCSS("font-size", await computed(page, "font-size", SIZE.headingText));
-  await expect.soft(heading).toHaveCSS("color", await computed(page, "color", LOOK.muted));
+  await expect.soft(heading).toHaveCSS("font-size", await computed(page, "font-size", SIZE.cardTitle));
+  await expect.soft(heading).toHaveCSS("font-family", await computed(page, "font-family", LOOK.fontDisplay));
+  await expect.soft(heading).toHaveCSS("text-transform", "none");
   await expect.soft(heading).toHaveCSS("border-bottom-style", "none");
+  await expect.soft(note).toHaveCSS("font-size", await computed(page, "font-size", SIZE.cardNote));
+  await expect.soft(note).toHaveCSS("color", await computed(page, "color", LOOK.muted));
   const h = await boxOf(heading);
   const c = await boxOf(chip);
+  const n = await boxOf(note);
+  // The chip level with the title; the note under both.
   expect.soft(Math.abs(h.y + h.height / 2 - (c.y + c.height / 2))).toBeLessThan(1);
+  expect.soft(c.x).toBeGreaterThan(h.x + h.width);
+  expect.soft(n.y).toBeGreaterThanOrEqual(h.y + h.height);
 });
 
 test("F-text-blocks.3 an error notice: a red-tinted box with a red border, read out as it appears", async ({

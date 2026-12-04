@@ -30,7 +30,7 @@ export function ProfileEdit(props: ProfileEditProps) {
     <ProfileLayout
       label="Your profile, editing"
       banner={
-        <ProfileBanner banner={profile.banner} hue={hue} size="page">
+        <ProfileBanner banner={profile.banner} code={profile.code} hue={hue} size="page">
           <span className={styles.bannerButtons}>
             <ProfileImageControl kind="banner" set={!!profile.banner} {...images} />
           </span>

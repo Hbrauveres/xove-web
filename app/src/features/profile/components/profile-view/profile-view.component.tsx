@@ -1,53 +1,69 @@
-import { ControlLabel } from "@shared/components/control-label";
+import { Button } from "@shared/components/button";
 import { Face } from "@shared/components/face";
+import { Icon } from "@shared/components/icon";
 import { ProfileAccounts } from "@shared/components/profile-accounts";
-import { ProfileActions } from "@shared/components/profile-actions";
 import { ProfileBanner } from "@shared/components/profile-banner";
 import { ProfileName } from "@shared/components/profile-name";
+import { SoftCard } from "@shared/components/soft-card";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { PAGE_FACE } from "../../constants/profile-page.constants";
-import { ProfileLayout } from "../profile-layout";
+import { joinedLine } from "./utils/joined-line.util";
+import { ProfileCodeCard } from "../profile-code-card";
 import styles from "./profile-view.component.module.css";
 import type { ProfileViewProps } from "./types/profile-view.types";
 
 /**
- * A profile as everyone sees it, mine included: no text boxes. Copy profile code; on my own, Edit
- * profile and the × on my previous names. About, and "Find me on", only when there's something.
+ * A profile as everyone sees it, mine included: the banner behind the top, as tall as what
+ * stands on it and fading out just under it; on its foot the picture, the name with its previous names, About and when
+ * they joined; then Find me on and the code on the left, Comments on the right. On my own, Edit
+ * profile and the × on my previous names.
  */
-export function ProfileView({ profile, mine, onEdit, onHideName, onHideAll }: ProfileViewProps) {
+export function ProfileView({ profile, mine, place, comments, onEdit, onHideName, onHideAll }: ProfileViewProps) {
   const hue = hueOf(profile.code);
+  const joined = joinedLine(profile.joined);
   return (
-    <ProfileLayout
-      label={mine ? "Your profile" : `${profile.name}'s profile`}
-      banner={<ProfileBanner banner={profile.banner} hue={hue} size="page" />}
-      face={<Face name={profile.name} hue={hue} photo={profile.picture} size={PAGE_FACE} />}
-      name={
-        <ProfileName
-          name={profile.name}
-          previousNames={profile.previousNames}
-          hiddenNames={profile.hiddenNames}
-          place="page"
-          onRemove={onHideName}
-          onRemoveAll={onHideAll}
-        />
-      }
-      actions={<ProfileActions name={profile.name} code={profile.code} mine={mine} onPage onEdit={onEdit} />}
-      about={
-        profile.about && (
-          <>
-            <ControlLabel>About</ControlLabel>
-            <p className={styles.about}>{profile.about}</p>
-          </>
-        )
-      }
-      accounts={
-        profile.accounts.length > 0 && (
-          <>
-            <ControlLabel>Find me on</ControlLabel>
-            <ProfileAccounts accounts={profile.accounts} owner={mine ? "your" : profile.name} layout="rows" />
-          </>
-        )
-      }
-    />
+    <article
+      className={`${styles.profile} ${styles[place]}`}
+      aria-label={mine ? "Your profile" : `${profile.name}'s profile`}
+    >
+      <div className={styles.top}>
+        <ProfileBanner banner={profile.banner} code={profile.code} hue={hue} size="screen" />
+        <div className={styles.id}>
+          <span className={styles.face}>
+            <Face name={profile.name} hue={hue} photo={profile.picture} size={PAGE_FACE} />
+          </span>
+          <div className={styles.who}>
+            <ProfileName
+              name={profile.name}
+              previousNames={profile.previousNames}
+              hiddenNames={profile.hiddenNames}
+              place="page"
+              onRemove={onHideName}
+              onRemoveAll={onHideAll}
+            />
+            {profile.about && <p className={styles.about}>{profile.about}</p>}
+            {joined && <p className={styles.joined}>{joined}</p>}
+          </div>
+          {mine && onEdit && (
+            <span className={styles.edit}>
+              <Button variant="soft" onClick={onEdit}>
+                Edit profile <Icon name="pencil" size={15} />
+              </Button>
+            </span>
+          )}
+        </div>
+      </div>
+      <div className={styles.grid}>
+        <div className={styles.side}>
+          {profile.accounts.length > 0 && (
+            <SoftCard title="Find me on" note={`Where to reach ${mine ? "you" : "them"} outside Xovê.`}>
+              <ProfileAccounts accounts={profile.accounts} owner={mine ? "your" : profile.name} layout="rows" />
+            </SoftCard>
+          )}
+          <ProfileCodeCard name={profile.name} code={profile.code} mine={mine} />
+        </div>
+        <div className={styles.main}>{comments}</div>
+      </div>
+    </article>
   );
 }

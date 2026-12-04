@@ -13,10 +13,10 @@ export function headerOf(page: Page) {
   return {
     bar,
     wordmark: bar.getByRole("img", { name: "Xovê" }),
-    search: bar.getByRole("button", { name: "Find someone" }),
+    search: bar.getByRole("searchbox", { name: "Find someone by name or code" }),
     bell: bar.getByRole("button", { name: /^Activity/ }),
     people: bar.getByRole("button", { name: /people? here$/ }),
-    me: bar.getByRole("button", { name: /: account, / }),
+    me: bar.getByRole("button", { name: /: account(,|$)/ }),
   };
 }
 

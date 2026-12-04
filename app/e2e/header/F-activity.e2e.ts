@@ -7,6 +7,7 @@ import { WINDOW_MARGIN_PX } from "../../src/shared/components/dropdown/constants
 import { pxOf, SIZE } from "../support/looks.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { untilStill } from "../support/timing.ts";
+import { commentArrives } from "../support/harness.ts";
 import {
   activityList,
   everyoneStops,
@@ -203,4 +204,25 @@ test("F-activity.10 a time reads in whole units passed: 90 minutes ago is 1 h", 
   const list = activityList(page);
   await observe(page, info, { bell, list }, () => openFrom(bell, list));
   await expect.soft(list.getByRole("listitem").first().locator("time")).toHaveText("1 h");
+});
+
+test("F-activity.11 a comment on my profile is counted on the bell, and its notice opens my profile", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&comments=1");
+  const { bell } = headerOf(page);
+  await observe(page, info, { bell }, async () => {
+    await commentArrives(page);
+    await bell.and(page.getByRole("button", { name: /Rafa commented on your profile/ })).waitFor();
+  });
+  await openFrom(bell, activityList(page));
+  const notice = activityList(page).getByRole("button", { name: /^Rafa commented on your profile/ });
+  await expect.soft(notice).toBeVisible();
+  await notice.click();
+  const mine = page.getByRole("dialog", { name: "Henrique Brauveres" });
+  await expect.soft(mine.getByRole("region", { name: "Comments" })).toContainText("Nice stream yesterday.");
+  // A reply reads as one.
+  await page.keyboard.press("Escape");
+  await commentArrives(page, true);
+  await expect.soft(bell).toHaveAccessibleName(/Rafa replied on your profile/);
 });

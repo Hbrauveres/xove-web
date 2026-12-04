@@ -18,7 +18,14 @@ const bruno = (camera: boolean): Sharer => ({
 
 describe("now watching", () => {
   it("names who is on the stage, live, what they share and for how long", () => {
-    render(<StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={bruno(true)} />);
+    render(
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={bruno(true)}
+      />,
+    );
 
     expect(screen.getByRole("heading", { name: "Bruno" })).toBeInTheDocument();
     expect(screen.getByText("LIVE")).toBeInTheDocument();
@@ -27,23 +34,43 @@ describe("now watching", () => {
   });
 
   it("says Screen or Camera when that's all they share", () => {
-    const { rerender } = render(<StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={bruno(false)} />);
+    const { rerender } = render(
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={bruno(false)}
+      />,
+    );
     expect(screen.getByText("Screen")).toBeInTheDocument();
 
     const { screen: _screen, ...cameraOnly } = bruno(true);
-    rerender(<StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={cameraOnly} />);
+    rerender(
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={cameraOnly}
+      />,
+    );
     expect(screen.getByText("Camera")).toBeInTheDocument();
   });
 
   it("says · voice while their voice is on, never for my own stream", () => {
     const { rerender } = render(
-      <StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={{ ...bruno(false), hasVoice: true }} />,
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={{ ...bruno(false), hasVoice: true }}
+      />,
     );
     expect(screen.getByText("Screen · voice")).toBeInTheDocument();
     rerender(
       <StageNowWatching
         meId="P0000999"
         onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
         sharer={{ ...bruno(false), hasVoice: true, isMe: true }}
       />,
     );
@@ -52,15 +79,35 @@ describe("now watching", () => {
 
   it("rings the face green while it's mine and my voice is sent", () => {
     const { container, rerender } = render(
-      <StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={{ ...bruno(false), isMe: true }} talking />,
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={{ ...bruno(false), isMe: true }}
+        talking
+      />,
     );
     expect(container.querySelector("[data-talking]")).not.toBeNull();
-    rerender(<StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={{ ...bruno(false), isMe: true }} />);
+    rerender(
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={{ ...bruno(false), isMe: true }}
+      />,
+    );
     expect(container.querySelector("[data-talking]")).toBeNull();
   });
 
   it("says You when I'm on the stage", () => {
-    render(<StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={{ ...bruno(false), isMe: true }} />);
+    render(
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={{ ...bruno(false), isMe: true }}
+      />,
+    );
     expect(screen.getByRole("heading", { name: "You" })).toBeInTheDocument();
   });
 });
@@ -74,6 +121,7 @@ describe("now watching: who's watching", () => {
       <StageNowWatching
         meId="P0000999"
         onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
         sharer={bruno(false)}
         watchers={people("Henrique", "Diego")}
       />,
@@ -90,6 +138,7 @@ describe("now watching: who's watching", () => {
       <StageNowWatching
         meId="P0000999"
         onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
         sharer={bruno(false)}
         watchers={people("Ana", "Diego", "Carla", "Leo", "Rui", "Bia")}
       />,
@@ -102,7 +151,15 @@ describe("now watching: who's watching", () => {
   });
 
   it("shows nothing about watching while nobody watches", () => {
-    render(<StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={bruno(false)} watchers={[]} />);
+    render(
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={bruno(false)}
+        watchers={[]}
+      />,
+    );
     expect(screen.queryByText(/watching/)).not.toBeInTheDocument();
   });
 });
@@ -113,6 +170,7 @@ describe("now watching: an empty stage", () => {
       <StageNowWatching
         meId="P0000999"
         onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
         sharer={null}
         others={people("Bruno", "Ana", "Diego")}
       />,
@@ -126,7 +184,13 @@ describe("now watching: an empty stage", () => {
 
   it("says nobody else is here when I'm alone, with no avatars", () => {
     const { container } = render(
-      <StageNowWatching meId="P0000999" onProfile={() => undefined} sharer={null} others={[]} />,
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
+        sharer={null}
+        others={[]}
+      />,
     );
 
     expect(screen.getByText("Nobody else is here yet.")).toBeInTheDocument();
@@ -138,6 +202,7 @@ describe("now watching: an empty stage", () => {
       <StageNowWatching
         meId="P0000999"
         onProfile={() => undefined}
+        onWatcherProfile={() => undefined}
         sharer={null}
         others={people("A", "B", "C", "D", "E", "F")}
       />,
@@ -147,7 +212,14 @@ describe("now watching: an empty stage", () => {
 
   it("opens the person's profile from their name, under it", async () => {
     const onProfile = vi.fn();
-    render(<StageNowWatching meId="P0000999" onProfile={onProfile} sharer={bruno(false)} />);
+    render(
+      <StageNowWatching
+        meId="P0000999"
+        onProfile={onProfile}
+        onWatcherProfile={() => undefined}
+        sharer={bruno(false)}
+      />,
+    );
 
     const name = screen.getByRole("button", { name: "Bruno" });
     await userEvent.click(name);

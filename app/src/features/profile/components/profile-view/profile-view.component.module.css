@@ -1,8 +1,95 @@
+/* Layout B: the banner behind the top (positioned by the banner), the id on its foot, then two columns. */
+.profile {
+  position: relative;
+  min-height: 100%;
+}
+
+/* The banner's ground: as tall as the picture and the words on it, so its fade ends just under them. */
+.top {
+  position: relative;
+}
+
+/* The picture, then the name, About and Joined, over the banner's faded foot; Edit at the right. */
+.id {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5-5);
+  padding: var(--profile-id-top) var(--space-10) 0;
+}
+
+.alone .id {
+  /* Its words within a layer's width, centred: the banner still runs from edge to edge. */
+  padding: var(--profile-id-top-alone)
+    max(var(--profile-edge-alone), calc((100% - var(--screen-layer-max)) / 2 + var(--space-10))) 0;
+}
+
+.face {
+  flex: none;
+  border-radius: 50%;
+}
+
+.face > :first-child {
+  border-radius: 50%;
+  box-shadow: 0 0 0 var(--profile-face-ring) var(--ground);
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  text-shadow: var(--over-banner-shadow);
+}
+
+.who h1 {
+  font-size: var(--profile-name-size);
+}
+
 /* About as written: its line breaks kept, a long word wrapped. */
 .about {
-  margin: 0;
+  max-width: var(--measure-60);
+  margin: var(--space-2-5) 0 0;
   font-size: var(--text-md);
-  line-height: 1.55;
+  line-height: 1.5;
+  color: var(--over-banner-text);
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+
+/* When they joined: a quiet line under About. */
+.joined {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--over-banner-quiet);
+}
+
+.edit {
+  flex: none;
+  padding-bottom: var(--space-2);
+}
+
+/* Find me on and the code on the left; Comments on the right. One column on a narrow window. */
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--profile-side-column) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-7-5) var(--space-10) var(--space-8-5);
+}
+
+.alone .grid {
+  padding-inline: max(var(--profile-edge-alone), calc((100% - var(--screen-layer-max)) / 2 + var(--space-10)));
+}
+
+.side,
+.main {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (--narrow) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
 }

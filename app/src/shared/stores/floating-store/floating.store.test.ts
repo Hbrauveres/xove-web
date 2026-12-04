@@ -26,6 +26,22 @@ function setup() {
 }
 
 describe("one thing on screen at a time", () => {
+  it("a screen opening over everything closes all that floats, and Escape is no longer taken", () => {
+    const { store, thing } = setup();
+    const menu = thing("opened");
+    const hint = thing("tooltip");
+    store.add(menu.f);
+    store.add(hint.f);
+
+    store.closeAll();
+
+    expect(menu.f.close).toHaveBeenCalled();
+    expect(hint.f.close).toHaveBeenCalled();
+    const escape = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
+    document.dispatchEvent(escape);
+    expect(escape.defaultPrevented).toBe(false);
+  });
+
   it("something opened closes what's showing, of any kind", () => {
     const { store, thing } = setup();
     const [panel, rest, tip, next] = [thing("opened"), thing("rest"), thing("tooltip"), thing("opened")];

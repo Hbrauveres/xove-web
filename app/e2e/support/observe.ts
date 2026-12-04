@@ -1,7 +1,7 @@
 // One case's record at one size: the named elements' state before and after the action, a screenshot
 // of each, every animation frame while it happens (track.ts) and a strip of screenshots through it.
 // Written under E2E_OUT/observations/<case>/<size>/, where the comparison and the report read them.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import type { Frame } from "./frames.ts";
@@ -42,6 +42,9 @@ export async function observe(
 ): Promise<Observation> {
   const dir = join(process.env.E2E_OUT ?? "test-results", "observations", caseOf(info), info.project.name);
   mkdirSync(dir, { recursive: true });
+  // A case may observe more than once: the last observation's strip alone is kept, with no frame of an
+  // earlier, longer one left behind in it.
+  for (const f of readdirSync(dir)) if (f.startsWith("strip-")) rmSync(join(dir, f));
   const before = await stateOf(targets);
   await page.screenshot({ path: join(dir, "before.png") });
   const stop = await startTracking(page, targets);

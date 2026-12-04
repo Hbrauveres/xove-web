@@ -52,3 +52,35 @@ it("opens again when the browser closes it, if it's still wanted", () => {
   });
   expect(dialog).toHaveAttribute("open");
 });
+
+it("as a layer, names its screen in a bar whose back arrow and Escape both go back", () => {
+  const onCancel = vi.fn();
+  render(
+    <Modal size="layer" title="Marina" onCancel={onCancel}>
+      <p>her profile</p>
+    </Modal>,
+  );
+  const layer = screen.getByRole("dialog", { name: "Marina" });
+
+  expect(layer).toHaveTextContent("her profile");
+  expect(layer).toHaveTextContent("Esc");
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  fireEvent(layer, new Event("cancel", { cancelable: true }));
+  expect(onCancel).toHaveBeenCalledTimes(2);
+});
+
+it("as a layer, opens again if the browser closes it, until its holder takes it away", () => {
+  render(
+    <Modal size="layer" title="Admin" onCancel={() => {}}>
+      <p>lists</p>
+    </Modal>,
+  );
+  const layer = screen.getByRole("dialog", { name: "Admin" });
+
+  act(() => {
+    layer.removeAttribute("open");
+    fireEvent(layer, new Event("close"));
+  });
+
+  expect(layer).toHaveAttribute("open");
+});

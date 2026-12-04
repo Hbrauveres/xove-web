@@ -1,30 +1,44 @@
-/* The popup's profile: the banner across the top, the rest under it, the picture over the seam. */
+/* The popup's profile: the banner across the top, fading out; the picture and the name beside it on
+   its foot, then About and the accounts across the width. */
 .card {
   margin: 0;
 }
 
 .who {
   position: relative;
-  padding: 0 var(--space-4) var(--space-3-5);
-  margin-top: calc(-1 * var(--space-8-5));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+  margin-top: calc(-1 * var(--space-16));
 }
 
 /* The picture: ringed in the panel's colour, so it reads as cut out of the banner. */
 .face {
   display: inline-flex;
-  margin-bottom: var(--space-2-5);
   border-radius: 50%;
   box-shadow: 0 0 0 var(--profile-face-ring) var(--surface);
 }
 
+/* The name on the banner's faded foot: a faint shadow keeps it read over any banner. */
+.name {
+  min-width: 0;
+  margin-bottom: var(--space-1);
+  text-shadow: var(--over-banner-shadow);
+}
+
 .about {
+  grid-column: 1 / -1;
   margin: var(--space-2-5) 0 0;
   font-size: var(--text-13-5);
   line-height: 1.5;
+  color: var(--text-muted);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
 .accounts {
+  grid-column: 1 / -1;
   margin-top: var(--space-3);
 }

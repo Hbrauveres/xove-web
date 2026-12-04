@@ -1,21 +1,29 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { ConnectionState } from "@services/livekit-service";
 import type { HeaderMyMenuProps } from "./types/header-my-menu.types";
 import { HeaderMyMenu } from "./header-my-menu.component";
 
+/** Where the app is, and what lies underneath. */
+function Address() {
+  const location = useLocation();
+  return <output aria-label="address">{`${location.pathname} ${JSON.stringify(location.state)}`}</output>;
+}
+
 function setup(props: Partial<HeaderMyMenuProps> = {}) {
   const onSignOut = vi.fn();
   const onAmbilightChange = vi.fn();
+  const onClose = vi.fn();
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/room"]}>
+      <Address />
       <HeaderMyMenu
         open
         anchor={createRef<HTMLElement>()}
-        onClose={vi.fn()}
+        onClose={onClose}
         me={{ id: "P0000099", name: "Henrique", hue: 210, online: true }}
         isAdmin
         connection={"connected" as ConnectionState}
@@ -30,6 +38,7 @@ function setup(props: Partial<HeaderMyMenuProps> = {}) {
     user: userEvent.setup(),
     onSignOut,
     onAmbilightChange,
+    onClose,
     panel: screen.getByRole("dialog", { name: "Account" }),
   };
 }
@@ -41,8 +50,8 @@ describe("my menu", () => {
     expect(within(panel).getByText("Admin", { selector: "span" })).toBeInTheDocument();
     expect(within(panel).getByText("Connected")).toBeInTheDocument();
     expect(within(panel).getByRole("switch", { name: "Ambilight" })).toBeChecked();
-    expect(within(panel).getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
-    expect(within(panel).getByRole("link", { name: "Your profile" })).toHaveAttribute("href", "/profile");
+    expect(within(panel).getByRole("button", { name: "Admin" })).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Your profile" })).toBeInTheDocument();
 
     await user.click(within(panel).getByRole("button", { name: "Sign out" }));
     expect(onSignOut).toHaveBeenCalled();
@@ -50,8 +59,31 @@ describe("my menu", () => {
 
   it("shows Admin only to admins, and Member as the role otherwise", () => {
     setup({ isAdmin: false });
-    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Admin" })).not.toBeInTheDocument();
     expect(screen.getByText("Member")).toBeInTheDocument();
+  });
+
+  it("opens my profile and Admin over the room, closing itself", async () => {
+    const { user, onClose } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Your profile" }));
+    expect(onClose).toHaveBeenCalled();
+    expect(screen.getByRole("status", { name: "address" })).toHaveTextContent(
+      '/u/P0000099 {"underneath":{"pathname":"/room"',
+    );
+
+    await user.click(screen.getByRole("button", { name: "Admin" }));
+    expect(screen.getByRole("status", { name: "address" })).toHaveTextContent(
+      '/admin {"underneath":{"pathname":"/room"',
+    );
+  });
+
+  it("on a screen alone, leaves out the connection and the ambilight, which are the room's", () => {
+    setup({ connection: undefined, ambilight: undefined, onAmbilightChange: undefined });
+
+    expect(screen.queryByText("Connected")).not.toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Ambilight" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Your profile" })).toBeInTheDocument();
   });
 
   it("says the connection in words", () => {

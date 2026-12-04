@@ -41,6 +41,11 @@ export class FloatingStore {
     this.closeWhere((f) => f.kind === "opened");
   }
 
+  /** A screen opens over everything: whatever floated under it closes, so Escape is the screen's. */
+  closeAll() {
+    this.closeWhere(() => true);
+  }
+
   /** Whether a tooltip just hid, so the next one shows at once. */
   isWarm() {
     return Date.now() < this.warmUntil;

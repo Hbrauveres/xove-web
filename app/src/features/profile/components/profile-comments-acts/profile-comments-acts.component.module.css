@@ -1,0 +1,16 @@
+.acts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The menu opens under the "…", lined up with its end. */
+.options {
+  position: relative;
+}
+
+/* A round "…": as tall as Leave a comment, as wide as tall. */
+.more {
+  width: var(--soft-height);
+  padding: 0;
+}

@@ -103,10 +103,11 @@ test("F-pills.5 LIVE beside who's on the stage: a red tag in the mono face, its 
     .toBe(await computed(page, "animation-duration", LOOK.pulse));
 });
 
-test("F-pills.6 a heading's count chip turns neutral once no request waits", async ({ page }, info) => {
+test("F-pills.6 a card's count chip turns neutral once no request waits", async ({ page }, info) => {
   await openScene(page, "page=admin");
-  const waiting = page.getByRole("heading", { name: /^Waiting for access/ }).locator("span");
-  const members = page.getByRole("heading", { name: /^Members/ }).locator("span");
+  // The chip beside each card's title.
+  const waiting = page.getByRole("region", { name: "Waiting for access" }).locator("[data-tone]");
+  const members = page.getByRole("region", { name: "Members" }).locator("[data-tone]");
   await observe(page, info, { waiting, members }, async () => {
     await page.getByRole("button", { name: "Approve" }).click();
   });
@@ -120,7 +121,7 @@ test("F-pills.6 a heading's count chip turns neutral once no request waits", asy
 
 test("F-pills.7 with a request waiting, its chip is red: the light accent on a red tint", async ({ page }, info) => {
   await openScene(page, "page=admin");
-  const chip = page.getByRole("heading", { name: /^Waiting for access/ }).locator("span");
+  const chip = page.getByRole("region", { name: "Waiting for access" }).locator("[data-tone]");
   await observe(page, info, { chip }, async () => {
     await pointAway(page);
   });

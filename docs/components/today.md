@@ -25,11 +25,11 @@ The bar along the top of the room.
 <td><img src="img/today/header.webp" width="720" alt="The whole bar"><br><sub>The whole bar</sub></td>
 </tr></table>
 
-The room's top bar: the wordmark at the left; at the right, in order, the search, the bell, the people button and my account button, each on one glass, 40 px.
+The room's top bar: the wordmark at the left, the search always open in the true middle, and at the right, in order, the bell, the people button and my account button, each on one glass, 40 px. A screen opened alone wears the same bar (its frame shared), without the people button and with Enter room before the bell.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header/` (`Header`) | Here | Done (#189); the search and the bell (#278); redrawn in the next version |
+| `features/room/components/header/header/` (`Header`), on `header-frame/` (the mark, the search, the buttons), which `header-alone/` shares (Enter room, the bell from `use-room-activity`, my picture) | Here | Done (#189); the search and the bell (#278); the search in the middle and the header alone (#283); redrawn in the next version |
 
 ### Wordmark
 
@@ -49,19 +49,19 @@ Xovê's name and mark, drawn with its red corner; it animates on hover.
 <td><img src="img/today/activity-list.webp" width="460" alt="Opened: the list of events"><br><sub>Opened: the list of events</sub></td>
 </tr></table>
 
-What happened in the room (someone joined, went live), behind a bell that counts what's new since I last looked and opens the list. While the connection is down, it turns yellow and says so.
+What happened in the room (someone joined, went live) and on my profile (a comment, a reply, which open it), behind a bell that counts what's new since I last looked and opens the list. While the connection is down, it turns yellow and says so.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-bell/` (its seen marks a hook, the latest event and the count in its `utils/`), `header-activity-list/`; the words in `features/room/utils/activity-text.util.ts`, how long ago in `shared/utils/time-ago.util.ts` | Here | Done (#189); the bell replaced the pill `header-activity-pill/` and its moving line `header-activity-ticker/`, both removed (#278) |
+| `features/room/components/header/header-bell/` (its seen marks a hook, the comments on my profile `use-comment-notices` merged in by time, the latest event and the count in its `utils/`), `header-activity-list/`; the words in `features/room/utils/activity-text.util.ts`, how long ago in `shared/utils/time-ago.util.ts` | Here | Done (#189); the bell replaced the pill `header-activity-pill/` and its moving line `header-activity-ticker/`, both removed (#278) |
 
 ### Search
 
-Find someone by name or code: the magnifier unrolls leftward into a field; what it finds shows under it, each person with their picture, name and code (the one place a code is written), or why none. A result opens that person's profile beside it. Escape, the × or a press elsewhere folds it back.
+Find someone by name or code, always open in the header's middle; what it finds shows under it, under "People", each person with their picture, name and code (so two Marinas are told apart), or why none. A result, or Enter for the first, opens that person's full profile over the room. Escape or a press elsewhere hides the results, the words kept.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-search/` (on the shared Search field, unrolling by its width with the shared `use-roll`; its asking a hook), the results `header-search-results/` | Here | New (#278); unrolls and rolls back (#282) |
+| `features/room/components/header/header-search/` (on the shared Search field; its asking a hook), the results `header-search-results/` | Here | New (#278); unrolls and rolls back (#282); always open, in the middle (#283) |
 
 ### People button
 
@@ -83,11 +83,11 @@ How many people are here; it opens the seats and the list of people ("Here now")
 <td><img src="img/today/account-menu.webp" width="280" alt="Opened: who I am, the ambilight&#x27;s switch and brightness, sign out"><br><sub>Opened: who I am, the ambilight&#x27;s switch and brightness, sign out</sub></td>
 </tr></table>
 
-My picture (my photo, or my initial); it opens my menu, with Your profile.
+My picture (my photo, or my initial); it opens my menu, with Your profile and, for an admin, Admin, both opening over the room. On a screen alone the menu has my name, my role and Sign out.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-my-picture-button/` and `header-my-menu/` (on the shared Dropdown, Switch, Slider, Menu row and Person row); the ambilight's settings in `features/room/stores/room-session/hooks/use-ambilight.hook.ts` | Here | Done (#189); my photo and Your profile (#278) |
+| `features/room/components/header/header-my-picture-button/` and `header-my-menu/` (on the shared Dropdown, Switch, Slider, Menu row and Person row); the ambilight's settings in `features/room/stores/room-session/hooks/use-ambilight.hook.ts` | Here | Done (#189); my photo and Your profile (#278); over the room, and alone (#283) |
 
 ## The stage
 
@@ -330,42 +330,54 @@ Asking to join, and the wait for an answer.
 ### Admin
 
 <table><tr>
-<td><img src="img/today/page-admin.webp" width="720" alt="Requests and members"><br><sub>Requests and members</sub></td>
+<td><img src="img/today/page-admin.webp" width="720" alt="Requests and members, over the room"><br><sub>Requests and members, over the room</sub></td>
 </tr></table>
 
-For the admin: the access requests and the members.
+For the admin, under its head as a profile's (a dark red banner, a shield, "Admin" and its counts, `admin-head/`): the access requests and the members in soft cards, over the room (opened from my menu) or alone at `/admin`, under the room's header; a member's name opens their profile.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/admin/`: its store `stores/admin-store/`, the page on the Page shell's wide frame, its bar the shared Page bar (was `admin-header/`, #278), `admin-requests/` and each `admin-request-card/`, `admin-members/` and each `admin-member-row/` ("Admin" a solid `LabelPill`), Remove asked first `admin-remove-confirm/`; "3 min ago" from `shared/utils/time-ago.util.ts` (#194) | — | Kept |
+| `features/admin/`: its store `stores/admin-store/`, the page `admin-page/` (over the room or alone, #283; its bar was the shared Page bar, #278, now gone), `admin-requests/` and each `admin-request-card/`, `admin-members/` and each `admin-member-row/` (its name a `NameButton`, #283; "Admin" a solid `LabelPill`), Remove asked first `admin-remove-confirm/`; "3 min ago" from `shared/utils/time-ago.util.ts` (#194) | — | Kept |
 
 ## Profiles
 
-Someone's profile over the room, and the profile pages (#278).
+Someone's profile popup, and the full profile, one screen over the room or alone (#278, #283).
 
 ### Profile popup
 
-Someone's profile over the room, without leaving it: beside the row that opened it, or under the name. The banner, the picture over its bottom left, the name (a small arrow opens their previous names) with its actions (copy the code, open the page in a new tab, on my own edit), About, and the first accounts as tiles ("+N" goes to the page). Escape or a press outside closes it, and the keyboard goes back to what opened it.
+Someone's profile without leaving the room: beside the row that opened it, or from the stage's face and name in one place above the stage's details. The banner fading under the name, the picture with the name beside it (a small arrow opens their previous names), About, and the first accounts as tiles. No icons: the name, with a subtle underline when pointed at, and "+N" grow it into the full profile. Escape or a press outside closes it, and the keyboard goes back to what opened it.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/room/room-profile-popup/` (its place a hook), opened through `features/room/hooks/use-profile-popup.hook.ts`; on the shared `profile-card/`; profiles kept for the visit in `shared/stores/profile-cache-store/` | Here | New (#278) |
+| `features/room/components/room/room-profile-popup/` (its place a hook, lined up with `lineUp` when given), opened through `features/room/hooks/use-profile-popup.hook.ts`; on the shared `profile-card/`; profiles kept for the visit in `shared/stores/profile-cache-store/` | Here | New (#278); no icons, the name to the full profile, one place on the stage (#283) |
 
-### My profile and someone's page
+### The profile
 
-`/profile` is my own page, as others see it, with Edit profile; `/u/<code>` is someone else's, read-only, for members (the code taken as typed; mine opens `/profile`; one nobody has says "No one has this code"). Both on the shared Page bar: the banner, the picture, the name and the actions; About on the left and "Find me on" on the right, a row per account.
+<table><tr>
+<td><img src="img/today/profile-screen.webp" width="720" alt="Someone's profile, alone, with comments"><br><sub>Someone's profile, alone, with comments</sub></td>
+</tr></table>
+
+One screen at `/u/<code>` (the code taken as typed; `/profile` opens mine; one nobody has says "No one has this code"), over the room or alone under the room's header: the banner (theirs, or generated from their code) fading under the name, the picture, the name and "Joined"; About; Find me on and the Profile code card on the left, Comments on the right, on borderless cards. Mine with Edit profile; someone's read-only.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/`: `profile-page/` (my profile asked once, `hooks/use-my-profile`), `person-page/`, the frame `profile-layout/`, view mode `profile-view/` | Here | New (#278) |
+| `features/profile/`: `profile-screen/` (with `profile-message/` for loading, a failure or no one with the code) choosing `my-profile/` (my profile asked once, `hooks/use-my-profile`) or `someones-profile/`, the frame `profile-layout/`, view mode `profile-view/` with `profile-code-card/` | Here | New (#278); one screen, over the room or alone, layout B (#283) |
+
+### Comments
+
+Comments on a profile: each with its replies set in under it, one level; "Leave a comment" and Reply open a box with a round send button; Delete for its author, the owner and an admin, asked first; on mine, the "…" beside "Leave a comment" holds "Turn comments off" (or on); a line joins each reply to its comment; the count plain grey.
+
+| Today | Goes to | What happens |
+| --- | --- | --- |
+| `features/profile/components/profile-comments/` (its state `use-profile-comments`, its steps `use-comments-card`), `profile-comment-thread/`, `profile-comment/`, `profile-comment-box/`, `profile-comment-delete/`, `profile-comments-acts/` | Here | New (#283) |
 
 ### Edit mode
 
-`/profile?edit` (the popup's pencil): the same layout, each piece its control in place, one footer with Cancel and Save; what's wrong is said where it happens, before saving. The name with its rules (and, past the third change in 30 minutes, when the next is allowed); a picture's or banner's Change and Remove, Change opening the crop (drag or the arrow keys to place it, a slider to zoom; a circle for the picture, a 3 : 1 frame for the banner), saved at once; the accounts, up to 8, each with a grip (drag, or the arrow keys), change and remove; adding one in a dialog, its network picked from tiles. The name, About and the accounts are kept only by Save.
+Edit profile, on mine: the same layout, each piece its control in place, one footer with Cancel and Save; what's wrong is said where it happens, before saving. The name with its rules (and, past the third change in 30 minutes, when the next is allowed); a picture's or banner's Change and Remove, Change opening the crop (drag or the arrow keys to place it, a slider to zoom; a circle for the picture, a 3 : 1 frame for the banner), saved at once; the accounts, up to 8, each with a grip (drag, or the arrow keys), change and remove; adding one in a dialog, its network picked from tiles. The name, About and the accounts are kept only by Save.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/components/profile-edit/` (the draft `profile-page/hooks/use-profile-draft`), `profile-name-field/`, `profile-image-control/`, `profile-image-crop/` (a canvas), `profile-account-list/`, `profile-account-row/`, `profile-account-dialog/` (on the shared Modal), `profile-network-picker/` (real radios drawn as tiles); the feature's rules and words in its `constants/`, `utils/`, `types/`; opening and cropping a file `services/image-service/` | Here | New (#278) |
+| `features/profile/components/profile-edit/` (the draft `my-profile/hooks/use-profile-draft`), `profile-name-field/`, `profile-image-control/`, `profile-image-crop/` (a canvas), `profile-account-list/`, `profile-account-row/`, `profile-account-dialog/` (on the shared Modal), `profile-network-picker/` (real radios drawn as tiles); the feature's rules and words in its `constants/`, `utils/`, `types/`; opening and cropping a file `services/image-service/` | Here | New (#278) |
 
 ## Building blocks
 
@@ -373,7 +385,7 @@ The shared controls today, and the copies that become one component each.
 
 | Block | Today | Goes to | What happens |
 | --- | --- | --- | --- |
-| Button | `shared/components/button/`: primary, danger, ghost, quiet (muted words, underlined when pointed at: "Use another account", "Back to the room") and white (Continue with Google); a link with its look when it goes somewhere | Here | Done (#188, quiet, white and links #194) |
+| Button | `shared/components/button/`: primary, danger, ghost, quiet (muted words, underlined when pointed at: "Use another account") and white (Continue with Google); a link with its look when it goes somewhere | Here | Done (#188, quiet, white and links #194) |
 | Slider | `shared/components/slider/`, and its threshold variant (a line knob, a level in its track; the mic test drew its own) | Here | Done (#188, threshold #193) |
 | Segmented control | `shared/components/segmented/` (real radios) | Here | Done (#188) |
 | Floating layer | `shared/stores/floating-store/` | Here | Done (#187) |
@@ -393,17 +405,18 @@ The shared controls today, and the copies that become one component each.
 | LIVE badge | `shared/components/live-badge/`: beside who's on the stage, and over my preview | Already there | Merged |
 | Headline | `shared/components/headline/`: the big statement with its key words in the accent and in capitals (sign-in, request access, the phone notice) | Already there | Merged; request access and the phone notice on it #194 |
 | Toast | `shared/components/toast/`, its state `shared/stores/toast-store/`; on a page, fixed at the window's top (`page`) | Here | Done (#188, on a page #278) |
-| Page shell | `shared/components/page-shell/`: home, request access, the waiting room, the loading line, and admin's wide frame with its bar above the main region | Here | Done (#188, wide #194) |
-| Page bar | `shared/components/page-bar/`: a page's bar outside the room, the mark with the page's word beside it, and the way back to the room; admin and the profile pages | Here | Merged: admin's `admin-header/` moved here (#278) |
-| Modal | `shared/components/modal/`: the browser's own modal dialog, the page behind out of reach, Tab kept inside, Escape to its holder; the seat offer and the profile's dialogs | Here | Merged: the seat offer's own dialog (#278) |
+| Page shell | `shared/components/page-shell/`: home, request access, the waiting room, the loading line, and the wide frame | Here | Done (#188, wide #194) |
+| Modal | `shared/components/modal/`: the browser's own modal dialog, the page behind out of reach, Tab kept inside, Escape to its holder; the seat offer and the profile's dialogs; its `layer` size a screen over the room, its bar `layer-bar/` (the back arrow and the screen's name) | Here | Merged: the seat offer's own dialog (#278); the layer (#283) |
+| Name button | `shared/components/name-button/`: a name that opens a full profile, with its subtle underline when pointed at; the popup's name and Admin's members | Here | New (#283) |
+| Soft card | `shared/components/soft-card/`: a borderless card set apart by a soft fill, its title with a count and a quiet line; the profile's and Admin's cards | Here | New (#283) |
 | Search field | `shared/components/search-field/`: a magnifier, the text, an × once something is typed; the header's search and the watchers' list | Here | New (#278) |
 | Brand tile | `shared/components/brand-tile/`: a network's mark on a small tile in its brand colour, the only place brand colours appear | Here | New (#278) |
-| Profile card and its pieces | `shared/components/profile-card/` (the popup), `profile-banner/`, `profile-name/`, `profile-previous-names/`, `profile-actions/` (icons in the popup, buttons with words on a page), `profile-accounts/` (tiles in the popup, rows on the page) | Here | New (#278) |
+| Profile card and its pieces | `shared/components/profile-card/` (the popup), `profile-banner/`, `profile-name/`, `profile-previous-names/`, `profile-accounts/` (tiles in the popup, "+N" to the full profile; rows on the profile) | Here | New (#278); `profile-actions/` removed, the banner generated (#283) |
 | Person row | `shared/components/person-row/`: a face, the name, a quiet line, something at the end; request access's account, admin's requests and members, my menu, the people list (each drew its own); a row that does something is a button, lit like a menu row | Here | Done (#194, the button #278) |
 | Page text | `shared/components/page-text/`: a page's lead under its heading, and a quiet note (each page had its own rules) | Here | Done (#194) |
 | Panel | `shared/components/panel/`, `panel-section/`: the settings, the menus, the waiting room's card; one piece of glass, its sections parted by a hairline (#249); the dialog form hands its element to its holder (#278) | Here | Done (#188) |
-| Field, Stat pill, Count chip, Control label, Section heading | `shared/components/field/` (one line or several, a note and a counter under it, #278), `stat-pill/`, `count-chip/`, `control-label/`, `section-heading/` | Here | Done (#188) |
-| Menu row | `shared/components/menu-row/`: one action in a menu, its icon and words; my menu's Admin and Sign out, the Go live menu's three (they were two looks) | Here | Done (#189) |
+| Field, Stat pill, Count chip, Control label | `shared/components/field/` (one line or several, a note and a counter under it, #278), `stat-pill/`, `count-chip/`, `control-label/` (the section heading gone: a part of a page starts with a soft card's title, #283) | Here | Done (#188) |
+| Menu row | `shared/components/menu-row/`: one action in a menu, a button with its icon and words; my menu's Your profile, Admin and Sign out, the Go live menu's three (they were two looks) | Here | Done (#189); always a button (#283) |
 | Error notice | `shared/components/error-notice/`: the red-tinted box a problem is told in, on every page and over the room (it was a copied `.error` rule in both pages; request access's was a red line until #194) | Already there | Merged |
 
 ## Removed

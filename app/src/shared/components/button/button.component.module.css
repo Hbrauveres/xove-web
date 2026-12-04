@@ -8,6 +8,8 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  /* A button that is a link looks like a button: no underline (the quiet one draws its own on hover). */
+  text-decoration: none;
   transition:
     background-color var(--duration-120) ease,
     border-color var(--duration-120) ease,
@@ -63,6 +65,22 @@
   background: var(--surface-raised);
 }
 
+/* A pill of light fill, white words: an action on a banner, a card or the header, where red would
+   shout (Edit profile, Leave a comment, Enter room). */
+.soft {
+  height: var(--soft-height);
+  padding: 0 var(--space-3-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--soft-fill);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.soft:hover:not(:disabled) {
+  background: var(--soft-fill-hover);
+}
+
 /* Words alone, muted; underlined when pointed at. No box and no press. */
 .quiet {
   padding: 0;
@@ -71,7 +89,6 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
   font-weight: 400;
-  text-decoration: none;
 }
 
 .quiet:active {
@@ -87,7 +104,6 @@
 .light {
   background: var(--white);
   color: var(--grey-31);
-  text-decoration: none;
   transition:
     transform var(--duration-80) ease,
     box-shadow var(--duration-120) ease;

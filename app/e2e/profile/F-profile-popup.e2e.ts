@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
+import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { untilStill } from "../support/timing.ts";
@@ -15,7 +16,26 @@ async function popupOf(page: Page, row: string, name: string) {
   return popup;
 }
 
-test("F-profile-popup.1 someone's popup shows their profile, with copy and their page", async ({ page }, info) => {
+/** The width of the open layer every frame for `ms`, from now: the grow from the popup's box. */
+const layerWidthsFor = (page: Page, ms: number) =>
+  page.evaluate((ms) => {
+    const widths: number[] = [];
+    const end = performance.now() + ms;
+    return new Promise<number[]>((done) => {
+      const look = () => {
+        const layers = [...document.querySelectorAll("dialog[open]")];
+        const layer = layers.at(-1);
+        widths.push(layer ? Math.round(layer.getBoundingClientRect().width) : 0);
+        if (performance.now() < end) requestAnimationFrame(look);
+        else done(widths);
+      };
+      look();
+    });
+  }, ms);
+
+test("F-profile-popup.1 someone's popup shows their profile, its name a way to the full one, no icons", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
   const people = headerOf(page).people;
   await observe(page, info, { people }, async () => {
@@ -23,25 +43,16 @@ test("F-profile-popup.1 someone's popup shows their profile, with copy and their
   });
   const popup = page.getByRole("dialog", { name: "Marina's profile" });
   await expect.soft(popup.getByRole("heading", { level: 2, name: "Marina" })).toBeVisible();
+  await expect.soft(popup.getByRole("button", { name: "Open Marina's profile" })).toBeVisible();
   await expect.soft(popup).toContainText("Friday games and too much coffee.");
   await expect.soft(popup.getByRole("list", { name: "Find me on" }).getByRole("listitem")).toHaveCount(2);
-  await expect.soft(popup.getByRole("button", { name: "Copy profile code" })).toBeVisible();
-  await expect.soft(popup.getByRole("link", { name: "Open Marina's profile" })).toHaveAttribute("href", "/u/P0000002");
+  // No icons beside the name: no copy, no link out, no pencil.
+  await expect.soft(popup.getByRole("button", { name: "Copy profile code" })).toHaveCount(0);
+  // The one link is her Steam account (Discord has none).
+  await expect.soft(popup.getByRole("link")).toHaveCount(1);
   await expect.soft(popup.getByRole("link", { name: "Edit your profile" })).toHaveCount(0);
   // The code is never written out in the popup.
   await expect.soft(popup).not.toContainText("P000");
-});
-
-test("F-profile-popup.2 Copy profile code copies it, and the toast says it once", async ({ page, context }, info) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await openScene(page, "s=live");
-  const popup = await popupOf(page, "Marina's profile", "Marina's profile");
-  const copy = popup.getByRole("button", { name: "Copy profile code" });
-  await observe(page, info, { copy }, async () => {
-    await copy.click();
-  });
-  await expect.soft(page.getByText("Copied Marina's code P000-0002", { exact: true })).toBeVisible();
-  expect.soft(await page.evaluate(() => navigator.clipboard.readText())).toBe("P000-0002");
 });
 
 test("F-profile-popup.3 the arrow after the name shows the names they had", async ({ page }, info) => {
@@ -56,13 +67,37 @@ test("F-profile-popup.3 the arrow after the name shows the names they had", asyn
   await expect.soft(popup.getByRole("button", { name: /^Remove / })).toHaveCount(0);
 });
 
-test("F-profile-popup.4 my own popup has a pencil to my page in edit mode", async ({ page }, info) => {
+test("F-profile-popup.5 the name grows the popup into the full profile, over the room", async ({ page }, info) => {
+  await openScene(page, "s=live");
+  const popup = await popupOf(page, "Marina's profile", "Marina's profile");
+  const start = await boxOf(popup);
+  const name = popup.getByRole("button", { name: "Open Marina's profile" });
+  let widths: number[] = [];
+  await observe(page, info, { name }, async () => {
+    const seen = layerWidthsFor(page, 600);
+    await name.click();
+    widths = await seen;
+  });
+  const layer = page.getByRole("dialog", { name: "Marina" });
+  await expect.soft(layer.getByRole("heading", { level: 1, name: "Marina" })).toBeVisible();
+  await expect.soft(popup).toHaveCount(0);
+  const end = await boxOf(layer);
+  // It grows from the popup's width to the layer's, through the widths between.
+  expect.soft(widths.some((w) => w > start.width + 4 && w < end.width - 4)).toBe(true);
+  await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeAttached();
+});
+
+test("F-profile-popup.4 my own popup has no pencil; my name opens my profile", async ({ page }, info) => {
   await openScene(page, "s=live");
   const people = headerOf(page).people;
   await observe(page, info, { people }, async () => {
     await popupOf(page, "Your profile", "Your profile");
   });
   const popup = page.getByRole("dialog", { name: "Your profile" });
-  await expect.soft(popup.getByRole("link", { name: "Edit your profile" })).toHaveAttribute("href", "/profile?edit");
-  await expect.soft(popup.getByRole("button", { name: "Copy profile code" })).toBeVisible();
+  await expect.soft(popup.getByRole("link", { name: "Edit your profile" })).toHaveCount(0);
+  await expect.soft(popup.getByRole("button", { name: "Copy profile code" })).toHaveCount(0);
+  await popup.getByRole("button", { name: "Open your profile" }).click();
+  await expect
+    .soft(page.getByRole("dialog", { name: "Henrique Brauveres" }).getByRole("button", { name: "Edit profile" }))
+    .toBeVisible();
 });

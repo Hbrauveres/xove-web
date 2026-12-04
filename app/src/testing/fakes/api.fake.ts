@@ -1,3 +1,4 @@
+import { commentRoute, type StoredComment } from "./comment-api.fake";
 import { vi } from "vitest";
 import { codeOf, MY_CODE } from "../factories/person-code.factory";
 import { profileRoute } from "./profile-api.fake";
@@ -57,6 +58,10 @@ export function installFakeApi(
     left: false,
     /** Every member's profile, mine included; tests add the people they look up. */
     profiles: [] as Profile[],
+    /** Every comment on a profile, oldest first; tests add some directly. */
+    comments: [] as StoredComment[],
+    /** The profiles whose owner turned comments off. */
+    commentsOff: new Set<string>(),
     /** How many renames I have left now, and when the next one is allowed when none. */
     nameChangesLeft: 3,
     nextNameChangeAt: null as string | null,
@@ -182,6 +187,8 @@ export function installFakeApi(
       return { status: 204 };
     }
 
+    const commentReply = commentRoute(server, method, path, body);
+    if (commentReply) return commentReply;
     const profileReply = profileRoute(server, method, path, body);
     if (profileReply) return profileReply;
 
