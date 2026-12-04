@@ -1,4 +1,4 @@
-/* An account in edit mode, on the raised surface; a hairline above the first the popup leaves out. */
+/* One of my accounts on my page, on a soft fill; a hairline above the first the popup leaves out. */
 .row {
   display: grid;
   grid-template-columns: auto auto 1fr auto auto;
@@ -6,7 +6,7 @@
   gap: var(--space-2-5);
   padding: var(--space-1-5) var(--space-2);
   border-radius: var(--radius-3);
-  background: var(--surface-raised);
+  background: var(--soft-fill);
 }
 
 .row[data-past-popup] {
@@ -70,4 +70,25 @@
 .act:focus-visible {
   outline: var(--border-0-5) solid var(--accent);
   outline-offset: var(--hairline);
+}
+
+/* At rest the row reads as anyone's: the grip and the acts show when it's pointed at or focused. */
+.grip,
+.act {
+  opacity: 0;
+  transition: opacity var(--duration-120);
+}
+
+.row:hover .grip,
+.row:hover .act,
+.row:focus-within .grip,
+.row:focus-within .act {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .grip,
+  .act {
+    opacity: 1;
+  }
 }

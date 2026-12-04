@@ -54,7 +54,34 @@ it("adds one from the dialog, and removes one", async () => {
   expect(order()).toBe("TWITCH,STEAM");
 
   await userEvent.click(screen.getByRole("button", { name: "Remove Twitch" }));
+  expect(order()).toBe("TWITCH,STEAM");
+  await userEvent.click(screen.getByRole("button", { name: "Keep" }));
+  expect(order()).toBe("TWITCH,STEAM");
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove Twitch" }));
+  await userEvent.click(screen.getByRole("button", { name: "Remove" }));
   expect(order()).toBe("STEAM");
+});
+
+it("changes one in its dialog, from its pencil", async () => {
+  render(<List start={[steam]} />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Change Steam" }));
+  const name = screen.getByRole("textbox", { name: "Your name on Steam" });
+  await userEvent.clear(name);
+  await userEvent.type(name, "Veres2");
+  await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+  expect(screen.getByText("Veres2")).toBeInTheDocument();
+});
+
+it("with none yet, is a box to fill whose pill opens the dialog", async () => {
+  render(<List start={[]} />);
+
+  expect(screen.getByRole("region", { name: "Find me on" })).toHaveAccessibleDescription(/Where friends can find you/);
+  await userEvent.click(screen.getByRole("button", { name: "Add an account" }));
+
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
 });
 
 it("offers no more past 8", () => {
