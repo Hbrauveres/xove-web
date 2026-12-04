@@ -14,16 +14,18 @@ export function SoftCard({ title, note, aside, action, children }: SoftCardProps
     <section className={styles.card} aria-labelledby={heading} aria-describedby={note ? described : undefined}>
       <div className={styles.head}>
         <div className={styles.titles}>
-          <h2 id={heading} className={styles.title}>
-            {title}
-          </h2>
+          <div className={styles.line}>
+            <h2 id={heading} className={styles.title}>
+              {title}
+            </h2>
+            {aside}
+          </div>
           {note && (
             <p id={described} className={styles.note}>
               {note}
             </p>
           )}
         </div>
-        {aside}
         {action && <span className={styles.action}>{action}</span>}
       </div>
       {children}

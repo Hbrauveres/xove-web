@@ -5,11 +5,15 @@ import { observe } from "../support/observe.ts";
 
 const requests = (page: Page) => page.getByRole("region", { name: /^Waiting for access/ });
 const members = (page: Page) => page.getByRole("region", { name: /^Members/ });
+/** A card's count, in the chip beside its title. */
+const countOf = (card: ReturnType<typeof requests>, n: number) => card.getByText(String(n), { exact: true });
 
-test("F-admin.1 an admin sees who's waiting and who's in, under counted headings", async ({ page }, info) => {
+test("F-admin.1 an admin sees who's waiting and who's in, in counted cards under Admin's head", async ({
+  page,
+}, info) => {
   await openScene(page, "page=admin");
-  const waiting = page.getByRole("heading", { level: 2, name: "Waiting for access 1" });
-  const inside = page.getByRole("heading", { level: 2, name: "Members 1" });
+  const waiting = page.getByRole("heading", { level: 2, name: "Waiting for access" });
+  const inside = page.getByRole("heading", { level: 2, name: "Members" });
   const enter = page.getByRole("link", { name: "Enter room" });
   await observe(page, info, { waiting, inside, enter }, async () => {
     await page.mouse.move(1, 1);
@@ -20,6 +24,10 @@ test("F-admin.1 an admin sees who's waiting and who's in, under counted headings
   await expect.soft(enter).toHaveAttribute("href", "/room");
   await expect.soft(page.getByRole("link", { name: "Back to the room" })).toHaveCount(0);
   await expect.soft(waiting).toBeVisible();
+  await expect.soft(page.getByRole("heading", { level: 1, name: "Admin" })).toBeVisible();
+  await expect.soft(page.getByText("1 waiting · 1 member", { exact: true })).toBeVisible();
+  await expect.soft(countOf(requests(page), 1)).toBeVisible();
+  await expect.soft(countOf(members(page), 1)).toBeVisible();
   const request = requests(page).getByRole("listitem");
   await expect.soft(request).toContainText("Marina Costa");
   await expect.soft(request).toContainText("marina@example.com");
@@ -38,14 +46,14 @@ test("F-admin.1 an admin sees who's waiting and who's in, under counted headings
     .toBeVisible();
 });
 
-test("F-admin.2 Approve takes the request off the list, and the heading counts none", async ({ page }, info) => {
+test("F-admin.2 Approve takes the request off the list, and the card counts none", async ({ page }, info) => {
   await openScene(page, "page=admin");
   const approve = page.getByRole("button", { name: "Approve" });
   await observe(page, info, { approve }, async () => {
     await approve.click();
   });
   await expect.soft(page.getByText("No one is waiting right now.", { exact: true })).toBeVisible();
-  await expect.soft(page.getByRole("heading", { level: 2, name: "Waiting for access 0" })).toBeVisible();
+  await expect.soft(countOf(requests(page), 0)).toBeVisible();
   await expect.soft(page.getByText("Marina Costa")).toHaveCount(0);
   await expect.soft(page.getByRole("alert")).toHaveCount(0);
   await expect.soft(members(page).getByRole("listitem")).toContainText("Rafa Lima");
@@ -58,7 +66,7 @@ test("F-admin.3 Decline takes the request off the list too", async ({ page }, in
     await decline.click();
   });
   await expect.soft(page.getByText("No one is waiting right now.", { exact: true })).toBeVisible();
-  await expect.soft(page.getByRole("heading", { level: 2, name: "Waiting for access 0" })).toBeVisible();
+  await expect.soft(countOf(requests(page), 0)).toBeVisible();
   await expect.soft(page.getByRole("alert")).toHaveCount(0);
 });
 
@@ -86,7 +94,7 @@ test("F-admin.5 confirming Remove Rafa takes him off the members", async ({ page
     await confirm.click();
   });
   await expect.soft(page.getByText("Rafa Lima")).toHaveCount(0);
-  await expect.soft(page.getByRole("heading", { level: 2, name: "Members 0" })).toBeVisible();
+  await expect.soft(countOf(members(page), 0)).toBeVisible();
   await expect.soft(page.getByRole("alert")).toHaveCount(0);
 });
 
@@ -100,7 +108,7 @@ test("F-admin.6 a member's name opens their profile; the browser's back returns 
   await expect.soft(page.getByRole("heading", { level: 1, name: "Rafa" })).toBeVisible();
   expect.soft(new URL(page.url()).pathname).toBe("/u/P0000003");
   await page.goBack();
-  await expect.soft(page.getByRole("heading", { level: 2, name: "Members 1" })).toBeVisible();
+  await expect.soft(countOf(members(page), 1)).toBeVisible();
 });
 
 test("F-admin.7 an admin among the members says Admin in a solid red pill, and can't be removed", async ({
@@ -115,5 +123,5 @@ test("F-admin.7 an admin among the members says Admin in a solid red pill, and c
   await expect.soft(badge).toHaveCSS("background-color", await computed(page, "background-color", LOOK.accent));
   await expect.soft(badge).toHaveCSS("color", await computed(page, "color", LOOK.accentInk));
   await expect.soft(row.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
-  await expect.soft(page.getByRole("heading", { level: 2, name: "Members 2" })).toBeVisible();
+  await expect.soft(countOf(members(page), 2)).toBeVisible();
 });

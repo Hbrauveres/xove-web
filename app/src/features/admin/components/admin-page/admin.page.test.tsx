@@ -31,6 +31,14 @@ describe("the admin page", () => {
     expect(within(screen.getByRole("main")).getByRole("region", { name: /^Members/ })).toBeInTheDocument();
   });
 
+  it("opens with its title and how many are waiting and in", async () => {
+    installFakeApi({ me: anAdmin(), requests: [aRequest()], members: someMembers() });
+    renderApp("/admin");
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Admin" })).toBeInTheDocument();
+    expect(await within(screen.getByRole("main")).findByText("1 waiting · 2 members")).toBeInTheDocument();
+  });
+
   it("approves a request, and the list comes back without it", async () => {
     const server = installFakeApi({ me: anAdmin(), requests: [aRequest()], members: someMembers() });
     renderApp("/admin");

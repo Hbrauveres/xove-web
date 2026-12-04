@@ -311,6 +311,16 @@
   --previous-names-width: 15rem;
   --search-results-height: 25rem;
   --admin-width: 62.5rem;
+  /* Admin's head: its dark red banner, the round shield's size and fill, how far down its
+     title sits under the layer's bar or the room's header, and its column's edge. */
+  --admin-banner:
+    radial-gradient(70% 140% at 20% 0%, #7a1f2a 0%, #3a1018 45%, transparent 80%),
+    linear-gradient(90deg, #4a1520, #20101a 60%, #151018);
+  --admin-badge: 5.25rem;
+  --admin-badge-fill: rgb(11 11 12 / 0.6);
+  --admin-head-top: 5.5rem;
+  --admin-head-top-alone: calc(var(--header-height) + 2.75rem);
+  --admin-edge: max(var(--space-6), calc((100% - var(--admin-width)) / 2));
   --also-live-width: 17.5rem;
   --art-width: 9.375rem;
   --avatar-big: 3.25rem;
