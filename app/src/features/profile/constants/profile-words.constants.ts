@@ -15,3 +15,4 @@ export const NO_ONE = "No one has this code";
 export const PROFILE_FAILED = "Couldn't load the profile. Try again.";
 export const SAVE_FAILED = "Couldn't save. Try again.";
 export const IMAGE_FAILED = "Couldn't save the image. Try again.";
+export const ACCOUNT_REMOVE_NOTE = "It goes from your profile. You can add it again any time.";
