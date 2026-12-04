@@ -268,8 +268,7 @@ test("F-app-shell.14 back closes one step at a time: the arrow, Esc and the brow
   await page.getByRole("button", { name: "Admin" }).click();
   const admin = page.getByRole("dialog", { name: "Admin" });
   await admin.getByRole("button", { name: "Open Rafa Lima's profile" }).click();
-  // The member's code is Marina's in the room's profiles: her profile opens over Admin.
-  const rafa = page.getByRole("dialog", { name: "Marina" });
+  const rafa = page.getByRole("dialog", { name: "Rafa" });
   await rafa.waitFor();
   const back = rafa.getByRole("button", { name: "Back" });
   await observe(page, info, { back }, async () => {

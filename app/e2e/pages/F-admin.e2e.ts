@@ -96,9 +96,9 @@ test("F-admin.6 a member's name opens their profile; the browser's back returns 
   await observe(page, info, { name }, async () => {
     await name.click();
   });
-  // Admin was alone, so the profile is too (P0000002's: Marina in the harness's profiles).
-  await expect.soft(page.getByRole("heading", { level: 1, name: "Marina" })).toBeVisible();
-  expect.soft(new URL(page.url()).pathname).toBe("/u/P0000002");
+  // Admin was alone, so the profile is too.
+  await expect.soft(page.getByRole("heading", { level: 1, name: "Rafa" })).toBeVisible();
+  expect.soft(new URL(page.url()).pathname).toBe("/u/P0000003");
   await page.goBack();
   await expect.soft(page.getByRole("heading", { level: 2, name: "Members 1" })).toBeVisible();
 });

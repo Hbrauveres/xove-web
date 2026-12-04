@@ -209,9 +209,9 @@ const server = installFakeApi({
           },
         ],
         members: [
-          { code: "P0000002", name: "Rafa Lima", email: "rafa@example.com", avatarUrl: null, admin: false },
+          { code: "P0000003", name: "Rafa Lima", email: "rafa@example.com", avatarUrl: null, admin: false },
           ...(params.get("withAdmin") === "1"
-            ? [{ code: "P0000003", name: "Bia Rocha", email: "bia@example.com", avatarUrl: null, admin: true }]
+            ? [{ code: "P0000005", name: "Bia Rocha", email: "bia@example.com", avatarUrl: null, admin: true }]
             : []),
         ],
       }
@@ -258,6 +258,7 @@ server.profiles = [
   }),
   aProfile({ code: "P0000003", name: "Rafa", joined: "2025-06-20" }),
   aProfile({ code: "P0000004", name: "Ana", joined: "2026-02-11" }),
+  aProfile({ code: "P0000005", name: "Bia", joined: "2024-01-20" }),
 ];
 // &comments=1: Rafa asked Marina about Friday and she answered; Rafa left me a word too.
 if (params.get("comments") === "1")
