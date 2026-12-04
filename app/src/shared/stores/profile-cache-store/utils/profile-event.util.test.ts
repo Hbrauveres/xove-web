@@ -19,7 +19,9 @@ describe("profileAfter", () => {
     const entry = ready();
     const code = entry.status === "ready" ? entry.profile.code : "";
 
-    expect(profileAfter(entry, { type: "person.changed", data: { code, name: "Marina Luz", picture: "/p/3" } })).toEqual({
+    expect(
+      profileAfter(entry, { type: "person.changed", data: { code, name: "Marina Luz", picture: "/p/3" } }),
+    ).toEqual({
       status: "ready",
       profile: aProfile({ name: "Marina Luz", about: "Hi", picture: "/p/3" }),
     });
@@ -30,8 +32,12 @@ describe("profileAfter", () => {
     const other = aProfile({ code: "OTHER001" });
 
     expect(profileAfter(entry, { type: "profile.changed", data: { profile: other } })).toBe(entry);
-    expect(profileAfter(entry, { type: "person.changed", data: { code: "OTHER001", name: "Bia", picture: null } })).toBe(entry);
-    expect(profileAfter({ status: "missing" }, { type: "profile.changed", data: { profile: other } })).toEqual({ status: "missing" });
+    expect(
+      profileAfter(entry, { type: "person.changed", data: { code: "OTHER001", name: "Bia", picture: null } }),
+    ).toBe(entry);
+    expect(profileAfter({ status: "missing" }, { type: "profile.changed", data: { profile: other } })).toEqual({
+      status: "missing",
+    });
     expect(profileAfter(undefined, { type: "profile.changed", data: { profile: other } })).toBeUndefined();
   });
 });

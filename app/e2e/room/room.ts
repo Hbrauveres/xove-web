@@ -1,12 +1,14 @@
 // What the room's cases share, beyond support/: the page's three parts, and the seat the API
-// answers (the queue, an offer, the API unreachable), played by answering the page's own requests
-// for a seat before the fake API does.
+// says (the queue, an offer, the API unreachable), played through the harness's fake API and its events.
 import type { Page } from "@playwright/test";
 import { FIXED_TIME } from "../support/open.ts";
 import { stageOf } from "../support/stage.ts";
 
-/** Long enough for the room's next poll (every 2 s, the app's POLL_MS) and its answer to show. */
-export const AFTER_POLL = { timeout: 4000 };
+/** Long enough for an event to reach the page and show, with room for a slow machine. */
+export const AFTER_EVENT = { timeout: 2000 };
+
+/** Long enough for the page's next try at a seat, after a failed one (the app's SEAT_RETRY_MS, 2 s). */
+export const AFTER_RETRY = { timeout: 4000 };
 
 /** The room's parts: the header, the middle with the stage, and the footer. */
 export function roomOf(page: Page) {
@@ -34,36 +36,28 @@ export const OFFER: Seat = {
 };
 
 /**
- * From now on, the page's requests for a seat get `seat`: entering is answered with it, and
- * "Enter room" on an offer takes the seat (then entering answers "in"). Everything else still goes
- * to the harness's fake API. The new answer arrives with the page's next poll (every 2 s).
+ * The API says where I stand now: the harness's fake API takes `seat` and tells the page, as its
+ * `seat.updated` event would ("Enter room" on an offer then takes the seat). "down" plays an API that
+ * forgot my place and is out of reach: the page asks for a seat again and fails, until a seat is answered.
+ * `tell: false` only sets what the next request for a seat gets (after leaving the queue, nothing is told).
  */
-export async function answerSeat(page: Page, seat: Seat): Promise<void> {
-  await page.evaluate((seat) => {
-    type Hook = { seat: unknown };
-    const w = window as unknown as { __seat?: Hook };
-    if (!w.__seat) {
-      const hook: Hook = { seat };
-      w.__seat = hook;
-      const real = window.fetch;
-      const json = (body: unknown) =>
-        new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
-      window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
-        const path = String(input);
-        const post = init?.method === "POST";
-        if (post && path === "/api/room/enter") {
-          if (hook.seat === "down") throw new TypeError("Failed to fetch");
-          return json(hook.seat);
-        }
-        if (post && path === "/api/room/accept" && (hook.seat as { status?: string }).status === "offered") {
-          hook.seat = { status: "in" };
-          return json(hook.seat);
-        }
-        return real(input, init);
-      };
-    }
-    w.__seat.seat = seat;
-  }, seat);
+export async function answerSeat(page: Page, seat: Seat, { tell = true } = {}): Promise<void> {
+  await page.evaluate(
+    ({ seat, tell }) => {
+      type FakeServer = { seat: unknown; unreachable: Set<string>; send: (type: string, data: unknown) => void };
+      const server = (window as unknown as { __server: FakeServer }).__server;
+      const enter = "POST /api/room/enter";
+      if (seat === "down") {
+        server.unreachable.add(enter);
+        server.send("seat.updated", { status: "out" });
+        return;
+      }
+      server.unreachable.delete(enter);
+      server.seat = seat;
+      if (tell) server.send("seat.updated", seat);
+    },
+    { seat, tell },
+  );
 }
 
 /** The time on the page's clock moved on by `ms` from the tests' fixed moment. */

@@ -7,7 +7,10 @@ describe("seatSaid", () => {
       seat: { status: "waiting", place: 2 },
       enterAgain: false,
     });
-    expect(seatSaid({ status: "waiting", place: 1 }, { status: "in" })).toEqual({ seat: { status: "in" }, enterAgain: false });
+    expect(seatSaid({ status: "waiting", place: 1 }, { status: "in" })).toEqual({
+      seat: { status: "in" },
+      enterAgain: false,
+    });
   });
 
   it("asks again when the API has no seat or place for me", () => {

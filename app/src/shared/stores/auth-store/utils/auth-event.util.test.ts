@@ -16,18 +16,20 @@ describe("authAfter", () => {
     const me = signedIn();
     const code = me.status === "signedIn" ? me.me.code : "";
 
-    expect(authAfter(me, { type: "person.changed", data: { code, name: "Ana Clara", picture: "/p/1" } })).toMatchObject({
-      me: { name: "Ana Clara", picture: "/p/1" },
-    });
+    expect(authAfter(me, { type: "person.changed", data: { code, name: "Ana Clara", picture: "/p/1" } })).toMatchObject(
+      {
+        me: { name: "Ana Clara", picture: "/p/1" },
+      },
+    );
     expect(authAfter(me, { type: "person.changed", data: { code: "OTHER001", name: "Bia", picture: null } })).toBe(me);
   });
 
   it("takes who I am whole from a snapshot", () => {
     const fresh = aUser({ status: "MEMBER", name: "Ana B" });
 
-    expect(authAfter(signedIn(), { type: "snapshot", data: { me: fresh, seat: null, room: null, admin: null } })).toEqual(
-      { status: "signedIn", me: fresh },
-    );
+    expect(
+      authAfter(signedIn(), { type: "snapshot", data: { me: fresh, seat: null, room: null, admin: null } }),
+    ).toEqual({ status: "signedIn", me: fresh });
   });
 
   it("changes nothing when no one is signed in, or for an event about something else", () => {

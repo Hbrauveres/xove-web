@@ -310,7 +310,11 @@ describe("the room's store: my streams at the API", () => {
     });
 
     expect(
-      await store.startStream("camera", { participantSid: "PA_me", trackSid: "TR" }, { quality: "720p", mode: "smooth" }),
+      await store.startStream(
+        "camera",
+        { participantSid: "PA_me", trackSid: "TR" },
+        { quality: "720p", mode: "smooth" },
+      ),
     ).toBe("full");
     expect(store.getState().model).toMatchObject({ streamsError: "The 6 places are taken.", streamsBusy: false });
   });

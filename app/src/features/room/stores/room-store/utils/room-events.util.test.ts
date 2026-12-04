@@ -59,10 +59,14 @@ describe("roomAfter", () => {
 
   it("follows who arrives and leaves, once each", () => {
     const arrived = { code: "BIA00002", name: "Bia", picture: null, since: "2026-12-04T20:03:00Z" };
-    const twice = roomAfter(roomAfter(aRoom(), { type: "person.arrived", data: arrived }, ME), {
-      type: "person.arrived",
-      data: arrived,
-    }, ME);
+    const twice = roomAfter(
+      roomAfter(aRoom(), { type: "person.arrived", data: arrived }, ME),
+      {
+        type: "person.arrived",
+        data: arrived,
+      },
+      ME,
+    );
     expect(twice.here?.filter((h) => h.code === "BIA00002")).toHaveLength(1);
 
     const left = roomAfter(twice, { type: "person.left", data: { code: ANA } }, ME);
@@ -72,15 +76,27 @@ describe("roomAfter", () => {
   it("renames someone on their streams and where they're here", () => {
     const live = roomAfter(aRoom(), anasScreen(), ME);
 
-    const renamed = roomAfter(live, { type: "person.changed", data: { code: ANA, name: "Ana Clara", picture: "/p/2" } }, ME);
+    const renamed = roomAfter(
+      live,
+      { type: "person.changed", data: { code: ANA, name: "Ana Clara", picture: "/p/2" } },
+      ME,
+    );
 
     expect(renamed.streams[0]).toMatchObject({ name: "Ana Clara", picture: "/p/2" });
     expect(renamed.here?.find((h) => h.code === ANA)).toMatchObject({ name: "Ana Clara", picture: "/p/2" });
   });
 
   it("follows who watches what, one stage each", () => {
-    const watching = roomAfter(aRoom(), { type: "watch.updated", data: { code: ME, sharerCode: ANA, kind: "screen" } }, ME);
-    const moved = roomAfter(watching, { type: "watch.updated", data: { code: ME, sharerCode: ANA, kind: "camera" } }, ME);
+    const watching = roomAfter(
+      aRoom(),
+      { type: "watch.updated", data: { code: ME, sharerCode: ANA, kind: "screen" } },
+      ME,
+    );
+    const moved = roomAfter(
+      watching,
+      { type: "watch.updated", data: { code: ME, sharerCode: ANA, kind: "camera" } },
+      ME,
+    );
     expect(moved.watching).toEqual([{ code: ME, sharerCode: ANA, kind: "camera", mine: true }]);
 
     expect(roomAfter(moved, { type: "watch.cleared", data: { code: ME } }, ME).watching).toEqual([]);

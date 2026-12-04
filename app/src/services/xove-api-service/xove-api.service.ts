@@ -97,12 +97,7 @@ class ApiClient {
   /**
    * `signal`: the caller can give up waiting. An empty answer reads as null.
    */
-  async #request<T>(
-    method: string,
-    path: string,
-    body?: unknown,
-    { signal }: RequestOptions = {},
-  ): Promise<T> {
+  async #request<T>(method: string, path: string, body?: unknown, { signal }: RequestOptions = {}): Promise<T> {
     const token = method === "GET" ? undefined : this.#csrfToken();
     // A form (an image) sets its own type, with the boundary between its parts.
     const form = body instanceof FormData;

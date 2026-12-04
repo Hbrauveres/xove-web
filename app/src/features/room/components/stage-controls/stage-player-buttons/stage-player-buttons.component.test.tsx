@@ -301,7 +301,12 @@ describe("room: my screen and camera buttons on the player", () => {
     await user.click(within(stage()).getByRole("menuitem", { name: /share your screen/i }));
     await screen.findByLabelText("Your shared screen");
     await waitFor(() =>
-      expect(row().slice(0, 4)).toEqual(["Stop sharing your screen", "Turn on your camera", "Share your voice", "Settings"]),
+      expect(row().slice(0, 4)).toEqual([
+        "Stop sharing your screen",
+        "Turn on your camera",
+        "Share your voice",
+        "Settings",
+      ]),
     );
     expect(row()).not.toContain("Mute the screen's sound");
 

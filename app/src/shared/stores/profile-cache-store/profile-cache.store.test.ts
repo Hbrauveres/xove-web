@@ -63,6 +63,8 @@ it("shows anyone's change in place, as the event stream tells it", async () => {
 
   sendEvent("person.changed", { code: codeOf(7), name: "Marina Luz", picture: "/api/people/x/picture?v=2" });
 
-  expect(cache.entry(codeOf(7))).toMatchObject({ profile: { name: "Marina Luz", picture: "/api/people/x/picture?v=2" } });
+  expect(cache.entry(codeOf(7))).toMatchObject({
+    profile: { name: "Marina Luz", picture: "/api/people/x/picture?v=2" },
+  });
   expect(told).toHaveBeenCalledTimes(1);
 });

@@ -8,6 +8,8 @@ type Server = {
   streams: ReturnType<typeof someoneSharing>[];
   here?: { code: string; name: string; picture: string | null; since: string; mine: boolean }[] | undefined;
   seatsInfo?: { total: number; taken: number; waiting: number } | undefined;
+  /** Tells the page what changed, as the API's events. */
+  tell: () => void;
 };
 type Kind = "screen" | "camera";
 const PEOPLE: Record<number, { name: string; screen: string; camera: string }> = {
@@ -105,6 +107,7 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
   }, 260);
   const seats = () => {
     if (server.seatsInfo) server.seatsInfo = { ...server.seatsInfo, taken: (server.here ?? []).length };
+    server.tell();
   };
 
   function enter(id: number) {
@@ -142,9 +145,11 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
       const track =
         kind === "screen" ? room.publishScreen(identity(id), { withSound: true }) : room.publishCamera(identity(id));
       picture(track, PEOPLE[id]?.[kind] ?? "faceCam");
+      server.tell();
     } else {
       room.unpublish(identity(id), SOURCE[kind]);
       server.streams = server.streams.filter((s) => !(s.code === codeOf(id) && s.kind === kind));
+      server.tell();
       if (!live(id, "screen") && !live(id, "camera")) voice(id, false);
     }
   }
@@ -270,7 +275,7 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
         <button data-voice="${id}" aria-pressed="${talking(+id)}" ${live(+id, "screen") || live(+id, "camera") ? "" : "disabled"}>Voice</button></div>`,
         )
         .join("")}
-      <p>${server.streams.length} of 6 live · ${(server.here ?? []).length} here. Your own screen, camera and voice are the app's buttons. A voice comes with a screen or a camera; it talks on its own pattern. The app catches up within 2 s, as it polls the room.</p>`;
+      <p>${server.streams.length} of 6 live · ${(server.here ?? []).length} here. Your own screen, camera and voice are the app's buttons. A voice comes with a screen or a camera; it talks on its own pattern. The app hears each change at once, as the API's events.</p>`;
   }
   panel.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest("button");

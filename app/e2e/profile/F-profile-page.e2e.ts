@@ -132,3 +132,28 @@ test("F-profile-page.9 someone not let in is sent to ask for access", async ({ p
   await expect.soft(heading).toBeVisible();
   await expect.soft(page.getByRole("article")).toHaveCount(0);
 });
+
+/** Whether the picture is what shows where it overlaps the banner (a little inside its top edge). */
+async function pictureInFront(page: Page): Promise<boolean> {
+  const face = page.getByRole("article").locator("img, [data-initial]").first();
+  return face.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 6);
+    return top !== null && (el === top || el.contains(top));
+  });
+}
+
+test("F-profile-page.10 the picture is drawn in front of the banner, its initial or a photo", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile");
+  await observe(page, info, { article: page.getByRole("article") }, async () => {
+    await page.mouse.move(1, 1);
+  });
+  expect.soft(await pictureInFront(page)).toBe(true);
+  await openScene(page, "page=profile&edit=1");
+  await page.getByLabel("Choose a picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+  await page.getByRole("dialog", { name: "Your picture" }).getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("button", { name: "Remove picture" })).toBeVisible();
+  expect.soft(await pictureInFront(page)).toBe(true);
+});

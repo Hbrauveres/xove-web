@@ -6,7 +6,10 @@ describe("sameSeat", () => {
     expect(sameSeat({ status: "in" }, { status: "in" })).toBe(true);
     expect(sameSeat({ status: "waiting", place: 2 }, { status: "waiting", place: 2 })).toBe(true);
     expect(
-      sameSeat({ status: "offered", until: "2026-12-04T20:01:00Z", seconds: 60 }, { status: "offered", until: "2026-12-04T20:01:00Z", seconds: 41 }),
+      sameSeat(
+        { status: "offered", until: "2026-12-04T20:01:00Z", seconds: 60 },
+        { status: "offered", until: "2026-12-04T20:01:00Z", seconds: 41 },
+      ),
     ).toBe(true);
   });
 
