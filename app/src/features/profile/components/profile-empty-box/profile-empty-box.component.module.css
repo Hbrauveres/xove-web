@@ -1,0 +1,38 @@
+/* Not set yet: a dashed edge instead of a card's fill, so it reads as a place to fill. */
+.box {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2-5);
+  border: calc(var(--hairline) * 1.5) dashed var(--white-18);
+  border-radius: var(--radius-4);
+  text-align: center;
+}
+
+/* A section of its own (Find me on): as roomy as a card. */
+.section {
+  padding: var(--space-5) var(--space-5-5);
+}
+
+/* Under the name (About): one row, the line then its pill. */
+.inline {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  text-align: left;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-16);
+  font-weight: 700;
+}
+
+.line {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
