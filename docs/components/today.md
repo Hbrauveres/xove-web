@@ -61,7 +61,7 @@ Find someone by name or code: the magnifier unrolls leftward into a field; what 
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-search/` (on the shared Search field; its asking a hook), the results `header-search-results/` | Here | New (#278) |
+| `features/room/components/header/header-search/` (on the shared Search field, unrolling by its width with the shared `use-roll`; its asking a hook), the results `header-search-results/` | Here | New (#278); unrolls and rolls back (#282) |
 
 ### People button
 

@@ -48,11 +48,11 @@ Pages put the room together, components draw it, hooks hold the state and talk t
 
 ## The stack
 
-React 19, TypeScript, Vite, React Router, CSS modules and `livekit-client`, tested with Vitest and Testing Library, and served as a static build by Caddy, built from source.
+React 19, TypeScript, Vite, React Router, CSS modules, `livekit-client` and rxjs (the event stream), tested with Vitest and Testing Library, and served as a static build by Caddy, built from source.
 
 ## Design choices
 
-- **Polling, not a socket, for the room's state.** Every open room asks the API every 2 seconds; LiveKit already carries the live media, and polling keeps the API simple to restart and the page simple to resume.
+- **Events, not polling, for everything that changes.** Each tab holds one event stream (Server-Sent Events, read with rxjs): a snapshot, then each change the moment it happens. Nothing asks on a timer; a dropped stream reopens and its fresh snapshot replaces what was known, so a restart or a deploy needs no reload.
 - **LiveKit tuned for screens.** VP9 in three layers, a quality cap instead of tight bitrate limits, adaptive stream and dynacast, so each viewer downloads only what fits the player and the sharer's upload drops when nobody watches the top layer ([Media](docs/media.md)).
 - **The ambilight on the graphics pipeline.** A small canvas, drawn from the picture's edges, blurred and stretched, with no pixel reads: a 4K monitor costs the same, and protected streams light too.
 - **Desktop only, for now.** One layout that follows the window, without moving the stage, so the video and a share never reload; a device whose main pointer is a finger gets one screen and makes no call to the API.
