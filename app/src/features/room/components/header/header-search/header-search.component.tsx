@@ -3,6 +3,7 @@ import { Icon } from "@shared/components/icon";
 import { IconButton } from "@shared/components/icon-button";
 import { SearchField } from "@shared/components/search-field";
 import { Tooltip } from "@shared/components/tooltip";
+import { useRoll } from "@shared/hooks/use-roll.hook";
 import { useFloating } from "@shared/stores/floating-store";
 import { useProfilePopup } from "../../../hooks/use-profile-popup.hook";
 import { RoomProfilePopup } from "../../room/room-profile-popup";
@@ -13,7 +14,8 @@ import { usePeopleSearch } from "./hooks/use-people-search.hook";
 import type { HeaderSearchProps } from "./types/header-search.types";
 
 /**
- * Find someone: the magnifier unrolls leftward into a field, its right end where the button was.
+ * Find someone: the magnifier unrolls leftward into a field, its right end where the button was, and
+ * rolls back into the button as it folds (at once with reduced motion).
  * What it finds shows under it; a result opens that person's profile beside it. Escape, the × or a
  * press elsewhere folds it back.
  */
@@ -24,6 +26,7 @@ export function HeaderSearch({ meId }: HeaderSearchProps) {
   const field = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const listId = useId();
+  const { mounted, rolledOut } = useRoll(open);
   const search = usePeopleSearch(open ? text : "");
   const popup = useProfilePopup("beside");
   const fold = () => {
@@ -31,18 +34,23 @@ export function HeaderSearch({ meId }: HeaderSearchProps) {
     setText("");
   };
   useFloating({ open, kind: "opened", close: fold, area: () => wrap.current, anchor: () => wrap.current });
-  // Opening puts the keyboard in the field; folding gives it back to the button.
+  // Opening puts the keyboard in the field; folding gives it back to the button once it's back.
   const wasOpen = useRef(false);
   useEffect(() => {
-    if (open) field.current?.focus();
-    else if (wasOpen.current) button.current?.focus();
-    wasOpen.current = open;
-  }, [open]);
+    if (open) {
+      field.current?.focus();
+      wasOpen.current = true;
+    } else if (!mounted && wasOpen.current) {
+      button.current?.focus();
+      wasOpen.current = false;
+    }
+  }, [open, mounted]);
 
   return (
-    <div ref={wrap} className={styles.wrap}>
-      {open ? (
+    <div ref={wrap} className={styles.wrap} data-rolled={rolledOut ? "out" : "up"}>
+      {mounted ? (
         <SearchField
+          className={[styles.field, rolledOut && styles.out].filter(Boolean).join(" ")}
           value={text}
           onChange={setText}
           placeholder={SEARCH_PLACEHOLDER}

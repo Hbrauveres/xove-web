@@ -148,6 +148,7 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 | Switch knob | 180 ms | ease |
 | Stage dots | 180 ms | ease |
 | Dropdown unroll and roll back | 260 ms, by its height | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
+| The header's search unrolling from the magnifier and rolling back | 260 ms, by its width, its right end fixed | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | The settings panel coming in and going out (over the cog: a fade and a 6 px rise) | 140 ms fade, 180 ms rise | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | The toast coming in and going out (a fade and a 6 px drop), and how long it stays | 160 ms fade, 200 ms drop; stays 3 s | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
 | The settings' tab marker; a segmented control's pill | 200 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
@@ -434,7 +435,7 @@ The sliders' rules stay one browser per rule, checked by `npm run check:styles` 
 ![The people panel](images/design/panel-people.png) ![My menu, with the switch and a slider](images/design/panel-account.png)
 
 - On the [Panel](#the-panel): one piece of glass, its sections parted by a hairline. 340 px wide (the activity list: up to 440 px, under the bell).
-- Open 8 px under their button; **one thing on screen at a time** (the [floating rule](#drop-ups)); they unroll by their height (260 ms).
+- Open 8 px under their button; the activity list is **centred under the bell**, moved sideways only as far as it needs to **stay inside the window** (8 px from its edges), as every popup does; **one thing on screen at a time** (the [floating rule](#drop-ups)); they unroll by their height (260 ms).
 - **Activity:** the latest events, each with its icon, what happened and when. **People:** the seats bar (green), who's here and what each is doing or watching, and the queue. **Account:** me and my connection, the ambilight's switch and brightness, Admin for admins, Sign out.
 
 ### Menu rows
@@ -544,7 +545,7 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 
 ![The room on a desktop](images/design/room-desktop.png)
 
-- **Header** (see-through, full width): the wordmark on the left; **every button on the right**, in order: find someone (the magnifier, which unrolls leftward into a field), the bell, the people (a pill with the count) and my picture. The centre stays empty. The header's buttons are one glass, 40 px, the round buttons'.
+- **Header** (see-through, full width): the wordmark on the left; **every button on the right**, in order: find someone (the magnifier, which unrolls leftward into a field, growing from the button's width with its right end fixed, and rolls back into the button as it closes; with reduced motion, at once), the bell, the people (a pill with the count) and my picture. The centre stays empty. The header's buttons are one glass, 40 px, the round buttons'.
 
   ![Find someone: the field unrolled, a name's part and its result with its code](images/design/header-search.png) ![Someone's profile beside their row in Here now](images/design/profile-popup.png)
  **Footer:** plain muted text, "Made by Hbrauveres", and white "Buy me a coffee" among muted links.

@@ -4,3 +4,21 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* The field unrolls from the button's width to its own, its right end fixed, and rolls back the
+   same way. Only the width moves: the glass keeps its blur. */
+.wrap .field {
+  width: var(--control-xl);
+  overflow: hidden;
+  transition: width var(--unroll);
+}
+
+.wrap .out {
+  width: var(--search-width);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap .field {
+    transition: none;
+  }
+}

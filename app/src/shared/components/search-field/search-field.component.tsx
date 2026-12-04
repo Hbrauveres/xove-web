@@ -16,11 +16,12 @@ export function SearchField({
   onKeyDown,
   onClear,
   controls,
+  className,
 }: SearchFieldProps) {
   const own = useRef<HTMLInputElement | null>(null);
   const field = inputRef ?? own;
   return (
-    <span className={`${styles.field} ${styles[variant]}`}>
+    <span className={[styles.field, styles[variant], className].filter(Boolean).join(" ")}>
       <Icon name="search" className={styles.glass} />
       <input
         ref={field}

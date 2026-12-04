@@ -39,6 +39,12 @@
   bottom: calc(100% + var(--space-2));
 }
 
+/* Centred under its button, its own width, moved sideways only as far as the window needs. */
+.middle {
+  left: 50%;
+  transform: translateX(calc(-50% + var(--kept-shift, 0px)));
+}
+
 .center {
   left: 50%;
   width: min(var(--card-width), var(--vw-92));
@@ -47,7 +53,8 @@
 
 @media (--narrow) {
   .panel,
-  .center {
+  .center,
+  .middle {
     position: fixed;
     top: var(--space-18);
     left: var(--space-2);

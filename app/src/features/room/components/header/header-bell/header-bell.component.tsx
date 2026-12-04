@@ -47,7 +47,7 @@ export function HeaderBell({ events, people, meId, connection, isLive, watching,
         </IconButton>
       </Tooltip>
 
-      <Dropdown open={open} label="Activity" anchor={anchor} onClose={close}>
+      <Dropdown open={open} label="Activity" anchor={anchor} onClose={close} align="middle">
         <PanelSection scroll>
           <HeaderActivityList
             events={events}

@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { ROLL_MS } from "../constants/dropdown.constants";
+import { ROLL_MS } from "../constants/roll.constants";
 import { useRoll } from "./use-roll.hook";
 
 it("stays on the page while it rolls up, then goes", () => {
