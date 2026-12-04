@@ -1,8 +1,13 @@
 import { api, apiErrorMessage } from "@services/xove-api-service";
+import { eventStream } from "@services/event-stream-service";
 import { ACTION_FAILED, LOAD_FAILED } from "./constants/admin.constants";
 import type { AdminState } from "./types/admin.types";
+import { listsAfter } from "./utils/admin-event.util";
 
-/** Admin's lists and its actions: one action at a time, its error kept, both lists reloaded after each. */
+/**
+ * Admin's lists and its actions: one action at a time, its error kept, both lists reloaded after each.
+ * While followed, the lists change as the event stream tells them (a new request, a new member).
+ */
 export class AdminStore {
   private state: AdminState = { lists: null, error: null, busy: false, asking: null };
   private readonly listeners = new Set<() => void>();
@@ -24,6 +29,15 @@ export class AdminStore {
     } catch (err) {
       this.set({ error: apiErrorMessage(err, LOAD_FAILED) });
     }
+  };
+
+  /** Follows the event stream until the returned function is called. */
+  readonly follow = () => {
+    const subscription = eventStream.events$.subscribe((event) => {
+      const lists = listsAfter(this.state.lists, event);
+      if (lists !== this.state.lists) this.set({ lists });
+    });
+    return () => subscription.unsubscribe();
   };
 
   /** Asks about removing this member (closing any other question), or closes the question. */

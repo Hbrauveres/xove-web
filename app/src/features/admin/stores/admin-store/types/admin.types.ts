@@ -1,7 +1,7 @@
 import type { AccessRequestView, MemberView } from "@services/xove-api-service";
 
 /** Who's waiting to get in, and who's in. */
-interface AdminLists {
+export interface AdminLists {
   requests: AccessRequestView[];
   members: MemberView[];
 }

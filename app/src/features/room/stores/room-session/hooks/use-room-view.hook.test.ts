@@ -20,6 +20,19 @@ describe("what the room shows", () => {
     expect(view.sharers.map((s) => s.isMe)).toEqual([true]);
   });
 
+  it("shows each sharer with their picture, and their new one once it changes", () => {
+    const sharing = (picture: string) =>
+      withStreams(initialRoom(), anAnswer({ streams: [aLiveStream({ code: "P0000002", picture })] }), AT);
+    const hook = renderHook(({ model }) => useRoomView(model, START, "Henrique"), {
+      initialProps: { model: sharing("/api/people/P0000002/picture?v=1") },
+    });
+    expect(hook.result.current.sharers[0]?.person.picture).toBe("/api/people/P0000002/picture?v=1");
+
+    hook.rerender({ model: sharing("/api/people/P0000002/picture?v=2") });
+
+    expect(hook.result.current.sharers[0]?.person.picture).toBe("/api/people/P0000002/picture?v=2");
+  });
+
   it("shows me with my account's name before the room names me", () => {
     const view = renderHook(() => useRoomView(initialRoom(), START, "Henrique Brauveres")).result.current;
     expect(view.me.name).toBe("Henrique");

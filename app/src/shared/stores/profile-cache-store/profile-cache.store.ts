@@ -1,14 +1,26 @@
 import { api, apiErrorMessage, ApiError, type PersonCode, type Profile } from "@services/xove-api-service";
+import { eventStream } from "@services/event-stream-service";
 import { LOADING, NOT_FOUND, PROFILE_UNREACHABLE } from "./constants/profile-cache.constants";
 import type { ProfileEntry } from "./types/profile-entry.types";
+import { profileAfter } from "./utils/profile-event.util";
 
 /**
  * Profiles fetched by code, kept for the visit: a popup opened twice asks the API once. My own
- * save puts my new profile in at once; a failure is forgotten, so the next look asks again.
+ * save puts my new profile in at once; a failure is forgotten, so the next look asks again. Anyone's
+ * change comes on the tab's event stream, so an open popup or page shows it in place.
  */
 export class ProfileCacheStore {
   private readonly entries = new Map<PersonCode, ProfileEntry>();
   private readonly listeners = new Set<() => void>();
+
+  constructor() {
+    eventStream.events$.subscribe((event) => {
+      for (const [code, entry] of this.entries) {
+        const next = profileAfter(entry, event);
+        if (next && next !== entry) this.set(code, next);
+      }
+    });
+  }
 
   /** What the cache has for this code; loading until asked and answered. */
   readonly entry = (code: PersonCode): ProfileEntry => this.entries.get(code) ?? LOADING;

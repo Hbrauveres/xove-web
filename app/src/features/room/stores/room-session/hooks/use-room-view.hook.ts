@@ -13,7 +13,10 @@ export function useRoomView(model: RoomModel, video: VideoRoomState, myName: str
     () => (myId ? personOf({ names, pictures }, myId) : { ...personOf({ names }, ""), name: firstName(myName) }),
     [myId, names, pictures, myName],
   );
-  const sharers = useMemo(() => sharersOf({ streams, me: myId, names }, video), [streams, myId, names, video]);
+  const sharers = useMemo(
+    () => sharersOf({ streams, me: myId, names, pictures }, video),
+    [streams, myId, names, pictures, video],
+  );
   const people = useMemo(
     () =>
       myId
