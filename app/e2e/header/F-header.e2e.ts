@@ -183,6 +183,8 @@ test("F-header.9 on a screen alone: the same bar without people, and Enter room 
   for (const el of Object.values(parts)) await expect.soft(el).toBeVisible();
   await expect.soft(h.people).toHaveCount(0);
   await expect.soft(h.bar.getByRole("button", { name: "Back" })).toHaveCount(0);
+  // A red button, not underlined though it's a link.
+  await expect.soft(enter).toHaveCSS("text-decoration-line", "none");
   const [w, s, e, b, me] = await Promise.all(Object.values(parts).map(boxOf));
   const { width } = windowBox(page);
   expect.soft(centreX(w!)).toBeLessThan(width / 3);

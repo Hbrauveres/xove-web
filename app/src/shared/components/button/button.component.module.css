@@ -8,6 +8,8 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  /* A button that is a link looks like a button: no underline (the quiet one draws its own on hover). */
+  text-decoration: none;
   transition:
     background-color var(--duration-120) ease,
     border-color var(--duration-120) ease,
@@ -71,7 +73,6 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
   font-weight: 400;
-  text-decoration: none;
 }
 
 .quiet:active {
@@ -87,7 +88,6 @@
 .light {
   background: var(--white);
   color: var(--grey-31);
-  text-decoration: none;
   transition:
     transform var(--duration-80) ease,
     box-shadow var(--duration-120) ease;
