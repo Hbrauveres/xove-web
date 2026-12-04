@@ -16,7 +16,7 @@
 /* What the piece holds that can be pressed itself (the name's previous names) stays above it. */
 .piece :is(button, a):not(.pen) {
   position: relative;
-  z-index: 1;
+  z-index: var(--layer-raised);
 }
 
 .pen {
