@@ -67,7 +67,7 @@ it("opens the first result with Enter in the field", async () => {
   expect(screen.getByRole("status", { name: "address" })).toHaveTextContent(`/u/${codeOf(7)}`);
 });
 
-it("hides the results with Escape, and empties with the ×", async () => {
+it("hides the results with Escape, keeping the focus in the field, and empties with the ×", async () => {
   const server = installFakeApi();
   server.profiles = [aProfile({ code: codeOf(7), name: "Marina" })];
   const you = user();
@@ -78,6 +78,8 @@ it("hides the results with Escape, and empties with the ×", async () => {
   await screen.findByText("People");
   await you.keyboard("{Escape}");
   expect(screen.queryByText("People")).not.toBeInTheDocument();
+  // The focus stays in the field, to go on typing: not on its ×.
+  expect(screen.getByRole("searchbox")).toHaveFocus();
 
   await you.click(screen.getByRole("button", { name: "Clear" }));
   expect(screen.getByRole("searchbox")).toHaveValue("");

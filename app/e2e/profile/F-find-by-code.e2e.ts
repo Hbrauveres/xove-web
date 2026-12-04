@@ -82,4 +82,5 @@ test("F-find-by-code.8 Escape hides the results, the field keeping its words", a
   await expect.soft(results(page)).toHaveCount(0);
   await expect.soft(search).toHaveValue("ma");
   await expect.soft(search).toBeVisible();
+  await expect.soft(search).toBeFocused();
 });

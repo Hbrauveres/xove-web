@@ -27,7 +27,8 @@ export function HeaderSearch() {
     kind: "opened",
     close: () => setShown(false),
     area: () => wrap.current,
-    anchor: () => wrap.current,
+    // The field itself: Escape gives the focus back to it, not to its ×.
+    anchor: () => wrap.current?.querySelector("input") ?? null,
   });
   const pick = (code: PersonCode) => {
     setText("");
