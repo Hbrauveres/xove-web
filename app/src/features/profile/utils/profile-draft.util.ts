@@ -33,3 +33,10 @@ export const pieceProblem = (piece: TextPiece, text: string, mine: MyProfile) =>
   piece === "about"
     ? !!aboutProblem(text)
     : !!nameProblem(text) || renameRefused(withChange(mine, { name: text }), mine);
+
+/** A piece's text as my profile shows it now: nothing written is an empty About. */
+export const shownText = (mine: MyProfile, piece: TextPiece) =>
+  piece === "name" ? mine.profile.name : (mine.profile.about ?? "");
+
+/** A piece's text as the API keeps it. */
+export const tidyPiece = (piece: TextPiece, text: string) => (piece === "name" ? tidyLine(text) : tidyAbout(text));

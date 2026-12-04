@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { aProfile } from "@testing/factories/profile.factory";
-import { draftOf, draftProblem, keptDraft, pieceProblem, renameRefused, withChange } from "./profile-draft.util";
+import {
+  draftOf,
+  draftProblem,
+  keptDraft,
+  pieceProblem,
+  renameRefused,
+  shownText,
+  tidyPiece,
+  withChange,
+} from "./profile-draft.util";
 
 const mine = (left: number) => ({
   profile: aProfile({ name: "Veres" }),
@@ -57,5 +66,12 @@ describe("one piece at a time", () => {
     expect(pieceProblem("name", "V", kept)).toBe(true);
     expect(pieceProblem("name", "Veres the 2nd", mine(0))).toBe(true);
     expect(pieceProblem("name", "Veres", mine(0))).toBe(false);
+  });
+
+  it("starts from the text as it shows, and compares it as it's kept", () => {
+    expect(shownText(mine(3), "about")).toBe("");
+    expect(shownText(kept, "about")).toBe("Friday games.");
+    expect(tidyPiece("name", "  Ve  res ")).toBe("Ve res");
+    expect(tidyPiece("about", " hi  \n there ")).toBe("hi\nthere");
   });
 });
