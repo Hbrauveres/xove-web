@@ -38,3 +38,15 @@ it("counts the same notice once, heard again after a fresh snapshot", async () =
 
   expect(result.current.events).toHaveLength(1);
 });
+
+it("keeps a comment and a reply from the same person at the same moment apart", async () => {
+  const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
+  eventStream.connect();
+  const { result } = renderHook(() => useCommentNotices());
+  await act(async () => {});
+
+  act(() => server.send("comment.added", comment()));
+  act(() => server.send("comment.added", comment(true)));
+
+  expect(result.current.events.map((e) => e.kind)).toEqual(["comment", "reply"]);
+});

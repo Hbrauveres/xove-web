@@ -10,14 +10,15 @@ test("F-admin.1 an admin sees who's waiting and who's in, under counted headings
   await openScene(page, "page=admin");
   const waiting = page.getByRole("heading", { level: 2, name: "Waiting for access 1" });
   const inside = page.getByRole("heading", { level: 2, name: "Members 1" });
-  const back = page.getByRole("link", { name: "Back to the room" });
-  await observe(page, info, { waiting, inside, back }, async () => {
+  const enter = page.getByRole("link", { name: "Enter room" });
+  await observe(page, info, { waiting, inside, enter }, async () => {
     await page.mouse.move(1, 1);
   });
   const banner = page.getByRole("banner");
   await expect.soft(banner.getByRole("img", { name: "Xovê" })).toBeVisible();
-  await expect.soft(banner).toContainText("admin");
-  await expect.soft(back).toHaveAttribute("href", "/room");
+  // Alone, it wears the room's header: Enter room, no page bar.
+  await expect.soft(enter).toHaveAttribute("href", "/room");
+  await expect.soft(page.getByRole("link", { name: "Back to the room" })).toHaveCount(0);
   await expect.soft(waiting).toBeVisible();
   const request = requests(page).getByRole("listitem");
   await expect.soft(request).toContainText("Marina Costa");
@@ -89,20 +90,17 @@ test("F-admin.5 confirming Remove Rafa takes him off the members", async ({ page
   await expect.soft(page.getByRole("alert")).toHaveCount(0);
 });
 
-test("F-admin.6 Back to the room, a quiet link, takes the admin into the room", async ({ page }, info) => {
-  await openScene(page, "page=admin");
-  const back = page.getByRole("link", { name: "Back to the room" });
-  await page.mouse.move(1, 1);
-  await expect.soft(back).toHaveCSS("color", await computed(page, "color", LOOK.muted));
-  await expect.soft(back).toHaveCSS("text-decoration-line", "none");
-  await observe(page, info, { back }, async () => {
-    await back.hover();
+test("F-admin.6 a member's name opens their profile; the browser's back returns to Admin", async ({ page }, info) => {
+  await openScene(page, "page=admin&router=browser");
+  const name = members(page).getByRole("button", { name: "Open Rafa Lima's profile" });
+  await observe(page, info, { name }, async () => {
+    await name.click();
   });
-  await expect.soft(back).toHaveCSS("text-decoration-line", "underline");
-  await expect.soft(back).toHaveCSS("color", await computed(page, "color", LOOK.text));
-  await back.click();
-  await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeVisible();
-  await expect.soft(page.getByRole("heading", { name: /^Waiting for access/ })).toHaveCount(0);
+  // Admin was alone, so the profile is too (P0000002's: Marina in the harness's profiles).
+  await expect.soft(page.getByRole("heading", { level: 1, name: "Marina" })).toBeVisible();
+  expect.soft(new URL(page.url()).pathname).toBe("/u/P0000002");
+  await page.goBack();
+  await expect.soft(page.getByRole("heading", { level: 2, name: "Members 1" })).toBeVisible();
 });
 
 test("F-admin.7 an admin among the members says Admin in a solid red pill, and can't be removed", async ({
@@ -116,6 +114,6 @@ test("F-admin.7 an admin among the members says Admin in a solid red pill, and c
   const badge = row.getByText("Admin", { exact: true });
   await expect.soft(badge).toHaveCSS("background-color", await computed(page, "background-color", LOOK.accent));
   await expect.soft(badge).toHaveCSS("color", await computed(page, "color", LOOK.accentInk));
-  await expect.soft(row.getByRole("button")).toHaveCount(0);
+  await expect.soft(row.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
   await expect.soft(page.getByRole("heading", { level: 2, name: "Members 2" })).toBeVisible();
 });

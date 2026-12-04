@@ -4,13 +4,18 @@
 // &page=home|request|pending|admin|waiting|offered (the other pages, the room's queue, a seat offered); &page=home&error=<code>
 // shows the sign-in page's error; &page=request&fail=request makes the API refuse the request;
 // &page=admin&withAdmin=1 adds an admin to the members.
+// &page=profile (mine, at /profile, which opens /u/<my code>); &page=person&code=P0000002 (someone's).
+// &comments=1: comments on Marina's profile (Rafa's, with Marina's reply) and on mine (Rafa's);
+// &comments=off: mine are turned off.
+// &router=browser: the app on the browser's own history, as in production, so its back button works
+// (the address becomes the page's; the scene's query stays after it).
 // &admin=1: in the room as an admin (my menu shows Admin)
 // &still=1: the pictures drawn once and held, for comparing screenshots
 // &held=1: the browser holds the room's sound back until the page's first click or key
 // &me=down|fail|later: the check of who's signed in gets no answer (down), a 500 (fail), or no answer
 // for its first two tries and then the member (later)
 import { createRoot } from "react-dom/client";
-import { MemoryRouter } from "react-router";
+import { BrowserRouter, MemoryRouter } from "react-router";
 import "@shared/styles/tokens.css";
 import "@shared/styles/global.css";
 import { AuthProvider } from "@shared/stores/auth-store";
@@ -190,7 +195,8 @@ const server = installFakeApi({
             page === "request" || params.get("as") === "none" ? "NONE" : page === "pending" ? "PENDING" : "MEMBER",
           admin: page === "admin" || params.get("admin") === "1",
         }),
-  ...(page === "admin"
+  // Admin's lists, on its page or opened over the room by an admin (&admin=1).
+  ...(page === "admin" || params.get("admin") === "1"
     ? {
         requests: [
           {
@@ -235,11 +241,14 @@ server.here = [
   { code: "P0000003", name: "Rafa", picture: null, since: ago(0.2), mine: false },
 ];
 server.seatsInfo = { total: 20, taken: 3, waiting: 0 };
-// Everyone's profile, for the popup and the pages: Marina's filled in, the others plain.
+// Everyone's profile, for the popup and the pages: Marina's filled in, the others plain; mine with
+// my name, each with the day they joined.
 server.profiles = [
+  aProfile({ code: MY_CODE, name: "Henrique Brauveres", joined: "2024-01-15" }),
   aProfile({
     code: "P0000002",
     name: "Marina",
+    joined: "2024-03-02",
     previousNames: ["Mari"],
     about: "Friday games and too much coffee.",
     accounts: [
@@ -247,9 +256,25 @@ server.profiles = [
       { network: "DISCORD", handle: "marina", url: null },
     ],
   }),
-  aProfile({ code: "P0000003", name: "Rafa" }),
-  aProfile({ code: "P0000004", name: "Ana" }),
+  aProfile({ code: "P0000003", name: "Rafa", joined: "2025-06-20" }),
+  aProfile({ code: "P0000004", name: "Ana", joined: "2026-02-11" }),
 ];
+// &comments=1: Rafa asked Marina about Friday and she answered; Rafa left me a word too.
+if (params.get("comments") === "1")
+  server.comments = [
+    { code: "C0000001", owner: "P0000002", author: "P0000003", replyTo: null, text: "Friday again?", at: ago(140) },
+    { code: "C0000002", owner: "P0000002", author: "P0000002", replyTo: "C0000001", text: "Always.", at: ago(95) },
+    {
+      code: "C0000003",
+      owner: MY_CODE,
+      author: "P0000003",
+      replyTo: null,
+      text: "Nice stream yesterday.",
+      at: ago(30),
+    },
+  ];
+// &comments=off: I turned mine off (the comments stay, hidden).
+if (params.get("comments") === "off") server.commentsOff.add(MY_CODE);
 // &renames=0: my three name changes in 30 minutes used; the next in 22 minutes.
 if (params.get("renames") === "0") {
   server.nameChangesLeft = 0;
@@ -359,6 +384,19 @@ void wait().then(() =>
         if (server.me) server.me = { ...server.me, name };
         server.send("person.changed", { code: MY_CODE, name, picture: null });
       },
+      // Rafa leaves a comment on my profile, or answers one there: the API tells only me.
+      commentArrives: (reply = false) =>
+        server.send("comment.added", {
+          code: MY_CODE,
+          by: "P0000003",
+          name: "Rafa",
+          picture: null,
+          at: new Date().toISOString(),
+          reply,
+        }),
+      // The video room: how many the page opened, and whether the last one was left.
+      videoRooms: () => rooms.length,
+      videoLeft: () => lastRoom().disconnected,
       // Every request the page made to the API so far, as "METHOD path".
       requests: () => server.calls.map((c) => `${c.method} ${c.path}`),
       // How many times the room was asked to start its sound (LiveKit's startAudio, after a click).
@@ -404,27 +442,30 @@ void wait().then(() =>
   }, 300),
 );
 
+const startAt =
+  {
+    home: params.get("error") ? `/?error=${params.get("error")}` : "/",
+    request: "/request-access",
+    pending: "/request-access",
+    admin: "/admin",
+    profile: "/profile",
+    person: `/u/${params.get("code") ?? "P0000002"}`,
+  }[page ?? ""] ?? "/room";
+const onBrowserHistory = params.get("router") === "browser";
+if (onBrowserHistory) history.replaceState(null, "", `${startAt}${location.search}`);
+const app = (
+  <AuthProvider>
+    <AppRoutes />
+  </AuthProvider>
+);
+
 // As the app's root: a phone or a tablet (touch emulated by the browser) gets only the notice.
 createRoot(document.getElementById("root")!).render(
   isHandheld() ? (
     <PhoneNoticePage />
+  ) : onBrowserHistory ? (
+    <BrowserRouter>{app}</BrowserRouter>
   ) : (
-    <MemoryRouter
-      initialEntries={[
-        {
-          home: params.get("error") ? `/?error=${params.get("error")}` : "/",
-          request: "/request-access",
-          pending: "/request-access",
-          admin: "/admin",
-          // &page=profile (&edit=1 for edit mode); &page=person&code=P0000002 for someone's page.
-          profile: params.get("edit") === "1" ? "/profile?edit" : "/profile",
-          person: `/u/${params.get("code") ?? "P0000002"}`,
-        }[page ?? ""] ?? "/room",
-      ]}
-    >
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </MemoryRouter>
+    <MemoryRouter initialEntries={[startAt]}>{app}</MemoryRouter>
   ),
 );

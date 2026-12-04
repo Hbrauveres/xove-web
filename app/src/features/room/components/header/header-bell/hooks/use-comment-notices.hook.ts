@@ -16,12 +16,13 @@ export function useCommentNotices(): CommentNotices {
       if (event.type !== "comment.added") return;
       const { by, name, picture, at, reply } = event.data;
       const when = Date.parse(at);
-      const id = `comment-${by}-${when}`;
+      const kind = reply ? "reply" : "comment";
+      const id = `${kind}-${by}-${when}`;
       setNotices((now) =>
         now.events.some((e) => e.id === id)
           ? now
           : {
-              events: [...now.events, { id, at: when, kind: reply ? "reply" : "comment", actorId: by }],
+              events: [...now.events, { id, at: when, kind, actorId: by }],
               authors: [
                 ...now.authors.filter((a) => a.id !== by),
                 { id: by, name: firstName(name, "Someone"), hue: hueOf(by), picture, online: false },

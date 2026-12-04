@@ -43,17 +43,14 @@ test("F-menus.2 focused by the keyboard, a menu row lights the same, with a red 
   await expect.soft(signOut.locator("svg")).toHaveCSS("color", await computed(page, "color", LOOK.text));
 });
 
-test("F-menus.3 a row that goes to a page is a link, one that acts is a button, both the same row", async ({
-  page,
-}, info) => {
+test("F-menus.3 a row that opens a screen and one that acts are the same row, both buttons", async ({ page }, info) => {
   const menu = await openMyMenu(page, "&admin=1");
-  const admin = menu.getByRole("link", { name: "Admin" });
+  const admin = menu.getByRole("button", { name: "Admin" });
   const signOut = menu.getByRole("button", { name: "Sign out" });
   const seen = await observe(page, info, { admin, signOut }, async () => {
     await pointAway(page);
   });
-  await expect.soft(admin).toHaveAttribute("href", "/admin");
-  await expect.soft(admin).toHaveCSS("text-decoration-line", "none");
+  await expect.soft(menu.getByRole("link")).toHaveCount(0);
   expect.soft(seen.before.admin?.box?.h).toBe(seen.before.signOut?.box?.h);
   expect.soft(seen.before.admin?.box?.w).toBe(seen.before.signOut?.box?.w);
   expect.soft(seen.before.admin?.look?.color).toBe(seen.before.signOut?.look?.color);

@@ -26,7 +26,7 @@ export function HeaderSearchResults({ search, id, onPick }: HeaderSearchResultsP
         {search.status === "done" && search.results.length > 0 && (
           <>
             <ControlLabel className={styles.heading}>{RESULTS_HEADING}</ControlLabel>
-            <ul className={styles.list}>
+            <ul className={styles.list} aria-label={RESULTS_HEADING}>
               {search.results.map((person) => (
                 <li key={person.code}>
                   <PersonRow

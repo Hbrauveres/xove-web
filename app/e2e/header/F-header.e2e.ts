@@ -19,7 +19,9 @@ import {
   styleOf,
 } from "./header.ts";
 
-test("F-header.1 the bar: the wordmark left; search, the bell, people and me at the right", async ({ page }, info) => {
+test("F-header.1 the bar: the wordmark left, search in the middle; the bell, people and me at the right", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
   const parts = { wordmark: h.wordmark, search: h.search, bell: h.bell, people: h.people, me: h.me };
@@ -30,9 +32,12 @@ test("F-header.1 the bar: the wordmark left; search, the bell, people and me at 
   }
   const [w, s, b, pe, me] = await Promise.all(Object.values(parts).map(boxOf));
   const { width } = windowBox(page);
-  // The wordmark at the left; the buttons at the right in that order, the middle empty, all on one line.
+  // The wordmark at the left, the search in the true middle, the buttons at the right in that order.
   expect.soft(centreX(w!)).toBeLessThan(width / 3);
-  expect.soft(s!.x).toBeGreaterThan(width / 2);
+  // The visible field (the magnifier and the input) sits in the true middle.
+  const field = await boxOf(h.search.locator(".."));
+  expect.soft(Math.abs(centreX(field) - width / 2)).toBeLessThan(2);
+  expect.soft(b!.x).toBeGreaterThan(field.x + field.width);
   expect.soft(centreX(b!)).toBeGreaterThan(centreX(s!));
   expect.soft(centreX(pe!)).toBeGreaterThan(centreX(b!));
   expect.soft(centreX(me!)).toBeGreaterThan(centreX(pe!));
@@ -84,12 +89,13 @@ test("F-header.4 Tab goes search, bell, people, me, each with the red ring; the 
       );
     }
   });
-  expect.soft(order[0]).toBe("Find someone");
+  expect.soft(order[0]).toBe("Find someone by name or code");
   expect.soft(order[1]).toMatch(/^Activity: /);
   expect.soft(order[2]).toBe("4 people here");
   expect.soft(order[3]).toBe("Henrique: account, connected");
   const red = await computed(page, "color", LOOK.accent);
-  for (const r of rings) expect.soft(r).toBe(`solid ${red}`);
+  // The buttons ring red; the field shows its own focus.
+  for (const r of rings.slice(1)) expect.soft(r).toBe(`solid ${red}`);
 });
 
 test("F-header.5 each panel opens 8 px under its button, inside the window, over the stage", async ({ page }, info) => {
@@ -164,4 +170,26 @@ test("F-header.8 what the pointer is on stays put while the room's news changes 
     for (const part of ["bell", "people", "me"])
       expect.soft(drift(seen.frames, part), `${name}: ${part}`).toBeLessThan(1);
   }
+});
+
+test("F-header.9 on a screen alone: the same bar without people, and Enter room before the bell", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=admin");
+  const h = headerOf(page);
+  const enter = h.bar.getByRole("link", { name: "Enter room" });
+  const parts = { wordmark: h.wordmark, search: h.search, enter, bell: h.bell, me: h.me };
+  await observe(page, info, parts, () => pointAway(page));
+  for (const el of Object.values(parts)) await expect.soft(el).toBeVisible();
+  await expect.soft(h.people).toHaveCount(0);
+  await expect.soft(h.bar.getByRole("button", { name: "Back" })).toHaveCount(0);
+  const [w, s, e, b, me] = await Promise.all(Object.values(parts).map(boxOf));
+  const { width } = windowBox(page);
+  expect.soft(centreX(w!)).toBeLessThan(width / 3);
+  expect.soft(Math.abs(centreX(await boxOf(h.search.locator(".."))) - width / 2)).toBeLessThan(2);
+  expect.soft(centreX(e!)).toBeGreaterThan(centreX(s!));
+  expect.soft(centreX(b!)).toBeGreaterThan(centreX(e!));
+  expect.soft(centreX(me!)).toBeGreaterThan(centreX(b!));
+  await enter.click();
+  await expect.soft(page.getByRole("banner").getByRole("button", { name: /people? here$/ })).toBeVisible();
 });

@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { toastStore } from "@shared/stores/toast-store";
 import { MenuRow } from "./menu-row.component";
@@ -11,15 +10,6 @@ describe("a menu's row", () => {
     render(<MenuRow icon="sign-out" label="Sign out" onPick={onPick} />);
     await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(onPick).toHaveBeenCalledTimes(1);
-  });
-
-  it("is a link when it goes to a page", () => {
-    render(
-      <MemoryRouter>
-        <MenuRow icon="shield" label="Admin" to="/admin" />
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
   });
 
   it("takes the role its menu gives it", () => {

@@ -15,6 +15,9 @@ interface Hooks {
   marinaChanges: (name: string, picture: string) => void;
   requests: () => string[];
   iRename: (name: string) => void;
+  commentArrives: (reply?: boolean) => void;
+  videoRooms: () => number;
+  videoLeft: () => boolean;
 }
 
 /** Waits for the harness's hooks: its fake room is up and its people have joined. */
@@ -127,4 +130,19 @@ export async function pictureWidth(page: Page, width: number): Promise<void> {
     if (Math.abs(now - width) < 1) return;
     shape = (shape * width) / now;
   }
+}
+
+/** Rafa leaves a comment on my profile (or answers one there): the API tells only me. */
+export async function commentArrives(page: Page, reply = false): Promise<void> {
+  await hooksReady(page);
+  await page.evaluate((reply) => (window as unknown as { __xove: Hooks }).__xove.commentArrives(reply), reply);
+}
+
+/** The video room so far: how many the page opened, and whether the last one was left. */
+export async function videoRoom(page: Page): Promise<{ opened: number; left: boolean }> {
+  await hooksReady(page);
+  return page.evaluate(() => {
+    const hooks = (window as unknown as { __xove: Hooks }).__xove;
+    return { opened: hooks.videoRooms(), left: hooks.videoLeft() };
+  });
 }

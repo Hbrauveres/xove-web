@@ -180,3 +180,33 @@ test("F-now-watching.9 the name opens their profile by it, never over it; a watc
   await page.getByRole("dialog", { name: "Watching Marina" }).getByRole("button", { name: "Rafa's profile" }).click();
   await expect.soft(page.getByRole("dialog", { name: "Rafa's profile" })).toBeVisible();
 });
+
+test("F-now-watching.10 the face and the name open the popup in one place, above the stage's details", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  const name = page.getByRole("button", { name: "Marina", exact: true });
+  // The face: a pointer's way to the same popup (the name is the keyboard's).
+  const face = page
+    .locator("button[aria-hidden='true']")
+    .filter({ has: page.locator("[data-initial], img") })
+    .first();
+  const popup = page.getByRole("dialog", { name: "Marina's profile" });
+  await observe(page, info, { name, popup }, async () => {
+    await name.click();
+    await popup.waitFor();
+    await untilStill(popup);
+  });
+  const fromName = await boxOf(popup);
+  await page.keyboard.press("Escape");
+  await popup.waitFor({ state: "detached" });
+  await face.click();
+  await popup.waitFor();
+  await untilStill(popup);
+  const fromFace = await boxOf(popup);
+  expect.soft(Math.abs(fromFace.x - fromName.x)).toBeLessThan(1);
+  expect.soft(Math.abs(fromFace.y - fromName.y)).toBeLessThan(1);
+  // Above the details' row, never over the face or the name.
+  expect.soft(fromName.y + fromName.height).toBeLessThanOrEqual((await boxOf(name)).y + 1);
+  await expect.soft(popup).toBeInViewport({ ratio: 1 });
+});

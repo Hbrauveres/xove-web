@@ -5,6 +5,9 @@ import { computed, LOOK, pxOf, cssOf } from "../support/looks.ts";
 import { FIXED_TIME, openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { spend, WORDMARK_MS } from "../support/timing.ts";
+import { requestsSoFar, videoRoom } from "../support/harness.ts";
+import { stageOf } from "../support/stage.ts";
+import { headerOf } from "../header/header.ts";
 
 test("F-app-shell.1 a member lands in the room, with its header", async ({ page }, info) => {
   await openScene(page, "s=live");
@@ -30,15 +33,18 @@ test("F-app-shell.2 signing out in the room lands on the sign-in page", async ({
   await expect.soft(page.getByRole("region", { name: "Shared screen" })).toHaveCount(0);
 });
 
-test("F-app-shell.3 an admin's Admin row in my menu opens the admin page", async ({ page }, info) => {
+test("F-app-shell.3 an admin's Admin row in my menu opens Admin over the room", async ({ page }, info) => {
   await openScene(page, "s=live&admin=1");
   await page.getByRole("button", { name: /: account/ }).click();
-  const admin = page.getByRole("link", { name: "Admin" });
+  const admin = page.getByRole("button", { name: "Admin" });
   await observe(page, info, { admin }, async () => {
     await admin.click();
   });
-  await expect.soft(page.getByRole("heading", { level: 2, name: /^Waiting for access/ })).toBeVisible();
-  await expect.soft(page.getByRole("link", { name: "Back to the room" })).toBeVisible();
+  const layer = page.getByRole("dialog", { name: "Admin" });
+  await expect.soft(layer.getByRole("heading", { level: 2, name: /^Waiting for access/ })).toBeVisible();
+  await expect.soft(layer.getByRole("button", { name: "Back" })).toBeVisible();
+  // The room stays behind it, still playing.
+  await expect.soft(stageOf(page)).toBeAttached();
 });
 
 test("F-app-shell.4 the fonts load: Bricolage Grotesque for headings, IBM Plex Sans for text, IBM Plex Mono for counters", async ({
@@ -78,7 +84,7 @@ test("F-app-shell.5 the global styles: the dark ground, the text colour, no page
   expect.soft(wide).toBeLessThanOrEqual(0);
 });
 
-test("F-app-shell.6 the page shell centres a page's column, the sign-in page with a soft red glow at the top, admin's from the top", async ({
+test("F-app-shell.6 the page shell centres a page's column, the sign-in page with a soft red glow at the top, admin's under the header", async ({
   page,
 }, info) => {
   await openScene(page, "page=home");
@@ -99,10 +105,18 @@ test("F-app-shell.6 the page shell centres a page's column, the sign-in page wit
   await expect
     .soft(page.getByRole("main"))
     .toHaveCSS("background-color", await computed(page, "background-color", LOOK.ground));
-  // Admin: the wide frame, its column from the top, centred, as wide as the admin's.
+  // Admin alone: the room's header across the top, its column under it, centred, as wide as the admin's.
   await openScene(page, "page=admin");
-  const wide = await boxOf(page.getByRole("banner"));
-  expect.soft(wide.y).toBeLessThan(1);
+  const header = await boxOf(page.getByRole("banner"));
+  expect.soft(header.y).toBeLessThan(1);
+  // The column: Admin's heading and its two lists, together.
+  const parts = await Promise.all(
+    [/^Waiting for access/, /^Members/].map((name) => boxOf(page.getByRole("region", { name }))),
+  );
+  const left = Math.min(...parts.map((b) => b.x));
+  const right = Math.max(...parts.map((b) => b.x + b.width));
+  const wide = { x: left, y: Math.min(...parts.map((b) => b.y)), width: right - left, height: 0 };
+  expect.soft(wide.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
   expect.soft(Math.abs(centreX(wide) - centreX(windowBox(page)))).toBeLessThan(1);
   expect.soft(wide.width).toBeLessThanOrEqual(await pxOf(page, "var(--admin-width)"));
 });
@@ -210,4 +224,70 @@ test("F-app-shell.12 any other answer: Something went wrong; Try again waits whi
   await page.clock.runFor(5_000);
   await expect.soft(tryAgain).toBeEnabled();
   await expect.soft(page.locator("body")).not.toContainText(/\d{3}|server|network|timeout/i);
+});
+
+/** Where the room's sound and pictures come from: the video room the page opened, still joined. */
+async function stillInTheCall(page: Page, before: { opened: number; seats: number }) {
+  const room = await videoRoom(page);
+  expect.soft(room.opened).toBe(before.opened);
+  expect.soft(room.left).toBe(false);
+  const seats = (await requestsSoFar(page)).filter((r) => r === "POST /api/room/enter").length;
+  expect.soft(seats).toBe(before.seats);
+}
+
+async function callNow(page: Page) {
+  const room = await videoRoom(page);
+  const seats = (await requestsSoFar(page)).filter((r) => r === "POST /api/room/enter").length;
+  return { opened: room.opened, seats };
+}
+
+test("F-app-shell.13 a profile or Admin opens over the room and back, the call never dropping", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&admin=1");
+  const before = await callNow(page);
+  const me = page.getByRole("button", { name: /: account/ });
+  await observe(page, info, { me }, async () => {
+    await me.click();
+    await page.getByRole("button", { name: "Your profile" }).click();
+  });
+  await expect.soft(page.getByRole("dialog", { name: "Henrique Brauveres" })).toBeVisible();
+  // The stage plays on behind the layer.
+  await expect.soft(stageOf(page).getByLabel("Marina's shared screen")).toBeAttached();
+  await page.keyboard.press("Escape");
+  await me.click();
+  await page.getByRole("button", { name: "Admin" }).click();
+  await page.getByRole("dialog", { name: "Admin" }).getByRole("button", { name: "Back" }).click();
+  await expect.soft(page.getByRole("dialog")).toHaveCount(0);
+  await stillInTheCall(page, before);
+});
+
+test("F-app-shell.14 back closes one step at a time: the arrow, Esc and the browser's back", async ({ page }, info) => {
+  await openScene(page, "s=live&admin=1&router=browser");
+  await page.getByRole("button", { name: /: account/ }).click();
+  await page.getByRole("button", { name: "Admin" }).click();
+  const admin = page.getByRole("dialog", { name: "Admin" });
+  await admin.getByRole("button", { name: "Open Rafa Lima's profile" }).click();
+  // The member's code is Marina's in the room's profiles: her profile opens over Admin.
+  const rafa = page.getByRole("dialog", { name: "Marina" });
+  await rafa.waitFor();
+  const back = rafa.getByRole("button", { name: "Back" });
+  await observe(page, info, { back }, async () => {
+    await back.click();
+  });
+  // The arrow: back to Admin.
+  await expect.soft(admin).toBeVisible();
+  await expect.soft(rafa).toHaveCount(0);
+  // Esc: back to the room.
+  await page.keyboard.press("Escape");
+  await expect.soft(page.getByRole("dialog")).toHaveCount(0);
+  expect.soft(new URL(page.url()).pathname).toBe("/room");
+  // The browser's back, from a profile opened over the room: back to the room again.
+  await headerOf(page).search.fill("ma");
+  await page.getByRole("button", { name: "Marina P000-0002" }).click();
+  await page.getByRole("dialog", { name: "Marina" }).waitFor();
+  expect.soft(new URL(page.url()).pathname).toBe("/u/P0000002");
+  await page.goBack();
+  await expect.soft(page.getByRole("dialog")).toHaveCount(0);
+  expect.soft(new URL(page.url()).pathname).toBe("/room");
 });
