@@ -48,9 +48,9 @@ it("opens the full profile from the name, and from +N past the first accounts", 
   expect(onOpen).toHaveBeenCalledTimes(2);
 });
 
-it("on my own, the name says it opens mine", () => {
+it("on my own, the name says it opens mine, its name holding the name it shows", () => {
   render(<ProfileCard profile={aProfile({ name: "Veres" })} mine onOpen={vi.fn()} />);
 
   expect(screen.getByRole("article", { name: "Your profile" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Open your profile" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Open your profile, Veres" })).toBeInTheDocument();
 });

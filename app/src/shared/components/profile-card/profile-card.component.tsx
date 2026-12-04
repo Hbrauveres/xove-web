@@ -28,7 +28,7 @@ export function ProfileCard({ profile, mine, onOpen }: ProfileCardProps) {
             hiddenNames={profile.hiddenNames}
             place="popup"
             onOpen={onOpen}
-            openLabel={mine ? "Open your profile" : `Open ${profile.name}'s profile`}
+            openLabel={mine ? `Open your profile, ${profile.name}` : `Open ${profile.name}'s profile`}
           />
         </div>
         {profile.about && <p className={styles.about}>{profile.about}</p>}

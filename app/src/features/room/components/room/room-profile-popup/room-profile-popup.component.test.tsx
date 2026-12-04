@@ -57,7 +57,7 @@ it("on my own, the name opens mine", async () => {
     <RoomProfilePopup opened={{ code: MY_CODE, anchor: opener(), side: "below" }} meId={MY_CODE} onClose={vi.fn()} />,
   );
 
-  expect(await screen.findByRole("button", { name: "Open your profile" })).toBeInTheDocument();
+  expect(await screen.findByRole("button", { name: /^Open your profile, / })).toBeInTheDocument();
 });
 
 it("says no one has a code that's no member's", async () => {

@@ -18,6 +18,7 @@ export function HeaderSearch() {
   const [text, setText] = useState("");
   const [shown, setShown] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const listId = useId();
   const search = usePeopleSearch(text);
   const openScreen = useOpenScreen();
@@ -28,7 +29,7 @@ export function HeaderSearch() {
     close: () => setShown(false),
     area: () => wrap.current,
     // The field itself: Escape gives the focus back to it, not to its ×.
-    anchor: () => wrap.current?.querySelector("input") ?? null,
+    anchor: () => field.current,
   });
   const pick = (code: PersonCode) => {
     setText("");
@@ -51,7 +52,8 @@ export function HeaderSearch() {
         }}
         placeholder={SEARCH_PLACEHOLDER}
         variant="header"
-        controls={listId}
+        inputRef={field}
+        controls={listing ? listId : undefined}
         onKeyDown={onKeyDown}
       />
       {listing && <HeaderSearchResults id={listId} search={search} onPick={pick} />}

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { RoomSession } from "../../../stores/room-session";
 import { RoomSessionContext } from "../../../stores/room-session";
 import type { Friend } from "../../../types/room-view.types";
+import { MemoryRouter } from "react-router";
 import { Header } from "./header.component";
 
 const noop = () => undefined;
@@ -38,9 +39,11 @@ const meta = {
   component: Header,
   decorators: [
     (Story) => (
-      <RoomSessionContext.Provider value={session}>
-        <Story />
-      </RoomSessionContext.Provider>
+      <MemoryRouter>
+        <RoomSessionContext.Provider value={session}>
+          <Story />
+        </RoomSessionContext.Provider>
+      </MemoryRouter>
     ),
   ],
 } satisfies Meta<typeof Header>;

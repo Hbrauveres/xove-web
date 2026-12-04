@@ -28,11 +28,12 @@ const search = () =>
     </MemoryRouter>,
   );
 
-it("is always open, ready to type in", () => {
+it("is always open, ready to type in, naming no list while none shows", () => {
   installFakeApi();
   search();
 
   expect(screen.getByRole("searchbox", { name: "Find someone by name or code" })).toBeVisible();
+  expect(screen.getByRole("searchbox")).not.toHaveAttribute("aria-controls");
   expect(screen.queryByRole("button", { name: "Find someone" })).not.toBeInTheDocument();
 });
 
