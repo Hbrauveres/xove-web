@@ -3,7 +3,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { aStreamControls } from "@testing/factories/stream-controls.factory";
 import { StageStreamButton } from "./stage-stream-button.component";
 import { cameraCaptureOptions, capOf } from "@services/livekit-service";
-import { installFakeApi, MY_USER_ID, myLiveStream, someoneSharing } from "../../../../../testing/fakes/api.fake";
+import { installFakeApi, MY_CODE, myLiveStream, someoneSharing } from "../../../../../testing/fakes/api.fake";
 import { FakeLocalScreenTrack, lastRoom } from "../../../../../testing/fakes/livekit.fake";
 import { clockUser, onFakeClock } from "../../../../../testing/factories/clock.factory";
 import { appConfig } from "@services/app-config-service";
@@ -107,7 +107,7 @@ describe("room: sharing", () => {
     await user.click(within(stage()).getByRole("menuitem", { name: /share your screen/i }));
 
     await waitFor(() => expect(myLiveStream(server)).toBeDefined());
-    expect(server.streams.map((st) => st.userId)).toEqual([7, MY_USER_ID]);
+    expect(server.streams.map((st) => st.code)).toEqual(["P0000007", MY_CODE]);
   });
 
   it("stops the video and ends the stream", async () => {

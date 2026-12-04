@@ -6,7 +6,7 @@ const meta = {
   component: AdminRequestCard,
   args: {
     request: {
-      id: 7,
+      code: "P0000007",
       email: "bruno@example.com",
       name: "Bruno",
       avatarUrl: null,

@@ -1,6 +1,5 @@
 import type { RemoteMedia } from "@services/livekit-service";
 import type { StreamsState } from "@services/xove-api-service";
-import { personIdOf } from "../../../utils/person-id.util";
 
 /** The screens and cameras the video room shows others sending now, as "<person>:<kind>". */
 export function sentVideos(remote: Record<string, RemoteMedia>): Set<string> {
@@ -24,7 +23,7 @@ export function endedNow(ended: Set<string>, before: Set<string>, now: Set<strin
 
 /** The API's answer without the streams that have ended; and those ended that it no longer lists. */
 export function withoutEnded(answer: StreamsState, ended: Set<string>): { answer: StreamsState; ended: Set<string> } {
-  const keyOf = (s: StreamsState["streams"][number]) => `${personIdOf(s.userId)}:${s.kind}`;
+  const keyOf = (s: StreamsState["streams"][number]) => `${s.code}:${s.kind}`;
   const listed = new Set(answer.streams.map(keyOf));
   const still = new Set([...ended].filter((k) => listed.has(k)));
   if (still.size === 0) return { answer, ended: still };

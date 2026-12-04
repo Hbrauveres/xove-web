@@ -45,3 +45,7 @@ export const SignedInAs: Story = {
 export const Long: Story = {
   args: { name: "Rafaela Cristina de Albuquerque Lima", line: "rafaela.cristina.albuquerque.lima@example.com" },
 };
+/** A row that does something (opens the person's profile): lit when pointed at. */
+export const Pressable: Story = {
+  args: { line: "K7Q4-M2XP", end: undefined, onPick: () => {}, pickLabel: "Rafa's profile" },
+};

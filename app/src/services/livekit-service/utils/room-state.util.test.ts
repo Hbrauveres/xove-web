@@ -6,58 +6,58 @@ import { heardAs, withLocal, withOthers, withPerson, withSpeakers } from "./room
 const room = () => {
   const marina = someMedia({ voice: aTrack(), hasVoice: true });
   const rafa = someMedia({ hasVoice: true, voice: aTrack() });
-  return { marina, rafa, remote: { "user-2": marina, "user-3": rafa } };
+  return { marina, rafa, remote: { P0000002: marina, P0000003: rafa } };
 };
 
 describe("the room's state, person by person", () => {
   it("reads someone with whether they're talking now, keeping the same object when that's unchanged", () => {
     const { marina } = room();
-    expect(heardAs("user-2", marina, new Set())).toBe(marina);
-    expect(heardAs("user-2", marina, new Set(["user-2"]))).toEqual({ ...marina, speaking: true });
-    expect(heardAs("user-2", { ...marina, hasVoice: false }, new Set(["user-2"]))?.speaking).toBe(false);
-    expect(heardAs("user-2", undefined, new Set(["user-2"]))).toBeUndefined();
+    expect(heardAs("P0000002", marina, new Set())).toBe(marina);
+    expect(heardAs("P0000002", marina, new Set(["P0000002"]))).toEqual({ ...marina, speaking: true });
+    expect(heardAs("P0000002", { ...marina, hasVoice: false }, new Set(["P0000002"]))?.speaking).toBe(false);
+    expect(heardAs("P0000002", undefined, new Set(["P0000002"]))).toBeUndefined();
   });
 
   it("someone starting to talk changes only their talking state; everyone else stays the same object", () => {
     const { marina, rafa, remote } = room();
 
-    const next = withSpeakers(remote, new Set(["user-2"]));
+    const next = withSpeakers(remote, new Set(["P0000002"]));
 
-    expect(next["user-2"]).toEqual({ ...marina, speaking: true });
-    expect(next["user-3"]).toBe(rafa);
-    expect(withSpeakers(next, new Set(["user-2"]))).toBe(next);
+    expect(next["P0000002"]).toEqual({ ...marina, speaking: true });
+    expect(next["P0000003"]).toBe(rafa);
+    expect(withSpeakers(next, new Set(["P0000002"]))).toBe(next);
   });
 
   it("never shows someone talking whose voice is off", () => {
     const quiet = someMedia({ hasVoice: false });
-    expect(withSpeakers({ "user-4": quiet }, new Set(["user-4"]))["user-4"]).toBe(quiet);
+    expect(withSpeakers({ P0000004: quiet }, new Set(["P0000004"]))["P0000004"]).toBe(quiet);
   });
 
   it("someone's camera starting changes only their entry", () => {
     const { marina, rafa, remote } = room();
     const camera = { video: aTrack(), setQuality: () => {} };
 
-    const next = withPerson(remote, "user-2", { ...marina, camera });
+    const next = withPerson(remote, "P0000002", { ...marina, camera });
 
-    expect(next["user-2"]?.camera).toBe(camera);
-    expect(next["user-3"]).toBe(rafa);
+    expect(next["P0000002"]?.camera).toBe(camera);
+    expect(next["P0000003"]).toBe(rafa);
   });
 
   it("an event that changes nothing keeps the whole record", () => {
     const { marina, remote } = room();
-    expect(withPerson(remote, "user-2", { ...marina })).toBe(remote);
+    expect(withPerson(remote, "P0000002", { ...marina })).toBe(remote);
   });
 
   it("someone leaving takes only their entry out", () => {
     const { rafa, remote } = room();
-    const next = withPerson(remote, "user-2", undefined);
-    expect(next).toEqual({ "user-3": rafa });
-    expect(withPerson(next, "user-2", undefined)).toBe(next);
+    const next = withPerson(remote, "P0000002", undefined);
+    expect(next).toEqual({ P0000003: rafa });
+    expect(withPerson(next, "P0000002", undefined)).toBe(next);
   });
 
   it("someone joining changes the list of people; the same people keep the same list", () => {
-    const before = [{ identity: "user-2", name: "Marina" }];
-    const joined = [...before, { identity: "user-5", name: "Bruno" }];
+    const before = [{ identity: "P0000002", name: "Marina" }];
+    const joined = [...before, { identity: "P0000005", name: "Bruno" }];
 
     expect(withOthers(before, joined)).toBe(joined);
     expect(withOthers(joined, [...joined.map((p) => ({ ...p }))])).toBe(joined);

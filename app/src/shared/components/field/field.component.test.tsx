@@ -23,3 +23,15 @@ it("has no counter without a limit, and holds its action", () => {
   expect(screen.queryByText(/(?<!\d)\d+\/\d+/)).toBeNull();
   expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
 });
+
+it("is one line when asked, counting what it's told and saying what's wrong under it", () => {
+  render(
+    <Field lines="one" label="Name" value="Ana 👩‍💻" onChange={() => {}} limit={32} count={5} note="Too long" invalid />,
+  );
+  const box = screen.getByRole("textbox", { name: "Name" });
+
+  expect(box.tagName).toBe("INPUT");
+  expect(box).toHaveAttribute("aria-invalid", "true");
+  expect(box).toHaveAccessibleDescription("Too long");
+  expect(screen.getByText("5/32")).toBeInTheDocument();
+});

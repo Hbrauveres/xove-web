@@ -1,0 +1,8 @@
+/* About as written: its line breaks kept, a long word wrapped. */
+.about {
+  margin: 0;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

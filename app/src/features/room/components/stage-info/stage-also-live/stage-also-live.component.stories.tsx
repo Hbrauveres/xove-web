@@ -8,7 +8,8 @@ const meta = {
   title: "Room/Stage also live",
   component: StageAlsoLive,
   args: {
-    others: [aSharer({ id: "user-3", name: "Ana" }), aSharer({ id: "user-9", name: "Diego", kinds: ["camera"] })],
+    onProfile: () => undefined,
+    others: [aSharer({ id: "P0000003", name: "Ana" }), aSharer({ id: "P0000009", name: "Diego", kinds: ["camera"] })],
     liveCount: 3,
     places: 6,
     free: 3,
@@ -28,7 +29,7 @@ export const FourPlaces: Story = { args: { places: 4, free: 1 } };
 /** I'm live and watch someone else, my voice being sent: my own preview's ring lit. */
 export const MineTalking: Story = {
   args: {
-    others: [aMe(), aSharer({ id: "user-3", name: "Ana" })],
+    others: [aMe(), aSharer({ id: "P0000003", name: "Ana" })],
     meTalking: true,
   },
 };

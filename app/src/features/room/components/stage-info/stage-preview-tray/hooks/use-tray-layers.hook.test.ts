@@ -10,22 +10,22 @@ const row = (id: string): OpenRow => {
 
 describe("useTrayLayers", () => {
   it("unrolls the new row while the last one rolls back, until it's gone", () => {
-    const bruno = row("user-2");
-    const ana = row("user-3");
+    const bruno = row("P0000002");
+    const ana = row("P0000003");
     const { result, rerender } = renderHook(({ open }) => useTrayLayers(open), {
       initialProps: { open: bruno as OpenRow | null },
     });
     rerender({ open: ana });
     expect(result.current.layers.map((l) => [l.open.id, l.leaving])).toEqual([
-      ["user-2", true],
-      ["user-3", false],
+      ["P0000002", true],
+      ["P0000003", false],
     ]);
-    act(() => result.current.gone("user-2"));
-    expect(result.current.layers.map((l) => l.open.id)).toEqual(["user-3"]);
+    act(() => result.current.gone("P0000002"));
+    expect(result.current.layers.map((l) => l.open.id)).toEqual(["P0000003"]);
   });
 
   it("unrolls a row again when the pointer comes back while it rolls back", () => {
-    const bruno = row("user-2");
+    const bruno = row("P0000002");
     const { result, rerender } = renderHook(({ open }) => useTrayLayers(open), {
       initialProps: { open: bruno as OpenRow | null },
     });

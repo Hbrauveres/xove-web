@@ -1,0 +1,47 @@
+/* The networks, four a row: a tile and its name; the one picked ringed, one already added greyed. */
+.networks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.network {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-2-5) var(--space-1);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-3);
+  color: var(--text);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+/* The radio itself is the tile's ring and light. */
+.radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.network:hover:not(:has(:disabled)) {
+  background: var(--sel-hover);
+}
+
+.network:has(:checked) {
+  border-color: var(--accent);
+  background: var(--sel-bg);
+}
+
+.network:has(:disabled) {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.network:has(:focus-visible) {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--hairline);
+}

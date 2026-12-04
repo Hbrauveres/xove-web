@@ -11,6 +11,7 @@ Pictures: the room at 1920 × 1080, with fake people and moving pictures.
 | [The header](#the-header) | The bar along the top of the room. |
 | [The stage](#the-stage) | The stream and everything on and around it. |
 | [Around the room](#around-the-room) | The settings, the footer, the queue and the pages outside the room. |
+| [Profiles](#profiles) | Someone's profile over the room, and the profile pages. |
 | [Building blocks](#building-blocks) | The shared controls, and the copies that become one |
 | [Removed](#removed) | Phone-only code, and what phones and tablets see instead |
 
@@ -24,11 +25,11 @@ The bar along the top of the room.
 <td><img src="img/today/header.webp" width="720" alt="The whole bar"><br><sub>The whole bar</sub></td>
 </tr></table>
 
-The room's top bar: the wordmark at the left, the activity pill in the middle, the people button and my account button at the right.
+The room's top bar: the wordmark at the left; at the right, in order, the search, the bell, the people button and my account button, each on one glass, 40 px.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header/` (`Header`) | Here | Done (#189); redrawn in the next version |
+| `features/room/components/header/header/` (`Header`) | Here | Done (#189); the search and the bell (#278); redrawn in the next version |
 
 ### Wordmark
 
@@ -42,18 +43,25 @@ Xovê's name and mark, drawn with its red corner; it animates on hover.
 | --- | --- | --- |
 | `shared/components/wordmark/` (full and icon; its geometry, timeline and favicon in its `utils/`) | Here | Done (#188) |
 
-### Activity pill and list
+### Bell and activity list
 
 <table><tr>
-<td><img src="img/today/activity-pill.webp" width="456" alt="The pill: the latest event and how many are new"><br><sub>The pill: the latest event and how many are new</sub></td>
 <td><img src="img/today/activity-list.webp" width="460" alt="Opened: the list of events"><br><sub>Opened: the list of events</sub></td>
 </tr></table>
 
-What happened in the room (someone joined, went live), as a pill that opens a list.
+What happened in the room (someone joined, went live), behind a bell that counts what's new since I last looked and opens the list. While the connection is down, it turns yellow and says so.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-activity-pill/` (its seen marks a hook), its moving line `header-activity-ticker/`, `header-activity-list/`; the words in `features/room/utils/activity-text.util.ts`, how long ago in `shared/utils/time-ago.util.ts` | Here | Done (#189); the next version's bell replaces the pill |
+| `features/room/components/header/header-bell/` (its seen marks a hook, the latest event and the count in its `utils/`), `header-activity-list/`; the words in `features/room/utils/activity-text.util.ts`, how long ago in `shared/utils/time-ago.util.ts` | Here | Done (#189); the bell replaced the pill `header-activity-pill/` and its moving line `header-activity-ticker/`, both removed (#278) |
+
+### Search
+
+Find someone by name or code: the magnifier unrolls leftward into a field; what it finds shows under it, each person with their picture, name and code (the one place a code is written), or why none. A result opens that person's profile beside it. Escape, the × or a press elsewhere folds it back.
+
+| Today | Goes to | What happens |
+| --- | --- | --- |
+| `features/room/components/header/header-search/` (on the shared Search field; its asking a hook), the results `header-search-results/` | Here | New (#278) |
 
 ### People button
 
@@ -62,11 +70,11 @@ What happened in the room (someone joined, went live), as a pill that opens a li
 <td><img src="img/today/people-popup.webp" width="360" alt="Opened: the seats and who&#x27;s here"><br><sub>Opened: the seats and who&#x27;s here</sub></td>
 </tr></table>
 
-How many people are here; it opens the seats and the list of people with what each one shares or watches.
+How many people are here; it opens the seats and the list of people ("Here now") with what each one shares or watches. A row opens that person's profile.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-people-button/` (the order, the line under each name and the queue in its `utils/`; each person on `PersonRow`, their streams' icons `header-stream-icons/`, #194), the seats `header-seats/` | Here | Done (#189); the next version's people column replaces it |
+| `features/room/components/header/header-people-button/` (the order, the line under each name and the queue in its `utils/`; each person on `PersonRow`, their streams' icons `header-stream-icons/`, #194), each row `header-person-row/` (a button opening the profile, #278), the seats `header-seats/` | Here | Done (#189); the next version's people column replaces it |
 
 ### My picture button and my menu
 
@@ -75,11 +83,11 @@ How many people are here; it opens the seats and the list of people with what ea
 <td><img src="img/today/account-menu.webp" width="280" alt="Opened: who I am, the ambilight&#x27;s switch and brightness, sign out"><br><sub>Opened: who I am, the ambilight&#x27;s switch and brightness, sign out</sub></td>
 </tr></table>
 
-My picture; it opens my menu.
+My picture (my photo, or my initial); it opens my menu, with Your profile.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-my-picture-button/` and `header-my-menu/` (on the shared Dropdown, Switch, Slider, Menu row and Person row); the ambilight's settings in `features/room/stores/room-session/hooks/use-ambilight.hook.ts` | Here | Done (#189) |
+| `features/room/components/header/header-my-picture-button/` and `header-my-menu/` (on the shared Dropdown, Switch, Slider, Menu row and Person row); the ambilight's settings in `features/room/stores/room-session/hooks/use-ambilight.hook.ts` | Here | Done (#189); my photo and Your profile (#278) |
 
 ## The stage
 
@@ -203,11 +211,11 @@ When nobody shares: a red synthwave grid to a horizon, the eye of Xovê's mark a
 <td><img src="img/today/now-watching.webp" width="703" alt="Who&#x27;s on the stage, live for how long, and who watches"><br><sub>Who&#x27;s on the stage, live for how long, and who watches</sub></td>
 </tr></table>
 
-Under the stage: whose stream it is, what it is, how long it's been live and who's watching.
+Under the stage: whose stream it is, what it is, how long it's been live and who's watching. The name opens their profile. Who's watching is a pill of faces and how many; it opens the list of everyone watching, me first, each row opening their profile; past 8, a field finds a name and the list scrolls.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/stage-info/stage-now-watching/` | Here | Done (#191); the next version shows it in the people column |
+| `features/room/components/stage-info/stage-now-watching/`, who watches `stage-watchers-pill/` and `stage-watchers-list/` (#278) | Here | Done (#191); the profile and who watches (#278); the next version shows it in the people column |
 
 ### Also live, preview tray and hear toggles
 
@@ -216,11 +224,11 @@ Under the stage: whose stream it is, what it is, how long it's been live and who
 <td><img src="img/today/preview-tray.webp" width="452" alt="Pointing at a preview: its sound buttons"><br><sub>Pointing at a preview: its sound buttons</sub></td>
 </tr></table>
 
-The other live streams as small previews, their names on label pills, the places still free, and, over a preview, its own row of round buttons (M 34).
+The other live streams as small previews, their names on label pills (a name opens the person's profile), the places still free, and, over a preview, its own row of round buttons (M 34).
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/stage-info/stage-also-live/`, `stage-live-preview/`, `stage-places/`, `stage-preview-tray/`, `stage-preview-tray-row/`, `stage-hear-toggles/`, `stage-sound-drawer/`, `stage-sound-slider/`; the layer's state in `features/room/hooks/use-preview-tray.hook.ts` | Here | Done (#191); the next version's people column and live preview replace them |
+| `features/room/components/stage-info/stage-also-live/`, `stage-live-preview/`, `stage-places/`, `stage-preview-tray/`, `stage-preview-tray-row/`, `stage-hear-toggles/`, `stage-sound-drawer/`, `stage-sound-slider/`; the layer's state in `features/room/hooks/use-preview-tray.hook.ts` | Here | Done (#191; the label opens the profile, #278); the next version's people column and live preview replace them |
 
 ### My stream
 
@@ -292,7 +300,7 @@ When the room is full: waiting for a seat, and the offer when one frees.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/queue/queue-waiting-room/` (its card a Panel as an `<output>`), `queue-seat-offer/` (the browser's own modal dialog) (#192) | — | Kept |
+| `features/room/components/queue/queue-waiting-room/` (its card a Panel as an `<output>`), `queue-seat-offer/` (the browser's own modal dialog) (#192; on the shared Modal, #278) | — | Kept |
 
 ### Sign-in
 
@@ -329,7 +337,35 @@ For the admin: the access requests and the members.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/admin/`: its store `stores/admin-store/`, the page on the Page shell's wide frame, `admin-header/`, `admin-requests/` and each `admin-request-card/`, `admin-members/` and each `admin-member-row/` ("Admin" a solid `LabelPill`), Remove asked first `admin-remove-confirm/`; "3 min ago" from `shared/utils/time-ago.util.ts` (#194) | — | Kept |
+| `features/admin/`: its store `stores/admin-store/`, the page on the Page shell's wide frame, its bar the shared Page bar (was `admin-header/`, #278), `admin-requests/` and each `admin-request-card/`, `admin-members/` and each `admin-member-row/` ("Admin" a solid `LabelPill`), Remove asked first `admin-remove-confirm/`; "3 min ago" from `shared/utils/time-ago.util.ts` (#194) | — | Kept |
+
+## Profiles
+
+Someone's profile over the room, and the profile pages (#278).
+
+### Profile popup
+
+Someone's profile over the room, without leaving it: beside the row that opened it, or under the name. The banner, the picture over its bottom left, the name (a small arrow opens their previous names) with its actions (copy the code, open the page in a new tab, on my own edit), About, and the first accounts as tiles ("+N" goes to the page). Escape or a press outside closes it, and the keyboard goes back to what opened it.
+
+| Today | Goes to | What happens |
+| --- | --- | --- |
+| `features/room/components/room/room-profile-popup/` (its place a hook), opened through `features/room/hooks/use-profile-popup.hook.ts`; on the shared `profile-card/`; profiles kept for the visit in `shared/stores/profile-cache-store/` | Here | New (#278) |
+
+### My profile and someone's page
+
+`/profile` is my own page, as others see it, with Edit profile; `/u/<code>` is someone else's, read-only, for members (the code taken as typed; mine opens `/profile`; one nobody has says "No one has this code"). Both on the shared Page bar: the banner, the picture, the name and the actions; About on the left and "Find me on" on the right, a row per account.
+
+| Today | Goes to | What happens |
+| --- | --- | --- |
+| `features/profile/`: `profile-page/` (my profile asked once, `hooks/use-my-profile`), `person-page/`, the frame `profile-layout/`, view mode `profile-view/` | Here | New (#278) |
+
+### Edit mode
+
+`/profile?edit` (the popup's pencil): the same layout, each piece its control in place, one footer with Cancel and Save; what's wrong is said where it happens, before saving. The name with its rules (and, past the third change in 30 minutes, when the next is allowed); a picture's or banner's Change and Remove, Change opening the crop (drag or the arrow keys to place it, a slider to zoom; a circle for the picture, a 3 : 1 frame for the banner), saved at once; the accounts, up to 8, each with a grip (drag, or the arrow keys), change and remove; adding one in a dialog, its network picked from tiles. The name, About and the accounts are kept only by Save.
+
+| Today | Goes to | What happens |
+| --- | --- | --- |
+| `features/profile/components/profile-edit/` (the draft `profile-page/hooks/use-profile-draft`), `profile-name-field/`, `profile-image-control/`, `profile-image-crop/` (a canvas), `profile-account-list/`, `profile-account-row/`, `profile-account-dialog/` (on the shared Modal), `profile-network-picker/` (real radios drawn as tiles); the feature's rules and words in its `constants/`, `utils/`, `types/`; opening and cropping a file `services/image-service/` | Here | New (#278) |
 
 ## Building blocks
 
@@ -341,12 +377,12 @@ The shared controls today, and the copies that become one component each.
 | Slider | `shared/components/slider/`, and its threshold variant (a line knob, a level in its track; the mic test drew its own) | Here | Done (#188, threshold #193) |
 | Segmented control | `shared/components/segmented/` (real radios) | Here | Done (#188) |
 | Floating layer | `shared/stores/floating-store/` | Here | Done (#187) |
-| Picker, drop-up, dropdown | `shared/components/picker/`, `picker-list/`, `drop-up/`, `drop-up-row/` (glass, or the panel's look in a panel, #193), `dropdown/` (one piece of glass, its sections on it, #249) | Here, on the floating layer | Done (#187) |
+| Picker, drop-up, dropdown | `shared/components/picker/`, `picker-list/`, `drop-up/`, `drop-up-row/` (glass, or the panel's look in a panel, #193), `dropdown/` (one piece of glass, its sections on it, #249; from its button's start, or opening up, #278) | Here, on the floating layer | Done (#187) |
 | Slim scrollbar | `data-scroll="slim"` in `shared/styles/global.css` (it was written four times) | Here | Done (#193) |
 | Cue | `shared/components/cue/` | Here | Done (#187) |
 | Tooltip | `shared/components/tooltip/`: follows its control while shown; beside a list's option, only for a cut name (#249) | Here, on the floating layer | Done (#187) |
 | Avatar | `shared/components/face/` (was `ui/Avatar.tsx`, `PersonAvatar.tsx`): the room's colour and initial with its rings, the account's photo | Already there | Merged |
-| Round button | `shared/components/icon-button/`, `variant="round"`: one base (glass, a soft shadow, lighter when pointed at, a red keyboard ring, 45% when unavailable, red when on) in two sizes, L 48 for my own buttons and M 34 for every other; its other purposes the header's and close | Here | Done (#191): the player's, the stage's, the overlay's, the mini and the toggle variants are one |
+| Round button | `shared/components/icon-button/`, `variant="round"`: one base (glass, a soft shadow, lighter when pointed at, a red keyboard ring, 45% when unavailable, red when on) in two sizes, L 48 for my own buttons and M 34 for every other; its other purposes the header's (one glass, 40 px, round or a pill with words, #278) and close | Here | Done (#191): the player's, the stage's, the overlay's, the mini and the toggle variants are one |
 | Action pill | `shared/components/action-pill/`: a button with words, XS 26, S 30 or M 34, glass, red or dark (white while on), an icon or the live dot first; Go live (over a stream and on the empty stage), and Change and Test (they were a round button with words and the mic test's own pill) | Here | Done (#191, dark #193) |
 | Live dot | `shared/components/live-dot/`: the red dot with its glow, S on a tab, M on a pill; beating on a wait ("Waiting for approval") | Here | Done (#193, its beat #194) |
 | Tabs | `shared/components/tabs/`: the sliding marker, the live dot, every pane as tall as the tallest, greyed in place when unusable; the settings' tabs | Here | Done (#193) |
@@ -356,12 +392,17 @@ The shared controls today, and the copies that become one component each.
 | Icons | `shared/components/icon/` and its drawings in `shared/constants/icons.constants.ts` (was `stage/icons.tsx`, `room/ActivityIcon.tsx` and inline drawings) | Already there | Merged |
 | LIVE badge | `shared/components/live-badge/`: beside who's on the stage, and over my preview | Already there | Merged |
 | Headline | `shared/components/headline/`: the big statement with its key words in the accent and in capitals (sign-in, request access, the phone notice) | Already there | Merged; request access and the phone notice on it #194 |
-| Toast | `shared/components/toast/`, its state `shared/stores/toast-store/` | Here | Done (#188) |
+| Toast | `shared/components/toast/`, its state `shared/stores/toast-store/`; on a page, fixed at the window's top (`page`) | Here | Done (#188, on a page #278) |
 | Page shell | `shared/components/page-shell/`: home, request access, the waiting room, the loading line, and admin's wide frame with its bar above the main region | Here | Done (#188, wide #194) |
-| Person row | `shared/components/person-row/`: a face, the name, a quiet line, something at the end; request access's account, admin's requests and members, my menu, the people list (each drew its own) | Here | Done (#194) |
+| Page bar | `shared/components/page-bar/`: a page's bar outside the room, the mark with the page's word beside it, and the way back to the room; admin and the profile pages | Here | Merged: admin's `admin-header/` moved here (#278) |
+| Modal | `shared/components/modal/`: the browser's own modal dialog, the page behind out of reach, Tab kept inside, Escape to its holder; the seat offer and the profile's dialogs | Here | Merged: the seat offer's own dialog (#278) |
+| Search field | `shared/components/search-field/`: a magnifier, the text, an × once something is typed; the header's search and the watchers' list | Here | New (#278) |
+| Brand tile | `shared/components/brand-tile/`: a network's mark on a small tile in its brand colour, the only place brand colours appear | Here | New (#278) |
+| Profile card and its pieces | `shared/components/profile-card/` (the popup), `profile-banner/`, `profile-name/`, `profile-previous-names/`, `profile-actions/` (icons in the popup, buttons with words on a page), `profile-accounts/` (tiles in the popup, rows on the page) | Here | New (#278) |
+| Person row | `shared/components/person-row/`: a face, the name, a quiet line, something at the end; request access's account, admin's requests and members, my menu, the people list (each drew its own); a row that does something is a button, lit like a menu row | Here | Done (#194, the button #278) |
 | Page text | `shared/components/page-text/`: a page's lead under its heading, and a quiet note (each page had its own rules) | Here | Done (#194) |
-| Panel | `shared/components/panel/`, `panel-section/`: the settings, the menus, the waiting room's card; one piece of glass, its sections parted by a hairline (#249) | Here | Done (#188) |
-| Field, Stat pill, Count chip, Control label, Section heading | `shared/components/field/`, `stat-pill/`, `count-chip/`, `control-label/`, `section-heading/` | Here | Done (#188) |
+| Panel | `shared/components/panel/`, `panel-section/`: the settings, the menus, the waiting room's card; one piece of glass, its sections parted by a hairline (#249); the dialog form hands its element to its holder (#278) | Here | Done (#188) |
+| Field, Stat pill, Count chip, Control label, Section heading | `shared/components/field/` (one line or several, a note and a counter under it, #278), `stat-pill/`, `count-chip/`, `control-label/`, `section-heading/` | Here | Done (#188) |
 | Menu row | `shared/components/menu-row/`: one action in a menu, its icon and words; my menu's Admin and Sign out, the Go live menu's three (they were two looks) | Here | Done (#189) |
 | Error notice | `shared/components/error-notice/`: the red-tinted box a problem is told in, on every page and over the room (it was a copied `.error` rule in both pages; request access's was a red line until #194) | Already there | Merged |
 

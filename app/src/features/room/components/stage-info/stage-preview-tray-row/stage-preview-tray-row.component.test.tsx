@@ -10,7 +10,7 @@ const setup = (leaving = false) => {
   document.body.append(anchor);
   const handlers = { onGone: vi.fn(), onEnter: vi.fn(), onLeave: vi.fn(), onElement: vi.fn() };
   render(
-    <StagePreviewTrayRow layer={{ open: { id: "user-3", anchor, picture: anchor }, leaving }} {...handlers}>
+    <StagePreviewTrayRow layer={{ open: { id: "P0000003", anchor, picture: anchor }, leaving }} {...handlers}>
       <button>Mute Ana's voice</button>
     </StagePreviewTrayRow>,
   );
@@ -38,6 +38,6 @@ describe("a preview's row on the tray", () => {
     const { onGone, onElement } = setup(true);
     expect(onElement).not.toHaveBeenCalled();
     vi.advanceTimersByTime(OUT_MS);
-    expect(onGone).toHaveBeenCalledWith("user-3");
+    expect(onGone).toHaveBeenCalledWith("P0000003");
   });
 });

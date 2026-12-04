@@ -26,6 +26,7 @@ function Row({ sharers }: { sharers: Sharer[] }) {
   return (
     <div style={{ width: "var(--card-width)" }}>
       <StageInfo
+        meId="P0000999"
         sharers={[]}
         stage={stage}
         hearing={hearing}

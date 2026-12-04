@@ -1,0 +1,87 @@
+/* A row of tiles that wraps; each one lights its ring when pointed at or focused. */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A page's list: a row each, the tile, the name there and the network, lit when pointed at. */
+.rows {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows .tile {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-3);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.rows .tile:hover {
+  background: var(--sel-hover);
+}
+
+.handle {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.network {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.tile {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  cursor: pointer;
+}
+
+.tile:hover > span {
+  filter: brightness(1.25);
+}
+
+.tile:focus-visible,
+.more:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}
+
+/* "+N": a plain tile of the surface, the count in muted text. */
+.more {
+  display: grid;
+  place-items: center;
+  width: var(--brand-tile-sm);
+  height: var(--brand-tile-sm);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.more:hover {
+  color: var(--text);
+}

@@ -10,8 +10,8 @@ export function AdminRequestCard({ request, busy, onApprove, onDecline }: AdminR
   return (
     <li className={styles.card}>
       <PersonRow
-        face={<Face name={request.name || request.email} photo={request.avatarUrl} size={36} />}
-        name={request.name ?? request.email}
+        face={<Face name={request.name} photo={request.avatarUrl} size={36} />}
+        name={request.name}
         line={request.email}
         end={
           <time className={styles.time} dateTime={request.createdAt}>
@@ -21,10 +21,10 @@ export function AdminRequestCard({ request, busy, onApprove, onDecline }: AdminR
       />
       {request.message && <p className={styles.message}>“{request.message}”</p>}
       <div className={styles.actions}>
-        <Button size="sm" onClick={() => onApprove(request.id)} disabled={busy}>
+        <Button size="sm" onClick={() => onApprove(request.code)} disabled={busy}>
           Approve
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => onDecline(request.id)} disabled={busy}>
+        <Button size="sm" variant="ghost" onClick={() => onDecline(request.code)} disabled={busy}>
           Decline
         </Button>
       </div>

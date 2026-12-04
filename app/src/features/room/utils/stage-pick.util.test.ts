@@ -5,23 +5,23 @@ import { holds, isPlaying, mainKindOf, stagePick, streamsOf } from "./stage-pick
 describe("who is big", () => {
   it("nobody when nobody shares", () => {
     expect(stagePick([], null)).toBeNull();
-    expect(stagePick([], "user-7")).toBeNull();
+    expect(stagePick([], "P0000007")).toBeNull();
   });
 
   it("the person sharing the longest, by default", () => {
-    expect(stagePick(["user-7", "user-9"], null)).toBe("user-7");
+    expect(stagePick(["P0000007", "P0000009"], null)).toBe("P0000007");
   });
 
   it("the person the viewer picked, while they share", () => {
-    expect(stagePick(["user-7", "user-9"], "user-9")).toBe("user-9");
+    expect(stagePick(["P0000007", "P0000009"], "P0000009")).toBe("P0000009");
   });
 
   it("the longest sharing again when the picked person stops", () => {
-    expect(stagePick(["user-7", "user-3"], "user-9")).toBe("user-7");
+    expect(stagePick(["P0000007", "P0000003"], "P0000009")).toBe("P0000007");
   });
 
   it("the longest remaining when the big one stops", () => {
-    expect(stagePick(["user-3", "user-9"], null)).toBe("user-3");
+    expect(stagePick(["P0000003", "P0000009"], null)).toBe("P0000003");
   });
 });
 
@@ -45,15 +45,15 @@ describe("what of theirs is big", () => {
 
 describe("a pick", () => {
   it("holds while one of the streams live when it was made still is", () => {
-    const both = aSharer({ id: "user-7", kinds: ["screen", "camera"] });
-    const pick = { personId: "user-7", streams: streamsOf(both) };
+    const both = aSharer({ id: "P0000007", kinds: ["screen", "camera"] });
+    const pick = { personId: "P0000007", streams: streamsOf(both) };
     const { screen: _gone, ...cameraOnly } = both;
     expect(holds(pick, [cameraOnly])).toBe(true);
   });
 
   it("lapses once that person stops, even if they share again later", () => {
-    const pick = { personId: "user-7", streams: [1000] };
-    const again = aSharer({ id: "user-7" });
+    const pick = { personId: "P0000007", streams: [1000] };
+    const again = aSharer({ id: "P0000007" });
     again.screen!.startedAt = 5000;
     expect(holds(pick, [])).toBe(false);
     expect(holds(pick, [again])).toBe(false);

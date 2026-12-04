@@ -19,63 +19,61 @@ import {
   styleOf,
 } from "./header.ts";
 
-test("F-header.1 the bar: the wordmark left, the activity in the middle, people and me at the right", async ({
-  page,
-}, info) => {
+test("F-header.1 the bar: the wordmark left; search, the bell, people and me at the right", async ({ page }, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
-  const seen = await observe(page, info, { wordmark: h.wordmark, pill: h.pill, people: h.people, me: h.me }, () =>
-    pointAway(page),
-  );
-  for (const el of [h.wordmark, h.pill, h.people, h.me]) {
+  const parts = { wordmark: h.wordmark, search: h.search, bell: h.bell, people: h.people, me: h.me };
+  const seen = await observe(page, info, parts, () => pointAway(page));
+  for (const el of Object.values(parts)) {
     await expect.soft(el).toBeVisible();
     expect.soft(inside(await boxOf(el), windowBox(page))).toBe(true);
   }
-  const [w, p, pe, me] = await Promise.all([h.wordmark, h.pill, h.people, h.me].map(boxOf));
+  const [w, s, b, pe, me] = await Promise.all(Object.values(parts).map(boxOf));
   const { width } = windowBox(page);
-  // Left, centre, right, in that order, all on one line.
+  // The wordmark at the left; the buttons at the right in that order, the middle empty, all on one line.
   expect.soft(centreX(w!)).toBeLessThan(width / 3);
-  expect.soft(Math.abs(centreX(p!) - width / 2)).toBeLessThan(width * 0.1);
-  expect.soft(centreX(pe!)).toBeGreaterThan((width * 2) / 3);
+  expect.soft(s!.x).toBeGreaterThan(width / 2);
+  expect.soft(centreX(b!)).toBeGreaterThan(centreX(s!));
+  expect.soft(centreX(pe!)).toBeGreaterThan(centreX(b!));
   expect.soft(centreX(me!)).toBeGreaterThan(centreX(pe!));
-  for (const m of [p!, pe!, me!]) expect.soft(Math.abs(centreY(m) - centreY(w!))).toBeLessThan(2);
+  for (const m of [s!, b!, pe!, me!]) expect.soft(Math.abs(centreY(m) - centreY(w!))).toBeLessThan(2);
   // At the top of the room, above the stage.
   const bar = await boxOf(h.bar);
   const stage = await boxOf(stageOf(page));
   expect.soft(bar.y).toBeLessThan(1);
   expect.soft(bar.y + bar.height).toBeLessThanOrEqual(stage.y + 1);
-  for (const n of ["wordmark", "pill", "people", "me"]) expect.soft(blinks(seen.frames, n)).toEqual([]);
+  for (const n of Object.keys(parts)) expect.soft(blinks(seen.frames, n)).toEqual([]);
 });
 
 test("F-header.2 the bar is see-through and nothing covers its buttons", async ({ page }, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
-  await observe(page, info, { bar: h.bar, pill: h.pill, people: h.people, me: h.me }, () => pointAway(page));
+  await observe(page, info, { bar: h.bar, bell: h.bell, people: h.people, me: h.me }, () => pointAway(page));
   expect.soft(await styleOf(h.bar, "background-color")).toBe(await computed(page, "background-color", LOOK.clear));
-  for (const el of [h.pill, h.people, h.me]) expect.soft(await onTop(el)).toBe(true);
+  for (const el of [h.bell, h.people, h.me]) expect.soft(await onTop(el)).toBe(true);
 });
 
 test("F-header.3 the stage's controls waking doesn't move the bar", async ({ page }, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
-  const seen = await observe(page, info, { wordmark: h.wordmark, pill: h.pill, people: h.people, me: h.me }, () =>
+  const seen = await observe(page, info, { wordmark: h.wordmark, bell: h.bell, people: h.people, me: h.me }, () =>
     wakeStage(page),
   );
-  for (const n of ["wordmark", "pill", "people", "me"]) {
+  for (const n of ["wordmark", "bell", "people", "me"]) {
     expect.soft(drift(seen.frames, n)).toBeLessThan(1);
     expect.soft(blinks(seen.frames, n)).toEqual([]);
   }
 });
 
-test("F-header.4 Tab goes pill, people, me, each with the red ring; the wordmark isn't a stop", async ({
+test("F-header.4 Tab goes search, bell, people, me, each with the red ring; the wordmark isn't a stop", async ({
   page,
 }, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
   const order: string[] = [];
   const rings: string[] = [];
-  await observe(page, info, { pill: h.pill, people: h.people, me: h.me }, async () => {
-    for (let i = 0; i < 3; i++) {
+  await observe(page, info, { search: h.search, bell: h.bell, people: h.people, me: h.me }, async () => {
+    for (let i = 0; i < 4; i++) {
       await page.keyboard.press("Tab");
       order.push(await focusedName(page));
       rings.push(
@@ -86,9 +84,10 @@ test("F-header.4 Tab goes pill, people, me, each with the red ring; the wordmark
       );
     }
   });
-  expect.soft(order[0]).toMatch(/^Activity: /);
-  expect.soft(order[1]).toBe("4 people here");
-  expect.soft(order[2]).toBe("Henrique: account, connected");
+  expect.soft(order[0]).toBe("Find someone");
+  expect.soft(order[1]).toMatch(/^Activity: /);
+  expect.soft(order[2]).toBe("4 people here");
+  expect.soft(order[3]).toBe("Henrique: account, connected");
   const red = await computed(page, "color", LOOK.accent);
   for (const r of rings) expect.soft(r).toBe(`solid ${red}`);
 });
@@ -97,7 +96,7 @@ test("F-header.5 each panel opens 8 px under its button, inside the window, over
   await openScene(page, "s=live");
   const h = headerOf(page);
   for (const [button, panel] of [
-    [h.pill, activityList(page)],
+    [h.bell, activityList(page)],
     [h.people, peoplePanel(page)],
     [h.me, myMenu(page)],
   ] as const) {
@@ -118,13 +117,13 @@ test("F-header.5 each panel opens 8 px under its button, inside the window, over
 test("F-header.6 one panel at a time: opening another closes the one open", async ({ page }, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
-  await openFrom(h.pill, activityList(page));
-  const seen = await observe(page, info, { pill: h.pill, people: h.people }, async () => {
+  await openFrom(h.bell, activityList(page));
+  const seen = await observe(page, info, { bell: h.bell, people: h.people }, async () => {
     await openFrom(h.people, peoplePanel(page));
   });
   await expect.soft(peoplePanel(page)).toBeVisible();
   await expect.soft(activityList(page)).toHaveCount(0);
-  await expect.soft(h.pill).toHaveAttribute("aria-expanded", "false");
+  await expect.soft(h.bell).toHaveAttribute("aria-expanded", "false");
   await openFrom(h.me, myMenu(page));
   await expect.soft(myMenu(page)).toBeVisible();
   await expect.soft(peoplePanel(page)).toHaveCount(0);
@@ -154,15 +153,15 @@ test("F-header.7 Escape closes a panel and gives the focus back to its button; a
 });
 
 test("F-header.8 what the pointer is on stays put while the room's news changes the bar", async ({ page }, info) => {
-  for (const name of ["pill", "people", "me"] as const) {
+  for (const name of ["bell", "people", "me"] as const) {
     await openScene(page, "s=live");
     const parts = headerOf(page);
     await pointAt(page, parts[name]);
-    const seen = await observe(page, info, { pill: parts.pill, people: parts.people, me: parts.me }, async () => {
+    const seen = await observe(page, info, { bell: parts.bell, people: parts.people, me: parts.me }, async () => {
       await everyoneStops(page);
       await marinaGoesLive(page);
     });
-    for (const part of ["pill", "people", "me"])
+    for (const part of ["bell", "people", "me"])
       expect.soft(drift(seen.frames, part), `${name}: ${part}`).toBeLessThan(1);
   }
 });

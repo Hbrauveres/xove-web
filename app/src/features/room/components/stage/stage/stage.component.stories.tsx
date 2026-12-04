@@ -47,6 +47,7 @@ function Room({ sharers }: { sharers: Sharer[] }) {
       },
     },
     settings: { open: false, onClose: noop, screenTab: true, mine: { screen: false, camera: false } },
+    header: { people: { meId: "ME000000" } },
   } as unknown as RoomSession;
   return (
     <div style={{ "--box-width": "var(--card-width)", "--box-height": "calc(var(--card-width) * 9 / 16)" } as never}>

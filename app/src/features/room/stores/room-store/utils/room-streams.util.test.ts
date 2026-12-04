@@ -4,7 +4,7 @@ import type { RoomStream } from "../../../types/room.types";
 import { sameStreams, streamEvents, streamOf } from "./room-streams.util";
 
 const aStream = (overrides: Partial<RoomStream> = {}): RoomStream => ({
-  personId: "user-2",
+  personId: "P0000002",
   kind: "screen",
   since: 1000,
   settings: { quality: "1080p", mode: "smooth" },
@@ -13,9 +13,9 @@ const aStream = (overrides: Partial<RoomStream> = {}): RoomStream => ({
 
 describe("streamOf", () => {
   it("turns the API's stream into the room's", () => {
-    const stream = aLiveStream({ userId: 3, kind: "camera", since: "2026-10-29T10:00:00Z" });
+    const stream = aLiveStream({ code: "P0000003", kind: "camera", since: "2026-10-29T10:00:00Z" });
     expect(streamOf(stream)).toEqual({
-      personId: "user-3",
+      personId: "P0000003",
       kind: "camera",
       since: Date.parse("2026-10-29T10:00:00Z"),
       settings: stream.settings,
@@ -39,8 +39,8 @@ describe("streamEvents", () => {
   it("says what started and what stopped", () => {
     const events = streamEvents([aStream()], [aStream({ kind: "camera" })], 5000);
     expect(events).toEqual([
-      { at: 5000, kind: "started", actorId: "user-2", stream: "camera" },
-      { at: 5000, kind: "stopped", actorId: "user-2", stream: "screen" },
+      { at: 5000, kind: "started", actorId: "P0000002", stream: "camera" },
+      { at: 5000, kind: "stopped", actorId: "P0000002", stream: "screen" },
     ]);
   });
 

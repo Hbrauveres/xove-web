@@ -1,20 +1,21 @@
-import { StatPill } from "@shared/components/stat-pill";
 import { LiveBadge } from "@shared/components/live-badge";
 import { Face } from "@shared/components/face";
 import { useElapsed } from "./hooks/use-elapsed.hook";
-import { MAX_AVATARS } from "./constants/stage-now-watching.constants";
+import { MAX_AVATARS } from "../../../constants/avatars.constants";
 import styles from "./stage-now-watching.component.module.css";
 import type { StageNowWatchingProps } from "./types/stage-now-watching.types";
 import { whatOf } from "./utils/what-of.util";
 import { whoIsHere } from "./utils/who-is-here.util";
-import { Tooltip } from "@shared/components/tooltip";
+import type { MouseEvent } from "react";
+import { StageWatchersPill } from "../stage-watchers-pill";
 
 /**
  * The left of the info row: who is on the stage, LIVE, what they share,
  * for how long and who's watching, like YouTube's title row. Or, with nobody live, an
  * invitation with who's here.
  */
-export function StageNowWatching({ sharer, watchers = [], others = [], talking }: StageNowWatchingProps) {
+export function StageNowWatching(props: StageNowWatchingProps) {
+  const { sharer, watchers = [], others = [], talking, meId, onProfile } = props;
   const elapsed = useElapsed(sharer?.since ?? null);
   if (!sharer) {
     return (
@@ -40,29 +41,33 @@ export function StageNowWatching({ sharer, watchers = [], others = [], talking }
     );
   }
   const name = sharer.isMe ? "You" : sharer.person.name;
+  const showProfile = (e: MouseEvent<HTMLElement>) => onProfile(sharer.person.id, e.currentTarget);
   return (
     <div className={styles.now}>
-      <Face name={sharer.person.name} hue={sharer.person.hue} size={52} onAir ring="inside" talking={talking} />
+      {/* The face is the name's twin for the pointer; the keyboard and screen readers use the name. */}
+      <button type="button" className={styles.faceButton} tabIndex={-1} aria-hidden="true" onClick={showProfile}>
+        <Face
+          name={sharer.person.name}
+          hue={sharer.person.hue}
+          photo={sharer.person.picture}
+          size={52}
+          onAir
+          ring="inside"
+          talking={talking}
+        />
+      </button>
       <div className={styles.text}>
-        <h2 className={styles.name}>{name}</h2>
+        <h2 className={styles.name}>
+          <button type="button" className={styles.nameButton} aria-haspopup="dialog" onClick={showProfile}>
+            {name}
+          </button>
+        </h2>
         <p className={styles.meta}>
           <LiveBadge variant="stage" />
           <span>{whatOf(sharer)}</span>
           <span className={styles.elapsed}>{elapsed}</span>
           {watchers.length > 0 && (
-            <Tooltip text={watchers.map((p) => p.name).join(", ")}>
-              <span className={styles.watchers}>
-                <StatPill
-                  lead={watchers.slice(0, MAX_AVATARS).map((p) => (
-                    <span key={p.id} data-watcher className={styles.face}>
-                      <Face name={p.name} hue={p.hue} size={20} />
-                    </span>
-                  ))}
-                  count={watchers.length}
-                  unit="watching"
-                />
-              </span>
-            </Tooltip>
+            <StageWatchersPill watchers={watchers} sharerName={name} meId={meId} onProfile={onProfile} />
           )}
         </p>
       </div>

@@ -5,8 +5,8 @@ import { withEvents } from "./activity-events.util";
 
 describe("withEvents", () => {
   it("numbers the new events after the ones before", () => {
-    const room = withEvents(initialRoom(), [{ at: 1, kind: "joined", actorId: "user-2" }]);
-    const next = withEvents(room, [{ at: 2, kind: "left", actorId: "user-2" }]);
+    const room = withEvents(initialRoom(), [{ at: 1, kind: "joined", actorId: "P0000002" }]);
+    const next = withEvents(room, [{ at: 2, kind: "left", actorId: "P0000002" }]);
     expect(next.activity.map((e) => e.id)).toEqual(["room1", "room2"]);
   });
 
@@ -16,7 +16,7 @@ describe("withEvents", () => {
     const many = Array.from({ length: ACTIVITY_KEPT + 1 }, (_, i) => ({
       at: i,
       kind: "joined" as const,
-      actorId: "user-2" as const,
+      actorId: "P0000002" as const,
     }));
     expect(withEvents(room, many).activity).toHaveLength(ACTIVITY_KEPT);
   });

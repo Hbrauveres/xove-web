@@ -5,7 +5,7 @@ import { AdminStore } from "./admin.store";
 
 const anAdmin = () => aUser({ email: "admin@example.com", name: "Admin", status: "MEMBER", admin: true });
 const aRequest = (): AccessRequestView => ({
-  id: 7,
+  code: "P0000007",
   email: "bruno@example.com",
   name: "Bruno",
   avatarUrl: null,
@@ -13,8 +13,8 @@ const aRequest = (): AccessRequestView => ({
   createdAt: new Date().toISOString(),
 });
 const someMembers = (): MemberView[] => [
-  { id: 1, email: "admin@example.com", name: "Admin", avatarUrl: null, admin: true },
-  { id: 2, email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
+  { code: "P0000001", email: "admin@example.com", name: "Admin", avatarUrl: null, admin: true },
+  { code: "P0000002", email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
 ];
 
 describe("the admin store", () => {
@@ -25,8 +25,8 @@ describe("the admin store", () => {
 
     await store.load();
 
-    expect(store.getState().lists?.requests.map((r) => r.id)).toEqual([7]);
-    expect(store.getState().lists?.members.map((m) => m.id)).toEqual([1, 2]);
+    expect(store.getState().lists?.requests.map((r) => r.code)).toEqual(["P0000007"]);
+    expect(store.getState().lists?.members.map((m) => m.code)).toEqual(["P0000001", "P0000002"]);
   });
 
   it("tells its readers each change", async () => {
@@ -45,13 +45,13 @@ describe("the admin store", () => {
     const store = new AdminStore();
     await store.load();
 
-    const done = store.approve(7);
+    const done = store.approve("P0000007");
     expect(store.getState().busy).toBe(true);
     await done;
 
-    expect(server.calls.some((c) => c.method === "POST" && c.path === "/api/admin/access-requests/7/approve")).toBe(
-      true,
-    );
+    expect(
+      server.calls.some((c) => c.method === "POST" && c.path === "/api/admin/access-requests/P0000007/approve"),
+    ).toBe(true);
     expect(store.getState()).toMatchObject({ busy: false, error: null });
     expect(store.getState().lists?.requests).toEqual([]);
   });
@@ -59,23 +59,23 @@ describe("the admin store", () => {
   it("declines a request and removes a member, each by its own call", async () => {
     const server = installFakeApi({ me: anAdmin(), requests: [aRequest()], members: someMembers() });
     const store = new AdminStore();
-    await store.decline(7);
-    await store.remove(2);
-    expect(server.calls.some((c) => c.path === "/api/admin/access-requests/7/decline")).toBe(true);
-    expect(server.calls.some((c) => c.method === "DELETE" && c.path === "/api/admin/members/2")).toBe(true);
-    expect(store.getState().lists?.members.map((m) => m.id)).toEqual([1]);
+    await store.decline("P0000007");
+    await store.remove("P0000002");
+    expect(server.calls.some((c) => c.path === "/api/admin/access-requests/P0000007/decline")).toBe(true);
+    expect(server.calls.some((c) => c.method === "DELETE" && c.path === "/api/admin/members/P0000002")).toBe(true);
+    expect(store.getState().lists?.members.map((m) => m.code)).toEqual(["P0000001"]);
   });
 
   it("keeps the API's words when an action fails, and still reloads", async () => {
     const server = installFakeApi({ me: anAdmin(), requests: [aRequest()], members: someMembers() });
-    server.failures.set("POST /api/admin/access-requests/7/approve", {
+    server.failures.set("POST /api/admin/access-requests/P0000007/approve", {
       status: 409,
       body: { detail: "This request was already decided" },
     });
     const store = new AdminStore();
-    await store.approve(7);
+    await store.approve("P0000007");
     expect(store.getState()).toMatchObject({ busy: false, error: "This request was already decided" });
-    expect(store.getState().lists?.requests.map((r) => r.id)).toEqual([7]);
+    expect(store.getState().lists?.requests.map((r) => r.code)).toEqual(["P0000007"]);
   });
 
   it("says when the lists can't load", async () => {
@@ -89,10 +89,10 @@ describe("the admin store", () => {
   it("asks about one member's removal at a time, and any action ending closes the question", async () => {
     installFakeApi({ me: anAdmin(), requests: [aRequest()], members: someMembers() });
     const store = new AdminStore();
-    store.ask(2);
-    store.ask(1);
-    expect(store.getState().asking).toBe(1);
-    await store.approve(7);
+    store.ask("P0000002");
+    store.ask("P0000001");
+    expect(store.getState().asking).toBe("P0000001");
+    await store.approve("P0000007");
     expect(store.getState().asking).toBeNull();
   });
 });

@@ -10,7 +10,7 @@ describe("the player's look", () => {
 
   it("names the light by the person, the stream and the grid", () => {
     expect(lightKey(null, null, 16 / 9)).toBe("none");
-    expect(lightKey("user-7", "screen", 16 / 9)).toBe("user-7|screen|64x36");
-    expect(lightKey("user-7", "screen", 9 / 16)).not.toBe(lightKey("user-7", "screen", 16 / 9));
+    expect(lightKey("P0000007", "screen", 16 / 9)).toBe("P0000007|screen|64x36");
+    expect(lightKey("P0000007", "screen", 9 / 16)).not.toBe(lightKey("P0000007", "screen", 16 / 9));
   });
 });

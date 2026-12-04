@@ -18,7 +18,7 @@ interface RoundProps {
 
 /**
  * The buttons that aren't round, each for another purpose:
- * - header: the header's clear pill buttons
+ * - header: the header's buttons, on one glass
  * - close: a panel's close, clear until pointed at
  */
 interface OtherProps {

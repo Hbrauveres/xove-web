@@ -16,7 +16,7 @@ const pictureAt = (top: number) => {
   vi.spyOn(anchor, "getBoundingClientRect").mockReturnValue(new DOMRect(40, top, 128, 72));
   for (const [k, v] of Object.entries({ offsetLeft: 0, offsetTop: 0, offsetWidth: 128, offsetHeight: 72 }))
     Object.defineProperty(picture, k, { value: v });
-  return { id: "user-2", anchor, picture };
+  return { id: "P0000002", anchor, picture };
 };
 
 describe("useRowPlace", () => {

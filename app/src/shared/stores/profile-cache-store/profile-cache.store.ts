@@ -1,0 +1,53 @@
+import { api, apiErrorMessage, ApiError, type PersonCode, type Profile } from "@services/xove-api-service";
+import { LOADING, NOT_FOUND, PROFILE_UNREACHABLE } from "./constants/profile-cache.constants";
+import type { ProfileEntry } from "./types/profile-entry.types";
+
+/**
+ * Profiles fetched by code, kept for the visit: a popup opened twice asks the API once. My own
+ * save puts my new profile in at once; a failure is forgotten, so the next look asks again.
+ */
+export class ProfileCacheStore {
+  private readonly entries = new Map<PersonCode, ProfileEntry>();
+  private readonly listeners = new Set<() => void>();
+
+  /** What the cache has for this code; loading until asked and answered. */
+  readonly entry = (code: PersonCode): ProfileEntry => this.entries.get(code) ?? LOADING;
+
+  /** Asks the API for a profile it doesn't have yet (or one that failed). */
+  readonly load = async (code: PersonCode) => {
+    const known = this.entries.get(code);
+    if (known && known.status !== "failed") return;
+    this.set(code, LOADING);
+    try {
+      this.set(code, { status: "ready", profile: await api.people.profile(code) });
+    } catch (e) {
+      const missing = e instanceof ApiError && e.status === NOT_FOUND;
+      const message = apiErrorMessage(e, PROFILE_UNREACHABLE);
+      this.set(code, missing ? { status: "missing" } : { status: "failed", message });
+    }
+  };
+
+  /** A profile just saved (my own): shown everywhere at once. */
+  readonly put = (profile: Profile) => this.set(profile.code, { status: "ready", profile });
+
+  readonly subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  /** Only for tests: empty, with no listener. */
+  reset() {
+    this.entries.clear();
+    this.listeners.clear();
+  }
+
+  private set(code: PersonCode, entry: ProfileEntry) {
+    this.entries.set(code, entry);
+    this.listeners.forEach((l) => l());
+  }
+}
+
+/** The app's one profile cache. */
+export const profileCacheStore = new ProfileCacheStore();

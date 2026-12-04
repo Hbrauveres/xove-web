@@ -3,12 +3,11 @@ import type { ConnectionState, RoomPerson } from "@services/livekit-service";
 import { MAX_STREAM_PLACES } from "@services/app-config-service";
 import { NEXT_STEPS } from "../../constants/room.constants";
 import type { MyStreamStep, PersonId, RoomModel, SeatState } from "../../types/room.types";
-import { personIdOf } from "../../utils/person-id.util";
 import { firstName } from "@shared/utils/first-name.util";
 import { keepSame } from "./utils/keep-same.util";
 import { samePeople } from "./utils/same-people.util";
 import { sameStreams, streamOf, streamEvents } from "./utils/room-streams.util";
-import { withNames, watchesOf, myIdIn } from "./utils/room-answer.util";
+import { withNames, watchesOf, myIdIn, picturesIn } from "./utils/room-answer.util";
 import { withEvents } from "./utils/activity-events.util";
 import { placesOf } from "./utils/places-of.util";
 
@@ -16,6 +15,7 @@ import { placesOf } from "./utils/places-of.util";
 export const initialRoom = (placesSetting: number | null = null): RoomModel => ({
   me: null,
   names: {},
+  pictures: {},
   present: [],
   polledAt: 0,
   streams: null,
@@ -63,8 +63,9 @@ export function withStreams(model: RoomModel, answer: StreamsState, at: number, 
     me,
     names: withNames(
       model.names,
-      answer.streams.filter((s) => !s.mine).map((s) => [personIdOf(s.userId), firstName(s.name)]),
+      [...answer.streams, ...(answer.here ?? [])].filter((s) => !s.mine).map((s) => [s.code, firstName(s.name)]),
     ),
+    pictures: keepSame(model.pictures, picturesIn(answer)),
     polledAt: polled ? at : model.polledAt,
     streams,
     places: placesOf(model.placesSetting, answer),
@@ -74,7 +75,7 @@ export function withStreams(model: RoomModel, answer: StreamsState, at: number, 
     watching: watchesOf(model.watching, answer),
     arrivedAt: keepSame(
       model.arrivedAt,
-      Object.fromEntries((answer.here ?? []).map((h) => [personIdOf(h.userId), Date.parse(h.since)])),
+      Object.fromEntries((answer.here ?? []).map((h) => [h.code, Date.parse(h.since)])),
     ),
   };
   return withEvents(next, streamEvents(model.streams, now, at));

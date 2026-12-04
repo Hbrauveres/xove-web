@@ -14,5 +14,15 @@ export type {
   StreamsState,
   WatchingTarget,
 } from "./types/api.types";
+export type {
+  Account,
+  ImageKind,
+  MyProfile,
+  Network,
+  PersonResult,
+  Profile,
+  ProfileUpdate,
+} from "./types/profile.types";
+export type { PersonCode } from "./types/api.types";
 export { ApiError, api } from "./xove-api.service";
 export { apiErrorMessage } from "./utils/api-error-message.util";

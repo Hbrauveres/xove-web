@@ -1,27 +1,35 @@
 import type { StreamKind } from "@services/xove-api-service";
 import type { VideoRoomState } from "@services/livekit-service";
 import type { ActivityEvent, Friend, Sharer } from "@features/room/types/room-view.types";
-import { hueOf } from "./utils/person-colour.util";
+import { hueOf } from "@shared/utils/person-colour.util";
 import { ACTIVITY_KEPT } from "../../constants/room.constants";
 import type { PersonId, RoomModel, RoomStream, Watch } from "../../types/room.types";
 import { feedOf } from "./utils/feed.util";
 
-/** Someone as the room shows them: their first name and their colour, the same on every screen. */
-export const personOf = (model: Pick<RoomModel, "names">, id: PersonId): Friend => ({
+/** Someone as the room shows them: their first name, their colour and their picture, the same on every screen. */
+export const personOf = (
+  model: Pick<RoomModel, "names"> & Partial<Pick<RoomModel, "pictures">>,
+  id: PersonId,
+): Friend => ({
   id,
   name: model.names[id] ?? "Someone",
   hue: hueOf(id),
+  picture: model.pictures?.[id] ?? null,
   online: true,
 });
 
 /** Me first, then everyone connected to the video room. */
-export function peopleOf(model: Pick<RoomModel, "me" | "present" | "names">): Friend[] {
+export function peopleOf(
+  model: Pick<RoomModel, "me" | "present" | "names"> & Partial<Pick<RoomModel, "pictures">>,
+): Friend[] {
   const ids = model.me ? [model.me, ...model.present.filter((id) => id !== model.me)] : model.present;
   return ids.map((id) => personOf(model, id));
 }
 
 /** Everyone the activity may name: who's here, then who was here or shared before. */
-export function knownPeopleOf(model: Pick<RoomModel, "me" | "present" | "names">): Friend[] {
+export function knownPeopleOf(
+  model: Pick<RoomModel, "me" | "present" | "names"> & Partial<Pick<RoomModel, "pictures">>,
+): Friend[] {
   const here = peopleOf(model);
   const gone = Object.keys(model.names).filter((id) => !here.some((p) => p.id === id));
   return [...here, ...gone.map((id) => personOf(model, id))];

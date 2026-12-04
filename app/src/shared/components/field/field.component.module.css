@@ -40,7 +40,31 @@
   gap: var(--space-3);
 }
 
+/* One line: as tall as a control, never resized. */
+input.box {
+  min-height: auto;
+  height: var(--control-lg);
+  resize: none;
+}
+
+.box[aria-invalid] {
+  border-color: var(--accent);
+}
+
+/* What the field takes, or what's wrong: quiet, red when wrong; the counter keeps the row's end. */
+.note {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.note[data-wrong] {
+  color: var(--accent);
+}
+
 .counter {
+  margin-left: auto;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--text-muted);

@@ -5,7 +5,7 @@ import type { RoomStream } from "../../../types/room.types";
 import { feedOf } from "./feed.util";
 
 const screen: RoomStream = {
-  personId: "user-2",
+  personId: "P0000002",
   kind: "screen",
   since: 1000,
   settings: { quality: "1080p", mode: "smooth" },
@@ -14,7 +14,7 @@ const screen: RoomStream = {
 describe("feedOf", () => {
   it("gives someone else's stream with its video from the server", () => {
     const remote = { video: aTrack(), setQuality: () => {} };
-    const video = { ...START, remote: { "user-2": someMedia({ screen: remote }) } };
+    const video = { ...START, remote: { P0000002: someMedia({ screen: remote }) } };
     expect(feedOf([screen], "screen", video, false)).toEqual({
       kind: "screen",
       startedAt: 1000,

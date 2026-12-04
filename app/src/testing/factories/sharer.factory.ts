@@ -8,7 +8,7 @@ type SharerOptions = Partial<Sharer> & { id?: string; name?: string; kinds?: Str
  * Someone else sharing, new on every call, with fresh tracks: Bruno's screen unless told otherwise.
  * `kinds` picks the streams; anything else (sound, voice, since) is laid over the result.
  */
-export function aSharer({ id = "user-7", name = "Bruno", kinds = ["screen"], ...extra }: SharerOptions = {}): Sharer {
+export function aSharer({ id = "P0000007", name = "Bruno", kinds = ["screen"], ...extra }: SharerOptions = {}): Sharer {
   const feeds = Object.fromEntries(
     kinds.map((kind) => [
       kind,
@@ -33,7 +33,7 @@ export function aSharer({ id = "user-7", name = "Bruno", kinds = ["screen"], ...
 /** Me sharing my screen from this browser (a local track), new on every call; anything else laid over. */
 export function aMe(extra: Partial<Sharer> = {}): Sharer {
   return {
-    person: { id: "user-99", name: "Henrique", hue: 210, online: true },
+    person: { id: "P0000099", name: "Henrique", hue: 210, online: true },
     isMe: true,
     since: Date.now(),
     screen: { kind: "screen", startedAt: Date.now(), settings: { quality: "1080p", mode: "smooth" }, local: aTrack() },

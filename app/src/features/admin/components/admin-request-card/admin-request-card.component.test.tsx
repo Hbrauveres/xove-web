@@ -5,7 +5,7 @@ import type { AccessRequestView } from "@services/xove-api-service";
 import { AdminRequestCard } from "./admin-request-card.component";
 
 const bruno = (): AccessRequestView => ({
-  id: 7,
+  code: "P0000007",
   email: "bruno@example.com",
   name: "Bruno",
   avatarUrl: null,
@@ -29,8 +29,8 @@ it("approves or declines this request", async () => {
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Approve" }));
   await user.click(screen.getByRole("button", { name: "Decline" }));
-  expect(onApprove).toHaveBeenCalledWith(7);
-  expect(onDecline).toHaveBeenCalledWith(7);
+  expect(onApprove).toHaveBeenCalledWith("P0000007");
+  expect(onDecline).toHaveBeenCalledWith("P0000007");
 });
 
 it("waits while another action runs, and leaves out a note never written", () => {

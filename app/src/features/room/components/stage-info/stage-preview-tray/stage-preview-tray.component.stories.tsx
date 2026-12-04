@@ -9,7 +9,7 @@ function Opened() {
   const preview = useRef<HTMLDivElement>(null);
   const { show } = tray;
   useEffect(() => {
-    if (preview.current) show({ id: "user-2", anchor: preview.current, picture: preview.current });
+    if (preview.current) show({ id: "P0000002", anchor: preview.current, picture: preview.current });
   }, [show]);
   return (
     <div style={{ padding: "var(--space-6)" }}>

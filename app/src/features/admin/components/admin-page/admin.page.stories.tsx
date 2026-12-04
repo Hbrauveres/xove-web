@@ -5,8 +5,8 @@ import { AdminPage } from "./admin.page";
 /** The API, as far as admin asks it: who's waiting, and who's in; or no answer yet; or a refusal. */
 function answerWith(requests: unknown[] | "pending" | "refused") {
   const members = [
-    { id: 1, email: "admin@example.com", name: "Henrique", avatarUrl: null, admin: true },
-    { id: 2, email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
+    { code: "P0000001", email: "admin@example.com", name: "Henrique", avatarUrl: null, admin: true },
+    { code: "P0000002", email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
   ];
   const bodies: Record<string, unknown> = { "/api/admin/access-requests": requests, "/api/admin/members": members };
   const real = window.fetch;
@@ -43,7 +43,7 @@ export const Requests: Story = {
   beforeEach: () =>
     answerWith([
       {
-        id: 7,
+        code: "P0000007",
         email: "bruno@example.com",
         name: "Bruno",
         avatarUrl: null,

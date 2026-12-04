@@ -11,8 +11,8 @@ export function AdminMemberRow({ member, busy, asking, onAsk, onRemove }: AdminM
   return (
     <li className={styles.member}>
       <PersonRow
-        face={<Face name={member.name || member.email} photo={member.avatarUrl} size={32} />}
-        name={member.name ?? member.email}
+        face={<Face name={member.name} photo={member.avatarUrl} size={32} />}
+        name={member.name}
         line={member.email}
         end={
           member.admin ? (
@@ -22,8 +22,8 @@ export function AdminMemberRow({ member, busy, asking, onAsk, onRemove }: AdminM
               firstName={firstName(member.name, "member")}
               asking={asking}
               busy={busy}
-              onAsk={(on) => onAsk(on ? member.id : null)}
-              onRemove={() => onRemove(member.id)}
+              onAsk={(on) => onAsk(on ? member.code : null)}
+              onRemove={() => onRemove(member.code)}
             />
           )
         }

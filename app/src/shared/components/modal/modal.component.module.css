@@ -1,0 +1,44 @@
+/* The browser's own modal dialog, drawn as the app's windows: centred, a gutter from the edges. */
+.window[open] {
+  display: flex;
+}
+
+.window {
+  flex-direction: column;
+  gap: var(--space-3-5);
+  max-width: none;
+  max-height: calc(100% - 2 * var(--gutter));
+  margin: auto;
+  padding: var(--space-5);
+  overflow: auto;
+  color: inherit;
+  background: var(--surface);
+  border: var(--hairline) solid var(--line);
+  border-radius: var(--radius-2-5);
+}
+
+.sm {
+  width: min(var(--seat-offer-width), 100% - 2 * var(--gutter));
+}
+
+.md {
+  width: min(var(--profile-dialog-width), 100% - 2 * var(--gutter));
+}
+
+/* Everything behind it dimmed, as the room's other windows do. */
+.window::backdrop {
+  background: var(--grey-7-70);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+/* Cancel, then the act, at the right. */
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}

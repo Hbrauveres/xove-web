@@ -1,0 +1,25 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ProfileAccountRow } from "./profile-account-row.component";
+
+const meta = {
+  title: "Profile/Account row",
+  component: ProfileAccountRow,
+  args: {
+    account: { network: "TWITCH", handle: "veres_live", url: "https://twitch.tv/veres_live" },
+    place: 1,
+    of: 3,
+    pastPopup: false,
+    grip: { onPointerDown: () => {}, onPointerMove: () => {}, onPointerUp: () => {}, onKeyDown: () => {} },
+    onChange: () => {},
+    onRemove: () => {},
+  },
+  decorators: [(Story) => <ul style={{ width: "var(--card-width)", listStyle: "none", padding: 0 }}>{<Story />}</ul>],
+} satisfies Meta<typeof ProfileAccountRow>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** With a link. */
+export const Linked: Story = {};
+/** Without one: a click on the page copies the name. */
+export const NoLink: Story = { args: { account: { network: "DISCORD", handle: "veres", url: null } } };

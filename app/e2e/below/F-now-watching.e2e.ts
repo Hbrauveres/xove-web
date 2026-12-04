@@ -1,13 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
-import { boxOf } from "../support/geometry.ts";
+import { boxOf, overlap } from "../support/geometry.ts";
 import { everyoneStops, voiceOn } from "../support/harness.ts";
 import { FIXED_TIME, openScene } from "../support/open.ts";
-import { pointAt } from "../support/pointer.ts";
 import { pictureOf } from "../support/stage.ts";
 import { recordCueLooks, ringColours } from "../support/cue.ts";
-import { spend, VOICE_LISTEN_MS } from "../support/timing.ts";
+import { spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
 import { myButtons, myStream, openSettings, panelOf, tabOf } from "../settings/settings.ts";
 import { stageUpFor, watch } from "./below.ts";
 
@@ -52,17 +51,27 @@ test("F-now-watching.2 the duration counts up, nothing beside it moving", async 
   expect.soft(blinks(seen.frames, "meta")).toEqual([]);
 });
 
-test("F-now-watching.3 pointing at who's watching names them", async ({ page }, info) => {
+test("F-now-watching.3 who's watching opens as a list over the row, me first", async ({ page }, info) => {
   await openScene(page, "s=live");
-  const watching = page.getByText("3 watching");
-  const tip = page.getByRole("tooltip");
-  await observe(page, info, { watching, tip }, async () => {
-    await pointAt(page, watching);
-    await expect(tip).toBeVisible();
+  const pill = page.getByRole("button", { name: "3 watching" });
+  const list = page.getByRole("dialog", { name: "Watching Marina" });
+  await observe(page, info, { pill, list }, async () => {
+    await pill.click();
+    await list.waitFor();
+    await untilStill(list);
   });
-  await expect.soft(tip).toHaveText("Henrique, Rafa, Ana");
-  // The sharer isn't among them.
-  await expect.soft(tip).not.toContainText("Marina");
+  await expect.soft(list).toContainText("Watching Marina · 3");
+  await expect
+    .soft(list.getByRole("listitem"))
+    .toHaveText([/^Your profile:\s*Henrique\s*\(you\)$/, /^Rafa's profile:\s*Rafa$/, /^Ana's profile:\s*Ana$/]);
+  // The sharer isn't among them; few watching, no field.
+  await expect.soft(list.getByRole("listitem").filter({ hasText: "Marina" })).toHaveCount(0);
+  await expect.soft(list.getByRole("searchbox")).toHaveCount(0);
+  // Over the pill, inside the window.
+  const l = await boxOf(list);
+  const b = await boxOf(pill);
+  expect.soft(l.y + l.height).toBeLessThanOrEqual(b.y + 1);
+  await expect.soft(list).toBeInViewport({ ratio: 1 });
 });
 
 test("F-now-watching.4 what they share, in words", async ({ page }, info) => {
@@ -83,6 +92,7 @@ test("F-now-watching.5 another stream on the stage changes the row to its sharer
   const seen = await observe(page, info, { meta, heading: page.getByRole("heading", { level: 2 }) }, async () => {
     await page.getByRole("button", { name: "Watch Rafa · screen" }).click();
     await stageUpFor(page, "Rafa");
+    await expect(meta).toHaveText("LIVEScreen38:051 watching");
   });
   await expect.soft(page.getByRole("heading", { name: "Rafa", level: 2 })).toBeVisible();
   await expect.soft(page.getByRole("heading", { name: "Marina", level: 2 })).toHaveCount(0);
@@ -144,4 +154,27 @@ test("F-now-watching.8 a live face's red ring glows, and someone else's never tu
   expect.soft((frames[0]?.looks.face ?? "").match(/inset/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
   // And outside, on the face itself.
   expect.soft(ringColour(await face.evaluate((el) => getComputedStyle(el).boxShadow))).toBe("red");
+});
+
+test("F-now-watching.9 the name opens their profile by it, never over it; a watcher's row opens theirs", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  const name = page.getByRole("button", { name: "Marina", exact: true });
+  const popup = page.getByRole("dialog", { name: "Marina's profile" });
+  await observe(page, info, { name, popup }, async () => {
+    await name.click();
+    await popup.waitFor();
+    await untilStill(popup);
+  });
+  await expect.soft(popup).toContainText("Marina");
+  // Under the name, or over it where the window's bottom is too near: never covering it.
+  expect.soft(overlap(await boxOf(popup), await boxOf(name))).toBe(false);
+  await expect.soft(popup).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await popup.waitFor({ state: "detached" });
+
+  await page.getByRole("button", { name: "3 watching" }).click();
+  await page.getByRole("dialog", { name: "Watching Marina" }).getByRole("button", { name: "Rafa's profile" }).click();
+  await expect.soft(page.getByRole("dialog", { name: "Rafa's profile" })).toBeVisible();
 });

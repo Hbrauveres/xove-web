@@ -16,7 +16,7 @@ function setup(props: Partial<HeaderMyMenuProps> = {}) {
         open
         anchor={createRef<HTMLElement>()}
         onClose={vi.fn()}
-        me={{ id: "user-99", name: "Henrique", hue: 210, online: true }}
+        me={{ id: "P0000099", name: "Henrique", hue: 210, online: true }}
         isAdmin
         connection={"connected" as ConnectionState}
         ambilight={{ on: true, brightness: 0.9 }}
@@ -35,13 +35,14 @@ function setup(props: Partial<HeaderMyMenuProps> = {}) {
 }
 
 describe("my menu", () => {
-  it("shows my name, role and connection, the ambilight, Admin and Sign out", async () => {
+  it("shows my name, role and connection, the ambilight, my profile, Admin and Sign out", async () => {
     const { user, onSignOut, panel } = setup();
     expect(within(panel).getByText("Henrique")).toBeInTheDocument();
     expect(within(panel).getByText("Admin", { selector: "span" })).toBeInTheDocument();
     expect(within(panel).getByText("Connected")).toBeInTheDocument();
     expect(within(panel).getByRole("switch", { name: "Ambilight" })).toBeChecked();
     expect(within(panel).getByRole("link", { name: "Admin" })).toHaveAttribute("href", "/admin");
+    expect(within(panel).getByRole("link", { name: "Your profile" })).toHaveAttribute("href", "/profile");
 
     await user.click(within(panel).getByRole("button", { name: "Sign out" }));
     expect(onSignOut).toHaveBeenCalled();

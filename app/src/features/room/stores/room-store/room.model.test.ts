@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aLiveStream, anAnswer } from "../../../../testing/factories/streams-state.factory";
 import { initialRoom, withMe, withMyStep, withSeat, withStreams, withStreamsCall, withVideo } from "./room.model";
-import { personIdOf, userIdOf } from "../../utils/person-id.util";
 
 const AT = Date.parse("2026-10-29T10:05:00Z");
 const marinaScreen = () => aLiveStream();
@@ -9,19 +8,21 @@ const marinaCamera = () => aLiveStream({ kind: "camera" });
 
 describe("the room's model", () => {
   it("names me by my id, with my first name", () => {
-    const room = withMe(initialRoom(), "user-7", "Henrique Brauveres");
-    expect(room.me).toBe("user-7");
-    expect(room.names["user-7"]).toBe("Henrique");
-    expect(withMe(room, "user-7", "Henrique Brauveres")).toBe(room);
+    const room = withMe(initialRoom(), "P0000007", "Henrique Brauveres");
+    expect(room.me).toBe("P0000007");
+    expect(room.names["P0000007"]).toBe("Henrique");
+    expect(withMe(room, "P0000007", "Henrique Brauveres")).toBe(room);
   });
 
   it("finds my id in the API's answer when the video access hasn't named me yet", () => {
     const room = withStreams(
       initialRoom(),
-      anAnswer({ here: [{ userId: 7, since: "2026-10-29T10:00:00Z", mine: true }] }),
+      anAnswer({
+        here: [{ code: "P0000007", name: "Someone", picture: null, since: "2026-10-29T10:00:00Z", mine: true }],
+      }),
       AT,
     );
-    expect(room.me).toBe("user-7");
+    expect(room.me).toBe("P0000007");
   });
 
   it("counts the places from the app's setting first, else from the API's answer", () => {
@@ -34,13 +35,13 @@ describe("the room's model", () => {
     const room = withStreams(initialRoom(), anAnswer({ streams: [marinaScreen()], free: 5 }), AT);
     expect(room.streams).toEqual([
       {
-        personId: "user-2",
+        personId: "P0000002",
         kind: "screen",
         since: Date.parse(marinaScreen().since),
         settings: marinaScreen().settings,
       },
     ]);
-    expect(room.names["user-2"]).toBe("Marina");
+    expect(room.names["P0000002"]).toBe("Marina");
     expect(room.free).toBe(5);
     expect(room.activity).toEqual([]);
   });
@@ -49,8 +50,8 @@ describe("the room's model", () => {
     const first = withStreams(initialRoom(), anAnswer({ streams: [marinaScreen()] }), AT);
     const next = withStreams(first, anAnswer({ streams: [marinaCamera()] }), AT + 2000);
     expect(next.activity.map((e) => [e.kind, e.actorId, e.stream])).toEqual([
-      ["started", "user-2", "camera"],
-      ["stopped", "user-2", "screen"],
+      ["started", "P0000002", "camera"],
+      ["stopped", "P0000002", "screen"],
     ]);
     expect(new Set(next.activity.map((e) => e.id)).size).toBe(2);
   });
@@ -66,14 +67,14 @@ describe("the room's model", () => {
     const room = withStreams(
       initialRoom(),
       anAnswer({
-        watching: [{ userId: 3, sharerId: 2, kind: "screen", mine: false }],
-        here: [{ userId: 3, since: "2026-10-29T10:01:00Z", mine: false }],
+        watching: [{ code: "P0000003", sharerCode: "P0000002", kind: "screen", mine: false }],
+        here: [{ code: "P0000003", name: "Someone", picture: null, since: "2026-10-29T10:01:00Z", mine: false }],
         seats: { total: 20, taken: 3, waiting: 0 },
       }),
       AT,
     );
-    expect(room.watching).toEqual({ "user-3": { sharerId: "user-2", kind: "screen" } });
-    expect(room.arrivedAt).toEqual({ "user-3": Date.parse("2026-10-29T10:01:00Z") });
+    expect(room.watching).toEqual({ P0000003: { sharerId: "P0000002", kind: "screen" } });
+    expect(room.arrivedAt).toEqual({ P0000003: Date.parse("2026-10-29T10:01:00Z") });
     expect(room.seats).toEqual({ total: 20, taken: 3, waiting: 0 });
     const older = withStreams(initialRoom(), anAnswer(), AT);
     expect([older.watching, older.seats, older.arrivedAt]).toEqual([null, null, {}]);
@@ -90,17 +91,17 @@ describe("the room's model", () => {
   });
 
   it("takes who's connected, in order, and keeps the list while it's the same people", () => {
-    const room = withVideo(initialRoom(), [{ identity: "user-2", name: "Marina Souza" }], "connected", AT);
-    expect(room.present).toEqual(["user-2"]);
-    expect(room.names["user-2"]).toBe("Marina");
-    expect(withVideo(room, [{ identity: "user-2", name: "Marina Souza" }], "connected", AT)).toBe(room);
+    const room = withVideo(initialRoom(), [{ identity: "P0000002", name: "Marina Souza" }], "connected", AT);
+    expect(room.present).toEqual(["P0000002"]);
+    expect(room.names["P0000002"]).toBe("Marina");
+    expect(withVideo(room, [{ identity: "P0000002", name: "Marina Souza" }], "connected", AT)).toBe(room);
   });
 
   it("logs my connection coming back after a drop", () => {
-    const room = withMe(initialRoom(), "user-7", "Henrique");
+    const room = withMe(initialRoom(), "P0000007", "Henrique");
     const dropped = withVideo(room, [], "reconnecting", AT);
     const back = withVideo(dropped, [], "connected", AT + 3000);
-    expect(back.activity.at(-1)).toMatchObject({ kind: "reconnected", actorId: "user-7", at: AT + 3000 });
+    expect(back.activity.at(-1)).toMatchObject({ kind: "reconnected", actorId: "P0000007", at: AT + 3000 });
   });
 
   it("keeps my seat, or my place in the queue, and its failure", () => {
@@ -126,16 +127,11 @@ describe("the room's model", () => {
     expect(withMyStep(room, "camera", "starting")).toBe(room);
   });
 
-  it("makes everyone's id from their user id, and back", () => {
-    expect(personIdOf(42)).toBe("user-42");
-    expect(userIdOf("user-42")).toBe(42);
-  });
-
   it("keeps who watches whom, the arrivals and the seats while the API says the same", () => {
     const answer = () =>
       anAnswer({
-        watching: [{ userId: 3, sharerId: 2, kind: "screen", mine: false }],
-        here: [{ userId: 3, since: "2026-10-29T10:01:00Z", mine: false }],
+        watching: [{ code: "P0000003", sharerCode: "P0000002", kind: "screen", mine: false }],
+        here: [{ code: "P0000003", name: "Someone", picture: null, since: "2026-10-29T10:01:00Z", mine: false }],
         seats: { total: 20, taken: 3, waiting: 0 },
       });
     const first = withStreams(initialRoom(), answer(), AT);

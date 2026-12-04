@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
-import { aUser, installFakeApi, MY_USER_ID } from "../../../../../testing/fakes/api.fake";
+import { aUser, installFakeApi, MY_CODE } from "../../../../../testing/fakes/api.fake";
 import { lastRoom, rooms } from "../../../../../testing/fakes/livekit.fake";
 import { useRoomStore } from "./use-room-store.hook";
 
@@ -14,7 +14,7 @@ describe("the room's store on the page", () => {
 
     await waitFor(() => expect(hook.result.current.video.connection).toBe("connected"));
 
-    expect(hook.result.current.model.me).toBe(`user-${MY_USER_ID}`);
+    expect(hook.result.current.model.me).toBe(MY_CODE);
     expect(hook.result.current.model.seat).toEqual({ status: "in" });
     expect(rooms.filter((r) => !r.disconnected)).toHaveLength(1);
     hook.unmount();

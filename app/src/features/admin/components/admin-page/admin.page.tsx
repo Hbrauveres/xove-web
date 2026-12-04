@@ -1,7 +1,7 @@
 import { ErrorNotice } from "@shared/components/error-notice";
+import { PageBar } from "@shared/components/page-bar";
 import { PageShell } from "@shared/components/page-shell";
 import { useAdmin } from "../../stores/admin-store";
-import { AdminHeader } from "../admin-header";
 import { AdminMembers } from "../admin-members";
 import { AdminRequests } from "../admin-requests";
 import styles from "./admin.page.module.css";
@@ -13,7 +13,7 @@ export function AdminPage() {
   if (!lists && !error) return <PageShell variant="message">Loading…</PageShell>;
 
   return (
-    <PageShell variant="wide" bar={<AdminHeader />}>
+    <PageShell variant="wide" bar={<PageBar section="admin" />}>
       {error && (
         <div className={styles.error}>
           <ErrorNotice>{error}</ErrorNotice>

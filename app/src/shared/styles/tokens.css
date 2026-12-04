@@ -89,8 +89,6 @@
   /* The eye's silhouette on the empty stage: a flat near-black just off the stage's own dark. Named
      "flat" because `--grey-15` (#0f0f11, a touch blue) already takes its strength. */
   --grey-15-flat: #0f0f0f;
-  --grey-20-72: rgba(20, 20, 21, 0.72);
-  --grey-20-85: rgba(20, 20, 21, 0.85);
   --grey-22-90: rgba(22, 22, 23, 0.9);
   --grey-31: #1f1f1f;
   --grey-40-85: rgba(40, 40, 44, 0.85);
@@ -108,6 +106,45 @@
   --text-shade-35: rgba(235, 235, 236, 0.35);
   --text-shade-40: rgba(235, 235, 236, 0.4);
   --text-shade-82: rgba(235, 235, 236, 0.82);
+  /* Brand colours: only on a network's tile in "Find me on" (X's and GitHub's black, lightened to
+     show on the dark). */
+  --brand-x: #e7e7e7;
+  --brand-instagram: #e1306c;
+  --brand-tiktok: #ff0050;
+  --brand-youtube: #ff0000;
+  --brand-twitch: #9146ff;
+  --brand-discord: #5865f2;
+  --brand-steam: #66c0f4;
+  --brand-xbox: #107c10;
+  --brand-playstation: #0070d1;
+  --brand-github: #e7e7e7;
+  --brand-reddit: #ff4500;
+  --brand-bluesky: #1185fe;
+  /* A network's tile: its colour over the surface, and a line of it. */
+  --brand-x-tile: color-mix(in srgb, var(--brand-x) 22%, var(--surface));
+  --brand-x-line: color-mix(in srgb, var(--brand-x) 35%, transparent);
+  --brand-instagram-tile: color-mix(in srgb, var(--brand-instagram) 22%, var(--surface));
+  --brand-instagram-line: color-mix(in srgb, var(--brand-instagram) 35%, transparent);
+  --brand-tiktok-tile: color-mix(in srgb, var(--brand-tiktok) 22%, var(--surface));
+  --brand-tiktok-line: color-mix(in srgb, var(--brand-tiktok) 35%, transparent);
+  --brand-youtube-tile: color-mix(in srgb, var(--brand-youtube) 22%, var(--surface));
+  --brand-youtube-line: color-mix(in srgb, var(--brand-youtube) 35%, transparent);
+  --brand-twitch-tile: color-mix(in srgb, var(--brand-twitch) 22%, var(--surface));
+  --brand-twitch-line: color-mix(in srgb, var(--brand-twitch) 35%, transparent);
+  --brand-discord-tile: color-mix(in srgb, var(--brand-discord) 22%, var(--surface));
+  --brand-discord-line: color-mix(in srgb, var(--brand-discord) 35%, transparent);
+  --brand-steam-tile: color-mix(in srgb, var(--brand-steam) 22%, var(--surface));
+  --brand-steam-line: color-mix(in srgb, var(--brand-steam) 35%, transparent);
+  --brand-xbox-tile: color-mix(in srgb, var(--brand-xbox) 22%, var(--surface));
+  --brand-xbox-line: color-mix(in srgb, var(--brand-xbox) 35%, transparent);
+  --brand-playstation-tile: color-mix(in srgb, var(--brand-playstation) 22%, var(--surface));
+  --brand-playstation-line: color-mix(in srgb, var(--brand-playstation) 35%, transparent);
+  --brand-github-tile: color-mix(in srgb, var(--brand-github) 22%, var(--surface));
+  --brand-github-line: color-mix(in srgb, var(--brand-github) 35%, transparent);
+  --brand-reddit-tile: color-mix(in srgb, var(--brand-reddit) 22%, var(--surface));
+  --brand-reddit-line: color-mix(in srgb, var(--brand-reddit) 35%, transparent);
+  --brand-bluesky-tile: color-mix(in srgb, var(--brand-bluesky) 22%, var(--surface));
+  --brand-bluesky-line: color-mix(in srgb, var(--brand-bluesky) 35%, transparent);
   --white: #ffffff;
   --white-00: rgba(255, 255, 255, 0);
   --white-04: rgba(255, 255, 255, 0.04);
@@ -121,14 +158,12 @@
   /* Mixed shades: a colour token mixed with clear or with another token (live-45 is LIVE's red at 45%). */
   --accent-12: color-mix(in srgb, var(--accent) 12%, transparent);
   --accent-18: color-mix(in srgb, var(--accent) 18%, transparent);
-  --accent-on-line-55: color-mix(in srgb, var(--accent) 55%, var(--line));
   --live-10: color-mix(in srgb, var(--live) 10%, transparent);
   --live-12: color-mix(in srgb, var(--live) 12%, transparent);
   --live-45: color-mix(in srgb, var(--live) 45%, transparent);
   --live-55: color-mix(in srgb, var(--live) 55%, transparent);
   --live-on-surface-18: color-mix(in srgb, var(--live) 18%, var(--surface));
   --warn-55: color-mix(in srgb, var(--warn) 55%, transparent);
-  --warn-on-grey-20-14: color-mix(in srgb, var(--warn) 14%, var(--grey-20-85));
 
   /* Proportions: a share of the window (vw, vh, vmin), of the box a rule sits in (cqw, cqh), or a line's
      length in characters (measure-36 is 36 characters). They follow what they measure, not the text size. */
@@ -144,7 +179,6 @@
   --vh-56: 56vh;
   --vw-6: 6vw;
   --vw-8: 8vw;
-  --vw-40: 40vw;
   --vw-92: 92vw;
   --window-height: 100dvh;
 
@@ -207,6 +241,16 @@
   --size-8: 2rem;
 
   /* Things with a role. */
+  /* The profile: the popup's banner and face, a page's banner and face, the tiles. */
+  --profile-banner-card: 7.0625rem;
+  --profile-banner-page: 13.75rem;
+  --profile-face-ring: 0.25rem;
+  --brand-tile-sm: 1.875rem;
+  --brand-tile-md: 2.125rem;
+  --search-width: 21.25rem;
+  --previous-names-width: 15rem;
+  --search-results-height: 25rem;
+  --banner-angle: 120deg;
   --admin-width: 62.5rem;
   --also-live-width: 17.5rem;
   --art-width: 9.375rem;
@@ -229,6 +273,8 @@
   /* The small view on a narrow picture: never narrower than this, or than the picture when it's narrower. */
   --small-view-floor: 12.5rem;
   --seat-offer-width: 25rem;
+  --profile-dialog-width: 30rem;
+  --crop-picture: 17.5rem;
   --settings-min-height: 15rem;
   --settings-width: 17.5rem;
   --settings-width-wide: 20rem;
@@ -266,7 +312,6 @@
   --blur-0-5: 0.125rem;
   --blur-1: 0.25rem;
   --blur-2: 0.5rem;
-  --blur-2-5: 0.625rem;
   --blur-5-5: 1.375rem;
 
   /* Text sizes beyond the scale above, named by their px; letter spacing in hundredths of an em. */
@@ -274,6 +319,7 @@
   --text-13-5: 0.84375rem;
   --text-14: 0.875rem;
   --text-23-2: 1.45rem;
+  --text-20: 1.25rem;
   --text-28: 1.75rem;
   --text-32: 2rem;
   --text-44: 2.75rem;
@@ -332,6 +378,8 @@
   --layer-error: 25;
   --layer-dropdown: 30;
   --layer-tray: 40;
+  --layer-profile: 50;
+  --layer-toast: 55;
   --layer-tooltip: 60;
 }
 

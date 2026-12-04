@@ -3,11 +3,16 @@
   position: relative;
 }
 
+/* My picture is the button: no glass around it, a ring when pointed at or open. */
 .button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 0 var(--space-0-75);
+  border: 0;
+  background: none;
+}
+
+.button:hover,
+.button[aria-expanded="true"] {
+  background: none;
+  box-shadow: 0 0 0 var(--border-0-5) var(--white-22);
 }
 
 /* The connection, on the avatar: green connected, yellow otherwise. */

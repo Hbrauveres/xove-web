@@ -1,0 +1,95 @@
+import type { IconDrawing } from "../types/icon.types";
+
+/** The profile's icons: a 24 × 24 grid, lines 1.7 px wide with round ends and corners. */
+const FINE = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  strokeWidth: 1.7,
+} as const;
+
+/** The icons of profiles and search, part of the app's one set (`ICONS`). */
+export const PROFILE_ICONS = {
+  /** My profile: a person. */
+  person: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      ["circle", { cx: "12", cy: "8", r: "4" }],
+      ["path", { d: "M4.5 20.5a7.5 7.5 0 0 1 15 0" }],
+    ],
+  },
+  /** Find someone: a magnifier. */
+  search: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      ["circle", { cx: "11", cy: "11", r: "6.5" }],
+      ["path", { d: "m16 16 4.5 4.5" }],
+    ],
+  },
+  /** Copy: two sheets. */
+  copy: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      ["rect", { x: "8.5", y: "8.5", width: "11", height: "11", rx: "2" }],
+      ["path", { d: "M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" }],
+    ],
+  },
+  /** Open someone's page: an arrow out of a box. */
+  open: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      ["path", { d: "M13.5 4.5h6v6M19.5 4.5 11 13M18 14v4.5a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1H10" }],
+    ],
+  },
+  /** Edit: a pencil. */
+  pencil: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [["path", { d: "M15 5.5 18.5 9 9 18.5H5.5V15zm-2 2 3.5 3.5" }]],
+  },
+  /** Previous names: a small arrow down, turned up while open. */
+  "chevron-fine": { viewBox: "0 0 24 24", svg: FINE, parts: [["path", { d: "m7 10 5 5 5-5" }]] },
+  /** Remove one of a list: a small cross. */
+  "close-fine": { viewBox: "0 0 24 24", svg: FINE, parts: [["path", { d: "m7 7 10 10M17 7 7 17" }]] },
+  /** Drag to reorder: six dots. */
+  grip: {
+    viewBox: "0 0 24 24",
+    svg: { fill: "currentColor" },
+    parts: [
+      ["circle", { cx: "9", cy: "6.5", r: "1.2" }],
+      ["circle", { cx: "15", cy: "6.5", r: "1.2" }],
+      ["circle", { cx: "9", cy: "12", r: "1.2" }],
+      ["circle", { cx: "15", cy: "12", r: "1.2" }],
+      ["circle", { cx: "9", cy: "17.5", r: "1.2" }],
+      ["circle", { cx: "15", cy: "17.5", r: "1.2" }],
+    ],
+  },
+  /** Add: a plus. */
+  plus: { viewBox: "0 0 24 24", svg: FINE, parts: [["path", { d: "M12 5v14M5 12h14" }]] },
+  /** A link. */
+  link: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      [
+        "path",
+        { d: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" },
+      ],
+    ],
+  },
+  /** An image to choose: a picture with a sun and hills. */
+  image: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      ["rect", { x: "3.5", y: "5", width: "17", height: "14", rx: "2" }],
+      ["circle", { cx: "9", cy: "10", r: "1.8" }],
+      ["path", { d: "m4 17 5-4.5 4 3.5 3-2.5 4 3.5" }],
+    ],
+  },
+} as const satisfies Record<string, IconDrawing>;

@@ -1,6 +1,5 @@
 import type { StreamsState } from "@services/xove-api-service";
 import type { PersonId, Watch } from "../../../types/room.types";
-import { personIdOf } from "../../../utils/person-id.util";
 import { keepSame } from "./keep-same.util";
 
 /** The room with these names added; the same record when every name is already there. */
@@ -15,7 +14,7 @@ export function watchesOf(
 ): Record<PersonId, Watch> | null {
   if (!answer.watching) return null;
   const now: Record<PersonId, Watch> = Object.fromEntries(
-    answer.watching.map((w) => [personIdOf(w.userId), { sharerId: personIdOf(w.sharerId), kind: w.kind }]),
+    answer.watching.map((w) => [w.code, { sharerId: w.sharerCode, kind: w.kind }]),
   );
   return keepSame(before, now);
 }
@@ -23,5 +22,11 @@ export function watchesOf(
 /** Whose user id is mine, when the API lists something of mine. */
 export function myIdIn(answer: StreamsState): PersonId | null {
   const mine = [...answer.streams, ...(answer.here ?? []), ...(answer.watching ?? [])].find((x) => x.mine);
-  return mine ? personIdOf(mine.userId) : null;
+  return mine ? mine.code : null;
 }
+
+/** Who has a picture, from the streams and who's here, me included. */
+export const picturesIn = (answer: StreamsState): Record<PersonId, string> =>
+  Object.fromEntries(
+    [...answer.streams, ...(answer.here ?? [])].flatMap((s) => (s.picture ? [[s.code, s.picture]] : [])),
+  );

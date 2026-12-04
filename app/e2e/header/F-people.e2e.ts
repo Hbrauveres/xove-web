@@ -20,17 +20,17 @@ import {
   styleOf,
 } from "./header.ts";
 
-test("F-people.1 the button says how many are here, and brightens when pointed at", async ({ page }, info) => {
+test("F-people.1 the button says how many are here, and lights when pointed at", async ({ page }, info) => {
   await openScene(page, "s=live");
   const { people } = headerOf(page);
   await pointAway(page);
   await untilStill(people);
-  const rest = await styleOf(people, "color");
+  const rest = await styleOf(people, "background-color");
   const seen = await observe(page, info, { people }, () => pointAt(page, people));
   await expect.soft(people).toHaveAccessibleName("4 people here");
   await expect.soft(people).toHaveText("4");
   await expect.soft(people).toHaveAttribute("aria-expanded", "false");
-  expect.soft(await styleOf(people, "color")).not.toBe(rest);
+  expect.soft(await styleOf(people, "background-color")).not.toBe(rest);
   await expect.soft(peoplePanel(page)).toHaveCount(0);
   expect.soft(drift(seen.frames, "people")).toBeLessThan(1);
   expect.soft(blinks(seen.frames, "people")).toEqual([]);
@@ -68,24 +68,36 @@ test("F-people.3 who's here: the sharers first, then me, each with what they do"
   await expect
     .soft(panel.getByRole("listitem"))
     .toHaveText([
-      /^Marina\s*Sharing their screen$/,
-      /^Rafa\s*Sharing their screen$/,
-      /^Ana\s*Sharing their camera$/,
-      /^Henrique\s*\(you\)\s*Watching Marina$/,
+      /^Marina's profile:\s*Marina\s*Sharing their screen$/,
+      /^Rafa's profile:\s*Rafa\s*Sharing their screen$/,
+      /^Ana's profile:\s*Ana\s*Sharing their camera$/,
+      /^Your profile:\s*Henrique\s*\(you\)\s*Watching Marina$/,
     ]);
 });
 
-test("F-people.4 the list is only read: a person pointed at doesn't light up", async ({ page }, info) => {
+test("F-people.4 a person pointed at lights up, and a click opens their profile beside the list", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
   const { people } = headerOf(page);
   const panel = peoplePanel(page);
   await openFrom(people, panel);
-  const row = panel.getByRole("listitem").first();
+  const row = panel.getByRole("button", { name: "Marina's profile" });
   const rest = await styleOf(row, "background-color");
-  const seen = await observe(page, info, { row }, () => pointAt(page, row));
-  expect.soft(await styleOf(row, "background-color")).toBe(rest);
-  expect.soft(await styleOf(row, "cursor")).not.toBe("pointer");
-  await expect.soft(panel.getByRole("button")).toHaveCount(0);
+  const popup = page.getByRole("dialog", { name: "Marina's profile" });
+  const seen = await observe(page, info, { row }, async () => {
+    await pointAt(page, row);
+    expect.soft(await styleOf(row, "background-color")).not.toBe(rest);
+    expect.soft(await styleOf(row, "cursor")).toBe("pointer");
+    await row.click();
+    await popup.waitFor();
+    await untilStill(popup);
+  });
+  // Beside the list, which stays open.
+  await expect.soft(panel).toBeVisible();
+  const l = await boxOf(panel);
+  const pop = await boxOf(popup);
+  expect.soft(pop.x + pop.width <= l.x + 1 || pop.x >= l.x + l.width - 1).toBe(true);
   expect.soft(blinks(seen.frames, "row")).toEqual([]);
 });
 

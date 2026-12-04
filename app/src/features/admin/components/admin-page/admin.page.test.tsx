@@ -7,7 +7,7 @@ import { renderApp } from "../../../../testing/factories/app-render.factory";
 
 const anAdmin = () => aUser({ email: "admin@example.com", name: "Admin", status: "MEMBER", admin: true });
 const aRequest = (): AccessRequestView => ({
-  id: 7,
+  code: "P0000007",
   email: "bruno@example.com",
   name: "Bruno",
   avatarUrl: null,
@@ -15,8 +15,8 @@ const aRequest = (): AccessRequestView => ({
   createdAt: new Date().toISOString(),
 });
 const someMembers = (): MemberView[] => [
-  { id: 1, email: "admin@example.com", name: "Admin", avatarUrl: null, admin: true },
-  { id: 2, email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
+  { code: "P0000001", email: "admin@example.com", name: "Admin", avatarUrl: null, admin: true },
+  { code: "P0000002", email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
 ];
 
 describe("the admin page", () => {
@@ -38,7 +38,7 @@ describe("the admin page", () => {
     await userEvent.setup().click(await screen.findByRole("button", { name: "Approve" }));
 
     expect(await screen.findByText("No one is waiting right now.")).toBeInTheDocument();
-    expect(server.calls.some((c) => c.path === "/api/admin/access-requests/7/approve")).toBe(true);
+    expect(server.calls.some((c) => c.path === "/api/admin/access-requests/P0000007/approve")).toBe(true);
   });
 
   it("removes a member after asking, and the list comes back without them", async () => {
@@ -56,7 +56,7 @@ describe("the admin page", () => {
 
   it("shows the API's error when an action fails, and keeps the lists", async () => {
     const server = installFakeApi({ me: anAdmin(), requests: [aRequest()], members: someMembers() });
-    server.failures.set("POST /api/admin/access-requests/7/approve", {
+    server.failures.set("POST /api/admin/access-requests/P0000007/approve", {
       status: 409,
       body: { detail: "This request was already decided" },
     });

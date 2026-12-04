@@ -102,3 +102,13 @@ button {
     opacity: 0.3;
   }
 }
+
+/* Said, not shown: words for screen readers only (a heading the layout makes plain, a unit). */
+[data-said] {
+  position: absolute;
+  width: var(--hairline);
+  height: var(--hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

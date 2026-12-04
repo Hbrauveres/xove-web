@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import type { DeviceList } from "@services/media-devices-service";
-import type { HeaderActivityPill } from "../../../components/header/header-activity-pill";
+import type { HeaderBell } from "../../../components/header/header-bell";
 import type { HeaderMyPictureButton } from "../../../components/header/header-my-picture-button";
 import type { HeaderPeopleButton } from "../../../components/header/header-people-button";
 import type { AmbilightPrefs } from "@services/preferences-service";
@@ -44,7 +44,7 @@ export type Light = { value: AmbilightPrefs; change: (prefs: AmbilightPrefs) => 
 
 /** The header's pieces: the activity in the middle, people and my account at the right. */
 export type HeaderSession = {
-  activity: ComponentProps<typeof HeaderActivityPill>;
+  activity: ComponentProps<typeof HeaderBell>;
   people: ComponentProps<typeof HeaderPeopleButton>;
   me: ComponentProps<typeof HeaderMyPictureButton>;
 };

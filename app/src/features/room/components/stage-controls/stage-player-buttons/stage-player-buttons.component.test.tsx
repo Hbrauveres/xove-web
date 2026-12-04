@@ -274,7 +274,10 @@ describe("room: my screen and camera buttons on the player", () => {
     const row = () =>
       within(stage())
         .getAllByRole("button")
-        .filter((b) => !b.closest("[inert]"))
+        // The player's own: not the name under the stage, the watchers or the previews' labels.
+        .filter((b) => !b.closest("[inert]") && !b.closest("h2"))
+        .filter((b) => !/(profile| watching)$/.test(b.getAttribute("aria-label") ?? ""))
+        .filter((b) => !/profile:/.test(b.textContent ?? ""))
         .map((b) => b.getAttribute("aria-label") ?? b.textContent?.trim())
         .filter((name) => name !== "Fullscreen" && name !== "Exit fullscreen" && !name?.startsWith("Watch "));
     // Nobody live: Go live on the stage, the settings in the corner.
@@ -286,7 +289,7 @@ describe("room: my screen and camera buttons on the player", () => {
     });
     await screen.findByRole("heading", { name: "Bruno" });
     act(() => {
-      lastRoom().publishScreen("user-7", { withSound: true });
+      lastRoom().publishScreen("P0000007", { withSound: true });
     });
     await screen.findByLabelText("Bruno's shared screen");
     expect(row()).toEqual(["Mute the screen's sound", "Bruno's mic is off", "Go live"]);
@@ -316,7 +319,7 @@ describe("room: my screen and camera buttons on the player", () => {
     renderStage();
     await connected();
     act(() => {
-      lastRoom().publishScreen("user-7");
+      lastRoom().publishScreen("P0000007");
     });
     const frame = (await screen.findByLabelText("Bruno's shared screen")).closest("[data-chrome]")!;
 

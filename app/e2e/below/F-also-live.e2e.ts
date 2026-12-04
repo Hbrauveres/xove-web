@@ -11,7 +11,14 @@ import { pictureOf, stageOf } from "../support/stage.ts";
 import { iShareMyScreen } from "../header/header.ts";
 import { stageUpFor } from "./below.ts";
 
-const previewsOf = (page: Page) => page.getByRole("list", { name: "Other streams" }).getByRole("button");
+const previewsOf = (page: Page) =>
+  page.getByRole("list", { name: "Other streams" }).getByRole("button", { name: /^Watch / });
+/** Each preview's label, its own button: the words shown (its pill), and it opens that person's profile. */
+const labelsOf = (page: Page) =>
+  page
+    .getByRole("list", { name: "Other streams" })
+    .getByRole("button", { name: /profile:/ })
+    .locator(":scope > :not([data-said])");
 const placesOf = (page: Page) => page.getByRole("figure");
 /** The red ring drawn inside a preview's picture, pointed or open (its own layer). */
 const ringOf = (preview: Locator) =>
@@ -31,7 +38,7 @@ test("F-also-live.1 the other streams are previews beside the places, the one on
   });
   await expect.soft(page.getByRole("region", { name: "Also live" })).toBeVisible();
   // The newest sharing first (Ana, 95 s), the longest beside the places (Rafa, 38 min).
-  await expect.soft(previews).toHaveText(["Ana · camera", "Rafa · screen"]);
+  await expect.soft(labelsOf(page)).toHaveText(["Ana · camera", "Rafa · screen"]);
   await expect.soft(page.getByRole("button", { name: "Watch Rafa · screen" })).toBeVisible();
   await expect.soft(page.getByRole("button", { name: "Watch Ana · camera" })).toBeVisible();
   await expect.soft(page.getByRole("button", { name: /Watch Marina/ })).toHaveCount(0);
@@ -83,7 +90,7 @@ test("F-also-live.3 a click puts that stream on the stage, the one there becomes
   await expect
     .soft(page.getByRole("region", { name: "Shared screen" }).getByLabel("Rafa's shared screen"))
     .toHaveCount(1);
-  await expect.soft(previewsOf(page)).toHaveText(["Ana · camera", "Marina · screen"]);
+  await expect.soft(labelsOf(page)).toHaveText(["Ana · camera", "Marina · screen"]);
   await expect.soft(places).toHaveAccessibleName("3 of 6 live, 3 seats open");
   expect.soft(drift(seen.frames, "places")).toBeLessThan(1);
   expect.soft(blinks(seen.frames, "places")).toEqual([]);
@@ -98,7 +105,7 @@ test("F-also-live.4 with the keyboard, Enter on a preview puts it on the stage",
     await stageUpFor(page, "Ana");
   });
   await expect.soft(page.getByRole("heading", { name: "Ana", level: 2 })).toBeVisible();
-  await expect.soft(previewsOf(page)).toHaveText(["Rafa · screen", "Marina · screen"]);
+  await expect.soft(labelsOf(page)).toHaveText(["Rafa · screen", "Marina · screen"]);
 });
 
 test("F-also-live.5 the places show how many are live, and say it when pointed at", async ({ page }, info) => {
@@ -145,7 +152,7 @@ test("F-also-live.7 a stream that starts enters at the far end: no preview moves
     await togglesStream(page, 5, "screen");
     await page.getByRole("button", { name: "Watch Bruno · screen" }).waitFor();
   });
-  await expect.soft(previewsOf(page)).toHaveText(["Bruno · screen", "Ana · camera", "Rafa · screen"]);
+  await expect.soft(labelsOf(page)).toHaveText(["Bruno · screen", "Ana · camera", "Rafa · screen"]);
   expect.soft(drift(seen.frames, "rafa")).toBeLessThan(1);
   expect.soft(drift(seen.frames, "ana")).toBeLessThan(1);
   // Still Rafa under the pointer.
@@ -169,7 +176,7 @@ test("F-also-live.8 a preview's ring follows its person's voice: lit while it so
   await page.getByRole("button", { name: "Unmute Rafa's voice" }).click();
   await pointAway(page);
   await page.getByRole("group", { name: "Rafa's sounds" }).waitFor({ state: "detached" });
-  const stop = await recordCue(page, item, "[data-talking]", "user-3");
+  const stop = await recordCue(page, item, "[data-talking]", "P0000003");
   // Who's talking is on the picture's line layer (the red ring is its own, above).
   const stopRing = await recordCueLooks(page, { ring: rafa.locator(":scope > span").first() }, "::after");
   await observe(page, info, { rafa }, () => spend(page, VOICE_LISTEN_MS), { strip: 8, gap: 400 });
@@ -243,4 +250,23 @@ test("F-also-live.9 while I watch someone else, my own preview lights while my v
   const stopQuiet = await recordCueLooks(quiet, { mine: ring(mineQuiet) });
   await spend(quiet, VOICE_LISTEN_MS / 2);
   expect.soft(new Set((await stopQuiet()).map((f) => quietColours(f.looks.mine!)))).not.toContain("green");
+});
+
+test("F-also-live.10 a preview's label opens that person's profile; the rest of it still picks", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  const label = page.getByRole("button", { name: "Rafa's profile" });
+  const popup = page.getByRole("dialog", { name: "Rafa's profile" });
+  await observe(page, info, { label, popup }, async () => {
+    await label.click();
+    await popup.waitFor();
+  });
+  // The stage keeps Marina: the label isn't the preview's pick.
+  await expect.soft(page.getByRole("heading", { name: "Marina", level: 2 })).toBeVisible();
+  await expect.soft(popup).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await popup.waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Watch Rafa · screen" }).click();
+  await expect.soft(page.getByRole("heading", { name: "Rafa", level: 2 })).toBeVisible();
 });

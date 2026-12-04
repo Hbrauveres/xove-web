@@ -13,7 +13,7 @@ function UnderAPreview() {
         ref={(el) => {
           if (el && !placed.current) {
             placed.current = true;
-            setOpen({ id: "user-2", anchor: el, picture: el });
+            setOpen({ id: "P0000002", anchor: el, picture: el });
           }
         }}
         style={{ width: "8rem", aspectRatio: "16 / 9", background: "var(--grey-22-90)" }}

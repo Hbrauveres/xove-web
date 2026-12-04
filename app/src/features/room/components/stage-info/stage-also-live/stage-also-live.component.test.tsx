@@ -21,7 +21,7 @@ import {
 } from "../../../../../testing/factories/stage-steps.factory";
 const bruno = () =>
   aSharer({
-    id: "user-7",
+    id: "P0000007",
     name: "Bruno",
     kinds: ["screen", "camera"],
     hasSound: true,
@@ -29,8 +29,8 @@ const bruno = () =>
     hasVoice: true,
     voice: aTrack(),
   });
-const ana = () => aSharer({ id: "user-3", name: "Ana", kinds: ["screen"], hasSound: true, sound: aTrack() });
-const diego = () => aSharer({ id: "user-9", name: "Diego", kinds: ["camera"] });
+const ana = () => aSharer({ id: "P0000003", name: "Ana", kinds: ["screen"], hasSound: true, sound: aTrack() });
+const diego = () => aSharer({ id: "P0000009", name: "Diego", kinds: ["camera"] });
 const HEARD: Hearing = { sound: { volume: 1, muted: false }, voice: { volume: 1, muted: false } };
 
 function Harness({
@@ -54,6 +54,7 @@ function Harness({
   const [swapped, setSwapped] = useState<Record<string, boolean>>({});
   return (
     <StageAlsoLive
+      onProfile={() => undefined}
       others={others}
       liveCount={live}
       places={places}
@@ -80,7 +81,7 @@ describe("also live", () => {
   it("shows my own stream from my browser, as You, with no toggles", async () => {
     const local = aTrack();
     const me: Sharer = {
-      person: { id: "user-99", name: "Henrique", hue: 210, online: true },
+      person: { id: "P0000099", name: "Henrique", hue: 210, online: true },
       isMe: true,
       since: Date.now(),
       screen: { kind: "screen", startedAt: Date.now(), settings: { quality: "1080p", mode: "smooth" }, local },
@@ -88,7 +89,8 @@ describe("also live", () => {
     };
     render(<Harness others={[me]} />);
 
-    expect(preview(/Watch You · screen/)).toHaveTextContent("You · screen");
+    expect(preview(/Watch You · screen/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Your profile:/ })).toHaveTextContent("You · screen");
     expect((local as unknown as FakeTrack).attached).toHaveLength(1);
     expect(screen.queryByRole("button", { name: /Mute/ })).not.toBeInTheDocument();
     // Only a screen: pointing at it opens nothing.
@@ -111,7 +113,7 @@ describe("also live", () => {
     const local = aTrack();
     const feed = { startedAt: Date.now(), settings: { quality: "1080p" as const, mode: "smooth" as const }, local };
     const me: Sharer = {
-      person: { id: "user-99", name: "Henrique", hue: 210, online: true },
+      person: { id: "P0000099", name: "Henrique", hue: 210, online: true },
       isMe: true,
       since: Date.now(),
       screen: { kind: "screen", ...feed },
@@ -144,7 +146,7 @@ describe("also live", () => {
     const onPick = vi.fn();
     render(<Harness others={[ana()]} onPick={onPick} />);
     await onFakeClock().click(preview(/Watch Ana · screen/));
-    expect(onPick).toHaveBeenCalledWith("user-3");
+    expect(onPick).toHaveBeenCalledWith("P0000003");
   });
 
   it("plays nothing itself: the stage plays what I hear", () => {
@@ -333,9 +335,9 @@ describe("room: several people sharing", () => {
     renderStage();
     await connected();
     act(() => {
-      lastRoom().publishScreen("user-3");
-      lastRoom().publishScreen("user-7");
-      lastRoom().publishCamera("user-9");
+      lastRoom().publishScreen("P0000003");
+      lastRoom().publishScreen("P0000007");
+      lastRoom().publishCamera("P0000009");
     });
     await screen.findByLabelText("Ana's shared screen");
     return server;
@@ -358,13 +360,13 @@ describe("room: several people sharing", () => {
 
   it("asks for Auto for the big player, and keeps a stream on Auto when it leaves it", async () => {
     await threeSharing();
-    const ana = lastRoom().screenPublication("user-3")!;
+    const ana = lastRoom().screenPublication("P0000003")!;
     expect(ana.setVideoQuality).toHaveBeenLastCalledWith(2);
 
     await clockUser().click(within(thumbnails()).getByRole("button", { name: /^Watch Bruno/ }));
 
     expect(ana.setVideoQuality).toHaveBeenLastCalledWith(2);
-    expect(lastRoom().screenPublication("user-7")!.setVideoQuality).toHaveBeenLastCalledWith(2);
-    expect(lastRoom().screenPublication("user-7")!.setVideoDimensions).not.toHaveBeenCalled();
+    expect(lastRoom().screenPublication("P0000007")!.setVideoQuality).toHaveBeenLastCalledWith(2);
+    expect(lastRoom().screenPublication("P0000007")!.setVideoDimensions).not.toHaveBeenCalled();
   });
 });

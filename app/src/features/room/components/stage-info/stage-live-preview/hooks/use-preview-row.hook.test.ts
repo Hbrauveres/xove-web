@@ -7,7 +7,7 @@ import { usePreviewRow } from "./use-preview-row.hook";
 const setup = (canOpen = true) => {
   const { result } = renderHook(() => {
     const tray = usePreviewTray();
-    return { tray, row: usePreviewRow("user-2", canOpen, tray) };
+    return { tray, row: usePreviewRow("P0000002", canOpen, tray) };
   });
   const li = document.createElement("li");
   const picture = document.createElement("span");
@@ -21,7 +21,7 @@ describe("usePreviewRow", () => {
   it("opens the preview's row when the pointer comes", () => {
     const result = setup();
     act(() => result.current.row.onPointerEnter());
-    expect(result.current.tray.open?.id).toBe("user-2");
+    expect(result.current.tray.open?.id).toBe("P0000002");
     expect(result.current.row.isOpen).toBe(true);
   });
 

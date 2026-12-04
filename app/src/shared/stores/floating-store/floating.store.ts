@@ -66,7 +66,10 @@ export class FloatingStore {
 
   private readonly onPress = (e: Event) => {
     const target = e.target instanceof Node ? e.target : null;
-    this.closeWhere((f) => f.kind !== "tooltip" && !f.area()?.contains(target) && !f.anchor?.()?.contains(target));
+    const hit = (f: Floating) => Boolean(f.area()?.contains(target) || f.anchor?.()?.contains(target));
+    // A press in something that belongs to it (a popup drawn elsewhere, opened from its row) is inside it too.
+    const inside = (f: Floating) => hit(f) || this.showing.some((g) => g !== f && belongsTo(g, f) && hit(g));
+    this.closeWhere((f) => f.kind !== "tooltip" && !inside(f));
   };
 
   private readonly onKey = (e: KeyboardEvent) => {

@@ -1,0 +1,30 @@
+/* The results: a panel under the search field, its left edge and width the field's; 8 rows, then a scroll. */
+.results {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--layer-dropdown);
+  width: var(--search-width);
+}
+
+.results > * {
+  max-height: var(--search-results-height);
+  padding: var(--space-3) var(--space-2);
+}
+
+.heading {
+  margin: var(--space-1) var(--space-2) var(--space-2);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-13-5);
+}

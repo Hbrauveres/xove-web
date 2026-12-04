@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, within, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { StageMyMic } from "./stage-my-mic.component";
-import { installFakeApi, MY_USER_ID } from "../../../../../testing/fakes/api.fake";
+import { installFakeApi, MY_CODE } from "../../../../../testing/fakes/api.fake";
 import { lastRoom } from "../../../../../testing/fakes/livekit.fake";
 import { onFakeClock } from "../../../../../testing/factories/clock.factory";
 import { member, stage, readyRoom, startSharing, openMenu } from "../../../../../testing/factories/stage-steps.factory";
@@ -38,7 +38,7 @@ describe("room: my voice", () => {
     await waitFor(() => expect(mic()).not.toBeNull());
     expect(within(stage()).getByRole("button", { name: "Mute your voice" })).toHaveAttribute("aria-pressed", "true");
     // The API lists my screen alone: a voice is never a stream.
-    expect(server.streams.filter((st) => st.userId === MY_USER_ID)).toHaveLength(1);
+    expect(server.streams.filter((st) => st.code === MY_CODE)).toHaveLength(1);
     expect(screen.getByLabelText("1 of 6 live, 5 seats open")).toBeInTheDocument();
 
     await user.click(within(stage()).getByRole("button", { name: "Mute your voice" }));

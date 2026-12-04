@@ -124,6 +124,19 @@ describe("closing", () => {
     expect(panel.f.close).toHaveBeenCalledOnce();
   });
 
+  it("a press in a popup drawn elsewhere, opened from a row of a panel, keeps that panel", () => {
+    const { store, thing, box } = setup();
+    const panel = thing("opened");
+    const row = box(panel.area);
+    const popupArea = box();
+    const popup: Floating = { kind: "opened", close: vi.fn(), area: () => popupArea, anchor: () => row };
+    store.add(panel.f);
+    store.add(popup);
+    press(popupArea);
+    expect(panel.f.close).not.toHaveBeenCalled();
+    expect(popup.close).not.toHaveBeenCalled();
+  });
+
   it("a press inside a picker keeps the panel it's in", () => {
     const { store, thing } = setup();
     const panel = thing("opened");

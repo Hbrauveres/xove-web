@@ -11,10 +11,10 @@ import { REPORT_STILL_MS } from "../../../stores/room-session/constants/watch-re
 import { member, pass, connected, renderStage } from "../../../../../testing/factories/stage-steps.factory";
 describe("the row under the stage", () => {
   it("says who's on the stage, and holds the other streams", () => {
-    const sharers = [aSharer(), aSharer({ id: "user-3", name: "Ana", kinds: ["camera"] })];
+    const sharers = [aSharer(), aSharer({ id: "P0000003", name: "Ana", kinds: ["camera"] })];
     const stage = renderHook(() => useStage(sharers)).result.current;
     const hearing = renderHook(() => useHearing(sharers, stage.big?.person.id ?? null)).result.current;
-    render(<StageInfo sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} />);
+    render(<StageInfo meId="P0000999" sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} />);
     expect(screen.getByText("Bruno")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Also live" })).toBeInTheDocument();
   });
@@ -24,12 +24,14 @@ describe("the row under the stage", () => {
     const stage = renderHook(() => useStage(mine)).result.current;
     const hearing = renderHook(() => useHearing(mine, stage.big?.person.id ?? null)).result.current;
     const { container, rerender } = render(
-      <StageInfo sharers={mine} stage={stage} hearing={hearing} places={6} free={5} meTalking />,
+      <StageInfo meId="P0000999" sharers={mine} stage={stage} hearing={hearing} places={6} free={5} meTalking />,
     );
     expect(container.querySelector("[data-talking]")).not.toBeNull();
     const theirs = [aSharer()];
     const theirStage = renderHook(() => useStage(theirs)).result.current;
-    rerender(<StageInfo sharers={theirs} stage={theirStage} hearing={hearing} places={6} free={5} meTalking />);
+    rerender(
+      <StageInfo meId="P0000999" sharers={theirs} stage={theirStage} hearing={hearing} places={6} free={5} meTalking />,
+    );
     expect(container.querySelector("[data-talking]")).toBeNull();
   });
 
@@ -37,7 +39,9 @@ describe("the row under the stage", () => {
     const sharers = [aSharer(), aMe()];
     const stage = renderHook(() => useStage(sharers)).result.current;
     const hearing = renderHook(() => useHearing(sharers, stage.big?.person.id ?? null)).result.current;
-    render(<StageInfo sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} meTalking />);
+    render(
+      <StageInfo meId="P0000999" sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} meTalking />,
+    );
     const mine = screen.getByRole("button", { name: /^Watch You/ }).closest("li");
     expect(mine).toHaveAttribute("data-talking");
   });
@@ -54,15 +58,15 @@ describe("room: under the stage", () => {
     server.streams = [someoneSharing("Bruno Lima", 7)];
     // Ana watches Bruno; Bruno's own stage shows himself, which doesn't count.
     server.watching = [
-      { userId: 3, sharerId: 7, kind: "screen", mine: false },
-      { userId: 7, sharerId: 7, kind: "screen", mine: false },
+      { code: "P0000003", sharerCode: "P0000007", kind: "screen", mine: false },
+      { code: "P0000007", sharerCode: "P0000007", kind: "screen", mine: false },
     ];
     renderStage();
     await connected();
     act(() => {
-      lastRoom().join("user-3", "Ana Souza");
-      lastRoom().join("user-7", "Bruno Lima");
-      lastRoom().publishScreen("user-7");
+      lastRoom().join("P0000003", "Ana Souza");
+      lastRoom().join("P0000007", "Bruno Lima");
+      lastRoom().publishScreen("P0000007");
     });
 
     expect(
@@ -82,8 +86,8 @@ describe("room: under the stage", () => {
     expect(await screen.findByText("Nobody else is here yet.")).toBeInTheDocument();
 
     act(() => {
-      lastRoom().join("user-3", "Ana Souza");
-      lastRoom().join("user-7", "Bruno Lima");
+      lastRoom().join("P0000003", "Ana Souza");
+      lastRoom().join("P0000007", "Bruno Lima");
     });
 
     expect(screen.getByRole("heading", { name: "Nobody is sharing yet" })).toBeInTheDocument();

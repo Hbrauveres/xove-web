@@ -6,8 +6,8 @@ const meta = {
   component: AdminMembers,
   args: {
     members: [
-      { id: 1, email: "admin@example.com", name: "Henrique", avatarUrl: null, admin: true },
-      { id: 2, email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
+      { code: "P0000001", email: "admin@example.com", name: "Henrique", avatarUrl: null, admin: true },
+      { code: "P0000002", email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false },
     ],
     busy: false,
     asking: null,

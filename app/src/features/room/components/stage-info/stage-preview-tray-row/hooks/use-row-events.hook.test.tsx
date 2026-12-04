@@ -18,7 +18,7 @@ const setup = () => {
   const anchor = document.createElement("li");
   document.body.append(anchor);
   const handlers = { onEnter: vi.fn(), onLeave: vi.fn(), onRolledBack: vi.fn() };
-  const view = render(<Row open={{ id: "user-2", anchor, picture: anchor }} handlers={handlers} />);
+  const view = render(<Row open={{ id: "P0000002", anchor, picture: anchor }} handlers={handlers} />);
   return { ...handlers, row: view.getByTestId("row") };
 };
 

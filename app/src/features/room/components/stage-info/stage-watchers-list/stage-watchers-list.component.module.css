@@ -1,0 +1,24 @@
+/* Who's watching: a heading with how many, the field past 8, then the rows. */
+.head {
+  display: grid;
+  gap: var(--space-2-5);
+  padding: var(--space-3-5) var(--space-4) var(--space-2-5);
+}
+
+/* About 8 rows, then it scrolls. */
+.list {
+  max-height: var(--search-results-height);
+}
+
+.people {
+  display: grid;
+  gap: var(--space-0-5);
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+}
+
+.you {
+  color: var(--text-muted);
+  font-weight: 500;
+}

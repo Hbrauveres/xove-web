@@ -1,0 +1,6 @@
+/* The banner's buttons at its bottom right, over it. */
+.bannerButtons {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+}

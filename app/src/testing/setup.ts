@@ -4,6 +4,7 @@ import { afterEach, vi } from "vitest";
 import { appConfig } from "@services/app-config-service";
 import { floatingStore } from "@shared/stores/floating-store";
 import { toastStore } from "@shared/stores/toast-store";
+import { profileCacheStore } from "@shared/stores/profile-cache-store";
 import { fakeCameras, fakeMics, lastRoom, resetFakeLiveKit } from "./fakes/livekit.fake";
 
 // findBy and waitFor give up after 1 s: a wait that needs longer is a delay that belongs on fake
@@ -34,6 +35,7 @@ afterEach(() => {
   }
   resetFakeLiveKit();
   toastStore.reset();
+  profileCacheStore.reset();
   floatingStore.reset();
   appConfig.reset();
   resetBrowserStandIns();

@@ -2,27 +2,34 @@
 
 type UserStatus = "NONE" | "PENDING" | "MEMBER" | "DECLINED";
 
+/** A person outside the API: their 8-character code, in capitals without the hyphen. */
+export type PersonCode = string;
+
+/** An image's address with its version, or null for the initial on the person's hue. */
+type PictureUrl = string | null;
+
 export type Me = {
   email: string;
-  name: string | null;
-  avatarUrl: string | null;
+  name: string;
+  code: PersonCode;
+  picture: PictureUrl;
   status: UserStatus;
   admin: boolean;
 };
 
 export type AccessRequestView = {
-  id: number;
+  code: PersonCode;
   email: string;
-  name: string | null;
+  name: string;
   avatarUrl: string | null;
   message: string | null;
   createdAt: string;
 };
 
 export type MemberView = {
-  id: number;
+  code: PersonCode;
   email: string;
-  name: string | null;
+  name: string;
   avatarUrl: string | null;
   admin: boolean;
 };
@@ -45,9 +52,9 @@ export type StreamSettings = {
 /** One live stream, as GET /api/streams lists it. `since` is an ISO timestamp. */
 export type LiveStream = {
   kind: StreamKind;
-  userId: number;
-  name: string | null;
-  avatarUrl: string | null;
+  code: PersonCode;
+  name: string;
+  picture: PictureUrl;
   since: string;
   settings: StreamSettings;
   /** True when it's the asking person's. */
@@ -75,11 +82,17 @@ export type StreamsState = {
 /** The room's seats: in total, taken (kept ones too), and how many people wait. */
 export type RoomSeatsState = { total: number; taken: number; waiting: number };
 
-/** `userId` has had a seat since `since` (ISO timestamp); `mine` when that's me. */
-type Arrival = { userId: number; since: string; mine: boolean };
+/** `code` has had a seat since `since` (ISO timestamp), with their name and picture now; `mine` when that's me. */
+type Arrival = {
+  code: PersonCode;
+  name: string;
+  picture: PictureUrl;
+  since: string;
+  mine: boolean;
+};
 
-/** `userId` has `sharerId`'s `kind` on their stage; `mine` when that's me. */
-type Watcher = { userId: number; sharerId: number; kind: StreamKind; mine: boolean };
+/** `code` has `sharerCode`'s `kind` on their stage; `mine` when that's me. */
+type Watcher = { code: PersonCode; sharerCode: PersonCode; kind: StreamKind; mine: boolean };
 
 /** Which LiveKit connection and track a stream comes from. Required to start one. */
 export type SharingConnection = {
@@ -104,4 +117,4 @@ export type SeatStatus =
   { status: "in" } | { status: "waiting"; place: number } | { status: "offered"; until: string; seconds: number };
 
 /** What's on my stage, as the API takes it: someone's screen or camera, or null for an empty stage. */
-export type WatchingTarget = { sharerId: number; kind: StreamKind } | null;
+export type WatchingTarget = { sharerCode: PersonCode; kind: StreamKind } | null;

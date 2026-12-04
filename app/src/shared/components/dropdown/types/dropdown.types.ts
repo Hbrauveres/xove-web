@@ -10,8 +10,10 @@ export interface DropdownProps {
   label: string;
   /** "menu" for a list of actions (account), "dialog" for a panel of content (activity, people). */
   role?: "menu" | "dialog";
-  /** Under the end of its button (the right side), or centred under it. */
-  align?: "end" | "center";
+  /** Under the end of its button (the right side), centred under it, or from its start (the left side). */
+  align?: "end" | "center" | "start";
+  /** Opens over its button instead of under it (a button near the window's bottom). */
+  up?: boolean | undefined;
   className?: string | undefined;
   /** Its width, when not the usual 340 px. */
   width?: number;

@@ -7,5 +7,7 @@ export interface PanelProps extends HTMLAttributes<HTMLElement> {
    */
   as?: "div" | "section" | "output" | "dialog" | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
+  /** The dialog's own element, for a holder that places it or moves the focus into it. */
+  dialogRef?: Ref<HTMLDialogElement> | undefined;
   children: ReactNode;
 }

@@ -80,8 +80,8 @@ export function StagePlayer(props: StagePlayerProps) {
       </StagePictureLayer>
       {settingsPanel}
       <StageSounds voices={hearing.voices} previewSounds={hearing.previewSounds} />
-      {/* A short message to the user, at the top centre of the player. */}
-      <Toast />
+      {/* A short message to the user, at the top centre of the player, over everything (a popup too). */}
+      <Toast over={frame} />
     </div>
   );
 }

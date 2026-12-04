@@ -1,0 +1,95 @@
+/* The previous names: a small panel under the arrow. */
+.list {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: var(--layer-dropdown);
+  width: var(--previous-names-width);
+  padding: var(--space-2);
+  border: var(--hairline) solid var(--panel-line);
+  border-radius: var(--radius-3);
+  background: var(--surface);
+  box-shadow: 0 var(--space-3-5) var(--space-10) var(--black-50);
+  font-family: var(--font-body);
+}
+
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The heading's place in the list; its look is the panels' label. */
+.label {
+  margin: var(--space-1-5) var(--space-2) var(--space-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: var(--radius-2);
+  font-size: var(--text-13-5);
+  font-weight: 500;
+}
+
+.row:hover {
+  background: var(--white-06);
+}
+
+.hidden {
+  color: var(--text-muted);
+}
+
+.note {
+  font-size: var(--text-xs);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: var(--size-5-5);
+  height: var(--size-5-5);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.remove svg {
+  width: var(--size-3-5);
+  height: var(--size-3-5);
+}
+
+.remove:hover {
+  background: var(--white-10);
+  color: var(--text);
+}
+
+.all {
+  width: 100%;
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  border: 0;
+  border-top: var(--hairline) solid var(--panel-line);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.all:hover {
+  color: var(--text);
+}
+
+.remove:focus-visible,
+.all:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}

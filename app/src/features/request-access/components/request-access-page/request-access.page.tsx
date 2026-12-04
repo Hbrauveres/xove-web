@@ -37,7 +37,7 @@ export function RequestAccessPage() {
       )}
       <PersonRow
         className={styles.account}
-        face={<Face name={me.name || me.email} photo={me.avatarUrl} size={32} />}
+        face={<Face name={me.name} photo={me.picture} size={32} />}
         label="Signed in as"
         name={me.email}
         end={

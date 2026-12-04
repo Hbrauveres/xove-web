@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TRAY_LEAVE_MS } from "../constants/preview-tray.constants";
 import type { OpenRow } from "../types/preview-tray.types";
-import { tabbables } from "../utils/tabbables.util";
+import { tabbables } from "@shared/utils/tabbables.util";
 
 /**
  * Where a small preview's row is open: pointing at a preview opens it; a slider in use keeps it

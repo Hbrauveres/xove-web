@@ -101,8 +101,8 @@ describe("room: whose sound plays", () => {
     renderStage();
     await connected();
     act(() => {
-      lastRoom().publishScreen("user-3", { withSound: true });
-      lastRoom().publishScreen("user-7", { withSound: true });
+      lastRoom().publishScreen("P0000003", { withSound: true });
+      lastRoom().publishScreen("P0000007", { withSound: true });
     });
     await screen.findByLabelText("Ana's shared screen");
     const room = lastRoom();
@@ -120,21 +120,21 @@ describe("room: whose sound plays", () => {
     const { room, sound } = await anaAndBrunoWithSound();
     const user = clockUser();
 
-    expect(sound("user-3").attached).toHaveLength(1);
-    await waitFor(() => expect(room.soundPublication("user-7")!.setSubscribed).toHaveBeenLastCalledWith(false));
-    expect(sound("user-7").attached).toHaveLength(0);
+    expect(sound("P0000003").attached).toHaveLength(1);
+    await waitFor(() => expect(room.soundPublication("P0000007")!.setSubscribed).toHaveBeenLastCalledWith(false));
+    expect(sound("P0000007").attached).toHaveLength(0);
 
     // Bruno stays small; I turn his sound on from his row: it's downloaded and plays.
     await user.click(within(await rowOf("Bruno", user)).getByRole("button", { name: "Unmute Bruno's screen sound" }));
-    await waitFor(() => expect(room.soundPublication("user-7")!.setSubscribed).toHaveBeenLastCalledWith(true));
-    await waitFor(() => expect(sound("user-7").attached).toHaveLength(1));
-    expect((sound("user-7").attached[0] as HTMLAudioElement).muted).toBe(false);
+    await waitFor(() => expect(room.soundPublication("P0000007")!.setSubscribed).toHaveBeenLastCalledWith(true));
+    await waitFor(() => expect(sound("P0000007").attached).toHaveLength(1));
+    expect((sound("P0000007").attached[0] as HTMLAudioElement).muted).toBe(false);
     expect(screen.getByRole("heading", { name: "Ana" })).toBeInTheDocument();
 
     // Off again: no longer downloaded.
     await user.click(within(await rowOf("Bruno", user)).getByRole("button", { name: "Mute Bruno's screen sound" }));
-    await waitFor(() => expect(room.soundPublication("user-7")!.setSubscribed).toHaveBeenLastCalledWith(false));
-    expect(sound("user-7").attached).toHaveLength(0);
+    await waitFor(() => expect(room.soundPublication("P0000007")!.setSubscribed).toHaveBeenLastCalledWith(false));
+    expect(sound("P0000007").attached).toHaveLength(0);
   });
 
   it("plays a preview's voice I turn on, at its own volume, while it stays small", async () => {
@@ -142,18 +142,18 @@ describe("room: whose sound plays", () => {
     const user = clockUser();
     let voice!: ReturnType<typeof room.publishVoice>;
     act(() => {
-      voice = room.publishVoice("user-7");
+      voice = room.publishVoice("P0000007");
     });
     expect(voice.attached).toHaveLength(0);
 
     await user.click(within(await rowOf("Bruno", user)).getByRole("button", { name: "Unmute Bruno's voice" }));
     await waitFor(() => expect(voice.attached).toHaveLength(1));
-    await waitFor(() => expect(room.voicePublication("user-7")!.setSubscribed).toHaveBeenLastCalledWith(true));
+    await waitFor(() => expect(room.voicePublication("P0000007")!.setSubscribed).toHaveBeenLastCalledWith(true));
     expect((voice.attached[0] as HTMLAudioElement).muted).toBe(false);
     expect(screen.getByRole("heading", { name: "Ana" })).toBeInTheDocument();
 
     // Its own volume: moving Bruno's slider leaves Ana's, on the stage, where it was.
-    const ana = sound("user-3").attached[0] as HTMLAudioElement;
+    const ana = sound("P0000003").attached[0] as HTMLAudioElement;
     const before = ana.volume;
     const row = await rowOf("Bruno", user);
     await user.hover(within(row).getByRole("button", { name: "Mute Bruno's voice" }));
@@ -178,8 +178,8 @@ describe("room: whose sound plays", () => {
     renderStage();
     await connected();
     act(() => {
-      lastRoom().publishScreen("user-3");
-      lastRoom().publishScreen("user-7");
+      lastRoom().publishScreen("P0000003");
+      lastRoom().publishScreen("P0000007");
     });
     await screen.findByLabelText("Ana's shared screen");
 
@@ -196,7 +196,7 @@ describe("room: whose sound plays", () => {
 
     // Ana changes to a window with sound: her sound works again, at my volume.
     act(() => {
-      lastRoom().publishSound("user-3");
+      lastRoom().publishSound("P0000003");
     });
     const button = await within(stage()).findByRole("button", { name: "Mute the screen's sound" });
     expect(button).not.toHaveAttribute("aria-disabled");
@@ -215,8 +215,8 @@ describe("room: whose sound plays", () => {
     renderStage();
     await connected();
     act(() => {
-      lastRoom().publishCamera("user-3");
-      lastRoom().publishCamera("user-7");
+      lastRoom().publishCamera("P0000003");
+      lastRoom().publishCamera("P0000007");
     });
     await screen.findByLabelText("Ana's camera");
 
@@ -240,8 +240,8 @@ describe("room: whose sound plays", () => {
     await user.click(within(thumbnails()).getByRole("button", { name: /^Watch Bruno/ }));
 
     await waitFor(() => {
-      expect(sound("user-7").attached).toHaveLength(1);
-      expect(room.soundPublication("user-3")!.setSubscribed).toHaveBeenLastCalledWith(false);
+      expect(sound("P0000007").attached).toHaveLength(1);
+      expect(room.soundPublication("P0000003")!.setSubscribed).toHaveBeenLastCalledWith(false);
     });
   });
 });

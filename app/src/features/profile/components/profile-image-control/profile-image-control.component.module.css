@@ -1,0 +1,6 @@
+/* Change and Remove, side by side, on the banner or under the picture. */
+.buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
