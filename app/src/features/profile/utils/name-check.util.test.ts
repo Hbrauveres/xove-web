@@ -26,8 +26,8 @@ describe("a name", () => {
 
   it("refuses < >, invisible and direction-changing characters", () => {
     expect(nameProblem("<b>Ana")).toBe(NAME_ANGLES);
-    expect(nameProblem("Ana‮moc")).toBe(NAME_UNSEEN);
-    expect(nameProblem("Ana​")).toBe(NAME_UNSEEN);
+    expect(nameProblem("Ana\u202Emoc")).toBe(NAME_UNSEEN);
+    expect(nameProblem("Ana\u200B")).toBe(NAME_UNSEEN);
     expect(nameProblem("ㅤㅤ")).toBe(NAME_UNSEEN);
   });
 

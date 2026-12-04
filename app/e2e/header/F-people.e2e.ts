@@ -84,13 +84,15 @@ test("F-people.4 a person pointed at lights up, and a click opens their profile 
   await openFrom(people, panel);
   const row = panel.getByRole("button", { name: "Marina's profile" });
   const rest = await styleOf(row, "background-color");
-  const seen = await observe(page, info, { row }, () => pointAt(page, row));
-  expect.soft(await styleOf(row, "background-color")).not.toBe(rest);
-  expect.soft(await styleOf(row, "cursor")).toBe("pointer");
-  await row.click();
   const popup = page.getByRole("dialog", { name: "Marina's profile" });
-  await popup.waitFor();
-  await untilStill(popup);
+  const seen = await observe(page, info, { row }, async () => {
+    await pointAt(page, row);
+    expect.soft(await styleOf(row, "background-color")).not.toBe(rest);
+    expect.soft(await styleOf(row, "cursor")).toBe("pointer");
+    await row.click();
+    await popup.waitFor();
+    await untilStill(popup);
+  });
   // Beside the list, which stays open.
   await expect.soft(panel).toBeVisible();
   const l = await boxOf(panel);

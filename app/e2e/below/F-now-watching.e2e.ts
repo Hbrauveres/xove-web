@@ -90,6 +90,7 @@ test("F-now-watching.5 another stream on the stage changes the row to its sharer
   const seen = await observe(page, info, { meta, heading: page.getByRole("heading", { level: 2 }) }, async () => {
     await page.getByRole("button", { name: "Watch Rafa · screen" }).click();
     await stageUpFor(page, "Rafa");
+    await expect(meta).toHaveText("LIVEScreen38:051 watching");
   });
   await expect.soft(page.getByRole("heading", { name: "Rafa", level: 2 })).toBeVisible();
   await expect.soft(page.getByRole("heading", { name: "Marina", level: 2 })).toHaveCount(0);
