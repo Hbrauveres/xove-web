@@ -76,11 +76,6 @@
   text-align: left;
 }
 
-.nameButton:hover {
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
-}
-
 .faceButton:focus-visible,
 .nameButton:focus-visible {
   outline: var(--border-0-5) solid var(--accent);
