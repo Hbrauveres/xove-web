@@ -1,13 +1,11 @@
 import { useRef } from "react";
-import { IMAGE_TYPES } from "@services/image-service";
 import { Button } from "@shared/components/button";
-import { Icon } from "@shared/components/icon";
 import { Modal } from "@shared/components/modal";
 import { ProfileImageCrop } from "../profile-image-crop";
+import { ProfileImageLook } from "../profile-image-look";
 import type { CropHandle } from "../profile-image-crop/types/crop.types";
 import { IMAGE_WORDS } from "./constants/image-popup.constants";
 import { useImagePopup } from "./hooks/use-image-popup.hook";
-import styles from "./profile-image-popup.component.module.css";
 import type { ProfileImagePopupProps } from "./types/profile-image-popup.types";
 
 /**
@@ -16,7 +14,6 @@ import type { ProfileImagePopupProps } from "./types/profile-image-popup.types";
  */
 export function ProfileImagePopup({ kind, preview, set, onUpload, onRemove, onClose }: ProfileImagePopupProps) {
   const words = IMAGE_WORDS[kind];
-  const chooser = useRef<HTMLInputElement>(null);
   const cropper = useRef<CropHandle>(null);
   const popup = useImagePopup({ kind, onUpload, onRemove, onClose });
   const save = async () => {
@@ -55,39 +52,15 @@ export function ProfileImagePopup({ kind, preview, set, onUpload, onRemove, onCl
       {popup.step === "crop" && popup.image ? (
         <ProfileImageCrop kind={kind} image={popup.image} ref={cropper} />
       ) : (
-        <div className={styles.look}>
-          <div className={styles[kind]}>{preview}</div>
-          {popup.step === "look" ? (
-            <div className={styles.acts}>
-              <Button variant="soft" onClick={() => chooser.current?.click()}>
-                <Icon name="image" size={15} /> {words.choose}
-              </Button>
-              {set && (
-                <Button variant="quiet" className={styles.remove} onClick={popup.ask}>
-                  <Icon name="trash" size={15} /> {words.remove}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className={styles.question}>
-              <strong>{words.question}</strong>
-              <p>{words.note}</p>
-            </div>
-          )}
-        </div>
+        <ProfileImageLook
+          kind={kind}
+          preview={preview}
+          set={set}
+          asking={popup.step === "remove"}
+          onChoose={(file) => void popup.choose(file)}
+          onAsk={popup.ask}
+        />
       )}
-      <input
-        ref={chooser}
-        type="file"
-        hidden
-        accept={IMAGE_TYPES.join(",")}
-        aria-label={words.chooser}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) void popup.choose(file);
-          e.target.value = "";
-        }}
-      />
     </Modal>
   );
 }
