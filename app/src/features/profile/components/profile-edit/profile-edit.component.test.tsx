@@ -31,8 +31,8 @@ it("turns each piece into its control, with the images' buttons", () => {
   expect(screen.getByRole("heading", { level: 1, name: "Edit your profile" })).toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Veres");
   expect(screen.getByRole("textbox", { name: "About you (optional)" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Change banner" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Change picture" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Change your banner" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Change your picture" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Add an account" })).toBeInTheDocument();
 });
 

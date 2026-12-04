@@ -32,14 +32,24 @@ export function ProfileEdit(props: ProfileEditProps) {
       banner={
         <ProfileBanner banner={profile.banner} code={profile.code} hue={hue} size="page">
           <span className={styles.bannerButtons}>
-            <ProfileImageControl kind="banner" set={!!profile.banner} {...images} />
+            <ProfileImageControl
+              kind="banner"
+              set={!!profile.banner}
+              preview={<ProfileBanner banner={profile.banner} code={profile.code} hue={hue} size="screen" />}
+              {...images}
+            />
           </span>
         </ProfileBanner>
       }
       face={
         <>
           <Face name={draft.name} hue={hue} photo={profile.picture} size={PAGE_FACE} />
-          <ProfileImageControl kind="picture" set={!!profile.picture} {...images} />
+          <ProfileImageControl
+            kind="picture"
+            set={!!profile.picture}
+            preview={<Face name={draft.name} hue={hue} photo={profile.picture} size={PAGE_FACE} />}
+            {...images}
+          />
         </>
       }
       name={

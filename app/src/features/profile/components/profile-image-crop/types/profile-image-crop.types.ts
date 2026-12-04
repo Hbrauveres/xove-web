@@ -1,12 +1,11 @@
+import type { Ref } from "react";
 import type { ImageKind } from "@services/xove-api-service";
+import type { CropHandle } from "./crop.types";
 
 export interface ProfileImageCropProps {
   kind: ImageKind;
   /** The chosen file, opened. */
   image: ImageBitmap;
-  onCancel: () => void;
-  /** The kept part, drawn at the API's exact size. */
-  onSave: (crop: Blob) => void;
-  /** The crop is on its way: Save waits. */
-  busy: boolean;
+  /** Where the popup's Save asks for the kept part. */
+  ref: Ref<CropHandle>;
 }

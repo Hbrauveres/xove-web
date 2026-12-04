@@ -1,0 +1,51 @@
+/* The image large, its acts under it, one under the other. */
+.look {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+/* The picture: a circle as it shows on the profile, larger. */
+.picture {
+  display: grid;
+  place-items: center;
+}
+
+/* The banner: its whole width, 3 : 1, rounded as a card. */
+.banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-3);
+}
+
+.acts {
+  display: grid;
+  justify-self: stretch;
+  gap: var(--space-2);
+}
+
+.acts > * {
+  justify-content: center;
+}
+
+/* Remove: words alone, the accent's red. */
+.remove {
+  color: var(--accent);
+}
+
+/* Asking before removing: in the popup's foot, over its buttons. */
+.question {
+  justify-self: stretch;
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: var(--hairline) solid var(--line);
+}
+
+.question p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
