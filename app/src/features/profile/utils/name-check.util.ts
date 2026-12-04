@@ -1,4 +1,11 @@
-import { ABOUT_MAX, HANDLE_MAX, LINK_MAX, NAME_MAX, NAME_MIN } from "../constants/profile-rules.constants";
+import {
+  ABOUT_MAX,
+  CODE_POINTS_PER_CHARACTER,
+  HANDLE_MAX,
+  LINK_MAX,
+  NAME_MAX,
+  NAME_MIN,
+} from "../constants/profile-rules.constants";
 import {
   ABOUT_ANGLES,
   ABOUT_LONG,
@@ -17,6 +24,10 @@ const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 /** How many characters people see: an emoji is one. */
 export const seenLength = (text: string) => [...graphemes.segment(text)].length;
 
+/** Past its limit in characters, or in the code points the API keeps for them. */
+const longer = (text: string, max: number) =>
+  seenLength(text) > max || [...text].length > max * CODE_POINTS_PER_CHARACTER;
+
 /** A line as it's kept: runs of spaces made one, trimmed. */
 export const tidyLine = (text: string) => text.split(SPACE).filter(Boolean).join(" ");
 
@@ -31,8 +42,7 @@ export function nameProblem(typed: string): string | null {
   const name = tidyLine(typed);
   if (/[<>]/.test(name)) return NAME_ANGLES;
   if (unseen(name)) return NAME_UNSEEN;
-  const length = seenLength(name);
-  return length < NAME_MIN || length > NAME_MAX ? NAME_LENGTH : null;
+  return seenLength(name) < NAME_MIN || longer(name, NAME_MAX) ? NAME_LENGTH : null;
 }
 
 /** What's wrong with an About (it may be empty), or null. */
@@ -40,15 +50,14 @@ export function aboutProblem(typed: string): string | null {
   const about = tidyAbout(typed);
   if (/[<>]/.test(about)) return ABOUT_ANGLES;
   if (unseen(about.replaceAll("\n", ""))) return ABOUT_UNSEEN;
-  return seenLength(about) > ABOUT_MAX ? ABOUT_LONG : null;
+  return longer(about, ABOUT_MAX) ? ABOUT_LONG : null;
 }
 
 /** What's wrong with a name on another network, or null. */
 export function handleProblem(typed: string): string | null {
   const handle = tidyLine(typed);
   if (/[<>]/.test(handle) || unseen(handle)) return HANDLE_UNSEEN;
-  const length = seenLength(handle);
-  return length < 1 || length > HANDLE_MAX ? HANDLE_NEEDED : null;
+  return handle === "" || longer(handle, HANDLE_MAX) ? HANDLE_NEEDED : null;
 }
 
 /** What's wrong with a link (it may be empty): https only, with a host. */

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ABOUT_LONG, LINK_HTTPS, NAME_ANGLES, NAME_LENGTH, NAME_UNSEEN } from "../constants/profile-words.constants";
+import {
+  ABOUT_LONG,
+  HANDLE_NEEDED,
+  LINK_HTTPS,
+  NAME_ANGLES,
+  NAME_LENGTH,
+  NAME_UNSEEN,
+} from "../constants/profile-words.constants";
 import {
   aboutProblem,
   handleProblem,
@@ -58,4 +65,13 @@ describe("an account", () => {
     expect(linkProblem("javascript:alert(1)")).toBe(LINK_HTTPS);
     expect(linkProblem("twitch.tv/veres")).toBe(LINK_HTTPS);
   });
+});
+
+it("refuses what the API can't keep, even under the character limit", () => {
+  // 2 characters to the eye, each with 100 accent marks: past the 4 code points a character may take.
+  const heavy = `a${"\u0301".repeat(100)}`.repeat(2);
+  expect(nameProblem(heavy)).toBe(NAME_LENGTH);
+  expect(aboutProblem(heavy.repeat(4))).toBe(ABOUT_LONG);
+  expect(handleProblem(heavy.repeat(2))).toBe(HANDLE_NEEDED);
+  expect(nameProblem("👩\u200D💻".repeat(32))).toBeNull();
 });

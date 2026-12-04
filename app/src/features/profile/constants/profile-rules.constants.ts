@@ -10,3 +10,6 @@ export const POPUP_ACCOUNTS = 5;
 /** How many renames, in how long. */
 export const RENAMES = 3;
 export const RENAME_MINUTES = 30;
+
+/** The code points a character may take at most (an emoji such as 👩‍💻 is 3): what the API keeps. */
+export const CODE_POINTS_PER_CHARACTER = 4;
