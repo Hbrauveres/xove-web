@@ -330,7 +330,7 @@ Asking to join, and the wait for an answer.
 ### Admin
 
 <table><tr>
-<td><img src="img/today/page-admin.webp" width="720" alt="Requests and members"><br><sub>Requests and members</sub></td>
+<td><img src="img/today/page-admin.webp" width="720" alt="Requests and members, over the room"><br><sub>Requests and members, over the room</sub></td>
 </tr></table>
 
 For the admin: the access requests and the members, over the room (opened from my menu) or alone at `/admin`, under the room's header; a member's name opens their profile.
