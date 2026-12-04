@@ -8,7 +8,7 @@ import { useSessionCore } from "./use-session-core.hook";
 /** The core over a real room store, on the fake API and LiveKit. */
 function renderCore(devices = { cameras: [{ deviceId: "cam-1", label: "Logitech C920" }], mics: [] }) {
   const hook = renderHook(() => {
-    const room = useRoomStore("Henrique Brauveres", 50);
+    const room = useRoomStore("Henrique Brauveres");
     const camera = useRememberedCamera(room.store.video);
     return useSessionCore(room, devices, camera);
   });

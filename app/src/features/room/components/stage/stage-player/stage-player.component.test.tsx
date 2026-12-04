@@ -245,9 +245,10 @@ describe("room: viewers follow the sharer's changes", () => {
     await screen.findByLabelText("Bruno's shared screen");
     const publication = lastRoom().screenPublication("P0000007")!;
 
-    // Bruno lowers his quality; the API says so on the next poll.
+    // Bruno lowers his quality; the API tells everyone.
     act(() => {
       server.streams[0]!.settings = { quality: "720p", mode: "smooth" };
+      server.tell();
     });
 
     await waitFor(() => {
@@ -257,6 +258,7 @@ describe("room: viewers follow the sharer's changes", () => {
     // And raises it back.
     act(() => {
       server.streams[0]!.settings = { quality: "1080p", mode: "smooth" };
+      server.tell();
     });
 
     await waitFor(() => {

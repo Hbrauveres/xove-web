@@ -30,8 +30,8 @@ export type RoomModel = {
   pictures: Record<PersonId, string>;
   /** Everyone else connected to the video room, in the order they came. */
   present: PersonId[];
-  /** When the streams' regular poll last answered, in ms: a poll that changed nothing still happened. */
-  polledAt: number;
+  /** When a snapshot last described the whole room, in ms: one that changed nothing still came. */
+  syncedAt: number;
   /** The live streams, oldest first; null until the API's first answer. */
   streams: RoomStream[] | null;
   /** The app's own setting for the stream places (`/config.json`); null when it didn't say. */

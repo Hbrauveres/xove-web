@@ -52,8 +52,10 @@ describe("room: change window and pick a camera", () => {
     await startSharing(user);
     const started = myLiveStream(server);
     const video = local.screens[0]!.track;
-    expect(within(stage()).getByRole("button", { name: "Stop sharing your screen" })).toHaveAccessibleDescription(
-      expect.stringMatching(/no sound is being shared/i),
+    await waitFor(() =>
+      expect(within(stage()).getByRole("button", { name: "Stop sharing your screen" })).toHaveAccessibleDescription(
+        expect.stringMatching(/no sound is being shared/i),
+      ),
     );
 
     local.nextPickerAudio = true;

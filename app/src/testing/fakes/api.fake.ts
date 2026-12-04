@@ -18,7 +18,6 @@ type Call = {
   path: string;
   headers: Record<string, string>;
   body: unknown;
-  keepalive?: boolean | undefined;
 };
 
 export { codeOf, MY_CODE } from "../factories/person-code.factory";
@@ -54,6 +53,8 @@ export function installFakeApi(
     myWatch: null as { sharerCode: string; kind: StreamKind } | null,
     /** What POST /api/room/enter answers: tests set "waiting" or "offered" to play a full room. */
     seat: { status: "in" } as SeatAnswer,
+    /** True once I left the queue (Cancel), until I enter again: the API has no seat or place for me. */
+    left: false,
     /** Every member's profile, mine included; tests add the people they look up. */
     profiles: [] as Profile[],
     /** How many renames I have left now, and when the next one is allowed when none. */
@@ -90,7 +91,7 @@ export function installFakeApi(
     const member = server.me?.status === "MEMBER";
     return {
       me: server.me,
-      seat: member && server.seated ? server.seat : null,
+      seat: member && server.seated && !server.left ? server.seat : null,
       room: member ? roomOf() : null,
       admin: server.me?.admin ? { requests: server.requests, members: server.members } : null,
     };
@@ -117,7 +118,6 @@ export function installFakeApi(
     const conflict = (detail: string, reason?: string) => ({ status: 409, body: { status: 409, detail, reason } });
     const isMine = (kind: string) => (st: FakeStream) => st.code === MY_CODE && st.kind === kind;
 
-    if (key === "GET /api/streams") return streamsState();
     if (key === "PUT /api/streams/watching") {
       const target = body as { sharerCode?: string; kind?: StreamKind };
       server.myWatch = target.sharerCode && target.kind ? { sharerCode: target.sharerCode, kind: target.kind } : null;
@@ -166,6 +166,7 @@ export function installFakeApi(
         server.seated = true;
       }
       if (server.seat.status === "in") server.seated = true;
+      server.left = false;
       return { status: 200, body: server.seat };
     }
     if (key === "POST /api/room/accept") {
@@ -176,7 +177,10 @@ export function installFakeApi(
       server.seated = true;
       return { status: 200, body: server.seat };
     }
-    if (key === "POST /api/room/cancel" || key === "POST /api/room/leave") return { status: 204 };
+    if (key === "POST /api/room/cancel") {
+      server.left = true;
+      return { status: 204 };
+    }
 
     const profileReply = profileRoute(server, method, path, body);
     if (profileReply) return profileReply;
@@ -207,7 +211,7 @@ export function installFakeApi(
         : init?.body
           ? JSON.parse(String(init.body))
           : undefined;
-    server.calls.push({ method, path, headers, body, keepalive: init?.keepalive });
+    server.calls.push({ method, path, headers, body });
     const key = `${method} ${path}`;
     const missed = server.unreachableFor.get(key) ?? 0;
     if (missed > 0) server.unreachableFor.set(key, missed - 1);
@@ -218,8 +222,9 @@ export function installFakeApi(
       });
 
     const reply = route(method, path, body);
-    // A change the API made is told on every stream, after its answer.
-    if (method !== "GET" && reply.status < 300) queueMicrotask(() => server.tell());
+    // A change the API made is told on every stream after its answer has arrived: on the real one,
+    // events go through Kafka, so they come after the direct answer.
+    if (method !== "GET" && reply.status < 300) window.setTimeout(() => server.tell(), 0);
     const text = reply.body === undefined ? "" : JSON.stringify(reply.body);
     return new Response(text || null, {
       status: reply.status,

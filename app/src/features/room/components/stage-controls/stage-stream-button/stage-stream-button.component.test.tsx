@@ -149,6 +149,7 @@ describe("room: sharing", () => {
       someoneSharing(`P${id}`, id, "screen"),
       someoneSharing(`P${id}`, id, "camera"),
     ]);
+    act(() => server.tell());
     const user = clockUser();
     await user.click(await within(stage()).findByRole("button", { name: "Go live" }));
     const share = () => within(stage()).getByRole("menuitem", { name: /share your screen/i });
@@ -178,6 +179,7 @@ describe("room: sharing", () => {
 
     act(() => {
       server.streams = server.streams.slice(1);
+      server.tell();
     });
 
     await waitFor(() => expect(share()).not.toHaveAttribute("aria-disabled"));
@@ -238,7 +240,7 @@ describe("room: my camera", () => {
     expect(local.createTracks).toHaveBeenCalledTimes(1);
     expect(local.publishTrack).toHaveBeenCalledWith(preview, expect.anything());
     expect(preview.stopped).toBe(false);
-    expect(within(screen.getByRole("dialog", { name: "Settings" })).getByText("LIVE")).toBeInTheDocument();
+    expect(await within(stage()).findByRole("button", { name: /turn off your camera/i })).toBeInTheDocument();
   });
 
   it("turns the camera off: stops sending it and ends its stream, the screen stays", async () => {

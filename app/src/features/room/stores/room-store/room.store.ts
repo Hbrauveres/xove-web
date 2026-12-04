@@ -1,5 +1,9 @@
+import type { Subscription } from "rxjs";
 import { ApiError, api, DEFAULT_ERROR_MESSAGE } from "@services/xove-api-service";
+import { eventStream } from "@services/event-stream-service";
+import type { SeatUpdate, XoveEvent } from "@services/event-stream-service";
 import type {
+  PersonCode,
   SharingConnection,
   StreamKind,
   StreamSettings,
@@ -8,41 +12,44 @@ import type {
 } from "@services/xove-api-service";
 import { LiveKitAdapter, CANT_CONNECT } from "@services/livekit-service";
 import { appConfig } from "@services/app-config-service";
-import { POLL_MS, SEAT_FAILED } from "../../constants/room.constants";
+import { SEAT_FAILED, SEAT_RETRY_MS } from "../../constants/room.constants";
 import { initialRoom, withMe, withSeat, withStreams, withStreamsCall, withVideo } from "./room.model";
 import type { CallOutcome, RoomModel, RoomSnapshot, SeatState } from "../../types/room.types";
 import { endedNow, sentVideos, withoutEnded } from "./utils/ended-streams.util";
-import { waitingFor } from "./utils/seat.util";
+import { roomAfter } from "./utils/room-events.util";
+import { seatSaid } from "./utils/seat-said.util";
 
 /**
- * The room's one place for news and actions: the seat, the streams and entering again are
- * asked here, each on its own timer; the video room is joined here once I have a seat. An
- * answer that was already on its way when a newer action happened is dropped.
+ * The room's one place for news and actions. It asks for a seat once, then follows the tab's event
+ * stream: a snapshot replaces what it knows, each event changes it; nothing is asked on a timer. The
+ * video room is joined here once I have a seat. An answer that was already on its way when a newer
+ * action happened is dropped.
  */
 export class RoomStore {
   readonly video: LiveKitAdapter;
   /** My name as my account has it, until the room names me. */
   readonly myName: string;
-  private readonly pollMs: number;
   private model = initialRoom(appConfig.read().streamPlaces);
   private snapshot: RoomSnapshot;
   private readonly listeners = new Set<() => void>();
-  private readonly timers = new Map<"seat" | "streams" | "reenter", number>();
   private seatAsking: Promise<void> | null = null;
+  private seatRetry: number | undefined;
+  private events: Subscription | null = null;
+  /** My code, as the snapshot says, to tell my own streams from others'. */
+  private myCode: PersonCode = "";
   private seatGeneration = 0;
-  private streamsVersion = 0;
   // What the video room showed others sending, and the streams it saw end before the API knows.
   private sent = new Set<string>();
   private ended = new Set<string>();
-  private lastStreams: StreamsState | null = null;
+  /** The room as the API last described it, events applied. */
+  private room: StreamsState | null = null;
   private inRoom = false;
   /** Closed with its page: an answer still on its way changes nothing and starts nothing. */
   private closed = false;
   private stopVideo: (() => void) | null = null;
 
-  constructor(myName: string, pollMs: number = POLL_MS, video = new LiveKitAdapter()) {
+  constructor(myName: string, video = new LiveKitAdapter()) {
     this.myName = myName;
-    this.pollMs = pollMs;
     this.video = video;
     this.snapshot = { model: this.model, video: video.getState() };
   }
@@ -53,22 +60,23 @@ export class RoomStore {
     return () => void this.listeners.delete(listener);
   };
 
-  /** Starts asking for a seat, and listens to the video room. */
+  /** Asks for a seat, and follows the event stream and the video room. */
   open = () => {
     this.closed = false;
     this.stopVideo = this.video.subscribe(() => this.onVideo());
-    window.addEventListener("pagehide", this.leaving);
-    this.afterSeat();
+    this.events = eventStream.events$.subscribe((event) => this.onEvent(event));
+    eventStream.connect();
+    void this.askSeat();
   };
 
-  /** Stops every timer and leaves the video room. */
+  /** Stops following, and leaves the video room. The stream stays open for the rest of the app. */
   close = () => {
     this.closed = true;
-    for (const timer of this.timers.values()) window.clearInterval(timer);
-    this.timers.clear();
+    this.events?.unsubscribe();
+    this.events = null;
+    window.clearTimeout(this.seatRetry);
     this.stopVideo?.();
     this.stopVideo = null;
-    window.removeEventListener("pagehide", this.leaving);
     this.inRoom = false;
     this.video.disconnect();
   };
@@ -84,7 +92,7 @@ export class RoomStore {
     }
   };
 
-  /** "Cancel" on the offer: leaves the queue, after a poll on its way, so it can't put me back. */
+  /** "Cancel" on the offer: leaves the queue, after a seat request on its way, so it can't put me back. */
   cancel = async () => {
     this.seatGeneration += 1;
     this.setSeat({ status: "left" });
@@ -93,7 +101,10 @@ export class RoomStore {
   };
 
   /** Joins the queue again after leaving it. */
-  rejoin = () => this.setSeat(null);
+  rejoin = () => {
+    this.setSeat(null);
+    void this.askSeat();
+  };
 
   /** Starts one of my streams at the API, with where it comes from. */
   startStream = (kind: StreamKind, connection: SharingConnection, settings: StreamSettings) =>
@@ -132,9 +143,9 @@ export class RoomStore {
     const ended = video.connection === "connected" ? endedNow(this.ended, this.sent, sent) : this.ended;
     this.sent = sent;
     this.model = withVideo(this.model, video.others, video.connection, Date.now());
-    if (ended.size > this.ended.size && this.lastStreams) {
+    if (ended.size > this.ended.size && this.room) {
       this.ended = ended;
-      this.onStreams(this.lastStreams, false);
+      this.onStreams(this.room, false);
       return;
     }
     this.ended = ended;
@@ -146,13 +157,35 @@ export class RoomStore {
     this.afterSeat();
   }
 
-  /** Polls while waiting; in the room once seated; out of the video room when back in the queue. */
+  /** In the room once seated; out of the video room when back in the queue. */
   private afterSeat() {
     if (this.closed) return;
-    const seat = this.model.seat;
-    this.every("seat", waitingFor(seat), () => void this.askSeat());
-    if (seat?.status === "in") this.enterRoom();
+    if (this.model.seat?.status === "in") this.enterRoom();
     else if (this.inRoom) this.leaveRoom();
+  }
+
+  private onEvent(event: XoveEvent) {
+    if (this.closed) return;
+    if (event.type === "snapshot") {
+      this.myCode = event.data.me.code;
+      this.room = event.data.room;
+      if (this.room && this.inRoom) this.onStreams(this.room, true);
+      this.onSeatSaid(event.data.seat);
+    } else if (event.type === "seat.updated") {
+      this.onSeatSaid(event.data);
+    } else if (this.room) {
+      const room = roomAfter(this.room, event, this.myCode);
+      if (room !== this.room && this.inRoom) this.onStreams(room, false);
+      this.room = room;
+    }
+  }
+
+  /** The API says where I stand: taken as it is, or asked again when it has nothing for me. */
+  private onSeatSaid(said: SeatUpdate | null) {
+    if (this.seatAsking) return;
+    const { seat, enterAgain } = seatSaid(this.model.seat, said);
+    if (enterAgain) void this.askSeat(this.video.participantSid());
+    else this.setSeat(seat);
   }
 
   /** Asks for my seat; with my video connection when I'm already in, which confirms it. */
@@ -162,10 +195,16 @@ export class RoomStore {
     this.seatAsking = (async () => {
       try {
         const answer = await api.room.enter(participantSid);
+        window.clearTimeout(this.seatRetry);
+        // Seated again: what the room knew about me is true again, until its next snapshot says it.
+        if (answer.status === "in" && this.room) this.room = { ...this.room, seated: true };
         if (askedIn === this.seatGeneration) this.setSeat(answer);
         else this.setSeat(this.model.seat);
       } catch (e) {
         this.setSeat(this.model.seat, e instanceof ApiError ? e.message : SEAT_FAILED);
+        // Couldn't reach it: one more try in a moment (a retry, not a poll: it stops once answered).
+        window.clearTimeout(this.seatRetry);
+        this.seatRetry = window.setTimeout(() => void this.askSeat(this.video.participantSid()), SEAT_RETRY_MS);
       }
     })();
     await this.seatAsking;
@@ -175,7 +214,7 @@ export class RoomStore {
   private enterRoom() {
     if (this.inRoom) return;
     this.inRoom = true;
-    this.every("streams", true, () => void this.refreshStreams(true));
+    if (this.room) this.onStreams(this.room, true);
     void this.joinVideo();
   }
 
@@ -183,8 +222,6 @@ export class RoomStore {
   private leaveRoom() {
     this.inRoom = false;
     this.setModel({ ...initialRoom(this.model.placesSetting), seat: this.model.seat, seatError: this.model.seatError });
-    this.every("streams", false, () => {});
-    this.every("reenter", false, () => {});
     this.video.disconnect();
   }
 
@@ -200,31 +237,22 @@ export class RoomStore {
     }
   }
 
-  /** The streams again: on the poll's timer (`polled`), or at once after a failed call. */
-  private async refreshStreams(polled = false) {
-    const askedAt = this.streamsVersion;
-    try {
-      const answer = await api.streams.current();
-      if (askedAt === this.streamsVersion && this.inRoom) this.onStreams(answer, polled);
-    } catch {
-      // A missed poll is fine: the next one tries again.
-    }
-  }
-
-  /** The API forgot my seat (it restarted): enter again with my video connection until it knows. */
-  private onStreams(answer: StreamsState, polled: boolean) {
-    this.lastStreams = answer;
+  /**
+   * The room as the API describes it; `whole` for a snapshot, after which my streams are checked
+   * against it. When it doesn't count me seated (it restarted), I enter again with my video connection.
+   */
+  private onStreams(answer: StreamsState, whole: boolean) {
+    this.room = answer;
     const kept = withoutEnded(answer, this.ended);
     this.ended = kept.ended;
-    const next = withStreams(this.model, kept.answer, Date.now(), polled);
+    const next = withStreams(this.model, kept.answer, Date.now(), whole);
     // The API may name me before the video access does: I keep my account's name.
     this.setModel(next.me && !(next.me in next.names) ? withMe(next, next.me, this.myName) : next);
-    this.every("reenter", answer.seated === false, () => void this.askSeat(this.video.participantSid()));
+    if (answer.seated === false) void this.askSeat(this.video.participantSid());
   }
 
   /** A call about my streams; `busy` (a start or a stop) greys my controls until it answers. */
   private async call(request: () => Promise<StreamsState>, { busy = true } = {}): Promise<CallOutcome> {
-    this.streamsVersion += 1;
     this.setModel(withStreamsCall(this.model, busy, null));
     try {
       const answer = await request();
@@ -233,26 +261,7 @@ export class RoomStore {
       return "ok";
     } catch (e) {
       this.setModel(withStreamsCall(this.model, false, e instanceof ApiError ? e.message : DEFAULT_ERROR_MESSAGE));
-      void this.refreshStreams();
       return e instanceof ApiError && e.reason === "full" ? "full" : "failed";
     }
   }
-
-  /** Runs `tick` now and then every poll interval while `on`; stops it when not. */
-  private every(name: "seat" | "streams" | "reenter", on: boolean, tick: () => void) {
-    const running = this.timers.get(name);
-    if (on && running === undefined) {
-      tick();
-      this.timers.set(name, window.setInterval(tick, this.pollMs));
-    } else if (!on && running !== undefined) {
-      window.clearInterval(running);
-      this.timers.delete(name);
-    }
-  }
-
-  // Closing the waiting tab keeps my place for 30 seconds (instead of 60 after the last poll).
-  private readonly leaving = () => {
-    const status = this.model.seat?.status;
-    if (status === "waiting" || status === "offered") void api.room.leave().catch(() => undefined);
-  };
 }

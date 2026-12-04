@@ -5,7 +5,8 @@ import { RoomPage } from "./room-page.page";
 
 type Seat = { status: "waiting"; place: number } | { status: "offered"; until: string; seconds: number };
 
-/** The API, as far as the room page asks it before I'm in: who I am, the streams, and my place. */
+/** The API, as far as the room page asks it before I'm in: who I am, and my place. Its event stream
+ * isn't played here: the waiting room shows what entering answered. */
 function answerAs(seat: Seat) {
   const me = {
     id: 1,
@@ -15,10 +16,8 @@ function answerAs(seat: Seat) {
     status: "MEMBER",
     admin: false,
   };
-  const streams = { streams: [], free: 6, places: 6, seated: false, seats: { total: 20, taken: 20, waiting: 2 } };
   const bodies: Record<string, unknown> = {
     "GET /api/me": me,
-    "GET /api/streams": streams,
     "POST /api/room/enter": seat,
   };
   const real = window.fetch;
@@ -36,7 +35,6 @@ function answerAs(seat: Seat) {
 const meta: Meta<typeof RoomPage> = {
   title: "Room/Room page",
   component: RoomPage,
-  args: { pollMs: 60_000 },
   decorators: [
     (Story) => (
       <MemoryRouter>

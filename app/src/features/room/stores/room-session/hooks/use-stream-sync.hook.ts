@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { StreamKind } from "@services/xove-api-service";
-import { KINDS } from "../../../constants/room.constants";
+import { BUSY_STEPS, KINDS } from "../../../constants/room.constants";
 import { useMySteps } from "./use-my-steps.hook";
 import type { StreamSyncInputs } from "../types/stream-sync.types";
 
@@ -19,12 +19,12 @@ export function useStreamSync({
   stopSending,
   queue,
 }: StreamSyncInputs) {
-  const { polledAt, seated, streamsBusy, mine } = model;
+  const { syncedAt, seated, streamsBusy, mine } = model;
   const loaded = model.streams !== null;
   const registering = useRef<Record<StreamKind, boolean>>({ screen: false, camera: false });
   const { step, busy } = useMySteps(store);
 
-  // Again after each poll: a failed registration is tried on the next one.
+  // Again after each snapshot (a reconnect, the API restarted): a failed registration is tried then.
   useEffect(() => {
     if (!loaded || !seated) return;
     for (const kind of KINDS) {
@@ -39,14 +39,15 @@ export function useStreamSync({
           registering.current[kind] = false;
         });
     }
-  }, [loaded, seated, polledAt, publishing, live, connectionOf, stopSending, store, queue, busy]);
+  }, [loaded, seated, syncedAt, publishing, live, connectionOf, stopSending, store, queue, busy]);
 
+  // Again when a start finishes: the browser may have stopped sending while the API was answering.
   useEffect(() => {
     if (connection !== "connected" || streamsBusy) return;
     for (const kind of KINDS) {
-      if (live[kind] && !publishing[kind] && !busy(kind)) void store.stopStream(kind);
+      if (live[kind] && !publishing[kind] && !BUSY_STEPS.includes(mine[kind])) void store.stopStream(kind);
     }
-  }, [connection, streamsBusy, live, publishing, store, busy]);
+  }, [connection, streamsBusy, live, publishing, store, mine]);
 
   useEffect(() => {
     for (const kind of KINDS) {

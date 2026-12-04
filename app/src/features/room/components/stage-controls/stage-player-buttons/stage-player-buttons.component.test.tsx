@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { OPEN_DELAY_MS } from "@shared/constants/floating.constants";
 import { fullRoom } from "@features/room/utils/full-room.util";
@@ -286,6 +286,7 @@ describe("room: my screen and camera buttons on the player", () => {
     // Watching someone, not live: what I hear at the left, Go live at the right, nothing of mine in the middle.
     act(() => {
       server.streams = [someoneSharing("Bruno Lima", 7)];
+      server.tell();
     });
     await screen.findByRole("heading", { name: "Bruno" });
     act(() => {
@@ -299,12 +300,9 @@ describe("room: my screen and camera buttons on the player", () => {
     await user.click(within(stage()).getByRole("button", { name: "Go live" }));
     await user.click(within(stage()).getByRole("menuitem", { name: /share your screen/i }));
     await screen.findByLabelText("Your shared screen");
-    expect(row().slice(0, 4)).toEqual([
-      "Stop sharing your screen",
-      "Turn on your camera",
-      "Share your voice",
-      "Settings",
-    ]);
+    await waitFor(() =>
+      expect(row().slice(0, 4)).toEqual(["Stop sharing your screen", "Turn on your camera", "Share your voice", "Settings"]),
+    );
     expect(row()).not.toContain("Mute the screen's sound");
 
     // Watching someone while live: what I hear at the left, my mic at the right.

@@ -20,7 +20,6 @@ import { PhoneNoticePage } from "@features/phone-notice";
 import { aUser, codeOf, installFakeApi, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
 import { aProfile } from "@testing/factories/profile.factory";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
-import { POLL_MS } from "@features/room/constants/room.constants";
 import { installRoomPanel } from "./room";
 
 type Scene = { w: number; h: number; draw: (c: CanvasRenderingContext2D, t: number) => void };
@@ -287,8 +286,8 @@ if (scenario === "portrait")
     someoneSharing("Matheus", 2, "camera", undefined, new Date(Date.now() - 212_000)),
     someoneSharing("Ana", 3, "camera", undefined, new Date(Date.now() - 95_000)),
   ];
-/** How long a slow stream's video takes to arrive: two of the room's polls, so it has listed the stream first. */
-const SLOW_VIDEO_MS = POLL_MS * 2;
+/** How long a slow stream's video takes to arrive: long enough that the room has listed the stream first. */
+const SLOW_VIDEO_MS = 4000;
 const wait = () =>
   new Promise<void>((r) => {
     const go = () => (rooms.length ? r() : setTimeout(go, 50));

@@ -17,7 +17,7 @@ export const initialRoom = (placesSetting: number | null = null): RoomModel => (
   names: {},
   pictures: {},
   present: [],
-  polledAt: 0,
+  syncedAt: 0,
   streams: null,
   placesSetting,
   // Until the API says, every place the room is drawn for, or as many as the setting says.
@@ -53,8 +53,8 @@ export const withStreamsCall = (model: RoomModel, streamsBusy: boolean, streamsE
     ? model
     : { ...model, streamsBusy, streamsError };
 
-/** The API's answer about the streams, who watches what and who's here. */
-export function withStreams(model: RoomModel, answer: StreamsState, at: number, polled = false): RoomModel {
+/** The API's word about the streams, who watches what and who's here; `whole` for a snapshot. */
+export function withStreams(model: RoomModel, answer: StreamsState, at: number, whole = false): RoomModel {
   const now = answer.streams.map(streamOf);
   const streams = sameStreams(model.streams, now) ? model.streams : now;
   const me = model.me ?? myIdIn(answer);
@@ -66,7 +66,7 @@ export function withStreams(model: RoomModel, answer: StreamsState, at: number, 
       [...answer.streams, ...(answer.here ?? [])].filter((s) => !s.mine).map((s) => [s.code, firstName(s.name)]),
     ),
     pictures: keepSame(model.pictures, picturesIn(answer)),
-    polledAt: polled ? at : model.polledAt,
+    syncedAt: whole ? at : model.syncedAt,
     streams,
     places: placesOf(model.placesSetting, answer),
     free: answer.free,

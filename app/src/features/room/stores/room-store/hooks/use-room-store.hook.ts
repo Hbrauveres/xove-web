@@ -3,10 +3,11 @@ import { RoomStore } from "../room.store";
 
 /**
  * The room's store for as long as the room's page is open: it asks for my seat, joins the
- * video room once I have one, and polls. The page reads the room and the video room here.
+ * video room once I have one, and follows the tab's event stream. The page reads the room and the
+ * video room here.
  */
-export function useRoomStore(myName: string, pollMs?: number) {
-  const [store] = useState(() => new RoomStore(myName, pollMs));
+export function useRoomStore(myName: string) {
+  const [store] = useState(() => new RoomStore(myName));
   useEffect(() => {
     store.open();
     return store.close;

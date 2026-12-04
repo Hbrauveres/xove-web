@@ -5,8 +5,7 @@ import { useDeviceList } from "@features/room/components/room/room-page/hooks/us
 
 /** The room as the page gives it to its areas, on the fake API and LiveKit, once I'm seated and named. */
 export function LiveRoom({ children, onSignOut }: { children: ReactNode; onSignOut: () => void }) {
-  // Asks the fake API fast, so tests don't wait 2 seconds.
-  const room = useRoomStore("Henrique Brauveres", 50);
+  const room = useRoomStore("Henrique Brauveres");
   const devices = useDeviceList(`${room.video.publishing.camera}-${room.video.voice}`);
   if (room.model.seat?.status !== "in" || room.model.me === null) return null;
   return (

@@ -12,7 +12,7 @@ const ME = MY_CODE;
 /** The hook over a store whose model says what the API lists; `publishing` is what this browser sends. */
 function sync(listed: boolean, publishing: boolean) {
   const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
-  const store = new RoomStore("Henrique", 60_000);
+  const store = new RoomStore("Henrique");
   const streams = listed ? [aLiveStream({ code: MY_CODE, mine: true })] : [];
   store.change((m) => withStreams(withMe(m, ME, "Henrique"), anAnswer({ streams }), Date.now(), true));
   const stopSending = vi.fn(async () => {});
@@ -46,7 +46,7 @@ describe("my streams and the API in step", () => {
 
   it("sets a stream that ended outside Stop back to off", () => {
     const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
-    const store = new RoomStore("Henrique", 60_000);
+    const store = new RoomStore("Henrique");
     store.change((m) =>
       withMyStep(withMyStep(withMyStep(m, "screen", "picking"), "screen", "starting"), "screen", "live"),
     );
@@ -72,7 +72,7 @@ describe("my streams and the API in step", () => {
       status: 409,
       body: { detail: "The 6 places are taken.", reason: "full" },
     });
-    const store = new RoomStore("Henrique", 60_000);
+    const store = new RoomStore("Henrique");
     store.change((m) => withStreams(withMe(m, ME, "Henrique"), anAnswer({ streams: [] }), Date.now(), true));
     const stopSending = vi.fn(async () => {});
     renderHook(() =>

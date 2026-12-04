@@ -8,7 +8,7 @@ import { useRoomSeat } from "./use-room-seat.hook";
 describe("my seat", () => {
   it("gives the seat with its actions, sent to the store", () => {
     installFakeApi({ me: aUser({ status: "MEMBER" }) });
-    const store = new RoomStore("Henrique", 60_000);
+    const store = new RoomStore("Henrique");
     const accept = vi.spyOn(store, "accept").mockResolvedValue(undefined);
     const model = { ...initialRoom(), seat: { status: "waiting" as const, place: 2 } };
     const hook = renderHook(() => useRoomSeat(store, model));
@@ -19,7 +19,7 @@ describe("my seat", () => {
 
   it("gives the same value while nothing changes", () => {
     installFakeApi({ me: aUser({ status: "MEMBER" }) });
-    const store = new RoomStore("Henrique", 60_000);
+    const store = new RoomStore("Henrique");
     const model = initialRoom();
     const hook = renderHook(() => useRoomSeat(store, model));
     const before = hook.result.current;

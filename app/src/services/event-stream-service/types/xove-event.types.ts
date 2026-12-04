@@ -14,7 +14,7 @@ import type {
 type PictureUrl = string | null;
 
 /** Everything this person may see now: first on every stream, and again when that changes. */
-export type Snapshot = {
+type Snapshot = {
   me: Me;
   /** Where I stand with the room; null with no seat and no place, or for someone who isn't a member. */
   seat: SeatStatus | null;
@@ -58,6 +58,3 @@ export type XoveEvent =
 
 /** One kind of event. */
 export type XoveEventType = XoveEvent["type"];
-
-/** The event of that kind. */
-export type XoveEventOf<T extends XoveEventType> = Extract<XoveEvent, { type: T }>;

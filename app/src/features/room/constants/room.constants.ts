@@ -1,11 +1,8 @@
 import type { StreamKind } from "@services/xove-api-service";
 import type { MyStreamStep } from "../types/room.types";
 
-/**
- * How often the room asks the API: the waiting screen for its place (which also tells the API
- * the page is there), every open room for the live streams, and entering again after a restart.
- */
-export const POLL_MS = 2000;
+/** How long the room waits to ask for its seat again after the API couldn't be reached. */
+export const SEAT_RETRY_MS = 2000;
 
 /** How many events the activity keeps. */
 export const ACTIVITY_KEPT = 30;

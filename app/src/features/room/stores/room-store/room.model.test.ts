@@ -80,10 +80,10 @@ describe("the room's model", () => {
     expect([older.watching, older.seats, older.arrivedAt]).toEqual([null, null, {}]);
   });
 
-  it("marks when the regular poll answered, and not a refresh after a failed call", () => {
-    const polled = withStreams(initialRoom(), anAnswer(), AT, true);
-    expect(polled.polledAt).toBe(AT);
-    expect(withStreams(polled, anAnswer(), AT + 500).polledAt).toBe(AT);
+  it("marks when a snapshot described the whole room, and not an event or a call's answer", () => {
+    const whole = withStreams(initialRoom(), anAnswer(), AT, true);
+    expect(whole.syncedAt).toBe(AT);
+    expect(withStreams(whole, anAnswer(), AT + 500).syncedAt).toBe(AT);
   });
 
   it("says when the API doesn't know I'm in the room", () => {
