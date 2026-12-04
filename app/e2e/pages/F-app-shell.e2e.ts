@@ -289,6 +289,9 @@ test("F-app-shell.14 back closes one step at a time: the arrow, Esc and the brow
   await page.goBack();
   await expect.soft(page.getByRole("dialog")).toHaveCount(0);
   expect.soft(new URL(page.url()).pathname).toBe("/room");
+  // Back from the room reopens nothing it closed: it leaves for wherever came before the room.
+  await page.goBack();
+  expect.soft(page.url()).not.toMatch(/\/(u\/|admin)/);
 });
 
 test("F-app-shell.15 a screen opened over the room, reloaded, shows alone", async ({ page }, info) => {
