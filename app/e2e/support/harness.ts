@@ -29,7 +29,10 @@ export async function everyoneStops(page: Page): Promise<void> {
 /** Marina renames herself and sets a picture, as she would from her own page. */
 export async function marinaChanges(page: Page, name: string, picture: string): Promise<void> {
   await hooksReady(page);
-  await page.evaluate(([n, p]) => (window as unknown as { __xove: Hooks }).__xove.marinaChanges(n, p), [name, picture]);
+  await page.evaluate(
+    ({ name, picture }) => (window as unknown as { __xove: Hooks }).__xove.marinaChanges(name, picture),
+    { name, picture },
+  );
 }
 
 /** I rename myself, as from my own page in another tab. */
