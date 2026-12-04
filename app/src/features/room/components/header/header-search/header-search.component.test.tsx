@@ -1,9 +1,9 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter, useLocation } from "react-router";
 import { beforeEach, expect, it, vi } from "vitest";
 import { aProfile } from "../../../../../testing/factories/profile.factory";
-import { codeOf, installFakeApi, MY_CODE } from "../../../../../testing/fakes/api.fake";
-import { ROLL_MS } from "@shared/constants/roll.constants";
+import { codeOf, installFakeApi } from "../../../../../testing/fakes/api.fake";
 import { SEARCH_PAUSE_MS } from "./constants/header-search.constants";
 import { HeaderSearch } from "./header-search.component";
 
@@ -14,47 +14,71 @@ beforeEach(() => {
 const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 const pause = () => act(() => vi.advanceTimersByTimeAsync(SEARCH_PAUSE_MS));
 
-it("unrolls into a field with the keyboard in it, and folds back with Escape", async () => {
+/** Where the app is, to see where a result went. */
+function Address() {
+  const location = useLocation();
+  return <output aria-label="address">{`${location.pathname} ${JSON.stringify(location.state)}`}</output>;
+}
+
+const search = () =>
+  render(
+    <MemoryRouter initialEntries={["/room"]}>
+      <HeaderSearch />
+      <Address />
+    </MemoryRouter>,
+  );
+
+it("is always open, ready to type in", () => {
   installFakeApi();
-  const you = user();
-  render(<HeaderSearch meId={MY_CODE} />);
+  search();
 
-  await you.click(screen.getByRole("button", { name: "Find someone" }));
-  expect(screen.getByRole("searchbox", { name: "Find someone by name or code" })).toHaveFocus();
-  await act(() => vi.advanceTimersByTimeAsync(ROLL_MS));
-  expect(screen.getByRole("searchbox").closest("[data-rolled]")).toHaveAttribute("data-rolled", "out");
-
-  await you.keyboard("{Escape}");
-  expect(screen.getByRole("searchbox").closest("[data-rolled]")).toHaveAttribute("data-rolled", "up");
-  await act(() => vi.advanceTimersByTimeAsync(ROLL_MS));
-  expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Find someone" })).toHaveFocus();
+  expect(screen.getByRole("searchbox", { name: "Find someone by name or code" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Find someone" })).not.toBeInTheDocument();
 });
 
-it("finds a person by their code in any case, and opens their profile", async () => {
+it("finds a person by their code in any case, under People, and opens their full profile over the room", async () => {
   const server = installFakeApi();
   server.profiles = [aProfile({ code: codeOf(7), name: "Marina" })];
   const you = user();
-  render(<HeaderSearch meId={MY_CODE} />);
+  search();
 
-  await you.click(screen.getByRole("button", { name: "Find someone" }));
   await you.type(screen.getByRole("searchbox"), codeOf(7).toLowerCase());
   await pause();
-  await you.click(await screen.findByRole("button", { name: "Marina P000-0007" }));
+  expect(await screen.findByText("People")).toBeInTheDocument();
+  await you.click(screen.getByRole("button", { name: "Marina P000-0007" }));
 
-  expect(screen.getByText("Code")).toBeInTheDocument();
-  expect(await screen.findByRole("dialog", { name: "Marina's profile" })).toBeInTheDocument();
+  expect(screen.getByRole("status", { name: "address" })).toHaveTextContent(
+    `/u/${codeOf(7)} {"underneath":{"pathname":"/room"`,
+  );
+  expect(screen.getByRole("searchbox")).toHaveValue("");
 });
 
-it("folds back with the ×, emptied", async () => {
-  installFakeApi();
+it("opens the first result with Enter in the field", async () => {
+  const server = installFakeApi();
+  server.profiles = [aProfile({ code: codeOf(7), name: "Marina" }), aProfile({ code: codeOf(8), name: "Mariana" })];
   const you = user();
-  render(<HeaderSearch meId={MY_CODE} />);
+  search();
 
-  await you.click(screen.getByRole("button", { name: "Find someone" }));
+  await you.type(screen.getByRole("searchbox"), "mari");
+  await pause();
+  await screen.findByText("People");
+  await you.keyboard("{Enter}");
+
+  expect(screen.getByRole("status", { name: "address" })).toHaveTextContent(`/u/${codeOf(7)}`);
+});
+
+it("hides the results with Escape, and empties with the ×", async () => {
+  const server = installFakeApi();
+  server.profiles = [aProfile({ code: codeOf(7), name: "Marina" })];
+  const you = user();
+  search();
+
   await you.type(screen.getByRole("searchbox"), "ma");
-  await you.click(screen.getByRole("button", { name: "Clear" }));
-  await act(() => vi.advanceTimersByTimeAsync(ROLL_MS));
+  await pause();
+  await screen.findByText("People");
+  await you.keyboard("{Escape}");
+  expect(screen.queryByText("People")).not.toBeInTheDocument();
 
-  expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+  await you.click(screen.getByRole("button", { name: "Clear" }));
+  expect(screen.getByRole("searchbox")).toHaveValue("");
 });

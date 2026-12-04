@@ -10,4 +10,6 @@ export interface AdminMemberRowProps {
   onAsk: (id: string | null) => void;
   /** Removes this member (never an admin). */
   onRemove: (code: string) => void;
+  /** Opens their profile. */
+  onOpen: (code: string) => void;
 }

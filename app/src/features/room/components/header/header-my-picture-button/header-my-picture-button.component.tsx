@@ -16,13 +16,13 @@ export function HeaderMyPictureButton(props: HeaderMyPictureButtonProps) {
       <IconButton
         variant="header"
         className={styles.button}
-        aria-label={`${me.name}: account, ${connection}`}
+        aria-label={connection ? `${me.name}: account, ${connection}` : `${me.name}: account`}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         <Face name={me.name} hue={me.hue} photo={me.picture} size={40} />
-        <i className={styles.dot} data-state={connection} aria-hidden="true" />
+        {connection && <i className={styles.dot} data-state={connection} aria-hidden="true" />}
       </IconButton>
       <HeaderMyMenu {...props} open={open} anchor={anchor} onClose={() => setOpen(false)} />
     </div>

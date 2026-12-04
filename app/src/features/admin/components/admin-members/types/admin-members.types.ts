@@ -7,4 +7,6 @@ export interface AdminMembersProps {
   asking: string | null;
   onAsk: (id: string | null) => void;
   onRemove: (code: string) => void;
+  /** Opens a member's profile. */
+  onOpen: (code: string) => void;
 }

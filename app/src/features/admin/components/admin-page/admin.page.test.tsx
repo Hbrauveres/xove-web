@@ -20,14 +20,14 @@ const someMembers = (): MemberView[] => [
 ];
 
 describe("the admin page", () => {
-  it("shows its bar, then who's waiting with their note, and the members", async () => {
+  it("alone, wears the room's header with Enter room, then who's waiting with their note, and the members", async () => {
     installFakeApi({ me: anAdmin(), requests: [aRequest()], members: someMembers() });
     renderApp("/admin");
 
     expect(await screen.findByText("bruno@example.com")).toBeInTheDocument();
     expect(screen.getByText(/it's me/)).toBeInTheDocument();
     expect(screen.getByText("ana@example.com")).toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Back to the room" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Enter room" })).toBeInTheDocument();
     expect(within(screen.getByRole("main")).getByRole("region", { name: /^Members/ })).toBeInTheDocument();
   });
 

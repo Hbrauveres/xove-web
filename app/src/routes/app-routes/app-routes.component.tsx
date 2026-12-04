@@ -1,71 +1,83 @@
-import { Navigate, Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { AdminPage } from "@features/admin";
 import { HomePage } from "@features/home";
-import { PersonPage, ProfilePage } from "@features/profile";
+import { ProfileScreen } from "@features/profile";
 import { RequestAccessPage } from "@features/request-access";
-import { RoomPage } from "@features/room/components/room/room-page";
+import { RoomPage } from "@features/room";
+import { underneathOf } from "@shared/utils/underneath.util";
 import { RouteGuard } from "../route-guard";
+import { LayerRoutes } from "../layer-routes";
+import { MyProfileAddress } from "../my-profile-address";
+import { ScreenAlone } from "../screen-alone";
 
 /**
  *  /                 home + Google sign-in (signed-in people are sent on)
  *  /request-access   signed in, not a member yet
  *  /room             members
- *  /profile          members: my own profile, to see and edit
- *  /u/:code          members: someone's profile
+ *  /u/:code          members: a profile, mine editable (`/profile` opens mine)
  *  /admin            admins
+ *
+ * A profile or Admin opened from the room keeps the room underneath in its history entry:
+ * the room stays drawn, its call untouched, and the screen is a layer over it. Opened
+ * any other way (a link, a reload), the same address shows the screen alone.
  */
 export function AppRoutes() {
+  const location = useLocation();
+  const underneath = underneathOf(location.state);
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <RouteGuard rule="signed-out">
-            <HomePage />
-          </RouteGuard>
-        }
-      />
-      <Route
-        path="/request-access"
-        element={
-          <RouteGuard rule="non-member">
-            <RequestAccessPage />
-          </RouteGuard>
-        }
-      />
-      <Route
-        path="/room"
-        element={
-          <RouteGuard rule="member">
-            <RoomPage />
-          </RouteGuard>
-        }
-      />
-      <Route
-        path="/profile"
-        element={
-          <RouteGuard rule="member">
-            <ProfilePage />
-          </RouteGuard>
-        }
-      />
-      <Route
-        path="/u/:code"
-        element={
-          <RouteGuard rule="member">
-            <PersonPage />
-          </RouteGuard>
-        }
-      />
-      <Route
-        path="/admin"
-        element={
-          <RouteGuard rule="admin">
-            <AdminPage />
-          </RouteGuard>
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <Routes location={underneath ?? location}>
+        <Route
+          path="/"
+          element={
+            <RouteGuard rule="signed-out">
+              <HomePage />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="/request-access"
+          element={
+            <RouteGuard rule="non-member">
+              <RequestAccessPage />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="/room"
+          element={
+            <RouteGuard rule="member">
+              <RoomPage />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <RouteGuard rule="member">
+              <MyProfileAddress />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="/u/:code"
+          element={
+            <ScreenAlone rule="member">
+              <ProfileScreen place="alone" />
+            </ScreenAlone>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ScreenAlone rule="admin">
+              <AdminPage place="alone" />
+            </ScreenAlone>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      {underneath && <LayerRoutes />}
+    </>
   );
 }

@@ -13,6 +13,7 @@ const meta = {
     asking: null,
     onAsk: () => undefined,
     onRemove: () => undefined,
+    onOpen: () => undefined,
   },
   decorators: [
     (Story) => (

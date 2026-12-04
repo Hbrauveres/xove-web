@@ -12,11 +12,11 @@ it("tells two people with the same name apart by their codes, and opens the one 
   const onPick = vi.fn();
   render(<HeaderSearchResults id="r" search={{ status: "done", text: "mar", results: results() }} onPick={onPick} />);
 
-  expect(screen.getByText('2 people named "mar"')).toBeInTheDocument();
+  expect(screen.getByText("People")).toBeInTheDocument();
   const second = screen.getByRole("button", { name: "Marina Q3RA-7HXN" });
   await userEvent.click(second);
 
-  expect(onPick).toHaveBeenCalledWith("Q3RA7HXN", second);
+  expect(onPick).toHaveBeenCalledWith("Q3RA7HXN");
 });
 
 it("says why nothing was found, or what went wrong", () => {

@@ -7,11 +7,13 @@ import { writtenCode } from "@shared/utils/code-format.util";
 import { hueOf } from "@shared/utils/person-colour.util";
 import styles from "./header-search-results.component.module.css";
 import type { HeaderSearchResultsProps } from "./types/header-search-results.types";
-import { noneFound, searchHeading } from "./utils/search-message.util";
+import { RESULTS_HEADING } from "./constants/search-results.constants";
+import { noneFound } from "./utils/search-message.util";
 
 /**
  * What the header's search found, under its field, as wide as it: each person with their picture,
- * name and code (the one place a code is written, so two Marinas can be told apart); or why none.
+ * name and code (the one place a code is written, so two Marinas can be told apart), under "People"
+ * for a name or a code; or why none.
  */
 export function HeaderSearchResults({ search, id, onPick }: HeaderSearchResultsProps) {
   return (
@@ -23,7 +25,7 @@ export function HeaderSearchResults({ search, id, onPick }: HeaderSearchResultsP
         )}
         {search.status === "done" && search.results.length > 0 && (
           <>
-            <ControlLabel className={styles.heading}>{searchHeading(search.text, search.results)}</ControlLabel>
+            <ControlLabel className={styles.heading}>{RESULTS_HEADING}</ControlLabel>
             <ul className={styles.list}>
               {search.results.map((person) => (
                 <li key={person.code}>
@@ -31,7 +33,7 @@ export function HeaderSearchResults({ search, id, onPick }: HeaderSearchResultsP
                     face={<Face name={person.name} hue={hueOf(person.code)} photo={person.picture} size={32} />}
                     name={person.name}
                     line={writtenCode(person.code)}
-                    onPick={(row) => onPick(person.code, row)}
+                    onPick={() => onPick(person.code)}
                   />
                 </li>
               ))}

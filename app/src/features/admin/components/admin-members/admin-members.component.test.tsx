@@ -13,6 +13,7 @@ it("counts the members under its heading, lists each, and says what removing doe
       asking={null}
       onAsk={() => undefined}
       onRemove={() => undefined}
+      onOpen={() => undefined}
     />,
   );
   expect(screen.getByRole("region", { name: /Members/ })).toHaveTextContent("2");
@@ -33,6 +34,7 @@ it("asks about one member at a time: only the member asked about shows Remove an
       asking="P0000003"
       onAsk={() => undefined}
       onRemove={() => undefined}
+      onOpen={() => undefined}
     />,
   );
   expect(screen.getByRole("button", { name: "Remove Rafa" })).toBeInTheDocument();

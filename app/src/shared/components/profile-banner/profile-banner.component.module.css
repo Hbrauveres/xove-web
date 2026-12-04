@@ -1,4 +1,4 @@
-/* The banner: the image, covering; under it (and with none) the person's hue, set by the component. */
+/* The banner: the image, covering; under it (and with none) the drawn banner, set by the component. */
 .banner {
   position: relative;
   overflow: hidden;
@@ -6,11 +6,28 @@
 
 .card {
   height: var(--profile-banner-card);
+  mask-image: var(--banner-fade-card);
 }
 
 .page {
   height: var(--profile-banner-page);
   border-radius: var(--radius-3);
+}
+
+/* Behind the profile screen's top, fading into the page: drawn once, it costs nothing. */
+.screen,
+.alone {
+  position: absolute;
+  inset: 0 0 auto;
+  mask-image: var(--banner-fade-screen);
+}
+
+.screen {
+  height: var(--profile-banner-screen);
+}
+
+.alone {
+  height: var(--profile-banner-alone);
 }
 
 .image {

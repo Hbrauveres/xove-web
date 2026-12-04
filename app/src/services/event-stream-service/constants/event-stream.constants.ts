@@ -15,6 +15,8 @@ export const EVENT_TYPES: readonly XoveEventType[] = [
   "person.left",
   "person.changed",
   "profile.changed",
+  "comments.changed",
+  "comment.added",
   "seat.updated",
   "access.updated",
   "access.requested",

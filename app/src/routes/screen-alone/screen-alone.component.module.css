@@ -1,0 +1,6 @@
+/* The screen fills the window; the header floats over its top. */
+.alone {
+  position: relative;
+  min-height: var(--window-height);
+  background: var(--ground);
+}

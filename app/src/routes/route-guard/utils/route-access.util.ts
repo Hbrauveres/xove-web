@@ -1,6 +1,7 @@
 import type { Me } from "@services/xove-api-service";
 import type { AuthState } from "@shared/stores/auth-store";
-import type { RouteAccess, RouteRule } from "../types/route-access.types";
+import type { RouteRule } from "../../types/route-rule.types";
+import type { RouteAccess } from "../types/route-access.types";
 
 const SHOW: RouteAccess = { kind: "show" };
 const goTo = (to: string): RouteAccess => ({ kind: "redirect", to });

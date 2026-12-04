@@ -1,0 +1,61 @@
+/* The picture, then who and when, the words and the acts. No lines between comments. */
+.comment {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* A reply sits under its comment, in from its picture. */
+.reply {
+  margin-left: var(--space-12);
+}
+
+.body {
+  min-width: 0;
+}
+
+.who {
+  font-size: var(--text-14);
+  font-weight: 600;
+}
+
+.when {
+  margin-left: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* The words as written: plain text, its line breaks kept, a long word wrapped. */
+.text {
+  max-width: var(--measure-80);
+  margin: var(--space-1) 0 var(--space-1-5);
+  font-size: var(--text-14);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.acts {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.act {
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.act:hover {
+  color: var(--text);
+}
+
+.act:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}

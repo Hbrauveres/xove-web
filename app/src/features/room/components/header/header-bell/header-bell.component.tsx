@@ -5,6 +5,8 @@ import { IconButton } from "@shared/components/icon-button";
 import { PanelSection } from "@shared/components/panel-section";
 import { Tooltip } from "@shared/components/tooltip";
 import { useNow } from "@shared/hooks/use-now.hook";
+import { useOpenScreen } from "@shared/hooks/use-open-screen.hook";
+import { useWithCommentNotices } from "./hooks/use-with-comment-notices.hook";
 import { ACTIVITY_TICK_MS } from "../../../constants/activity.constants";
 import { HeaderActivityList } from "../header-activity-list";
 import styles from "./header-bell.component.module.css";
@@ -14,13 +16,17 @@ import { bellLabel } from "./utils/bell-label.util";
 import { latestActivity } from "./utils/latest-activity.util";
 
 /**
- * The bell: what happened in the room. It counts what's new since I last looked, and opens the
- * list. While the connection is down, it turns yellow and says so.
+ * The bell: what happened in the room, and the comments left on my profile. It counts
+ * what's new since I last looked, and opens the list; a comment's notice opens my profile. While the
+ * connection is down, it turns yellow and says so.
  */
-export function HeaderBell({ events, people, meId, connection, isLive, watching, onWatch }: HeaderBellProps) {
+export function HeaderBell(props: HeaderBellProps) {
+  const { meId, connection, isLive, watching, onWatch } = props;
   const anchor = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const now = useNow(ACTIVITY_TICK_MS);
+  const openScreen = useOpenScreen();
+  const { events, people } = useWithCommentNotices(props.events, props.people);
   const { open, fresh, newWhenOpened, toggle, close } = useActivitySeen(events);
   const latest = latestActivity(events, people, meId, now);
   const reconnecting = connection === "reconnecting";
@@ -61,6 +67,10 @@ export function HeaderBell({ events, people, meId, connection, isLive, watching,
               // The list closes; the keyboard stays on the bell.
               close();
               button.current?.focus();
+            }}
+            onOpenMyProfile={() => {
+              close();
+              openScreen(`/u/${meId}`);
             }}
           />
         </PanelSection>

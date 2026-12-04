@@ -20,6 +20,7 @@ describe("an activity row", () => {
       isStream: true,
       watchable: true,
       watched: false,
+      opensProfile: false,
     });
     expect(
       activityRow(started("screen"), { nameOf, meId: "me", isLive: live, watching: { personId: "b", kind: "screen" } })

@@ -1,0 +1,36 @@
+/* The code, then its copy button at the line's end. */
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--size-4-25);
+  font-weight: 500;
+  letter-spacing: var(--tracking-10);
+}
+
+.copy {
+  display: grid;
+  place-items: center;
+  width: var(--size-7);
+  height: var(--size-7);
+  padding: 0;
+  color: var(--text);
+  background: var(--white-06);
+  border: 0;
+  border-radius: var(--radius-2);
+  cursor: pointer;
+}
+
+.copy:hover {
+  background: var(--white-10);
+}
+
+.copy:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}

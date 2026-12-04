@@ -5,7 +5,7 @@ import styles from "./dropdown.component.module.css";
 import type { DropdownProps } from "./types/dropdown.types";
 import { useKeptInside } from "./hooks/use-kept-inside.hook";
 import { useMenuArrows } from "./hooks/use-menu-arrows.hook";
-import { useRoll } from "@shared/hooks/use-roll.hook";
+import { useRoll } from "./hooks/use-roll.hook";
 import { takeFocus } from "./utils/take-focus.util";
 
 /**

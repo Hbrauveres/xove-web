@@ -29,6 +29,8 @@ export type Profile = {
   accounts: Account[];
   picture: string | null;
   banner: string | null;
+  /** The day the account was made, `YYYY-MM-DD` (an older API leaves it out). */
+  joined?: string;
   /** Only for admins: the names their owner hid. */
   hiddenNames?: string[];
 };
@@ -41,6 +43,23 @@ export type ProfileUpdate = { name: string; about: string; accounts: Account[] }
 
 /** A search result: the code tells two people with the same name apart. */
 export type PersonResult = { code: PersonCode; name: string; picture: string | null };
+
+/** A comment on a profile, or a reply under one (replies have none of their own). */
+export type ProfileComment = {
+  code: string;
+  /** Who wrote it. */
+  author: PersonCode;
+  name: string;
+  picture: string | null;
+  text: string;
+  at: string;
+  /** I wrote it, it's on my profile, or I'm an admin. */
+  canDelete: boolean;
+  replies: ProfileComment[];
+};
+
+/** A profile's comments, oldest first; none, with `on` false, when its owner turned them off. */
+export type ProfileComments = { on: boolean; count: number; comments: ProfileComment[] };
 
 /** A profile's two images. */
 export type ImageKind = "picture" | "banner";

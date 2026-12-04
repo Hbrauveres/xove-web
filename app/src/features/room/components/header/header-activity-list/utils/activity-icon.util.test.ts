@@ -15,4 +15,9 @@ describe("an event's icon", () => {
     expect(activityIconOf(event("left"))).toBe("left");
     expect(activityIconOf(event("reconnected"))).toBe("reconnected");
   });
+
+  it("shows a bubble for a comment or a reply on my profile", () => {
+    expect(activityIconOf(event("comment"))).toBe("comment");
+    expect(activityIconOf(event("reply"))).toBe("comment");
+  });
 });

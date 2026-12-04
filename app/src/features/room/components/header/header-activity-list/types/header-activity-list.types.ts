@@ -14,6 +14,8 @@ export interface HeaderActivityListProps {
   /** What's on my stage. */
   watching: OnStage;
   onWatch: (personId: string, kind: StreamKind) => void;
+  /** A comment's notice was pressed: my profile opens. */
+  onOpenMyProfile: () => void;
 }
 
 /** What a row needs to know about the room. */
@@ -35,4 +37,6 @@ export interface ActivityRow {
   watchable: boolean;
   /** That stream is on my stage now. */
   watched: boolean;
+  /** A comment on my profile: a button that opens it. */
+  opensProfile: boolean;
 }

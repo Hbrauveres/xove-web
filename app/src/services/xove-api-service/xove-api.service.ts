@@ -11,7 +11,14 @@ import type {
   StreamsState,
   WatchingTarget,
 } from "./types/api.types";
-import type { ImageKind, MyProfile, PersonResult, Profile, ProfileUpdate } from "./types/profile.types";
+import type {
+  ImageKind,
+  MyProfile,
+  PersonResult,
+  Profile,
+  ProfileComments,
+  ProfileUpdate,
+} from "./types/profile.types";
 import { DEFAULT_ERROR_MESSAGE, FALLBACK_MESSAGES } from "./constants/api.constants";
 import { csrfTokenFrom } from "./utils/csrf-token.util";
 import { requestHeaders } from "./utils/request-headers.util";
@@ -67,6 +74,20 @@ class ApiClient {
     find: (text: string, signal?: AbortSignal) =>
       this.#request<PersonResult[]>("GET", `/api/people?q=${encodeURIComponent(text)}`, undefined, { signal }),
     profile: (code: PersonCode) => this.#request<Profile>("GET", `/api/people/${encodeURIComponent(code)}`),
+  };
+
+  /** Comments on members' profiles. */
+  readonly comments = {
+    of: (code: PersonCode) => this.#request<ProfileComments>("GET", `/api/people/${encodeURIComponent(code)}/comments`),
+    /** A comment, or with `replyTo` a reply to the comment of that code. */
+    add: (code: PersonCode, text: string, replyTo?: string) =>
+      this.#request<ProfileComments>("POST", `/api/people/${encodeURIComponent(code)}/comments`, {
+        text,
+        replyTo: replyTo ?? null,
+      }),
+    remove: (comment: string) => this.#request<void>("DELETE", `/api/comments/${encodeURIComponent(comment)}`),
+    /** My profile's: off hides them from everyone, on brings them back. */
+    turn: (on: boolean) => this.#request<ProfileComments>("PUT", "/api/me/comments", { on }),
   };
 
   /** My own profile: only I change it. */

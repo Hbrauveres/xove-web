@@ -3,7 +3,7 @@ import { headerOf } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { boxOf } from "../support/geometry.ts";
-import { ROLL_MS } from "../../src/shared/constants/roll.constants.ts";
+import { ROLL_MS } from "../../src/shared/components/dropdown/constants/roll.constants.ts";
 
 const field = (page: Page) => page.getByRole("searchbox", { name: "Find someone by name or code" });
 

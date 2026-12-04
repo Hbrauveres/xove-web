@@ -176,6 +176,8 @@
   --measure-34: 34ch;
   --measure-36: 36ch;
   --measure-42: 42ch;
+  --measure-60: 60ch;
+  --measure-80: 80ch;
   --vh-56: 56vh;
   --vw-6: 6vw;
   --vw-8: 8vw;
@@ -245,12 +247,59 @@
   --profile-banner-card: 7.0625rem;
   --profile-banner-page: 13.75rem;
   --profile-face-ring: 0.25rem;
+  /* The banner behind a profile screen's top, taller alone (from the very top). */
+  --profile-banner-screen: 23.75rem;
+  --profile-banner-alone: 27.5rem;
+  /* Where the picture and name sit on the banner's foot, and the screen's side edge (40 px in a layer). */
+  --profile-id-top: 9.375rem;
+  --profile-id-top-alone: 11.875rem;
+  --profile-edge-alone: 7.5rem;
+  /* Find me on and the code card: the left column beside Comments. */
+  --profile-side-column: 20rem;
+  --profile-name-size: 2.5rem;
+  /* A soft shadow behind words over a banner, so they always read. */
+  --over-banner-shadow: 0 0.125rem 1.125rem rgb(0 0 0 / 0.45);
+  --over-banner-text: rgb(235 235 236 / 0.86);
+  --over-banner-quiet: rgb(235 235 236 / 0.62);
+  /* A card set apart by a soft fill: no border, no dividing lines. */
+  --soft-card: rgb(255 255 255 / 0.045);
+  /* A screen over the room: its margins, its ground, the dim behind it (no blur), its bar. */
+  --screen-layer-top: 1.75rem;
+  --screen-layer-side: 7.5rem;
+  --screen-layer-ground: #0f0f10;
+  --screen-layer-dim: rgb(6 6 7 / 0.62);
+  --screen-layer-shadow: 0 1.875rem 5.625rem rgb(0 0 0 / 0.6);
+  --screen-layer-bar: rgb(12 12 14 / 0.55);
+  --screen-layer-bar-blur: 0.625rem;
+  --screen-layer-bar-height: 3.5rem;
+  /* The room's header over a screen alone: a fade from the ground, so its words read over a banner. */
+  --header-alone-fade: linear-gradient(180deg, rgb(10 10 11 / 0.5), rgb(10 10 11 / 0));
+  /* The banner fades out under the name, so whatever lies behind shows through: no seam, no corners.
+     A tall, eased blend; the popup's starts closer to the name. */
+  --banner-fade-card: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 1) calc(100% - 3.5rem),
+    rgb(0 0 0 / 0.96) calc(100% - 3.0625rem),
+    rgb(0 0 0 / 0.84) calc(100% - 2.625rem),
+    rgb(0 0 0 / 0.68) calc(100% - 2.25rem),
+    rgb(0 0 0 / 0.5) calc(100% - 1.8125rem),
+    rgb(0 0 0 / 0.32) calc(100% - 1.375rem),
+    rgb(0 0 0 / 0.16) calc(100% - 1rem),
+    rgb(0 0 0 / 0.04) calc(100% - 0.5625rem),
+    rgb(0 0 0 / 0) calc(100% - 0.125rem)
+  );
+  --banner-fade-screen: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 1) 45%,
+    rgb(0 0 0 / 0.55) 70%,
+    rgb(0 0 0 / 0.18) 86%,
+    rgb(0 0 0 / 0) 100%
+  );
   --brand-tile-sm: 1.875rem;
   --brand-tile-md: 2.125rem;
   --search-width: 21.25rem;
   --previous-names-width: 15rem;
   --search-results-height: 25rem;
-  --banner-angle: 120deg;
   --admin-width: 62.5rem;
   --also-live-width: 17.5rem;
   --art-width: 9.375rem;

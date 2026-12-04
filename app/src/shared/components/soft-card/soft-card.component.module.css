@@ -1,0 +1,28 @@
+/* A soft fill sets it apart: no border, no lines inside. */
+.card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5) var(--space-5-5) var(--space-5-5);
+  background: var(--soft-card);
+  border-radius: var(--radius-4);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-height: var(--control-sm);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.action {
+  margin-left: auto;
+}

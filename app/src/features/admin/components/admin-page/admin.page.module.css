@@ -1,3 +1,21 @@
+/* Under the layer's floating bar, or the header of a screen alone; as wide as Admin reads well. */
+.admin {
+  width: min(var(--admin-width), 100%);
+  margin: 0 auto;
+}
+
+.layer {
+  padding: var(--space-18) var(--space-10) var(--space-10);
+}
+
+.alone {
+  padding: calc(var(--header-height) + var(--space-6)) var(--space-6) var(--space-10);
+}
+
+.loading {
+  color: var(--text-muted);
+}
+
 /* Requests the wider column, members beside it; one column on a narrow window. */
 .columns {
   display: grid;

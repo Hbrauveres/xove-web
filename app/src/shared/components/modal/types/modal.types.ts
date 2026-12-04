@@ -1,17 +1,37 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
-export interface ModalProps {
+interface Shared {
   /** Its heading, which names it. */
   title: string;
   children: ReactNode;
+  /** Escape: the browser's cancel; the holder decides what's left open. In a layer, also the back arrow. */
+  onCancel: () => void;
+}
+
+/** A window: a question or a small form, centred, its buttons at its foot. */
+interface WindowProps extends Shared {
   /** The buttons at its foot, at the right. */
   actions: ReactNode;
-  /** Escape: the browser's cancel; the holder decides what's left open. */
-  onCancel: () => void;
   /** The id of the text that describes it, said with its name. */
   describedBy?: string | undefined;
   /** The browser closed it (a second Escape) while it's still wanted: it opens again. */
   keepOpen?: boolean | undefined;
   /** sm: a short question (the seat offer); md: a small form (the profile's). */
   size?: "sm" | "md" | undefined;
+  ref?: never;
 }
+
+/**
+ * layer: a whole screen over the room, the room dimmed behind it; a bar floating at
+ * its top with the back arrow, the screen's name and Esc. No buttons at its foot.
+ */
+interface LayerProps extends Shared {
+  size: "layer";
+  actions?: never;
+  describedBy?: never;
+  keepOpen?: never;
+  /** Where the dialog's own element is, to move it (the grow from a popup). */
+  ref?: Ref<HTMLDialogElement> | undefined;
+}
+
+export type ModalProps = WindowProps | LayerProps;

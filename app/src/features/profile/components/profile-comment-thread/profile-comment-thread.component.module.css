@@ -1,0 +1,9 @@
+/* A comment, then its replies, then the box to answer: no lines between them. */
+.thread {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.replyBox {
+  margin-left: var(--space-12);
+}

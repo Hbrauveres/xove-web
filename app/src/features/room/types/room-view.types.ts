@@ -50,7 +50,8 @@ export type Sharer = {
 };
 
 /** "reconnected": my connection came back after dropping. */
-type ActivityKind = "joined" | "left" | "started" | "stopped" | "reconnected";
+/** What happened; "comment" and "reply" were left on my profile. */
+type ActivityKind = "joined" | "left" | "started" | "stopped" | "reconnected" | "comment" | "reply";
 
 export type ActivityEvent = {
   id: string;

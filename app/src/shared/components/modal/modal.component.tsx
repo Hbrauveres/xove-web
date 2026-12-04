@@ -1,16 +1,28 @@
-import { type KeyboardEvent, type SyntheticEvent, useEffect, useId, useRef } from "react";
+import { type KeyboardEvent, type SyntheticEvent, useCallback, useEffect, useId, useRef } from "react";
+import { LayerBar } from "@shared/components/layer-bar";
 import styles from "./modal.component.module.css";
 import type { ModalProps } from "./types/modal.types";
+import { passRef } from "./utils/pass-ref.util";
 import { tabCycle } from "./utils/tab-cycle.util";
 
 /**
  * A window over everything: the browser's own modal dialog, so the page behind is out of reach.
  * Tab goes round its controls; Escape asks its holder (`onCancel`). Its heading names it, its
- * buttons sit at its foot.
+ * buttons sit at its foot. As a layer, it's a whole screen over the room, the room
+ * dimmed behind it with no blur (a blur over a playing video costs work on every frame); its
+ * heading sits in a bar floating at its top, after the back arrow.
  */
-export function Modal({ title, children, actions, onCancel, describedBy, keepOpen = false, size = "md" }: ModalProps) {
+export function Modal({ title, children, onCancel, actions, describedBy, keepOpen, size = "md", ref }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
+  const layer = size === "layer";
+  const setDialog = useCallback(
+    (element: HTMLDialogElement | null) => {
+      dialog.current = element;
+      passRef(ref, element);
+    },
+    [ref],
+  );
   useEffect(() => {
     const shown = dialog.current;
     shown?.showModal();
@@ -28,11 +40,12 @@ export function Modal({ title, children, actions, onCancel, describedBy, keepOpe
     onCancel();
   };
   const onDialogClose = (e: SyntheticEvent<HTMLDialogElement>) => {
-    if (keepOpen && e.currentTarget.isConnected) e.currentTarget.showModal();
+    const still = layer || keepOpen;
+    if (still && e.currentTarget.isConnected) e.currentTarget.showModal();
   };
   return (
     <dialog
-      ref={dialog}
+      ref={setDialog}
       className={`${styles.window} ${styles[size]}`}
       aria-modal="true"
       aria-labelledby={heading}
@@ -41,11 +54,20 @@ export function Modal({ title, children, actions, onCancel, describedBy, keepOpe
       onCancel={onDialogCancel}
       onClose={onDialogClose}
     >
-      <h2 id={heading} className={styles.title}>
-        {title}
-      </h2>
-      {children}
-      <div className={styles.actions}>{actions}</div>
+      {layer ? (
+        <>
+          <LayerBar headingId={heading} title={title} onBack={onCancel} />
+          {children}
+        </>
+      ) : (
+        <>
+          <h2 id={heading} className={styles.title}>
+            {title}
+          </h2>
+          {children}
+          <div className={styles.actions}>{actions}</div>
+        </>
+      )}
     </dialog>
   );
 }

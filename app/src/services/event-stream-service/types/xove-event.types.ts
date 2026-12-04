@@ -49,6 +49,11 @@ export type XoveEvent =
   | { type: "person.left"; data: { code: PersonCode } }
   | { type: "person.changed"; data: { code: PersonCode; name: string; picture: PictureUrl } }
   | { type: "profile.changed"; data: { profile: Profile } }
+  | { type: "comments.changed"; data: { code: PersonCode } }
+  | {
+      type: "comment.added";
+      data: { code: PersonCode; by: PersonCode; name: string; picture: PictureUrl; at: string; reply: boolean };
+    }
   | { type: "seat.updated"; data: SeatUpdate }
   | { type: "access.updated"; data: { status: Me["status"] } }
   | { type: "access.requested"; data: { request: AccessRequestView } }

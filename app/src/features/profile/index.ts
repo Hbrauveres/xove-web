@@ -1,2 +1,1 @@
-export { PersonPage } from "./components/person-page";
-export { ProfilePage } from "./components/profile-page";
+export { ProfileScreen } from "./components/profile-screen";

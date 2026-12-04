@@ -17,7 +17,7 @@ export function ProfileCard({ profile, mine }: ProfileCardProps) {
   const owner = mine ? "your" : profile.name;
   return (
     <article className={styles.card} aria-label={mine ? "Your profile" : `${profile.name}'s profile`}>
-      <ProfileBanner banner={profile.banner} hue={hue} size="card" />
+      <ProfileBanner banner={profile.banner} code={profile.code} hue={hue} size="card" />
       <div className={styles.who}>
         <span className={styles.face}>
           <Face name={profile.name} hue={hue} photo={profile.picture} size={POPUP_FACE} />

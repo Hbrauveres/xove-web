@@ -7,3 +7,8 @@ export const SECONDS_PER_HOUR = SECONDS_PER_MINUTE * MINUTES_PER_HOUR;
 export const CLOCK_DIGITS = 2;
 /** Under this many seconds, something happened "now". */
 export const JUST_NOW_SECONDS = 45;
+const HOURS_PER_DAY = 24;
+export const DAYS_PER_WEEK = 7;
+export const MS_PER_DAY = MS_PER_SECOND * SECONDS_PER_HOUR * HOURS_PER_DAY;
+/** The months, short, as a date says them: "12 Mar 2026", "Joined Jan 2024". */
+export const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

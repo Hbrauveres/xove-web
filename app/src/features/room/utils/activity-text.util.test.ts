@@ -25,4 +25,9 @@ describe("what happened, in words", () => {
   it("says Reconnected without a name", () => {
     expect(describeEvent(event({ kind: "reconnected" }), nameOf, "me")).toBe("Reconnected");
   });
+
+  it("says who left a comment or a reply on my profile", () => {
+    expect(describeEvent(event({ kind: "comment" }), nameOf, "me")).toBe("Ana commented on your profile");
+    expect(describeEvent(event({ kind: "reply" }), nameOf, "me")).toBe("Ana replied on your profile");
+  });
 });
