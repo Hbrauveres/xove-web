@@ -15,7 +15,7 @@ import { StageWatchersPill } from "../stage-watchers-pill";
  * invitation with who's here.
  */
 export function StageNowWatching(props: StageNowWatchingProps) {
-  const { sharer, watchers = [], others = [], talking, meId, onProfile } = props;
+  const { sharer, watchers = [], others = [], talking, meId, onProfile, onWatcherProfile } = props;
   const elapsed = useElapsed(sharer?.since ?? null);
   if (!sharer) {
     return (
@@ -67,7 +67,7 @@ export function StageNowWatching(props: StageNowWatchingProps) {
           <span>{whatOf(sharer)}</span>
           <span className={styles.elapsed}>{elapsed}</span>
           {watchers.length > 0 && (
-            <StageWatchersPill watchers={watchers} sharerName={name} meId={meId} onProfile={onProfile} />
+            <StageWatchersPill watchers={watchers} sharerName={name} meId={meId} onProfile={onWatcherProfile} />
           )}
         </p>
       </div>

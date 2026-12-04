@@ -11,6 +11,8 @@ export interface StageNowWatchingProps {
   /** The others in the room, for an empty stage. */
   others?: Friend[] | undefined;
   meId: PersonId;
-  /** The name or the face was pressed: open their profile under it. */
+  /** The name or the face was pressed: open their profile, in the one place the stage's popup opens. */
   onProfile: (code: PersonCode, from: HTMLElement) => void;
+  /** Someone in the watchers' list was pressed: open their profile by their row. */
+  onWatcherProfile: (code: PersonCode, from: HTMLElement) => void;
 }

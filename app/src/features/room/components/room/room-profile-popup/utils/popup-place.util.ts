@@ -6,7 +6,8 @@ const within = (value: number, size: number, room: number) =>
 
 /**
  * Where the popup goes, kept inside the window: beside a row, to its left (to its right when the
- * left has no room); under a name, or over it when below has no room.
+ * left has no room); under a name, or over it when below has no room; over the stage's info row,
+ * or under it when above has no room. Under or over, its left edge lines up with what it's for.
  */
 export function popupPlace({ anchor, side, width, height, window }: PopupPlaceInput) {
   if (side === "beside") {
@@ -15,6 +16,9 @@ export function popupPlace({ anchor, side, width, height, window }: PopupPlaceIn
     return { left: within(x, width, window.width), top: within(anchor.top, height, window.height) };
   }
   const below = anchor.bottom + POPUP_GAP;
-  const y = below + height + POPUP_EDGE <= window.height ? below : anchor.top - POPUP_GAP - height;
+  const above = anchor.top - POPUP_GAP - height;
+  const fitsBelow = below + height + POPUP_EDGE <= window.height;
+  const fitsAbove = above >= POPUP_EDGE;
+  const y = side === "above" ? (fitsAbove ? above : below) : fitsBelow ? below : above;
   return { left: within(anchor.left, width, window.width), top: within(y, height, window.height) };
 }

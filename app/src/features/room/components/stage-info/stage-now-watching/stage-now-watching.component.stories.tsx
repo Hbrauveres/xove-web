@@ -10,6 +10,7 @@ const meta = {
   args: {
     meId: "P0000002",
     onProfile: () => undefined,
+    onWatcherProfile: () => undefined,
     sharer: aSharer({ kinds: ["screen", "camera"], hasVoice: true }),
     watchers: [friend("P0000002", "Henrique", 280), friend("P0000003", "Rafa", 160)],
   },
