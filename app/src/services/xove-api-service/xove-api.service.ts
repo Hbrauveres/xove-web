@@ -50,7 +50,7 @@ class ApiClient {
 
   readonly room = {
     /**
-     * Asks for a seat, or polls the queue. A page already connected to LiveKit says on
+     * Asks for a seat, or a place in the queue. A page already connected to LiveKit says on
      * which connection: after an API restart, that confirms its seat.
      */
     enter: (participantSid?: string) =>

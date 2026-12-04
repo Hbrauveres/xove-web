@@ -353,6 +353,12 @@ void wait().then(() =>
         server.profiles = server.profiles.map((p) => (who(p) ? { ...p, name, picture } : p));
         server.send("person.changed", { code: "P0000002", name, picture });
       },
+      // I rename myself (from my own page, in another tab): the API tells everyone, me too.
+      iRename: (name: string) => {
+        server.here = (server.here ?? []).map((h) => (h.code === MY_CODE ? { ...h, name } : h));
+        if (server.me) server.me = { ...server.me, name };
+        server.send("person.changed", { code: MY_CODE, name, picture: null });
+      },
       // Every request the page made to the API so far, as "METHOD path".
       requests: () => server.calls.map((c) => `${c.method} ${c.path}`),
       // How many times the room was asked to start its sound (LiveKit's startAudio, after a click).

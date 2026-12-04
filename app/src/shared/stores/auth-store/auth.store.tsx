@@ -12,7 +12,6 @@ import { checkOutcome } from "./utils/check-outcome.util";
  */
 export function AuthProvider({ children }: AuthProviderProps) {
   const { state, settle, retry, update } = useWhoCheck();
-  useAuthEvents(state.status === "signedIn", update);
 
   const refresh = useCallback(async () => {
     try {
@@ -24,6 +23,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       else throw error;
     }
   }, [settle]);
+  // A refused stream: asked again, and a failure to reach the API changes nothing.
+  const checkAgain = useCallback(() => void refresh().catch(() => undefined), [refresh]);
+  useAuthEvents(state.status === "signedIn", update, checkAgain);
 
   const signOut = useCallback(async () => {
     try {

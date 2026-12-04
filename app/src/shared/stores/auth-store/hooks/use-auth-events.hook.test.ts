@@ -7,9 +7,17 @@ import { useAuthEvents } from "./use-auth-events.hook";
 
 describe("useAuthEvents", () => {
   it("opens the stream while someone is signed in, and closes it when they sign out", () => {
-    const { rerender } = renderHook(({ signedIn }) => useAuthEvents(signedIn, () => undefined), {
-      initialProps: { signedIn: true },
-    });
+    const { rerender } = renderHook(
+      ({ signedIn }) =>
+        useAuthEvents(
+          signedIn,
+          () => undefined,
+          () => undefined,
+        ),
+      {
+        initialProps: { signedIn: true },
+      },
+    );
     expect(openEventSources()).toHaveLength(1);
 
     rerender({ signedIn: false });
@@ -22,7 +30,7 @@ describe("useAuthEvents", () => {
     const update = vi.fn((next: (s: AuthState) => AuthState) => {
       state = next(state);
     });
-    renderHook(() => useAuthEvents(true, update));
+    renderHook(() => useAuthEvents(true, update, () => undefined));
 
     sendEvent("access.updated", { status: "MEMBER" });
 
@@ -30,8 +38,23 @@ describe("useAuthEvents", () => {
   });
 
   it("opens nothing for someone signed out", () => {
-    renderHook(() => useAuthEvents(false, () => undefined));
+    renderHook(() =>
+      useAuthEvents(
+        false,
+        () => undefined,
+        () => undefined,
+      ),
+    );
 
     expect(openEventSources()).toHaveLength(0);
+  });
+
+  it("checks who's signed in again when the API refuses the stream", () => {
+    const onRefused = vi.fn();
+    renderHook(() => useAuthEvents(true, () => undefined, onRefused));
+
+    openEventSources()[0]?.refuse();
+
+    expect(onRefused).toHaveBeenCalledTimes(1);
   });
 });

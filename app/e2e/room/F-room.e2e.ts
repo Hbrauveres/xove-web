@@ -3,7 +3,7 @@ import { startMine } from "../support/start.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
 import { boxOf, inside, overlap, windowBox } from "../support/geometry.ts";
-import { everyoneStops, marinaChanges, marinaGoesLive, requestsSoFar } from "../support/harness.ts";
+import { everyoneStops, iRename, marinaChanges, marinaGoesLive, requestsSoFar } from "../support/harness.ts";
 import { spend } from "../support/timing.ts";
 import { openScene, wakeStage } from "../support/open.ts";
 import { REPORT_STILL_MS } from "../../src/features/room/stores/room-session/constants/watch-report.constants.ts";
@@ -147,4 +147,16 @@ test("F-room.8 a rename and a new picture reach the room at once: the stage and 
   const here = page.getByRole("dialog", { name: "Here now" });
   await expect.soft(here.getByRole("button", { name: /^Nina's profile/ })).toBeVisible();
   await expect.soft(here.locator(`img[src="${MARINA_PICTURE}"]`)).toHaveCount(1);
+});
+
+test("F-room.9 my own rename reaches my room at once: Here now and my menu", async ({ page }, info) => {
+  await openScene(page, "s=live");
+  const { header } = roomOf(page);
+  await observe(page, info, { header }, async () => {
+    await iRename(page, "Nina Souza");
+    await page.getByRole("button", { name: /people here/ }).click();
+  });
+  const here = page.getByRole("dialog", { name: "Here now" });
+  await expect.soft(here.getByRole("button", { name: /^Your profile: Nina \(you\)/ })).toBeVisible(AFTER_EVENT);
+  await expect.soft(here.getByText("Henrique", { exact: false })).toHaveCount(0);
 });

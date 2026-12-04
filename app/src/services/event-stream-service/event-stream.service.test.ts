@@ -62,6 +62,19 @@ describe("eventStream", () => {
     expect(openEventSources()).toHaveLength(1);
   });
 
+  it("says when the API refuses the stream, not when it only drops", () => {
+    const told = vi.fn();
+    const subscription = eventStream.refused$.subscribe(told);
+    eventStream.connect();
+
+    const source = openEventSources()[0];
+    source?.drop();
+    expect(told).not.toHaveBeenCalled();
+    source?.refuse();
+    expect(told).toHaveBeenCalledTimes(1);
+    subscription.unsubscribe();
+  });
+
   it("starts the waits over once a snapshot comes", () => {
     eventStream.connect();
     eventSources()[0]?.refuse();

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { aUser, installFakeApi } from "../../../testing/fakes/api.fake";
+import { openEventSources } from "../../../testing/fakes/event-source.fake";
 import { AuthProvider } from "./auth.store";
 import { useAuth } from "./hooks/use-auth.hook";
 
@@ -97,6 +98,17 @@ describe("who is signed in", () => {
     await userEvent.click(screen.getByRole("button", { name: "Refresh" }));
 
     expect(await screen.findByText("signed in as new@example.com")).toBeInTheDocument();
+  });
+
+  it("signs out when the API refuses the event stream because the session ended", async () => {
+    const server = installFakeApi({ me: aUser({ email: "ana@example.com" }) });
+    renderProvider();
+    await screen.findByText("signed in as ana@example.com");
+
+    server.me = null;
+    openEventSources()[0]?.refuse();
+
+    expect(await screen.findByText("signedOut")).toBeInTheDocument();
   });
 
   it("signs out through the API and shows signed out", async () => {

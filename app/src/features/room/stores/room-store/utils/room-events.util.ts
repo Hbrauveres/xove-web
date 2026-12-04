@@ -1,9 +1,6 @@
 import type { PersonCode, StreamsState } from "@services/xove-api-service";
 import type { XoveEvent } from "@services/event-stream-service";
-
-type Here = NonNullable<StreamsState["here"]>[number];
-type Watch = NonNullable<StreamsState["watching"]>[number];
-type Named = { code: PersonCode; name: string; picture: string | null };
+import type { Here, Named, Watch } from "../types/room-events.types";
 
 /** The stream places left once these streams are live. */
 const freeWith = (room: StreamsState, streams: StreamsState["streams"]) =>

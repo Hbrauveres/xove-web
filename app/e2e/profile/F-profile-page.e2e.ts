@@ -148,7 +148,7 @@ async function pictureInFront(page: Page): Promise<boolean> {
   });
 }
 
-test("F-profile-page.10 the picture is drawn in front of the banner, its initial or a photo", async ({
+test("F-profile-page.10 the picture is drawn in front of the banner, its initial or a photo, mine or someone's", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
@@ -160,5 +160,8 @@ test("F-profile-page.10 the picture is drawn in front of the banner, its initial
   await page.getByLabel("Choose a picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("dialog", { name: "Your picture" }).getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("button", { name: "Remove picture" })).toBeVisible();
+  expect.soft(await pictureInFront(page)).toBe(true);
+  // Someone's page, the same way.
+  await openScene(page, "page=person&code=P0000002");
   expect.soft(await pictureInFront(page)).toBe(true);
 });

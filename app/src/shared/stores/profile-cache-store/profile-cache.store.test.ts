@@ -81,3 +81,22 @@ it("keeps a change told while the profile was on its way", async () => {
 
   expect(cache.entry(codeOf(7))).toMatchObject({ profile: { name: "Nina" } });
 });
+
+it("asks again at the next look after the stream comes back, showing the old one meanwhile", async () => {
+  const server = installFakeApi();
+  server.profiles = [aProfile({ code: codeOf(7), name: "Marina" })];
+  const cache = new ProfileCacheStore();
+  await cache.load(codeOf(7));
+  server.profiles = [aProfile({ code: codeOf(7), name: "Nina" })];
+
+  // The stream (back) opens: its snapshot arrives first.
+  eventStream.connect();
+  await Promise.resolve();
+  const loading = cache.load(codeOf(7));
+  expect(cache.entry(codeOf(7))).toMatchObject({ profile: { name: "Marina" } });
+  await loading;
+
+  expect(cache.entry(codeOf(7))).toMatchObject({ profile: { name: "Nina" } });
+  await cache.load(codeOf(7));
+  expect(server.calls.filter((c) => c.path === `/api/people/${codeOf(7)}`)).toHaveLength(2);
+});

@@ -171,10 +171,25 @@ describe("the room's store: in the room", () => {
 
     server.send("stream.updated", marina);
     expect(listed()).toEqual([marina.code]);
-    server.send("person.changed", { code: marina.code, name: "Marina Luz", picture: null });
-    expect(store.getState().model.names[marina.code]).toBe("Marina");
+    server.send("person.changed", { code: marina.code, name: "Nina Souza", picture: null });
+    expect(store.getState().model.names[marina.code]).toBe("Nina");
     server.send("stream.ended", { code: marina.code, kind: "screen" });
     expect(listed()).toEqual([]);
+  });
+
+  it("shows my own new name once I rename myself", async () => {
+    const { server, store } = openStore({ status: "in" }, (s) => {
+      s.here = [{ code: MY_CODE, name: "Henrique", picture: null, since: "2026-10-29T10:00:00Z", mine: true }];
+    });
+    await settle();
+    await settle();
+    const me = store.getState().model.me;
+    expect(me).toBeTruthy();
+
+    server.send("person.changed", { code: MY_CODE, name: "Nina Souza", picture: null });
+
+    expect(store.getState().model.names[me ?? ""]).toBe("Nina");
+    expect(store.myName).toBe("Nina Souza");
   });
 
   it("keeps the app's setting for the places, over what the API says", async () => {
@@ -186,15 +201,15 @@ describe("the room's store: in the room", () => {
     expect(store.getState().model.places).toBe(4);
   });
 
-  it("keeps my account's name when the API names me before the video access", async () => {
+  it("names me as the room does, even before the video access", async () => {
     const { server, store } = openStore();
-    server.here = [{ code: MY_CODE, name: "Someone", picture: null, since: "2026-10-29T10:00:00Z", mine: true }];
+    server.here = [{ code: MY_CODE, name: "Nina Souza", picture: null, since: "2026-10-29T10:00:00Z", mine: true }];
     server.failures.set("POST /api/livekit/token", { status: 503, body: { detail: "Video isn't set up." } });
     await settle();
     await told(server);
 
     expect(store.getState().model.me).toBe(MY_CODE);
-    expect(store.getState().model.names[MY_CODE]).toBe("Henrique");
+    expect(store.getState().model.names[MY_CODE]).toBe("Nina");
   });
 
   it("stops following and leaves the video room when closed", async () => {

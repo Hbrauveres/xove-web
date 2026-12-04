@@ -31,6 +31,13 @@ class EventStreamService {
     return this.#live.subscribe(subscriber);
   });
 
+  /**
+   * Each time the API refuses the stream (the browser gives up on it): a signed-out session, too many
+   * tabs, or the API away. Whoever knows who's signed in checks again.
+   */
+  readonly #refused = new Subject<void>();
+  readonly refused$ = this.#refused.asObservable();
+
   /** Opens the stream, once; calling it again while it's open changes nothing. */
   connect(): void {
     if (this.#wanted) return;
@@ -59,7 +66,10 @@ class EventStreamService {
     }
     source.onerror = () => {
       // Still connecting: the browser tries again by itself. Closed: it gave up, so we do, later.
-      if (source.readyState === EventSource.CLOSED && this.#source === source) this.#later();
+      if (source.readyState === EventSource.CLOSED && this.#source === source) {
+        this.#later();
+        this.#refused.next();
+      }
     };
   }
 

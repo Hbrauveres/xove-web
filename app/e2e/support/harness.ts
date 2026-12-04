@@ -14,6 +14,7 @@ interface Hooks {
   soundStarts: () => number;
   marinaChanges: (name: string, picture: string) => void;
   requests: () => string[];
+  iRename: (name: string) => void;
 }
 
 /** Waits for the harness's hooks: its fake room is up and its people have joined. */
@@ -29,6 +30,12 @@ export async function everyoneStops(page: Page): Promise<void> {
 export async function marinaChanges(page: Page, name: string, picture: string): Promise<void> {
   await hooksReady(page);
   await page.evaluate(([n, p]) => (window as unknown as { __xove: Hooks }).__xove.marinaChanges(n, p), [name, picture]);
+}
+
+/** I rename myself, as from my own page in another tab. */
+export async function iRename(page: Page, name: string): Promise<void> {
+  await hooksReady(page);
+  await page.evaluate((n) => (window as unknown as { __xove: Hooks }).__xove.iRename(n), name);
 }
 
 /** Every request the page has made to the API so far, as "METHOD path". */

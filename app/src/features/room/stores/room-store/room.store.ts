@@ -1,14 +1,15 @@
 import type { Subscription } from "rxjs";
-import { ApiError, api, DEFAULT_ERROR_MESSAGE } from "@services/xove-api-service";
-import { eventStream } from "@services/event-stream-service";
-import type { SeatUpdate, XoveEvent } from "@services/event-stream-service";
-import type {
-  PersonCode,
-  SharingConnection,
-  StreamKind,
-  StreamSettings,
-  StreamsState,
-  WatchingTarget,
+import { eventStream, type SeatUpdate, type XoveEvent } from "@services/event-stream-service";
+import {
+  ApiError,
+  api,
+  DEFAULT_ERROR_MESSAGE,
+  type PersonCode,
+  type SharingConnection,
+  type StreamKind,
+  type StreamSettings,
+  type StreamsState,
+  type WatchingTarget,
 } from "@services/xove-api-service";
 import { LiveKitAdapter, CANT_CONNECT } from "@services/livekit-service";
 import { appConfig } from "@services/app-config-service";
@@ -27,8 +28,8 @@ import { seatSaid } from "./utils/seat-said.util";
  */
 export class RoomStore {
   readonly video: LiveKitAdapter;
-  /** My name as my account has it, until the room names me. */
-  readonly myName: string;
+  /** My name: my account's, then as the room says it (a rename reaches it as an event). */
+  private name: string;
   private model = initialRoom(appConfig.read().streamPlaces);
   private snapshot: RoomSnapshot;
   private readonly listeners = new Set<() => void>();
@@ -49,9 +50,13 @@ export class RoomStore {
   private stopVideo: (() => void) | null = null;
 
   constructor(myName: string, video = new LiveKitAdapter()) {
-    this.myName = myName;
+    this.name = myName;
     this.video = video;
     this.snapshot = { model: this.model, video: video.getState() };
+  }
+
+  get myName() {
+    return this.name;
   }
 
   getState = () => this.snapshot;
@@ -246,8 +251,9 @@ export class RoomStore {
     const kept = withoutEnded(answer, this.ended);
     this.ended = kept.ended;
     const next = withStreams(this.model, kept.answer, Date.now(), whole);
-    // The API may name me before the video access does: I keep my account's name.
-    this.setModel(next.me && !(next.me in next.names) ? withMe(next, next.me, this.myName) : next);
+    // My name as the room has it (renamed, it changes here), else my account's.
+    this.name = answer.here?.find((h) => h.mine)?.name ?? answer.streams.find((s) => s.mine)?.name ?? this.name;
+    this.setModel(next.me ? withMe(next, next.me, this.name) : next);
     if (answer.seated === false) void this.askSeat(this.video.participantSid());
   }
 
