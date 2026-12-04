@@ -9,3 +9,6 @@ export type ProfileDraft = ProfileUpdate;
 
 /** A change at the API (save, hide a name, an image): its answer is my profile as it now is. */
 export type ProfileCall = () => Promise<MyProfile>;
+
+/** A piece of my profile edited in place, as text: the name or About. */
+export type TextPiece = "name" | "about";

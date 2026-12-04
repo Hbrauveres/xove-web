@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aProfile } from "@testing/factories/profile.factory";
-import { draftOf, draftProblem, keptDraft, renameRefused } from "./profile-draft.util";
+import { draftOf, draftProblem, keptDraft, pieceProblem, renameRefused, withChange } from "./profile-draft.util";
 
 const mine = (left: number) => ({
   profile: aProfile({ name: "Veres" }),
@@ -31,5 +31,31 @@ describe("the draft", () => {
     expect(draftProblem({ name: "V", about: "", accounts: [] }, mine(3))).toBe(true);
     expect(draftProblem({ name: "Veres", about: "a".repeat(161), accounts: [] }, mine(3))).toBe(true);
     expect(draftProblem({ name: "Veres", about: "", accounts: [] }, mine(3))).toBe(false);
+  });
+});
+
+describe("one piece at a time", () => {
+  const account = { network: "STEAM", handle: "veres", url: null } as const;
+  const kept = {
+    profile: aProfile({ name: "Veres", about: "Friday games.", accounts: [account] }),
+    nameChangesLeft: 3,
+    nextNameChangeAt: null,
+  };
+
+  it("sends the profile as it is, with only that piece changed and tidied", () => {
+    expect(withChange(kept, { about: "  Always.  " })).toEqual({
+      name: "Veres",
+      about: "Always.",
+      accounts: [account],
+    });
+    expect(withChange(kept, { accounts: [] })).toEqual({ name: "Veres", about: "Friday games.", accounts: [] });
+  });
+
+  it("stops a piece's tick only on its own rule", () => {
+    expect(pieceProblem("about", "a".repeat(161), kept)).toBe(true);
+    expect(pieceProblem("about", "Always.", kept)).toBe(false);
+    expect(pieceProblem("name", "V", kept)).toBe(true);
+    expect(pieceProblem("name", "Veres the 2nd", mine(0))).toBe(true);
+    expect(pieceProblem("name", "Veres", mine(0))).toBe(false);
   });
 });

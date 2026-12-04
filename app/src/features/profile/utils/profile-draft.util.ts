@@ -1,5 +1,5 @@
 import type { MyProfile, Profile } from "@services/xove-api-service";
-import type { ProfileDraft } from "../types/my-profile.types";
+import type { ProfileDraft, TextPiece } from "../types/my-profile.types";
 import { aboutProblem, nameProblem, tidyAbout, tidyLine } from "./name-check.util";
 
 /** A profile as edit mode starts from. */
@@ -23,3 +23,13 @@ export const renameRefused = (draft: ProfileDraft, mine: MyProfile | null) =>
 /** Whether Save can't go: a rule broken, or a rename past the limit. */
 export const draftProblem = (draft: ProfileDraft, mine: MyProfile | null) =>
   !!nameProblem(draft.name) || !!aboutProblem(draft.about) || renameRefused(draft, mine);
+
+/** My profile as it's sent with one piece changed: the rest exactly as the API last gave it. */
+export const withChange = (mine: MyProfile, change: Partial<ProfileDraft>): ProfileDraft =>
+  keptDraft({ ...draftOf(mine.profile), ...change });
+
+/** Whether one piece's ✓ can't go: its rule broken, or a rename past the limit. */
+export const pieceProblem = (piece: TextPiece, text: string, mine: MyProfile) =>
+  piece === "about"
+    ? !!aboutProblem(text)
+    : !!nameProblem(text) || renameRefused(withChange(mine, { name: text }), mine);
