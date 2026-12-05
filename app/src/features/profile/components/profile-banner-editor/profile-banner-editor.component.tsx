@@ -7,6 +7,7 @@ import { ProfileBannerImage } from "../profile-banner-image";
 import styles from "./profile-banner-editor.component.module.css";
 import { EDITOR_COPY, EDITOR_TABS } from "./constants/profile-banner-editor.constants";
 import { useBannerDraft } from "./hooks/use-banner-draft.hook";
+import { useCropStep } from "./hooks/use-crop-step.hook";
 import { useEditorSave } from "./hooks/use-editor-save.hook";
 import type { EditorTab } from "../../types/banner-draft.types";
 import type { ProfileBannerEditorProps } from "./types/profile-banner-editor.types";
@@ -16,26 +17,28 @@ import { canSave } from "./utils/save-steps.util";
 /**
  * My banner's editor: a card over the page, the banner large as its cover, and two tabs. Colours makes it from
  * colours (the type, how many, each one's colour, strength and place, the dice); Image keeps today's picture.
- * It opens on what shows; the tab it's saved on says what shows next. Cancel, Esc or a click outside forget it.
+ * It opens on what shows; the tab it's saved on says what shows next. Cancel, Esc or a click outside forget it;
+ * while a picture is cropped, Cancel and Esc drop only the crop.
  */
 export function ProfileBannerEditor({ source, onSave, onClose, random }: ProfileBannerEditorProps) {
   const edit = useBannerDraft(source, random);
   const { draft, picture } = edit;
   const hadPicture = !!source.banner;
   const { busy, save, cancel } = useEditorSave(hadPicture, onSave, onClose);
+  const step = useCropStep(edit.crop);
+  // While a picture is cropped, the foot is the crop's: Cancel (and Esc) drop it, going back to the tab.
+  const back = step.image ? step.back : cancel;
   const panel = (key: EditorTab) =>
     key === "colours" ? (
-      <ProfileBannerColours
-        palette={draft.palette}
-        onType={edit.type}
-        onCount={edit.count}
-        onRoll={edit.roll}
-        onColour={edit.colour}
-        onStrength={edit.strength}
-        onLock={edit.lock}
-      />
+      <ProfileBannerColours palette={draft.palette} {...edit.calls} />
     ) : (
-      <ProfileBannerImage picture={picture} onCrop={edit.crop} onRemove={edit.remove} onCropping={edit.setCropping} />
+      <ProfileBannerImage
+        picture={picture}
+        image={step.image}
+        cropper={step.cropper}
+        onChoose={(file) => void step.choose(file)}
+        onRemove={edit.remove}
+      />
     );
   const onImage = draft.tab === "image";
   const cover = (
@@ -55,15 +58,19 @@ export function ProfileBannerEditor({ source, onSave, onClose, random }: Profile
       size="sm"
       cover={cover}
       closeOutside
-      onCancel={cancel}
+      onCancel={back}
       actions={
         <>
-          <Button variant="ghost" onClick={cancel}>
+          <Button variant="ghost" onClick={back}>
             {EDITOR_COPY.cancel}
           </Button>
-          <Button onClick={() => void save(draft)} disabled={busy || edit.cropping || !canSave(draft, hadPicture)}>
-            {busy ? EDITOR_COPY.saving : EDITOR_COPY.save}
-          </Button>
+          {step.image ? (
+            <Button onClick={() => void step.use()}>{EDITOR_COPY.use}</Button>
+          ) : (
+            <Button onClick={() => void save(draft)} disabled={busy || !canSave(draft, hadPicture)}>
+              {busy ? EDITOR_COPY.saving : EDITOR_COPY.save}
+            </Button>
+          )}
         </>
       }
     >

@@ -1,10 +1,15 @@
+import type { RefObject } from "react";
+import type { CropHandle } from "../../../types/crop-handle.types";
+
 export interface ProfileBannerImageProps {
   /** What shows on the cover now: the new crop, the kept picture, or none. */
   picture: string | null;
-  /** A chosen picture, cropped to 3 : 1: held until the editor's Save. */
-  onCrop: (crop: Blob) => void;
+  /** A chosen file, opened, while it's cropped; null otherwise. */
+  image: ImageBitmap | null;
+  /** Where the editor's "Use this picture" asks the crop for the kept part. */
+  cropper: RefObject<CropHandle | null>;
+  /** A file chosen: the editor opens it for its crop. */
+  onChoose: (file: File) => void;
   /** The picture taken away: held until the editor's Save. */
   onRemove: () => void;
-  /** Whether a chosen picture is being cropped, so the editor waits for it before saving. */
-  onCropping: (cropping: boolean) => void;
 }

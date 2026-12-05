@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { imageService } from "@services/image-service";
 import { ApiError } from "@services/xove-api-service";
 import { toastStore } from "@shared/stores/toast-store";
 import { ProfileBannerEditor } from "./profile-banner-editor.component";
@@ -71,5 +72,30 @@ describe("the banner editor", () => {
     expect(show).toHaveBeenCalledWith("That colour isn't one.");
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+  });
+
+  it("while cropping, has one Cancel, which drops only the crop; Use keeps it, to save", async () => {
+    vi.spyOn(imageService, "open").mockResolvedValue({ width: 1800, height: 600, close: () => {} } as ImageBitmap);
+    const kept = new Blob();
+    vi.spyOn(imageService, "crop").mockResolvedValue(kept);
+    const { onSave, onClose } = editor();
+    await userEvent.click(screen.getByRole("tab", { name: "Image" }));
+    const png = new File([new Uint8Array(8)], "wide.png", { type: "image/png" });
+    await userEvent.upload(await screen.findByLabelText("Choose a banner"), png);
+    expect(screen.getAllByRole("button", { name: "Cancel" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText(/Drag to place/)).toBeNull();
+    await userEvent.upload(screen.getByLabelText("Choose a banner"), png);
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.upload(screen.getByLabelText("Choose a banner"), png);
+    await userEvent.click(screen.getByRole("button", { name: "Use this picture" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith([
+      { kind: "upload", crop: kept },
+      { kind: "look", look: { shows: "image", colours } },
+    ]);
   });
 });

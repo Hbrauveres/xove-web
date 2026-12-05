@@ -6,7 +6,7 @@ const none = () => undefined;
 const meta = {
   title: "Profile/Banner image",
   component: ProfileBannerImage,
-  args: { picture: null, onCrop: none, onRemove: none, onCropping: none },
+  args: { picture: null, image: null, cropper: { current: null }, onChoose: none, onRemove: none },
   decorators: [
     (Story) => (
       <div style={{ maxWidth: "var(--dropdown-width)", padding: "var(--space-4)", background: "var(--surface)" }}>

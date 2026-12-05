@@ -7,6 +7,7 @@ export const EDITOR_COPY = {
   cancel: "Cancel",
   save: "Save",
   saving: "Saving…",
+  use: "Use this picture",
   noPicture: "No picture yet",
 } as const;
 

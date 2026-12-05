@@ -14,7 +14,6 @@ import { placed, startingDraft, withLock } from "../utils/banner-draft.util";
  */
 export function useBannerDraft(source: BannerSource, random: Random = Math.random) {
   const [draft, setDraft] = useState<BannerDraft>(() => startingDraft(source, seededRandom(source.code)));
-  const [cropping, setCropping] = useState(false);
   const cropUrl = useMemo(() => (draft.crop ? URL.createObjectURL(draft.crop) : null), [draft.crop]);
   useEffect(() => () => void (cropUrl && URL.revokeObjectURL(cropUrl)), [cropUrl]);
   const picture = cropUrl ?? (draft.removed ? null : source.banner);
@@ -25,14 +24,16 @@ export function useBannerDraft(source: BannerSource, random: Random = Math.rando
   return {
     draft,
     picture,
-    cropping,
-    setCropping,
     tab: (tab: EditorTab) => setDraft((d) => ({ ...d, tab })),
-    type: (type: BannerType) => palette((p) => placed({ ...p, type })),
-    count: (count: number) => palette((p) => placed({ ...p, count })),
-    roll: () => palette((p) => ({ ...p, colours: rollPalette(p, random) })),
-    colour: (index: number, hex: string) => colour(index, { colour: hex }),
-    strength: (index: number, strength: number) => colour(index, { strength }),
+    /** The Colours tab's calls, named as its props. */
+    calls: {
+      onType: (type: BannerType) => palette((p) => placed({ ...p, type })),
+      onCount: (count: number) => palette((p) => placed({ ...p, count })),
+      onRoll: () => palette((p) => ({ ...p, colours: rollPalette(p, random) })),
+      onColour: (index: number, hex: string) => colour(index, { colour: hex }),
+      onStrength: (index: number, strength: number) => colour(index, { strength }),
+      onLock: (index: number, part: LockPart) => palette((p) => withLock(p, index, part)),
+    },
     move: (colours: BannerColour[]) => palette((p) => ({ ...p, colours })),
     lock: (index: number, part: LockPart) => palette((p) => withLock(p, index, part)),
     crop: (crop: Blob) => setDraft((d) => ({ ...d, crop, removed: false })),

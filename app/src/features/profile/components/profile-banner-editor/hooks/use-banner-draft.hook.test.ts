@@ -16,10 +16,10 @@ const draft = () => renderHook(() => useBannerDraft(source, () => 0.5)).result;
 describe("the banner editor's draft", () => {
   it("changes a colour, its strength, the count and the type, in the draft only", () => {
     const result = draft();
-    act(() => result.current.colour(0, "#2fc1c9"));
-    act(() => result.current.strength(1, 35));
-    act(() => result.current.count(3));
-    act(() => result.current.type("bars"));
+    act(() => result.current.calls.onColour(0, "#2fc1c9"));
+    act(() => result.current.calls.onStrength(1, 35));
+    act(() => result.current.calls.onCount(3));
+    act(() => result.current.calls.onType("bars"));
     const { palette } = result.current.draft;
     expect(palette.colours[0]?.colour).toBe("#2fc1c9");
     expect(palette.colours[1]?.strength).toBe(35);
@@ -30,7 +30,7 @@ describe("the banner editor's draft", () => {
   it("rolls the dice, keeping a locked colour", () => {
     const result = draft();
     act(() => result.current.lock(0, "colour"));
-    act(() => result.current.roll());
+    act(() => result.current.calls.onRoll());
     const { colours } = result.current.draft.palette;
     expect(colours[0]?.colour).toBe(violet.colour);
     expect(colours[1]?.colour).not.toBe(coral.colour);
@@ -47,11 +47,9 @@ describe("the banner editor's draft", () => {
     expect(result.current.draft).toMatchObject({ crop: null, removed: true });
   });
 
-  it("switches tabs and says when a picture is being cropped", () => {
+  it("switches tabs", () => {
     const result = draft();
     act(() => result.current.tab("image"));
-    act(() => result.current.setCropping(true));
     expect(result.current.draft.tab).toBe("image");
-    expect(result.current.cropping).toBe(true);
   });
 });
