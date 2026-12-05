@@ -4,7 +4,7 @@ import styles from "./profile-banner-cover.component.module.css";
 import { COVER_COPY } from "./constants/profile-banner-cover.constants";
 import { useDotDrag } from "./hooks/use-dot-drag.hook";
 import type { ProfileBannerCoverProps } from "./types/profile-banner-cover.types";
-import { canMove, shownPlaces } from "./utils/dot-place.util";
+import { canMove, shownPlaces } from "../../utils/dot-place.util";
 
 /**
  * The editor's cover: the banner as it would show, in its 3 : 1 shape, with a numbered dot where each colour sits.

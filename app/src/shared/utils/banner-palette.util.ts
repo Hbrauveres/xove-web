@@ -13,10 +13,9 @@ import {
   TONE,
 } from "../constants/banner-palette.constants";
 import { HALF_TURN, TURN } from "../constants/colour-space.constants";
-import type { HarmonyName, HarmonyStep, PaletteRoll, Range } from "../types/banner-palette.types";
+import type { HarmonyName, HarmonyStep, PaletteRoll, Random, Range } from "../types/banner-palette.types";
 import { hexToOklch, oklchToHex } from "./colour-space.util";
 
-type Random = () => number;
 type Place = { x: number; y: number };
 const between = (random: Random, { from, to }: Range) => from + random() * (to - from);
 const clamp = (n: number, { from, to }: Range) => Math.min(to, Math.max(from, n));

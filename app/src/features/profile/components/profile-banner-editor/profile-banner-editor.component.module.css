@@ -1,0 +1,10 @@
+/* No picture yet, on Image: soft stripes under the words. */
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  background: var(--empty-stripes);
+}

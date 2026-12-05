@@ -335,6 +335,7 @@
   /* The banner editor's dots on its cover: their shadow, and their place lock's ground. */
   --banner-dot-shadow: 0 var(--space-0-5) var(--space-2-5) var(--black-50);
   --banner-dot-lock: #2a2a2e;
+  --empty-stripes: repeating-linear-gradient(45deg, var(--white-04) 0 0.75rem, transparent 0.75rem 1.5rem);
   /* The colour picker: its card, its saturation and brightness square, the hue wheel laid flat, its shadows. */
   --colour-picker-width: 15.5rem;
   --colour-picker-square: 8.75rem;

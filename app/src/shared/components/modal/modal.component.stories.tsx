@@ -26,6 +26,14 @@ export const Form: Story = {};
 /** A short question. */
 export const Question: Story = { args: { size: "sm", title: "It's your turn" } };
 
+/** A window with a cover edge to edge at its top: the banner editor's. */
+export const WithCover: Story = {
+  args: {
+    title: "Your banner",
+    cover: <div style={{ aspectRatio: 3, background: "var(--accent)" }} />,
+  },
+};
+
 /** A whole screen over the room: the bar floating at its top, the back arrow, Esc. */
 export const Layer: Story = {
   args: {

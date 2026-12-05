@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { BannerType } from "@services/xove-api-service";
-import type { CoverDots } from "../types/profile-banner-cover.types";
+import type { PaletteRoll } from "@shared/types/banner-palette.types";
 import { canMove, moved, shownPlaces } from "./dot-place.util";
 
 const open = () => ({ colour: false, strength: false, place: false });
-const dots = (type: BannerType, count = 3, lockedPlace: number[] = []): CoverDots => ({
+const dots = (type: BannerType, count = 3, lockedPlace: number[] = []): PaletteRoll => ({
   type,
   count,
   locks: [0, 1, 2].map((i) => ({ ...open(), place: lockedPlace.includes(i) })),

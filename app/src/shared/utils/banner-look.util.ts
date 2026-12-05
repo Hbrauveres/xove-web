@@ -1,6 +1,6 @@
 import type { BannerColours } from "@services/xove-api-service";
 import type { BannerLook, BannerSource } from "../types/banner-look.types";
-import { bannerPaint } from "@shared/utils/banner-paint.util";
+import { bannerPaint } from "./banner-paint.util";
 import { generatedColours } from "./generated-colours.util";
 
 /** The colours a banner shows, or would without its picture: the saved ones, else the ones from the code. */

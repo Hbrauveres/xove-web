@@ -1,5 +1,5 @@
 import type { BannerColour } from "@services/xove-api-service";
-import { COLOURS } from "@shared/constants/banner-palette.constants";
+import { COLOURS } from "../constants/banner-palette.constants";
 
 /** A generated banner: two or three colours, three more often; the blank it rolls from (nothing is kept). */
 export const GENERATED = {

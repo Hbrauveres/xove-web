@@ -1,10 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { ProfileImageControl } from "./profile-image-control.component";
 
-it("its one button opens the image's popup, which closes again", async () => {
-  render(<ProfileImageControl kind="banner" set preview={<span>banner</span>} onUpload={vi.fn()} onRemove={vi.fn()} />);
+it("its one button opens its window, which closes again", async () => {
+  render(
+    <ProfileImageControl
+      label="Change your banner"
+      window={(close) => (
+        <dialog open aria-label="Your banner">
+          <button type="button" onClick={close}>
+            Close
+          </button>
+        </dialog>
+      )}
+    />,
+  );
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "Change your banner" }));

@@ -1,8 +1,6 @@
 import type { BannerColour } from "@services/xove-api-service";
 import type { PartLocks } from "@shared/types/banner-palette.types";
-
-/** Which of a colour's parts a lock keeps, here in its row. */
-export type RowPart = "colour" | "strength";
+import type { LockPart } from "../../../types/banner-draft.types";
 
 export interface ProfileColourRowProps {
   /** Its place in the palette, from 0. */
@@ -15,5 +13,6 @@ export interface ProfileColourRowProps {
   plain: boolean;
   onColour: (colour: string) => void;
   onStrength: (strength: number) => void;
-  onLock: (part: RowPart) => void;
+  /** A lock pressed: its colour's or its strength's. */
+  onLock: (part: LockPart) => void;
 }

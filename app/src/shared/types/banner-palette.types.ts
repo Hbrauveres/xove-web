@@ -1,5 +1,8 @@
 import type { BannerColour, BannerType } from "@services/xove-api-service";
 
+/** The dice's numbers, from 0 up to 1: the browser's own, or a fixed series. */
+export type Random = () => number;
+
 /** What the dice keep of one colour: its colour, its strength, its place. */
 export type PartLocks = { colour: boolean; strength: boolean; place: boolean };
 

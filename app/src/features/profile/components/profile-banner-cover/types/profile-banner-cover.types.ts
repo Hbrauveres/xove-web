@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import type { BannerColour } from "@services/xove-api-service";
 import type { PaletteRoll } from "@shared/types/banner-palette.types";
 
-/** A place on the cover, in percent across and down. */
-export type Place = { x: number; y: number };
+/** The dot being dragged, and the pointer dragging it. */
+export type PressedDot = { dot: number; pointer: number };
 
 /** What the dots move: the type, how many colours are in use, the three colours and their locks. */
 export type CoverDots = PaletteRoll;

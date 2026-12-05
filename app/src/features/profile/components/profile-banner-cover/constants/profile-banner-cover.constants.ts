@@ -1,6 +1,3 @@
-/** The cover's edges, in percent: a dot never leaves it. */
-export const EDGE = 100;
-
 /** An arrow key moves a dot this far, in percent; with Shift, this far. */
 export const DOT_STEP = { small: 1, large: 10 } as const;
 

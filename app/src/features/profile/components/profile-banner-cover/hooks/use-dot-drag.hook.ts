@@ -1,15 +1,17 @@
 import { type KeyboardEvent, type PointerEvent, type RefObject, useRef, useState } from "react";
 import type { BannerColour } from "@services/xove-api-service";
-import { ARROWS, DOT_STEP, EDGE } from "../constants/profile-banner-cover.constants";
-import type { CoverDots, Place } from "../types/profile-banner-cover.types";
-import { canMove, moved, shownPlaces } from "../utils/dot-place.util";
+import { EDGE } from "../../../constants/banner-place.constants";
+import { ARROWS, DOT_STEP } from "../constants/profile-banner-cover.constants";
+import type { Place } from "../../../types/banner-place.types";
+import type { CoverDots, PressedDot } from "../types/profile-banner-cover.types";
+import { canMove, moved, shownPlaces } from "../../../utils/dot-place.util";
 
 /**
  * The dots, dragged on the cover or moved by the arrow keys (Shift for bigger steps). A drag follows the pointer
  * even past the cover, while the dot stays on it, and selects nothing. A dot that can't move ignores both.
  */
 export function useDotDrag(cover: RefObject<HTMLElement | null>, dots: CoverDots, onMove: (c: BannerColour[]) => void) {
-  const pressed = useRef<{ dot: number; pointer: number } | null>(null);
+  const pressed = useRef<PressedDot | null>(null);
   const [dragging, setDragging] = useState(false);
   const placeOf = (e: PointerEvent<HTMLElement>): Place => {
     const box = cover.current?.getBoundingClientRect();

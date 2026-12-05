@@ -1,6 +1,6 @@
 import type { BannerType } from "@services/xove-api-service";
 import type { PaletteRoll } from "@shared/types/banner-palette.types";
-import type { RowPart } from "../../profile-colour-row";
+import type { LockPart } from "../../../types/banner-draft.types";
 
 export interface ProfileBannerColoursProps {
   /** The type, how many colours are in use, the three colours and their locks. */
@@ -11,5 +11,5 @@ export interface ProfileBannerColoursProps {
   onRoll: () => void;
   onColour: (index: number, colour: string) => void;
   onStrength: (index: number, strength: number) => void;
-  onLock: (index: number, part: RowPart) => void;
+  onLock: (index: number, part: LockPart) => void;
 }

@@ -1,7 +1,7 @@
 import type { BannerColours } from "@services/xove-api-service";
-import { COLOURS } from "@shared/constants/banner-palette.constants";
+import { COLOURS } from "../constants/banner-palette.constants";
 import { GENERATED } from "../constants/generated-colours.constants";
-import { rollPalette } from "@shared/utils/banner-palette.util";
+import { rollPalette } from "./banner-palette.util";
 import { seededRandom } from "./seeded-random.util";
 
 /**

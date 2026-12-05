@@ -1,7 +1,8 @@
 import type { BannerColour } from "@services/xove-api-service";
 import { COLOURS } from "@shared/constants/banner-palette.constants";
-import { EDGE } from "../constants/profile-banner-cover.constants";
-import type { CoverDots, Place } from "../types/profile-banner-cover.types";
+import { EDGE } from "../constants/banner-place.constants";
+import type { PaletteRoll } from "@shared/types/banner-palette.types";
+import type { Place } from "../types/banner-place.types";
 
 const inside = (n: number) => Math.min(EDGE, Math.max(0, n));
 const kept = ({ x, y }: Place): Place => ({ x: inside(x), y: inside(y) });
@@ -18,15 +19,18 @@ function along(p: Place, a: Place, b: Place): number {
 const at = (a: Place, b: Place, t: number): Place => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 
 /** Whether a dot can move: its place isn't locked, and in Bars neither end is when it's an end. */
-export function canMove({ type, count, locks }: CoverDots, i: number): boolean {
+export function canMove({ type, count, locks }: PaletteRoll, i: number): boolean {
   const last = count - 1;
   if (locks[i]?.place) return false;
   const isEnd = i === 0 || i === last;
   return !(type === "bars" && count > 1 && isEnd && (locks[0]?.place || locks[last]?.place));
 }
 
-/** Bars' ends: the first where it's put, the last mirrored through the middle; a middle colour keeps its share of the line. */
-function barsMoved({ colours, count }: CoverDots, i: number, to: Place): Place[] {
+/**
+ * Bars' ends: the first where it's put, the last mirrored through the middle; a middle colour keeps its share of
+ * the line.
+ */
+function barsMoved({ colours, count }: PaletteRoll, i: number, to: Place): Place[] {
   const last = count - 1;
   const was = colours.map(({ x, y }) => ({ x, y }));
   const [a0 = to, b0 = to] = [was[0], was[last]];
@@ -41,7 +45,7 @@ function barsMoved({ colours, count }: CoverDots, i: number, to: Place): Place[]
  * A dot moved to a place: kept on the cover. In Spotlights it goes where it's put; in Bars the ends mirror each
  * other and a middle colour slides on the line between them. A dot that can't move leaves everything as it was.
  */
-export function moved(dots: CoverDots, i: number, to: Place): BannerColour[] {
+export function moved(dots: PaletteRoll, i: number, to: Place): BannerColour[] {
   if (!canMove(dots, i)) return dots.colours;
   const places = dots.type === "bars" && dots.count > 1 ? barsMoved(dots, i, to) : null;
   return dots.colours.map((c, k) => {
@@ -51,7 +55,7 @@ export function moved(dots: CoverDots, i: number, to: Place): BannerColour[] {
 }
 
 /** Where the dots show: Spotlights' where they are; Bars' ends mirrored, the middle on the line. */
-export function shownPlaces({ type, count, colours }: CoverDots): Place[] {
+export function shownPlaces({ type, count, colours }: PaletteRoll): Place[] {
   const places = colours.slice(0, count).map(({ x, y }) => ({ x, y }));
   const [first] = places;
   if (type !== "bars" || count <= 1 || !first) return places;
