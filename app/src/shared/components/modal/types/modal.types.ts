@@ -20,7 +20,7 @@ interface WindowProps extends Shared {
   closeOutside?: boolean | undefined;
   /** Edge to edge at its top, above its heading: what it's about, large (the banner editor's cover). */
   cover?: ReactNode | undefined;
-  /** sm: a short question (the seat offer); md: a small form (the profile's). */
+  /** sm: a short question or a narrow card (the seat offer, the banner editor); md: a small form (the profile's). */
   size?: "sm" | "md" | undefined;
   ref?: never;
 }

@@ -52,7 +52,7 @@ export function ProfileBannerEditor({ source, onSave, onClose, random }: Profile
   return (
     <Modal
       title={EDITOR_COPY.title}
-      size="md"
+      size="sm"
       cover={cover}
       closeOutside
       onCancel={cancel}
