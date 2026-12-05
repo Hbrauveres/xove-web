@@ -73,7 +73,8 @@ describe("the dice", () => {
       expect(first!.x + last!.x).toBeCloseTo(100, 5);
       expect(first!.y + last!.y).toBeCloseTo(100, 5);
       expect(Math.hypot((first!.x - 50) / 42, (first!.y - 50) / 38)).toBeGreaterThanOrEqual(0.8 - 1e-9);
-      const along = Math.hypot(middle!.x - first!.x, middle!.y - first!.y) / Math.hypot(last!.x - first!.x, last!.y - first!.y);
+      const along =
+        Math.hypot(middle!.x - first!.x, middle!.y - first!.y) / Math.hypot(last!.x - first!.x, last!.y - first!.y);
       if (along < 0.2 || along > 0.8) accents++;
     }
     expect(accents / ROLLS).toBeGreaterThan(0.14);
@@ -101,11 +102,14 @@ describe("the dice", () => {
     for (const lockedEnd of [0, 1]) {
       const locks = [open(), open(), open()];
       locks[lockedEnd === 0 ? 0 : 1]!.place = true;
-      const from = { ...start("bars", 2, locks), colours: [
-        { colour: "#7b3fd6", strength: 70, x: 20, y: 80 },
-        { colour: "#e0744a", strength: 80, x: 80, y: 20 },
-        { colour: "#c23d78", strength: 55, x: 50, y: 50 },
-      ] };
+      const from = {
+        ...start("bars", 2, locks),
+        colours: [
+          { colour: "#7b3fd6", strength: 70, x: 20, y: 80 },
+          { colour: "#e0744a", strength: 80, x: 80, y: 20 },
+          { colour: "#c23d78", strength: 55, x: 50, y: 50 },
+        ],
+      };
       for (const [first, last] of rolls(from, `ends-${lockedEnd}`).slice(0, 30)) {
         expect([first!.x, first!.y, last!.x, last!.y]).toEqual([20, 80, 80, 20]);
       }

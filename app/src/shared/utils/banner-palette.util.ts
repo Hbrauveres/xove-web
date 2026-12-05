@@ -55,7 +55,9 @@ function coloursOf(roll: PaletteRoll, random: Random, startHue?: number): string
   const lightStart = between(random, TONE.lightStart);
   const kept = roll.locks.findIndex((lock, i) => i < roll.count && lock.colour);
   if (kept < 0)
-    return steps.map((s, i) => toned(lightStart + (s.light ?? step * i), chroma * (s.chroma ?? 1), start + way * s.turn));
+    return steps.map((s, i) =>
+      toned(lightStart + (s.light ?? step * i), chroma * (s.chroma ?? 1), start + way * s.turn),
+    );
   const [keptLight, keptChroma, keptHue] = hexToOklch(roll.colours[kept]!.colour);
   const base = keptHue - way * steps[kept]!.turn - (keptLight - TONE.lightCentre) * TONE.warmth;
   const leadChroma = Math.max(TONE.keptChromaFloor, keptChroma);
@@ -91,7 +93,10 @@ function barPlaces(roll: PaletteRoll, random: Random): Place[] {
 const placeKept = (roll: PaletteRoll, i: number) => {
   const last = roll.count - 1;
   const end = (k: number) => k === 0 || k === last;
-  return roll.locks[i]!.place || (roll.type === "bars" && last > 0 && end(i) && (roll.locks[0]!.place || roll.locks[last]!.place));
+  return (
+    roll.locks[i]!.place ||
+    (roll.type === "bars" && last > 0 && end(i) && (roll.locks[0]!.place || roll.locks[last]!.place))
+  );
 };
 
 /**

@@ -29,7 +29,9 @@ describe("a banner's paint", () => {
 
   it("runs Bars from the first colour's dot to the last's, at the angle between them on a 3 : 1 banner", () => {
     const across = bannerPaint(look("bars", colour("#7b3fd6", 10, 50), colour("#e0744a", 90, 50)));
-    expect(across).toMatch(/^linear-gradient\(90\.0deg in oklab, #7b3fd6 \S+%, #7b3fd6 \S+%, #e0744a \S+%, #e0744a \S+%\)$/);
+    expect(across).toMatch(
+      /^linear-gradient\(90\.0deg in oklab, #7b3fd6 \S+%, #7b3fd6 \S+%, #e0744a \S+%, #e0744a \S+%\)$/,
+    );
     const up = bannerPaint(look("bars", colour("#7b3fd6", 50, 90), colour("#e0744a", 50, 10)));
     expect(up).toMatch(/^linear-gradient\(0\.0deg/);
     // Turned around, the colours swap ends.
@@ -38,13 +40,17 @@ describe("a banner's paint", () => {
   });
 
   it("puts a middle colour where its dot sits along the line, in order", () => {
-    const paint = bannerPaint(look("bars", colour("#111111", 10, 50), colour("#222222", 90, 50), colour("#333333", 30, 50)));
+    const paint = bannerPaint(
+      look("bars", colour("#111111", 10, 50), colour("#222222", 90, 50), colour("#333333", 30, 50)),
+    );
     const order = [...paint.matchAll(/#(\d)\1{5}/g)].map((m) => m[1]);
     expect(order).toEqual(["1", "1", "3", "3", "2", "2"]);
   });
 
   it("never lets two close colours' bands meet, so they always blend", () => {
-    const paint = bannerPaint(look("bars", colour("#111111", 40, 50, 100), colour("#222222", 60, 50, 100), colour("#333333", 42, 50, 100)));
+    const paint = bannerPaint(
+      look("bars", colour("#111111", 40, 50, 100), colour("#222222", 60, 50, 100), colour("#333333", 42, 50, 100)),
+    );
     const stops = [...paint.matchAll(/ (-?[\d.]+)%/g)].map((m) => Number(m[1]));
     for (let i = 1; i < stops.length; i++) expect(stops[i]).toBeGreaterThanOrEqual(stops[i - 1]!);
     // Between colour 1's band and the middle's, a gap is left to blend in.
@@ -52,7 +58,9 @@ describe("a banner's paint", () => {
   });
 
   it("is built from numbers and #rrggbb only: nothing else reaches the CSS", () => {
-    const paint = bannerPaint(look("spots", colour("#7b3fd6", 20, 30), colour("#e0744a", 70, 40), colour("#2fc1c9", 45, 80)));
+    const paint = bannerPaint(
+      look("spots", colour("#7b3fd6", 20, 30), colour("#e0744a", 70, 40), colour("#2fc1c9", 45, 80)),
+    );
     expect(paint).toMatch(/^[a-z0-9#%.,()\- ]+$/);
   });
 });

@@ -15,7 +15,13 @@ export function hexToRgb(hex: string): Rgb {
 
 /** Channels to `#rrggbb`, rounded and kept within 0–255. */
 export function rgbToHex(rgb: Rgb): string {
-  return `#${rgb.map((c) => Math.round(clamp(c, 0, 255)).toString(16).padStart(2, "0")).join("")}`;
+  return `#${rgb
+    .map((c) =>
+      Math.round(clamp(c, 0, 255))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
 /** `#rrggbb` to HSL: hue in degrees, saturation and lightness in percent. */
@@ -55,7 +61,11 @@ export function hexToOklab(hex: string): Rgb {
 }
 
 /** OKLab to linear sRGB, which may fall outside 0–1 when a screen can't show the colour. */
-const oklabToLinear = (lab: readonly number[]) => times(OKLAB.toRgb, times(OKLAB.fromLab, lab).map((c) => c ** 3));
+const oklabToLinear = (lab: readonly number[]) =>
+  times(
+    OKLAB.toRgb,
+    times(OKLAB.fromLab, lab).map((c) => c ** 3),
+  );
 
 /** `#rrggbb` to OKLCH. */
 export function hexToOklch(hex: string): Oklch {

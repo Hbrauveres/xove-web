@@ -115,7 +115,10 @@ describe("api client", () => {
   it("saves my banner's look as JSON, with the CSRF token", async () => {
     const server = installFakeApi();
     document.cookie = "XSRF-TOKEN=abc-123";
-    const look = { shows: "colours" as const, colours: { type: "bars" as const, colours: [{ colour: "#7b3fd6", strength: 70, x: 20, y: 80 }] } };
+    const look = {
+      shows: "colours" as const,
+      colours: { type: "bars" as const, colours: [{ colour: "#7b3fd6", strength: 70, x: 20, y: 80 }] },
+    };
 
     const mine = await api.myProfile.saveBannerLook(look);
 

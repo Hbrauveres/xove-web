@@ -23,7 +23,9 @@ function spotlights(colours: BannerColour[]): string {
     const middle = `${rgba(c, SPOT.middle.base + SPOT.middle.grow * k)} ${SPOT.middleAt}%`;
     return `radial-gradient(ellipse ${size} at ${whole(x)}% ${whole(y)}%, ${centre}, ${middle}, transparent 100%)`;
   });
-  const ground = colours.map(({ colour }) => rgbToHex(hexToRgb(deepened(colour)).map((v) => v * SPOT.groundShare) as Rgb));
+  const ground = colours.map(({ colour }) =>
+    rgbToHex(hexToRgb(deepened(colour)).map((v) => v * SPOT.groundShare) as Rgb),
+  );
   return [...lights, `linear-gradient(${SPOT.groundAngle}deg in oklab, ${ground.join(", ")})`].join(", ");
 }
 

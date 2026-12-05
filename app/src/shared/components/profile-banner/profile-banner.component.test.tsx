@@ -21,6 +21,23 @@ it("with none, draws the person's own banner from their colour and code", () => 
   expect(background).not.toBe((other.container.firstElementChild as HTMLElement).style.background);
 });
 
+it("shows the saved colours instead of a kept picture when they're what shows", () => {
+  const colours = { type: "spots" as const, colours: [{ colour: "#7b3fd6", strength: 70, x: 20, y: 30 }] };
+  const { container } = render(
+    <ProfileBanner
+      banner="/api/people/K7Q4M2XP/banner?v=2"
+      colours={colours}
+      shows="colours"
+      code="K7Q4M2XP"
+      hue={15}
+      size="card"
+    />,
+  );
+
+  expect(container.querySelector("img")).toBeNull();
+  expect((container.firstElementChild as HTMLElement).style.background).toBe("rgb(123, 63, 214)");
+});
+
 it("on a screen with no person, paints the ground it's given instead", () => {
   const { container } = render(<ProfileBanner ground="rgb(122, 31, 42)" size="screen" />);
 
