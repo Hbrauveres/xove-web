@@ -13,15 +13,18 @@ export function deepened(hex: string): string {
   return l > DEEPEST_LIGHT ? hslToHex(h, s, DEEPEST_LIGHT) : hex.toLowerCase();
 }
 
-/** Spotlights: a soft light at each colour's place, lit by its strength, over a gradient of the colours, darker. */
+/** Spotlights: a soft light at each colour's place, as bright as its strength (none at 0), over a gradient of the colours, darker. */
 function spotlights(colours: BannerColour[]): string {
   const lights = colours.map(({ colour, strength, x, y }) => {
     const k = strength / 100;
     const c = deepened(colour);
     const size = `${whole(SPOT.width.base + SPOT.width.grow * k)}% ${whole(SPOT.height.base + SPOT.height.grow * k)}%`;
-    const centre = rgba(c, SPOT.centre.base + SPOT.centre.grow * k);
-    const middle = `${rgba(c, SPOT.middle.base + SPOT.middle.grow * k)} ${SPOT.middleAt}%`;
-    return `radial-gradient(ellipse ${size} at ${whole(x)}% ${whole(y)}%, ${centre}, ${middle}, transparent 100%)`;
+    const peak = Math.min(1, SPOT.brightness * k);
+    const fade = Array.from({ length: SPOT.fadeStops }, (_, i) => {
+      const t = i / (SPOT.fadeStops - 1);
+      return `${rgba(c, peak * (1 - t) ** SPOT.fadePower)} ${whole(t * 100)}%`;
+    });
+    return `radial-gradient(ellipse ${size} at ${whole(x)}% ${whole(y)}%, ${fade.join(", ")})`;
   });
   const ground = colours.map(({ colour }) =>
     rgbToHex(hexToRgb(deepened(colour)).map((v) => v * SPOT.groundShare) as Rgb),

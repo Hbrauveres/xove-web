@@ -22,9 +22,25 @@ describe("a banner's paint", () => {
   it("lights each colour where it sits, stronger and wider with its strength, over a ground of the colours", () => {
     const paint = bannerPaint(look("spots", colour("#7b3fd6", 20, 30, 0), colour("#e0744a", 70, 40, 100)));
     expect(paint.match(/radial-gradient/g)).toHaveLength(2);
-    expect(paint).toContain("ellipse 35% 60% at 20% 30%");
-    expect(paint).toContain("ellipse 75% 120% at 70% 40%");
+    expect(paint).toContain("ellipse 55% 100% at 20% 30%");
+    expect(paint).toContain("ellipse 85% 140% at 70% 40%");
     expect(paint).toMatch(/linear-gradient\(120deg in oklab, #[0-9a-f]{6}, #[0-9a-f]{6}\)$/);
+  });
+
+  it("dims a light smoothly with its strength, to nothing at 0, with no edge in its fade", () => {
+    const alphas = (strength: number) => {
+      const paint = bannerPaint(look("spots", colour("#7b3fd6", 20, 30, strength), colour("#e0744a", 70, 40)));
+      const first = paint.slice(0, paint.indexOf("), radial-gradient"));
+      return [...first.matchAll(/,([\d.]+)\) /g)].map((m) => Number(m[1]));
+    };
+    expect(alphas(0).every((a) => a === 0)).toBe(true);
+    const lit = alphas(70);
+    expect(lit[0]).toBeGreaterThan(0.85);
+    expect(lit.at(-1)).toBe(0);
+    // Each step of the fade drops by less than the one before: one smooth curve, no bend.
+    const drops = lit.slice(1).map((a, i) => lit[i]! - a);
+    for (let i = 1; i < drops.length; i++) expect(drops[i]!).toBeLessThanOrEqual(drops[i - 1]! + 0.01);
+    expect(alphas(30)[0]).toBeLessThan(lit[0]!);
   });
 
   it("runs Bars from the first colour's dot to the last's, at the angle between them on a 3 : 1 banner", () => {
