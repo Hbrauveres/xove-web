@@ -4,12 +4,15 @@ import { observe } from "../support/observe.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
-const save = (page: Page) => page.getByRole("button", { name: "Save", exact: true });
-/** My profile, in edit mode: Edit profile clicked (no address opens it any more). */
-async function editing(page: Page, extra = ""): Promise<void> {
-  await openScene(page, `page=profile${extra}`);
-  await page.getByRole("button", { name: "Edit profile" }).click();
-  await nameBox(page).waitFor();
+const heading = (page: Page, name = "Henrique Brauveres") => page.getByRole("heading", { level: 1, name });
+/** My picture, chosen through its round button and its popup's crop. */
+async function choosePicture(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  await popup.getByLabel("Choose a picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+  await expect(popup.getByRole("slider", { name: "Zoom" })).toBeVisible();
+  await popup.getByRole("button", { name: "Save" }).click();
+  await expect(popup).toHaveCount(0);
 }
 /** A small opaque PNG, for the picture: 64 × 64 pixels of one colour. */
 const PNG = Buffer.from(
@@ -17,112 +20,127 @@ const PNG = Buffer.from(
   "base64",
 );
 
-test("F-profile-page.1 my page shows my profile as others see it, with Edit profile", async ({ page }, info) => {
+test("F-profile-page.1 my page shows my profile as others see it; a pencil only when a piece is pointed at", async ({
+  page,
+}, info) => {
   await openScene(page, "page=profile&router=browser");
-  const name = page.getByRole("heading", { level: 1, name: "Henrique Brauveres" });
-  const edit = page.getByRole("button", { name: "Edit profile" });
-  await observe(page, info, { name, edit }, async () => {
-    await page.mouse.move(1, 1);
+  const name = heading(page);
+  const pen = page.getByRole("button", { name: "Edit your name" });
+  await expect.soft(pen).toHaveCSS("opacity", "0");
+  await observe(page, info, { name, pen }, async () => {
+    // The pencil's target covers the name: pointing at the name is pointing at it.
+    await name.hover({ force: true });
   });
+  await expect.soft(pen).toHaveCSS("opacity", "1");
   await expect.soft(page.getByRole("article", { name: "Your profile" })).toBeVisible();
   // /profile opened my own code's address.
   expect.soft(new URL(page.url()).pathname).toBe(`/u/${MY_CODE}`);
   await expect.soft(page.getByRole("region", { name: "Profile code" })).toBeVisible();
-  await expect.soft(page.getByRole("button", { name: "Copy profile code" })).toBeVisible();
   await expect.soft(page.getByText(/^Joined [A-Z][a-z]{2} \d{4}$/)).toBeVisible();
   // Alone, under the room's header: no bar of its own.
   await expect.soft(page.getByRole("link", { name: "Enter room" })).toHaveAttribute("href", "/room");
-  await expect.soft(page.getByRole("link", { name: "Back to the room" })).toHaveCount(0);
+  await expect.soft(page.getByRole("button", { name: "Edit profile" })).toHaveCount(0);
   await expect.soft(page.getByRole("textbox")).toHaveCount(0);
 });
 
-test("F-profile-page.2 Edit turns each piece into its control; Save keeps a new name and About", async ({
-  page,
-}, info) => {
+test("F-profile-page.2 About is written in place; its ✓ keeps it alone, the name untouched", async ({ page }, info) => {
   await openScene(page, "page=profile");
-  const edit = page.getByRole("button", { name: "Edit profile" });
-  await observe(page, info, { edit }, async () => {
-    await edit.click();
-    await nameBox(page).fill("Veres");
-    await page.getByRole("textbox", { name: "About you (optional)" }).fill("Building Xovê.");
-    await save(page).click();
+  const add = page.getByRole("button", { name: "Add a line" });
+  await observe(page, info, { add }, async () => {
+    await add.click();
+    await page.getByRole("textbox", { name: "About you" }).fill("Building Xovê.");
+    await page.getByRole("button", { name: "Save About" }).click();
   });
-  await expect.soft(page.getByRole("heading", { level: 1, name: "Veres" })).toBeVisible();
   await expect.soft(page.getByText("Building Xovê.", { exact: true })).toBeVisible();
   await expect.soft(page.getByRole("textbox")).toHaveCount(0);
-  // The old name became a previous name.
-  await expect.soft(page.getByRole("button", { name: "Previous names" })).toBeVisible();
+  await expect.soft(heading(page)).toBeVisible();
+  await expect.soft(page.getByRole("button", { name: "Previous names" })).toHaveCount(0);
 });
 
-test("F-profile-page.3 Cancel leaves edit mode and drops the changes", async ({ page }, info) => {
-  await editing(page);
-  const cancel = page.getByRole("button", { name: "Cancel" });
-  await observe(page, info, { cancel }, async () => {
-    await nameBox(page).fill("Someone else");
-    await cancel.click();
+test("F-profile-page.3 a click elsewhere keeps the name being typed; Esc drops it", async ({ page }, info) => {
+  await openScene(page, "page=profile");
+  await page.getByRole("button", { name: "Edit your name" }).click();
+  const name = nameBox(page);
+  await observe(page, info, { name }, async () => {
+    await name.fill("Someone else");
+    await page.getByRole("region", { name: "Profile code" }).click();
   });
-  await expect.soft(page.getByRole("heading", { level: 1, name: "Henrique Brauveres" })).toBeVisible();
+  await expect.soft(name).toHaveValue("Someone else");
+  await name.press("Escape");
+  await expect.soft(heading(page)).toBeVisible();
   await expect.soft(page.getByRole("textbox")).toHaveCount(0);
 });
 
 test("F-profile-page.4 past the third change in 30 minutes, the name says when the next is allowed", async ({
   page,
 }, info) => {
-  await editing(page, "&renames=0");
+  await openScene(page, "page=profile&renames=0");
+  await page.getByRole("button", { name: "Edit your name" }).click();
   const name = nameBox(page);
   await observe(page, info, { name }, async () => {
     await name.fill("Veres");
   });
   await expect.soft(name).toHaveAttribute("aria-invalid", "true");
   await expect.soft(page.getByText(/^You've changed your name 3 times in 30 minutes\. Next change at /)).toBeVisible();
-  await expect.soft(save(page)).toBeDisabled();
+  await expect.soft(page.getByRole("button", { name: "Save your name" })).toBeDisabled();
 });
 
-test("F-profile-page.5 an account is added in its dialog, and Save shows it under Find me on", async ({
+test("F-profile-page.5 an account is added from its box, changed with its pencil and removed after asking", async ({
   page,
 }, info) => {
-  await editing(page);
+  await openScene(page, "page=profile");
   const add = page.getByRole("button", { name: "Add an account" });
   await observe(page, info, { add }, async () => {
     await add.click();
     const dialog = page.getByRole("dialog", { name: "Add an account" });
     await dialog.getByText("Bluesky", { exact: true }).click();
     await dialog.getByRole("textbox", { name: "Your name on Bluesky" }).fill("veres.bsky.social");
-    await dialog.getByRole("textbox", { name: "Link" }).fill("https://bsky.app/profile/veres.bsky.social");
     await dialog.getByRole("button", { name: "Add" }).click();
   });
   await expect.soft(page.getByRole("dialog")).toHaveCount(0);
-  await expect.soft(page.getByRole("button", { name: "Move Bluesky, 1 of 1" })).toBeVisible();
-  await save(page).click();
-  const accounts = page.getByRole("list", { name: "Find me on" });
-  await expect.soft(accounts).toContainText("veres.bsky.social");
+  await expect.soft(page.getByText("veres.bsky.social", { exact: true })).toBeVisible();
+  await page.getByText("veres.bsky.social", { exact: true }).hover();
+  await page.getByRole("button", { name: "Change Bluesky" }).click();
+  const dialog = page.getByRole("dialog", { name: "Your Bluesky" });
+  await dialog.getByRole("textbox", { name: "Your name on Bluesky" }).fill("henrique.bsky.social");
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect.soft(page.getByText("henrique.bsky.social", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Remove Bluesky" }).click();
+  const asking = page.getByRole("dialog", { name: "Remove Bluesky?" });
+  await asking.getByRole("button", { name: "Keep" }).click();
+  await expect.soft(page.getByText("henrique.bsky.social", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Remove Bluesky" }).click();
+  await asking.getByRole("button", { name: "Remove" }).click();
+  await expect.soft(page.getByText("henrique.bsky.social", { exact: true })).toHaveCount(0);
+  await expect.soft(page.getByRole("button", { name: "Add an account" })).toBeVisible();
 });
 
-test("F-profile-page.6 a picture is chosen, placed in its crop and kept", async ({ page }, info) => {
-  await editing(page);
-  const change = page.getByRole("button", { name: "Change picture" });
-  await observe(page, info, { change }, async () => {
-    await page.getByLabel("Choose a picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
-    const crop = page.getByRole("dialog", { name: "Your picture" });
-    await expect(crop.getByRole("slider", { name: "Zoom" })).toBeVisible();
-    await crop.getByRole("button", { name: "Save" }).click();
+test("F-profile-page.6 the picture's button opens its popup, where a new one is chosen, cropped and kept", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile");
+  const button = page.getByRole("button", { name: "Change your picture" });
+  await observe(page, info, { button }, async () => {
+    await page.getByRole("article").locator("[data-initial]").first().hover();
+    await expect(button).toHaveCSS("opacity", "1");
+    await choosePicture(page);
   });
-  await expect.soft(page.getByRole("dialog")).toHaveCount(0);
+  await button.click();
   await expect.soft(page.getByRole("button", { name: "Remove picture" })).toBeVisible();
 });
 
 test("F-profile-page.7 someone's page shows their profile, with no way to change it", async ({ page }, info) => {
   await openScene(page, "page=person&code=P0000002");
-  const name = page.getByRole("heading", { level: 1, name: "Marina" });
+  const name = heading(page, "Marina");
   await observe(page, info, { name }, async () => {
-    await page.mouse.move(1, 1);
+    await name.hover({ force: true });
   });
   await expect.soft(page.getByRole("article", { name: "Marina's profile" })).toBeVisible();
   await expect.soft(page.getByText("Friday games and too much coffee.", { exact: true })).toBeVisible();
   await expect.soft(page.getByRole("list", { name: "Find me on" })).toContainText("marina.c");
   await expect.soft(page.getByRole("button", { name: "Copy profile code" })).toBeVisible();
-  await expect.soft(page.getByRole("button", { name: "Edit profile" })).toHaveCount(0);
-  await expect.soft(page.getByRole("textbox", { name: "Name" })).toHaveCount(0);
+  await expect.soft(page.getByRole("button", { name: /^Edit |^Change |^Remove |^Move / })).toHaveCount(0);
+  await expect.soft(page.getByRole("textbox")).toHaveCount(0);
 });
 
 test("F-profile-page.8 a code that finds no one says so; a code in any case finds them", async ({ page }, info) => {
@@ -170,12 +188,52 @@ test("F-profile-page.10 the picture is drawn in front of the banner, its initial
     await page.mouse.move(1, 1);
   });
   expect.soft(await pictureInFront(page)).toBe(true);
-  await editing(page);
-  await page.getByLabel("Choose a picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
-  await page.getByRole("dialog", { name: "Your picture" }).getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("button", { name: "Remove picture" })).toBeVisible();
+  await choosePicture(page);
   expect.soft(await pictureInFront(page)).toBe(true);
   // Someone's page, the same way.
   await openScene(page, "page=person&code=P0000002");
   expect.soft(await pictureInFront(page)).toBe(true);
+});
+
+test("F-profile-page.11 my empty sections are boxes to fill; someone's empty page shows none", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile");
+  const accounts = page.getByRole("region", { name: "Find me on" });
+  await observe(page, info, { accounts }, async () => {
+    await page.mouse.move(1, 1);
+  });
+  await expect.soft(accounts).toContainText("Where friends can find you");
+  await expect.soft(page.getByRole("button", { name: "Add an account" })).toBeVisible();
+  await expect.soft(page.getByText("A line about you, for friends who find you.")).toBeVisible();
+  await expect.soft(page.getByRole("button", { name: "Add a line" })).toBeVisible();
+  await openScene(page, "page=person&code=P0000003");
+  await expect.soft(heading(page, "Rafa")).toBeVisible();
+  await expect.soft(page.getByRole("button", { name: /^Add / })).toHaveCount(0);
+  await expect.soft(page.getByText("Find me on")).toHaveCount(0);
+});
+
+test("F-profile-page.12 removing the picture asks in its popup: Keep leaves it, Remove brings my initial back", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile");
+  await choosePicture(page);
+  const button = page.getByRole("button", { name: "Change your picture" });
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  await observe(page, info, { popup }, async () => {
+    await button.click();
+    await popup.getByRole("button", { name: "Remove picture" }).click();
+  });
+  await expect.soft(popup.getByText("Remove your picture?")).toBeVisible();
+  await popup.getByRole("button", { name: "Keep" }).click();
+  await expect.soft(popup.getByRole("button", { name: "Remove picture" })).toBeVisible();
+  await popup.getByRole("button", { name: "Remove picture" }).click();
+  await popup.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect.soft(popup).toHaveCount(0);
+  await expect.soft(page.getByRole("article").locator("[data-initial]").first()).toBeVisible();
+  // The banner's popup: none chosen, so only Choose.
+  await page.getByRole("button", { name: "Change your banner" }).click();
+  const banner = page.getByRole("dialog", { name: "Your banner" });
+  await expect.soft(banner.getByRole("button", { name: "Choose a new banner" })).toBeVisible();
+  await expect.soft(banner.getByRole("button", { name: "Remove banner" })).toHaveCount(0);
 });
