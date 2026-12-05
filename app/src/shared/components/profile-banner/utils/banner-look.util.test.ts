@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BannerColours } from "@services/xove-api-service";
-import { bannerPaint } from "./banner-paint.util";
+import { bannerPaint } from "@shared/utils/banner-paint.util";
 import { bannerLook, shownColours } from "./banner-look.util";
 import { generatedColours } from "./generated-colours.util";
 

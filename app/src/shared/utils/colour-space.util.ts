@@ -1,81 +1,85 @@
-import { GAMUT, OKLAB, SRGB, TURN } from "../constants/colour-space.constants";
-import type { Oklch, Rgb } from "../types/colour.types";
+import { GAMUT, HALF_TURN, HSL, OKLAB, SRGB, TURN } from "../constants/colour-space.constants";
+import type { Matrix, MatrixRow, Oklch, Rgb, Triple } from "../types/colour.types";
 
-type Matrix = readonly (readonly number[])[];
-const times = (m: Matrix, v: readonly number[]) =>
-  m.map((row) => row.reduce((sum, k, i) => sum + k * (v[i] ?? 0), 0)) as Rgb;
+const each = ([a, b, c]: Triple, f: (n: number) => number): Triple => [f(a), f(b), f(c)];
+const dot = (row: MatrixRow, [a, b, c]: Triple) => row.a * a + row.b * b + row.c * c;
+const times = (m: Matrix, v: Triple): Triple => [dot(m.x, v), dot(m.y, v), dot(m.z, v)];
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 const hue = (degrees: number) => ((degrees % TURN) + TURN) % TURN;
+const radians = (degrees: number) => (degrees * Math.PI) / HALF_TURN;
 
 /** `#rrggbb` (any case) to its channels. */
 export function hexToRgb(hex: string): Rgb {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const n = Number.parseInt(hex.slice(1), SRGB.radix);
+  return [(n >> SRGB.redShift) & SRGB.max, (n >> SRGB.greenShift) & SRGB.max, n & SRGB.max];
 }
 
 /** Channels to `#rrggbb`, rounded and kept within 0–255. */
-export function rgbToHex(rgb: Rgb): string {
-  return `#${rgb
-    .map((c) =>
-      Math.round(clamp(c, 0, 255))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+export function rgbToHex(rgb: readonly number[]): string {
+  const part = (c: number) =>
+    Math.round(clamp(c, 0, SRGB.max))
+      .toString(SRGB.radix)
+      .padStart(SRGB.digits, "0");
+  return `#${rgb.map(part).join("")}`;
 }
 
 /** `#rrggbb` to HSL: hue in degrees, saturation and lightness in percent. */
-export function hexToHsl(hex: string): Rgb {
-  const [r, g, b] = hexToRgb(hex).map((c) => c / 255) as Rgb;
+export function hexToHsl(hex: string): Triple {
+  const [r, g, b] = each(hexToRgb(hex), (c) => c / SRGB.max);
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
-  const l = (max + min) / 2;
+  const l = (max + min) / HSL.halves;
   const d = max - min;
-  if (d === 0) return [0, 0, l * 100];
-  const s = d / (1 - Math.abs(2 * l - 1));
-  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h * 60, s * 100, l * 100];
+  if (d === 0) return [0, 0, l * HSL.percent];
+  const s = d / (1 - Math.abs(HSL.halves * l - 1));
+  const sixth =
+    max === r
+      ? (g - b) / d + (g < b ? HSL.sectors : 0)
+      : max === g
+        ? (b - r) / d + HSL.greenStart
+        : (r - g) / d + HSL.blueStart;
+  return [sixth * HSL.sector, s * HSL.percent, l * HSL.percent];
 }
 
 /** HSL (degrees, percent, percent) to `#rrggbb`. */
 export function hslToHex(h: number, s: number, l: number): string {
-  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
-  const f = (n: number) => {
-    const k = (n + hue(h) / 30) % 12;
-    return (l / 100 - a * clamp(Math.min(k - 3, 9 - k), -1, 1)) * 255;
+  const light = l / HSL.percent;
+  const a = (s / HSL.percent) * Math.min(light, 1 - light);
+  const f = (start: number) => {
+    const k = (start + hue(h) / HSL.twelfth) % HSL.twelfths;
+    return (light - a * clamp(Math.min(k - HSL.rise, HSL.fall - k), -1, 1)) * SRGB.max;
   };
-  return rgbToHex([f(0), f(8), f(4)]);
+  return rgbToHex([f(HSL.redAt), f(HSL.greenAt), f(HSL.blueAt)]);
 }
 
 const toLinear = (c: number) => {
-  const v = c / 255;
+  const v = c / SRGB.max;
   return v <= SRGB.linearBelow ? v / SRGB.slope : ((v + SRGB.offset) / (1 + SRGB.offset)) ** SRGB.power;
 };
 const fromLinear = (v: number) =>
-  255 * (v <= SRGB.encodeBelow ? SRGB.slope * v : (1 + SRGB.offset) * v ** (1 / SRGB.power) - SRGB.offset);
+  SRGB.max * (v <= SRGB.encodeBelow ? SRGB.slope * v : (1 + SRGB.offset) * v ** (1 / SRGB.power) - SRGB.offset);
 
 /** `#rrggbb` to OKLab: lightness, then the green–red and blue–yellow axes. */
-export function hexToOklab(hex: string): Rgb {
-  const lms = times(OKLAB.toLms, hexToRgb(hex).map(toLinear)).map(Math.cbrt);
-  return times(OKLAB.toLab, lms);
+function hexToOklab(hex: string): Triple {
+  return times(OKLAB.toLab, each(times(OKLAB.toLms, each(hexToRgb(hex), toLinear)), Math.cbrt));
 }
 
 /** OKLab to linear sRGB, which may fall outside 0–1 when a screen can't show the colour. */
-const oklabToLinear = (lab: readonly number[]) =>
+const oklabToLinear = (lab: Triple) =>
   times(
     OKLAB.toRgb,
-    times(OKLAB.fromLab, lab).map((c) => c ** 3),
+    each(times(OKLAB.fromLab, lab), (c) => c ** OKLAB.cube),
   );
 
 /** `#rrggbb` to OKLCH. */
 export function hexToOklch(hex: string): Oklch {
   const [L, a, b] = hexToOklab(hex);
-  return [L, Math.hypot(a, b), hue((Math.atan2(b, a) * 180) / Math.PI)];
+  return [L, Math.hypot(a, b), hue((Math.atan2(b, a) * HALF_TURN) / Math.PI)];
 }
 
 /** OKLCH to `#rrggbb`; a colour a screen can't show keeps its lightness and hue and loses strength until it fits. */
 export function oklchToHex(L: number, C: number, H: number): string {
-  const rad = (hue(H) * Math.PI) / 180;
+  const rad = radians(hue(H));
   const linearAt = (c: number) => oklabToLinear([L, c * Math.cos(rad), c * Math.sin(rad)]);
   let chroma = Math.max(0, C);
   let rgb = linearAt(chroma);
@@ -83,5 +87,5 @@ export function oklchToHex(L: number, C: number, H: number): string {
     chroma = Math.max(0, chroma - GAMUT.step);
     rgb = linearAt(chroma);
   }
-  return rgbToHex(rgb.map((v) => fromLinear(clamp(v, 0, 1))) as Rgb);
+  return rgbToHex(each(rgb, (v) => fromLinear(clamp(v, 0, 1))));
 }

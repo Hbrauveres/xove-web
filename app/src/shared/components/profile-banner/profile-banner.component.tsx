@@ -1,4 +1,4 @@
-import { bannerLook } from "@shared/utils/banner-look.util";
+import { bannerLook } from "./utils/banner-look.util";
 import styles from "./profile-banner.component.module.css";
 import type { ProfileBannerProps } from "./types/profile-banner.types";
 

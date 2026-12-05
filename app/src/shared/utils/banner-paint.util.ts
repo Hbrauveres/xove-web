@@ -1,11 +1,23 @@
 import type { BannerColour, BannerColours } from "@services/xove-api-service";
-import { BAND, BANNER_ASPECT, DEEPEST_LIGHT, SPOT } from "../constants/banner-paint.constants";
-import type { Rgb } from "../types/colour.types";
+import {
+  ALPHA_DECIMALS,
+  BAND,
+  BANNER_ASPECT,
+  DEEPEST_LIGHT,
+  MIDDLE,
+  PERCENT,
+  SPOT,
+} from "../constants/banner-paint.constants";
+import { HALF_TURN } from "../constants/colour-space.constants";
 import { hexToHsl, hexToRgb, hslToHex, rgbToHex } from "./colour-space.util";
+
+type Point = { x: number; y: number };
+type Placed = { colour: string; strength: number; t: number };
 
 const whole = (n: number) => n.toFixed(0);
 const tenth = (n: number) => n.toFixed(1);
-const rgba = (hex: string, alpha: number) => `rgba(${hexToRgb(hex).join(",")},${Math.min(1, alpha).toFixed(2)})`;
+const rgba = (hex: string, alpha: number) =>
+  `rgba(${hexToRgb(hex).join(",")},${Math.min(1, alpha).toFixed(ALPHA_DECIMALS)})`;
 
 /** A colour as a banner draws it: a very light one a little deeper, so the white name on it stays readable. */
 export function deepened(hex: string): string {
@@ -13,55 +25,60 @@ export function deepened(hex: string): string {
   return l > DEEPEST_LIGHT ? hslToHex(h, s, DEEPEST_LIGHT) : hex.toLowerCase();
 }
 
-/** Spotlights: a soft light at each colour's place, as bright as its strength (none at 0), over a gradient of the colours, darker. */
-function spotlights(colours: BannerColour[]): string {
-  const lights = colours.map(({ colour, strength, x, y }) => {
-    const k = strength / 100;
-    const c = deepened(colour);
-    const size = `${whole(SPOT.width.base + SPOT.width.grow * k)}% ${whole(SPOT.height.base + SPOT.height.grow * k)}%`;
-    const peak = Math.min(1, SPOT.brightness * k);
-    const fade = Array.from({ length: SPOT.fadeStops }, (_, i) => {
-      const t = i / (SPOT.fadeStops - 1);
-      return `${rgba(c, peak * (1 - t) ** SPOT.fadePower)} ${whole(t * 100)}%`;
-    });
-    return `radial-gradient(ellipse ${size} at ${whole(x)}% ${whole(y)}%, ${fade.join(", ")})`;
+/** One soft light: as bright as its strength (none at 0), fading along one smooth curve. */
+function light({ colour, strength, x, y }: BannerColour): string {
+  const k = strength / PERCENT;
+  const c = deepened(colour);
+  const size = `${whole(SPOT.width.base + SPOT.width.grow * k)}% ${whole(SPOT.height.base + SPOT.height.grow * k)}%`;
+  const peak = Math.min(1, SPOT.brightness * k);
+  const fade = Array.from({ length: SPOT.fadeStops }, (_, i) => {
+    const t = i / (SPOT.fadeStops - 1);
+    return `${rgba(c, peak * (1 - t) ** SPOT.fadePower)} ${whole(t * PERCENT)}%`;
   });
-  const ground = colours.map(({ colour }) =>
-    rgbToHex(hexToRgb(deepened(colour)).map((v) => v * SPOT.groundShare) as Rgb),
-  );
-  return [...lights, `linear-gradient(${SPOT.groundAngle}deg in oklab, ${ground.join(", ")})`].join(", ");
+  return `radial-gradient(ellipse ${size} at ${whole(x)}% ${whole(y)}%, ${fade.join(", ")})`;
+}
+
+/** Spotlights: a soft light at each colour's place, over a gradient of the colours, darker. */
+function spotlights(colours: BannerColour[]): string {
+  const ground = colours.map(({ colour }) => rgbToHex(hexToRgb(deepened(colour)).map((v) => v * SPOT.groundShare)));
+  return [...colours.map(light), `linear-gradient(${SPOT.groundAngle}deg in oklab, ${ground.join(", ")})`].join(", ");
+}
+
+/** A colour's flat band: wider with its strength, never more than a share of the gap to either neighbour. */
+function band(p: Placed, before: Placed | undefined, after: Placed | undefined): string[] {
+  const gap = Math.min(before ? p.t - before.t : Infinity, after ? after.t - p.t : Infinity);
+  const half = Math.min((BAND.halfWidth * p.strength) / PERCENT, BAND.gapShare * gap);
+  return [`${p.colour} ${tenth(p.t - half)}%`, `${p.colour} ${tenth(p.t + half)}%`];
 }
 
 /**
  * Bars: one gradient from the first colour's dot to the last's, on a 3 : 1 banner; a middle colour sits where its
- * dot falls along the line. Each colour holds a flat band (wider with its strength), never more than a share of the
- * gap to its neighbours, so even close colours blend.
+ * dot falls along the line.
  */
-function bars(colours: BannerColour[]): string {
-  const at = ({ x, y }: BannerColour) => ({ x: (x / 100) * BANNER_ASPECT, y: y / 100 });
-  const a = at(colours[0]!);
-  const b = at(colours.at(-1)!);
+function bars(colours: BannerColour[], a: Point, b: Point): string {
   const vx = b.x - a.x;
   const vy = b.y - a.y;
   const length = Math.hypot(vx, vy) || 1;
   const angle = Math.atan2(vx, -vy);
-  // CSS's gradient line for this angle runs corner to corner through the middle: its length, then where a point falls on it.
+  // CSS's gradient line for this angle runs corner to corner through the middle: its length, then where a point falls.
   const line = Math.abs(BANNER_ASPECT * Math.sin(angle)) + Math.abs(Math.cos(angle));
-  const along = (p: { x: number; y: number }) =>
-    (((p.x - BANNER_ASPECT / 2) * vx + (p.y - 0.5) * vy) / length / line + 0.5) * 100;
-  const placed = colours.map((c) => ({ colour: deepened(c.colour), strength: c.strength, t: along(at(c)) }));
-  placed.sort((p, q) => p.t - q.t);
-  const stops = placed.flatMap((p, i) => {
-    const before = i > 0 ? p.t - placed[i - 1]!.t : Infinity;
-    const after = i < placed.length - 1 ? placed[i + 1]!.t - p.t : Infinity;
-    const half = Math.min((BAND.halfWidth * p.strength) / 100, BAND.gapShare * Math.min(before, after));
-    return [`${p.colour} ${tenth(p.t - half)}%`, `${p.colour} ${tenth(p.t + half)}%`];
-  });
-  return `linear-gradient(${tenth((angle * 180) / Math.PI)}deg in oklab, ${stops.join(", ")})`;
+  const along = (p: Point) =>
+    (((p.x - BANNER_ASPECT * MIDDLE) * vx + (p.y - MIDDLE) * vy) / length / line + MIDDLE) * PERCENT;
+  const placed = colours
+    .map((c) => ({ colour: deepened(c.colour), strength: c.strength, t: along(onBanner(c)) }))
+    .sort((p, q) => p.t - q.t);
+  const stops = placed.flatMap((p, i) => band(p, placed[i - 1], placed[i + 1]));
+  return `linear-gradient(${tenth((angle * HALF_TURN) / Math.PI)}deg in oklab, ${stops.join(", ")})`;
 }
+
+/** A dot's place on a 3 : 1 banner, the height as 1. */
+const onBanner = ({ x, y }: BannerColour): Point => ({ x: (x / PERCENT) * BANNER_ASPECT, y: y / PERCENT });
 
 /** A banner's colours as a CSS background: one plain colour, Spotlights, or Bars. */
 export function bannerPaint(look: BannerColours): string {
-  if (look.colours.length === 1) return deepened(look.colours[0]!.colour);
-  return look.type === "bars" ? bars(look.colours) : spotlights(look.colours);
+  const [first] = look.colours;
+  const last = look.colours.at(-1);
+  if (!first || !last) return "none";
+  if (first === last) return deepened(first.colour);
+  return look.type === "bars" ? bars(look.colours, onBanner(first), onBanner(last)) : spotlights(look.colours);
 }

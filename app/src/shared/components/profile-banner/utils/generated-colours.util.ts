@@ -1,6 +1,7 @@
 import type { BannerColours } from "@services/xove-api-service";
+import { COLOURS } from "@shared/constants/banner-palette.constants";
 import { GENERATED } from "../constants/generated-colours.constants";
-import { rollPalette } from "./banner-palette.util";
+import { rollPalette } from "@shared/utils/banner-palette.util";
 import { seededRandom } from "./seeded-random.util";
 
 /**
@@ -10,7 +11,7 @@ import { seededRandom } from "./seeded-random.util";
  */
 export function generatedColours(code: string, hue: number): BannerColours {
   const random = seededRandom(code);
-  const count = random() < GENERATED.oddsThree ? 3 : 2;
+  const count = random() < GENERATED.oddsThree ? COLOURS : GENERATED.fewest;
   const open = { colour: false, strength: false, place: false };
   const colours = rollPalette(
     { type: "spots", count, colours: GENERATED.blank, locks: [open, open, open] },

@@ -3,9 +3,18 @@ import type { BannerColour, BannerType } from "@services/xove-api-service";
 import type { PaletteRoll, PartLocks } from "../types/banner-palette.types";
 import { rollPalette } from "./banner-palette.util";
 import { hexToOklch } from "./colour-space.util";
-import { seededRandom } from "./seeded-random.util";
 
 const ROLLS = 1000;
+/** A replayable series for the test (mulberry32), seeded by the text. */
+const seededRandom = (text: string) => {
+  let h = [...text].reduce((a, ch) => Math.imul(a ^ (ch.codePointAt(0) ?? 0), 16777619), 2166136261);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
 const open = (): PartLocks => ({ colour: false, strength: false, place: false });
 const start = (type: BannerType, count = 3, locks = [open(), open(), open()]): PaletteRoll => ({
   type,

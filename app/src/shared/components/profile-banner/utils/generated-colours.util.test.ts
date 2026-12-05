@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generatedColours } from "./generated-colours.util";
-import { hexToOklch } from "./colour-space.util";
+import { hexToOklch } from "@shared/utils/colour-space.util";
 
 const codes = () => ["K3TQ9XWA", "M8VD2HRP", "Q1ZN7BFE", "H6WC4KSM", "T9RB3NQV", "C2PX8JDT", "P0000002", "P0000003"];
 
