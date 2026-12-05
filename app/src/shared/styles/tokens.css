@@ -331,6 +331,12 @@
   --control-sm: 2.125rem;
   --control-xl: 2.5rem;
   --dropdown-width: 21.25rem;
+  /* The colour picker: its card, its saturation and brightness square, the hue wheel laid flat, its shadows. */
+  --colour-picker-width: 15.5rem;
+  --colour-picker-square: 8.75rem;
+  --colour-picker-shadow: 0 1.125rem 3.125rem rgb(0 0 0 / 0.6), 0 0 0 var(--hairline) var(--white-05);
+  --colour-picker-dot-shadow: 0 var(--space-0-25) var(--space-1) var(--black-50);
+  --hue-wheel: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
   --dropup-width: 14.25rem;
   --error-width: 32.5rem;
   --header-height: 3.75rem;
