@@ -8,7 +8,7 @@ function inWindow(key: string) {
   root.innerHTML = "<button>Keep</button><button>Remove</button>";
   document.body.append(root);
   const [first, last] = [...root.querySelectorAll("button")];
-  const press = { key, shiftKey: false, currentTarget: root, preventDefault: vi.fn() };
+  const press = { key, shiftKey: false, defaultPrevented: false, currentTarget: root, preventDefault: vi.fn() };
   return {
     first: first!,
     last: last!,
@@ -23,6 +23,23 @@ it("takes Tab from the last stop back to the first, instead of the browser", () 
   fire();
   expect(first).toHaveFocus();
   expect(press.preventDefault).toHaveBeenCalled();
+});
+
+it("takes Shift+Tab from the first stop to the last", () => {
+  const { first, last, press, fire } = inWindow("Tab");
+  press.shiftKey = true;
+  first.focus();
+  fire();
+  expect(last).toHaveFocus();
+});
+
+it("leaves a Tab a window inside already took", () => {
+  const { first, last, press, fire } = inWindow("Tab");
+  press.defaultPrevented = true;
+  last.focus();
+  fire();
+  expect(last).toHaveFocus();
+  expect(first).not.toHaveFocus();
 });
 
 it("leaves other keys, and Tab inside, to the browser", () => {

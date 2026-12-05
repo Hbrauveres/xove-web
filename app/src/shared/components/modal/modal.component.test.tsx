@@ -29,17 +29,11 @@ it("opens as a modal dialog named by its heading; Escape asks its holder", () =>
   expect(onCancel).toHaveBeenCalled();
 });
 
-it("keeps Tab round its controls, both ways", () => {
+it("keeps Tab inside: from its last control back to its first", () => {
   modal();
-  const dialog = screen.getByRole("dialog");
-  const cancel = screen.getByRole("button", { name: "Cancel" });
-  const save = screen.getByRole("button", { name: "Save" });
-
-  save.focus();
-  fireEvent.keyDown(dialog, { key: "Tab" });
-  expect(cancel).toHaveFocus();
-  fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
-  expect(save).toHaveFocus();
+  screen.getByRole("button", { name: "Save" }).focus();
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Tab" });
+  expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
 });
 
 it("opens again when the browser closes it, if it's still wanted", () => {

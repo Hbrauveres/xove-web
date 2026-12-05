@@ -255,6 +255,8 @@ test("F-app-shell.13 a profile or Admin opens over the room and back, the call n
   // The stage plays on behind the layer.
   await expect.soft(stageOf(page).getByLabel("Marina's shared screen")).toBeAttached();
   await page.keyboard.press("Escape");
+  // Esc goes back through the history, a moment later: the profile is gone before Admin opens.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await me.click();
   await page.getByRole("button", { name: "Admin" }).click();
   await page.getByRole("dialog", { name: "Admin" }).getByRole("button", { name: "Back" }).click();

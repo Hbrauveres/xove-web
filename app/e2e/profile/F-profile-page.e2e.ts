@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
+import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
@@ -298,6 +299,15 @@ test("F-profile-page.13 over the room, Esc closes only the window on my profile,
   await adding.getByRole("textbox", { name: "Your name on Bluesky" }).fill("veres.bsky.social");
   await adding.getByRole("button", { name: "Add" }).click();
   await page.getByText("veres.bsky.social", { exact: true }).hover();
+  // Its pencil's dialog: a new name, then Esc: the old name stays.
+  await page.getByRole("button", { name: "Change Bluesky" }).click();
+  const changing = page.getByRole("dialog", { name: "Your Bluesky" });
+  await changing.getByRole("textbox", { name: "Your name on Bluesky" }).fill("henrique.bsky.social");
+  await page.keyboard.press("Escape");
+  await expect.soft(changing).toHaveCount(0);
+  await expect.soft(page.getByText("veres.bsky.social", { exact: true })).toBeVisible();
+  await expect.soft(layer).toBeVisible();
+  await page.getByText("veres.bsky.social", { exact: true }).hover();
   await page.getByRole("button", { name: "Remove Bluesky" }).click();
   const asking = page.getByRole("dialog", { name: "Remove Bluesky?" });
   await asking.waitFor();
@@ -308,4 +318,5 @@ test("F-profile-page.13 over the room, Esc closes only the window on my profile,
   // A last Esc closes my profile: the room again.
   await page.keyboard.press("Escape");
   await expect.soft(page.getByRole("dialog")).toHaveCount(0);
+  await expect.soft(stageOf(page)).toBeVisible();
 });

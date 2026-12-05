@@ -11,7 +11,8 @@ import type { ProfileImagePopupProps } from "./types/profile-image-popup.types";
 /**
  * My picture's or banner's popup, opened from the round button on it: the image large, Choose a
  * new one (the file chooser, then its crop, here) and Remove, which asks first in the popup's foot.
- * Escape goes back one step, as Cancel or Keep: from the crop or the question to the image, then closes.
+ * Escape goes back one step, as Cancel or Keep: from the crop or the question to the image, then
+ * closes; while saving or removing, it does nothing.
  */
 export function ProfileImagePopup({ kind, preview, set, onUpload, onRemove, onClose }: ProfileImagePopupProps) {
   const words = IMAGE_WORDS[kind];
@@ -20,6 +21,12 @@ export function ProfileImagePopup({ kind, preview, set, onUpload, onRemove, onCl
   const save = async () => {
     const crop = await cropper.current?.crop();
     if (crop) await popup.save(crop);
+  };
+  // Escape is a step back, as Cancel or Keep; while saving or removing, it waits.
+  const cancel = () => {
+    if (popup.busy) return;
+    if (popup.step === "look") onClose();
+    else popup.back();
   };
   const actions = {
     look: (
@@ -49,7 +56,7 @@ export function ProfileImagePopup({ kind, preview, set, onUpload, onRemove, onCl
     ),
   }[popup.step];
   return (
-    <Modal title={words.title} size="md" onCancel={popup.step === "look" ? onClose : popup.back} actions={actions}>
+    <Modal title={words.title} size="md" onCancel={cancel} actions={actions}>
       {popup.step === "crop" && popup.image ? (
         <ProfileImageCrop kind={kind} image={popup.image} ref={cropper} />
       ) : (

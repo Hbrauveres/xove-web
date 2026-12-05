@@ -88,3 +88,17 @@ it("Escape goes back one step: the crop to the image, the question to Keep, the 
   expect(onUpload).not.toHaveBeenCalled();
   expect(onRemove).not.toHaveBeenCalled();
 });
+
+it("Escape does nothing while saving: the popup stays on its crop", async () => {
+  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
+  vi.spyOn(imageService, "crop").mockResolvedValue(new Blob());
+  const { onClose } = popup({ onUpload: vi.fn(() => new Promise<void>(() => {})) });
+
+  await userEvent.upload(screen.getByLabelText("Choose a picture"), png());
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
+  fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+
+  expect(screen.getByLabelText(/Drag to place/)).toBeInTheDocument();
+  expect(onClose).not.toHaveBeenCalled();
+});
