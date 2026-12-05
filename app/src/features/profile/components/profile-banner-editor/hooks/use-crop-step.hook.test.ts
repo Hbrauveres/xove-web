@@ -15,8 +15,9 @@ describe("the Image tab's crop step", () => {
     await act(() => result.current.choose(png()));
     expect(result.current.image).toBe(bitmap);
     const kept = new Blob();
-    result.current.cropper.current = { crop: () => Promise.resolve(kept) };
+    const crop = vi.spyOn(imageService, "crop").mockResolvedValue(kept);
     await act(() => result.current.use());
+    expect(crop).toHaveBeenCalledWith(bitmap, { x: 0, y: 0, width: 1500, height: 500 }, { width: 1500, height: 500 });
     expect(onCrop).toHaveBeenCalledWith(kept);
     expect(result.current.image).toBeNull();
   });

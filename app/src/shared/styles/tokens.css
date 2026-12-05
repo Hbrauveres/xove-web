@@ -160,6 +160,7 @@
   --accent-18: color-mix(in srgb, var(--accent) 18%, transparent);
   --live-10: color-mix(in srgb, var(--live) 10%, transparent);
   --live-12: color-mix(in srgb, var(--live) 12%, transparent);
+  --live-20: color-mix(in srgb, var(--live) 20%, transparent);
   --live-45: color-mix(in srgb, var(--live) 45%, transparent);
   --live-55: color-mix(in srgb, var(--live) 55%, transparent);
   --live-on-surface-18: color-mix(in srgb, var(--live) 18%, var(--surface));
@@ -269,6 +270,10 @@
   --soft-fill: rgb(255 255 255 / 0.08);
   --soft-fill-hover: rgb(255 255 255 / 0.13);
   --soft-height: 2.125rem;
+  /* The crop's overview: what's cut dimmed round the kept window, which has a white edge. */
+  --crop-outside: 0 0 0 100vmax rgb(10 10 11 / 0.6), inset 0 0 0 var(--hairline-1-5) var(--white);
+  /* The crop's hint on the cover, over any picture. */
+  --crop-chip: rgb(10 10 11 / 0.6);
   /* A card set apart by a soft fill: no border, no dividing lines. */
   --soft-card: rgb(255 255 255 / 0.045);
   /* A screen over the room: its margins, its ground, the dim behind it (no blur), its bar. */
@@ -378,6 +383,7 @@
   --radius-3-5: 0.875rem;
   --radius-4: 1rem;
   --radius-4-5: 1.125rem;
+  --radius-5: 1.25rem;
   --radius-pill: 62.4375rem;
 
   /* Lines: the hairline stays one pixel; thicker lines and outline gaps are numbered as px ÷ 4. */
@@ -387,6 +393,7 @@
   --border-0-75: 0.1875rem;
   --border-1: 0.25rem;
   --hairline: 1px;
+  --hairline-1-5: 1.5px;
 
   /* Blurs, numbered as px ÷ 4. */
   --blur-0-5: 0.125rem;

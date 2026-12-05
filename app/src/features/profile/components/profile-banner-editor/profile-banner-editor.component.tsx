@@ -2,6 +2,7 @@ import { Button } from "@shared/components/button";
 import { Modal } from "@shared/components/modal";
 import { Tabs } from "@shared/components/tabs";
 import { ProfileBannerColours } from "../profile-banner-colours";
+import { ProfileBannerCrop } from "../profile-banner-crop";
 import { ProfileBannerCover } from "../profile-banner-cover";
 import { ProfileBannerImage } from "../profile-banner-image";
 import styles from "./profile-banner-editor.component.module.css";
@@ -16,7 +17,8 @@ import { canSave } from "./utils/save-steps.util";
 
 /**
  * My banner's editor: a card over the page, the banner large as its cover, and two tabs. Colours makes it from
- * colours (the type, how many, each one's colour, strength and place, the dice); Image keeps today's picture.
+ * colours (the type, how many, each one's colour, strength and place, the dice); Image places a picture right on
+ * the cover, the cover being the crop.
  * It opens on what shows; the tab it's saved on says what shows next. Cancel, Esc or a click outside forget it;
  * while a picture is cropped, Cancel and Esc drop only the crop.
  */
@@ -34,8 +36,7 @@ export function ProfileBannerEditor({ source, onSave, onClose, random }: Profile
     ) : (
       <ProfileBannerImage
         picture={picture}
-        image={step.image}
-        cropper={step.cropper}
+        crop={step.placing}
         onChoose={(file) => void step.choose(file)}
         onRemove={edit.remove}
       />
@@ -49,7 +50,8 @@ export function ProfileBannerEditor({ source, onSave, onClose, random }: Profile
       onLockPlace={(i) => edit.lock(i, "place")}
       plain={onImage || draft.palette.count === 1}
     >
-      {onImage && !picture && <span className={styles.empty}>{EDITOR_COPY.noPicture}</span>}
+      {step.image && <ProfileBannerCrop canvas={step.canvas} crop={step.crop} />}
+      {onImage && !picture && !step.image && <span className={styles.empty}>{EDITOR_COPY.noPicture}</span>}
     </ProfileBannerCover>
   );
   return (
@@ -61,13 +63,15 @@ export function ProfileBannerEditor({ source, onSave, onClose, random }: Profile
       onCancel={back}
       actions={
         <>
-          <Button variant="ghost" onClick={back}>
+          <Button variant="ghost" pill onClick={back}>
             {EDITOR_COPY.cancel}
           </Button>
           {step.image ? (
-            <Button onClick={() => void step.use()}>{EDITOR_COPY.use}</Button>
+            <Button pill onClick={() => void step.use()}>
+              {EDITOR_COPY.use}
+            </Button>
           ) : (
-            <Button onClick={() => void save(draft)} disabled={busy || !canSave(draft, hadPicture)}>
+            <Button pill onClick={() => void save(draft)} disabled={busy || !canSave(draft, hadPicture)}>
               {busy ? EDITOR_COPY.saving : EDITOR_COPY.save}
             </Button>
           )}

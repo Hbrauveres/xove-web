@@ -239,21 +239,21 @@ test("F-profile-page.12 removing the picture asks in its popup; the banner's pic
   await expect.soft(banner.getByRole("button", { name: "Remove" })).toHaveCount(0);
   await banner.getByLabel("Choose a banner").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
   await expect.soft(banner.getByRole("slider", { name: "Zoom" })).toBeVisible();
-  await banner.getByRole("button", { name: "Use this picture" }).click();
+  await banner.getByRole("button", { name: "Use this image" }).click();
   await banner.getByRole("button", { name: "Save" }).click();
   await expect.soft(banner).toHaveCount(0);
   // It opens on Image now; removing it there leaves nothing to save on Image.
   await page.getByRole("button", { name: "Change your banner" }).click();
   await expect.soft(banner.getByRole("tab", { name: "Image" })).toHaveAttribute("aria-selected", "true");
   await banner.getByRole("button", { name: "Remove" }).click();
-  await expect.soft(banner.getByText("No picture yet")).toBeVisible();
+  await expect.soft(banner.getByText("No image yet")).toBeVisible();
   await expect.soft(banner.getByRole("button", { name: "Save" })).toBeDisabled();
   await banner.getByRole("tab", { name: "Colours" }).click();
   await banner.getByRole("button", { name: "Save" }).click();
   await expect.soft(banner).toHaveCount(0);
   await page.getByRole("button", { name: "Change your banner" }).click();
   await banner.getByRole("tab", { name: "Image" }).click();
-  await expect.soft(banner.getByRole("button", { name: "Choose a picture" })).toBeVisible();
+  await expect.soft(banner.getByRole("button", { name: "Choose an image" })).toBeVisible();
 });
 
 test("F-profile-page.13 over the room, Esc closes only the window on my profile, one step at a time", async ({

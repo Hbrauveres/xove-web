@@ -45,5 +45,5 @@ export const Bars: Story = {
 };
 /** Someone who never chose one: the banner generated from their code. */
 export const Generated: Story = { args: { source: { banner: null, code: "M3XR8KQA", hue: 30 } } };
-/** No picture yet, on Image: Save greyed. */
+/** No image yet, on Image: Save greyed. */
 export const NoPicture: Story = { args: { source: { banner: null, code: "M3XR8KQA", hue: 30 } } };

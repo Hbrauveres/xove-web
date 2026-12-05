@@ -30,6 +30,12 @@
   background: var(--grey-7-70);
 }
 
+/* A card with a cover: rounder, no line round it, the cover's picture its own edge. */
+.covered {
+  border: 0;
+  border-radius: var(--radius-5);
+}
+
 /* A cover: edge to edge at the window's top, above its heading. */
 .cover {
   flex: none;

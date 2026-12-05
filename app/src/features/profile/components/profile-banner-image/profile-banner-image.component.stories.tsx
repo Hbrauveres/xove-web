@@ -6,7 +6,7 @@ const none = () => undefined;
 const meta = {
   title: "Profile/Banner image",
   component: ProfileBannerImage,
-  args: { picture: null, image: null, cropper: { current: null }, onChoose: none, onRemove: none },
+  args: { picture: null, crop: null, onChoose: none, onRemove: none },
   decorators: [
     (Story) => (
       <div style={{ maxWidth: "var(--dropdown-width)", padding: "var(--space-4)", background: "var(--surface)" }}>
@@ -19,7 +19,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No picture yet. */
+/** No image yet. */
 export const NoPicture: Story = {};
-/** A picture kept: Change or Remove. */
+/** An image kept: Change image or Remove. */
 export const WithPicture: Story = { args: { picture: "/api/people/K7Q4M2XP/banner?v=2" } };

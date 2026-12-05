@@ -100,4 +100,22 @@ export const PROFILE_ICONS = {
       ["path", { d: "m4 17 5-4.5 4 3.5 3-2.5 4 3.5" }],
     ],
   },
+  /** Zoom out: a magnifier with a minus. */
+  zoomOut: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      ["circle", { cx: "11", cy: "11", r: "6.5" }],
+      ["path", { d: "m16 16 4.5 4.5M8 11h6" }],
+    ],
+  },
+  /** Zoom in: a magnifier with a plus. */
+  zoomIn: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [
+      ["circle", { cx: "11", cy: "11", r: "6.5" }],
+      ["path", { d: "m16 16 4.5 4.5M8 11h6M11 8v6" }],
+    ],
+  },
 } as const satisfies Record<string, IconDrawing>;

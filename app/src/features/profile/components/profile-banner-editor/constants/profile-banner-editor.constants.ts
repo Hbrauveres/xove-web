@@ -7,8 +7,8 @@ export const EDITOR_COPY = {
   cancel: "Cancel",
   save: "Save",
   saving: "Saving…",
-  use: "Use this picture",
-  noPicture: "No picture yet",
+  use: "Use this image",
+  noPicture: "No image yet",
 } as const;
 
 /** Its two tabs, in words alone. */

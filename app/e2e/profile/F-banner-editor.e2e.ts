@@ -174,7 +174,7 @@ test("F-banner-editor.7 the tabs switch their panels, the card taking each one's
   await observe(page, info, { editor }, async () => {
     await editor.getByRole("tab", { name: "Image" }).click();
   });
-  await expect.soft(editor.getByRole("button", { name: "Choose a picture" })).toBeVisible();
+  await expect.soft(editor.getByRole("button", { name: "Choose an image" })).toBeVisible();
   await expect.soft(swatch(editor, 1)).toBeHidden();
   expect.soft((await editor.boundingBox())?.height ?? 0).toBeLessThan(tall);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -190,6 +190,11 @@ test("F-banner-editor.8 the picture and the colours are both kept; the tab saved
   const editor = await openEditor(page);
   await editor.getByRole("tab", { name: "Image" }).click();
   await editor.getByLabel("Choose a banner").setInputFiles({ name: "wide.png", mimeType: "image/png", buffer: PNG });
+  // The cover is the crop: the image is placed on it, zoomed under the tabs with the magnifiers or the slider.
+  await expect.soft(editor.locator("[data-cover]").getByLabel(/Drag to place/)).toBeVisible();
+  await expect.soft(editor.getByText("100%")).toBeVisible();
+  await editor.getByRole("button", { name: "Zoom in" }).click();
+  await expect.soft(editor.getByText("120%")).toBeVisible();
   // While cropping: one Cancel, which drops only the crop; "Select image" swaps the picture.
   await expect.soft(editor.getByRole("button", { name: "Cancel" })).toHaveCount(1);
   await expect.soft(editor.getByRole("button", { name: "Select image" })).toBeVisible();
@@ -197,7 +202,7 @@ test("F-banner-editor.8 the picture and the colours are both kept; the tab saved
   await expect.soft(editor).toBeVisible();
   await expect.soft(editor.getByRole("slider", { name: "Zoom" })).toHaveCount(0);
   await editor.getByLabel("Choose a banner").setInputFiles({ name: "wide.png", mimeType: "image/png", buffer: PNG });
-  await editor.getByRole("button", { name: "Use this picture" }).click();
+  await editor.getByRole("button", { name: "Use this image" }).click();
   await editor.getByRole("button", { name: "Save" }).click();
   const picture = pageBanner(page).locator("img");
   await expect.soft(picture).toBeVisible();
@@ -209,7 +214,7 @@ test("F-banner-editor.8 the picture and the colours are both kept; the tab saved
   await openEditor(page);
   await expect.soft(editor.getByRole("tab", { name: "Colours" })).toHaveAttribute("aria-selected", "true");
   await editor.getByRole("tab", { name: "Image" }).click();
-  await expect.soft(editor.getByRole("button", { name: "Change" })).toBeVisible();
+  await expect.soft(editor.getByRole("button", { name: "Change image" })).toBeVisible();
   await observe(page, info, { banner: pageBanner(page) }, async () => {
     await editor.getByRole("button", { name: "Save" }).click();
   });

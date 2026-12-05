@@ -1,0 +1,14 @@
+/* The magnifiers either side of the slider, the zoom in numbers at the end. */
+.zoom {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.amount {
+  min-width: var(--space-10);
+  color: var(--text);
+  font: 500 var(--text-xs) var(--font-mono);
+  text-align: right;
+}

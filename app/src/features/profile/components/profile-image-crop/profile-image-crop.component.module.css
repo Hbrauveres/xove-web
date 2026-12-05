@@ -41,12 +41,3 @@
   aspect-ratio: 3;
   border-radius: var(--radius-2);
 }
-
-.zoom {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}

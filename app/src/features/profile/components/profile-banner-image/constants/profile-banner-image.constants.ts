@@ -1,9 +1,9 @@
 /** The Image tab's words. */
 export const IMAGE_TAB_COPY = {
-  choose: "Choose a picture",
+  choose: "Choose an image",
   another: "Select image",
-  change: "Change",
+  change: "Change image",
   remove: "Remove",
   chooser: "Choose a banner",
-  hint: "A wide picture works best (about 3 × 1). PNG, JPEG or WebP.",
+  hint: "A wide image works best (about 3 × 1). PNG, JPEG or WebP.",
 } as const;

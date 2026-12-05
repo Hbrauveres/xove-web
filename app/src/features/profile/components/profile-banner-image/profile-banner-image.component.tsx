@@ -2,42 +2,47 @@ import { useRef } from "react";
 import { IMAGE_TYPES } from "@services/image-service";
 import { Button } from "@shared/components/button";
 import { Icon } from "@shared/components/icon";
-import { ProfileImageCrop } from "../profile-image-crop";
+import { ProfileCropOverview } from "../profile-crop-overview";
+import { ProfileCropZoom } from "../profile-crop-zoom";
 import styles from "./profile-banner-image.component.module.css";
 import { IMAGE_TAB_COPY } from "./constants/profile-banner-image.constants";
 import type { ProfileBannerImageProps } from "./types/profile-banner-image.types";
 
 /**
- * The banner editor's Image tab: choose a picture, crop it to 3 : 1 (today's crop), change it or remove it. While
- * a picture is cropped, "Select image" above it swaps it; the editor's foot keeps or drops the crop. Nothing is saved
- * here: the crop and the removal wait for the editor's Save, and its Cancel forgets them.
+ * The banner editor's Image tab. No image: one wide "Choose an image". While one is placed on the cover (the cover is
+ * the crop): "Select image" to swap it, the whole image with the kept part outlined, and the zoom. A kept image:
+ * change it or remove it. Nothing is saved here: the crop and the removal wait for the editor's Save.
  */
-export function ProfileBannerImage({ picture, image, cropper, onChoose, onRemove }: ProfileBannerImageProps) {
+export function ProfileBannerImage({ picture, crop, onChoose, onRemove }: ProfileBannerImageProps) {
   const chooser = useRef<HTMLInputElement>(null);
   const choose = () => chooser.current?.click();
+  const chooseButton = (words: string) => (
+    <Button variant="soft" className={styles.wide} onClick={choose}>
+      <Icon name="image" size={17} /> {words}
+    </Button>
+  );
   return (
     <div className={styles.image}>
-      {image ? (
+      {crop ? (
         <>
-          <div className={styles.acts}>
-            <Button variant="soft" onClick={choose}>
-              <Icon name="image" size={15} /> {IMAGE_TAB_COPY.another}
-            </Button>
-          </div>
-          <ProfileImageCrop kind="banner" image={image} ref={cropper} />
+          {chooseButton(IMAGE_TAB_COPY.another)}
+          <ProfileCropOverview image={crop.image} view={crop.view} />
+          <ProfileCropZoom zoom={crop.view.zoom} onZoom={crop.onZoom} />
         </>
       ) : (
         <>
-          <div className={styles.acts}>
-            <Button variant="soft" onClick={choose}>
-              <Icon name="image" size={15} /> {picture ? IMAGE_TAB_COPY.change : IMAGE_TAB_COPY.choose}
-            </Button>
-            {picture && (
-              <Button variant="quiet" onClick={onRemove}>
-                <Icon name="trash" size={15} /> {IMAGE_TAB_COPY.remove}
+          {picture ? (
+            <div className={styles.pair}>
+              <Button variant="soft" className={styles.half} onClick={choose}>
+                <Icon name="image" size={17} /> {IMAGE_TAB_COPY.change}
               </Button>
-            )}
-          </div>
+              <Button variant="soft" className={`${styles.half} ${styles.remove}`} onClick={onRemove}>
+                <Icon name="trash" size={17} /> {IMAGE_TAB_COPY.remove}
+              </Button>
+            </div>
+          ) : (
+            chooseButton(IMAGE_TAB_COPY.choose)
+          )}
           <p className={styles.hint}>{IMAGE_TAB_COPY.hint}</p>
         </>
       )}

@@ -6,8 +6,8 @@ import { buttonClasses, isButtonLink } from "./utils/button-classes.util";
 /** The app's text button, in five looks and two sizes; a link with its look when it goes somewhere. */
 export function Button(props: ButtonProps) {
   if (isButtonLink(props)) {
-    const { variant, size, className, to, children, ...rest } = props;
-    const classes = buttonClasses(styles, variant, size, className);
+    const { variant, size, pill, className, to, children, ...rest } = props;
+    const classes = buttonClasses(styles, { variant, size, pill }, className);
     if (to !== undefined)
       return (
         <Link to={to} className={classes} {...rest}>
@@ -20,6 +20,6 @@ export function Button(props: ButtonProps) {
       </a>
     );
   }
-  const { variant, size, className, to: _to, href: _href, ...rest } = props;
-  return <button type="button" className={buttonClasses(styles, variant, size, className)} {...rest} />;
+  const { variant, size, pill, className, to: _to, href: _href, ...rest } = props;
+  return <button type="button" className={buttonClasses(styles, { variant, size, pill }, className)} {...rest} />;
 }

@@ -46,7 +46,7 @@ export function Modal(props: ModalProps) {
   return (
     <dialog
       ref={setDialog}
-      className={`${styles.window} ${styles[size]}`}
+      className={`${styles.window} ${styles[size]}${cover ? ` ${styles.covered}` : ""}`}
       data-scroll={layer ? "slim" : undefined}
       aria-modal="true"
       aria-labelledby={heading}

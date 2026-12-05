@@ -51,7 +51,7 @@ describe("the banner editor", () => {
     editor();
     await userEvent.click(screen.getByRole("tab", { name: "Image" }));
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
-    expect(screen.getByText("No picture yet")).toBeInTheDocument();
+    expect(screen.getByText("No image yet")).toBeInTheDocument();
   });
 
   it("changes nothing on Cancel, Esc or a click outside", async () => {
@@ -91,7 +91,7 @@ describe("the banner editor", () => {
     fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
     expect(onClose).not.toHaveBeenCalled();
     await userEvent.upload(screen.getByLabelText("Choose a banner"), png);
-    await userEvent.click(screen.getByRole("button", { name: "Use this picture" }));
+    await userEvent.click(screen.getByRole("button", { name: "Use this image" }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onSave).toHaveBeenCalledWith([
       { kind: "upload", crop: kept },
