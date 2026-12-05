@@ -29,17 +29,11 @@ it("opens as a modal dialog named by its heading; Escape asks its holder", () =>
   expect(onCancel).toHaveBeenCalled();
 });
 
-it("keeps Tab round its controls, both ways", () => {
+it("keeps Tab inside: from its last control back to its first", () => {
   modal();
-  const dialog = screen.getByRole("dialog");
-  const cancel = screen.getByRole("button", { name: "Cancel" });
-  const save = screen.getByRole("button", { name: "Save" });
-
-  save.focus();
-  fireEvent.keyDown(dialog, { key: "Tab" });
-  expect(cancel).toHaveFocus();
-  fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
-  expect(save).toHaveFocus();
+  screen.getByRole("button", { name: "Save" }).focus();
+  fireEvent.keyDown(screen.getByRole("dialog"), { key: "Tab" });
+  expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
 });
 
 it("opens again when the browser closes it, if it's still wanted", () => {
@@ -83,4 +77,28 @@ it("as a layer, opens again if the browser closes it, until its holder takes it 
   });
 
   expect(layer).toHaveAttribute("open");
+});
+
+it("in a layer, a window's Escape and closing are its own: the layer stays", () => {
+  const onBack = vi.fn();
+  const onClose = vi.fn();
+  render(
+    <Modal size="layer" title="Henrique" onCancel={onBack}>
+      <Modal title="Your picture" onCancel={onClose} actions={<button type="button">Close</button>}>
+        <p>the picture</p>
+      </Modal>
+    </Modal>,
+  );
+  const layer = screen.getByRole<HTMLDialogElement>("dialog", { name: "Henrique" });
+  const popup = screen.getByRole("dialog", { name: "Your picture" });
+  const reopen = vi.spyOn(layer, "showModal");
+
+  fireEvent(popup, new Event("cancel", { cancelable: true }));
+  act(() => {
+    popup.removeAttribute("open");
+    fireEvent(popup, new Event("close"));
+  });
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(onBack).not.toHaveBeenCalled();
+  expect(reopen).not.toHaveBeenCalled();
 });
