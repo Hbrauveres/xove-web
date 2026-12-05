@@ -17,7 +17,6 @@ export function ProfileImageControl({ kind, set, preview, onUpload, onRemove }: 
         variant="round"
         size="m"
         className={styles.button}
-        data-image-button=""
         aria-label={kind === "picture" ? "Change your picture" : "Change your banner"}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
