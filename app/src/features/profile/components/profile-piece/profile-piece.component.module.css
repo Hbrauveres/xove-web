@@ -44,10 +44,11 @@
   background: var(--soft-fill-hover);
 }
 
-/* Open: the field, the ✓ and × at its end or under it. */
+/* Open: the field, the ✓ and × at its end or where it puts them; as wide as a line of reading. */
 .open {
   display: grid;
   gap: var(--space-2);
+  max-width: var(--measure-60);
 }
 
 .line {
@@ -64,17 +65,6 @@
   display: flex;
   flex: none;
   gap: var(--space-2);
-}
-
-.foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.foot .acts {
-  margin-left: auto;
 }
 
 /* The ✓ keeps: red, as the app's main act. */

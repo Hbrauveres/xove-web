@@ -5,17 +5,16 @@ export interface ProfilePieceProps {
   label: string;
   /** The piece as it shows at rest. */
   view: ReactNode;
-  /** Its field, while open. */
-  field: ReactNode;
+  /**
+   * Its field, while open: the ✓ and × sit at its end (one line); a field that places them itself
+   * (About, in its count's row under the box) takes them.
+   */
+  field: ReactNode | ((acts: ReactNode) => ReactNode);
   open: boolean;
-  /** end: the ✓ and × at the field's end (one line); foot: under it (a box of text). */
-  place: "end" | "foot";
   /** Something stops the ✓ (a rule broken, nothing changed), or a save is on its way. */
   canSave: boolean;
   /** What went wrong with the last save, said under the field. */
   error?: string | null | undefined;
-  /** What the foot says beside the ✓ and × (About's count). */
-  aside?: ReactNode;
   onOpen: () => void;
   onSave: () => void;
   onCancel: () => void;

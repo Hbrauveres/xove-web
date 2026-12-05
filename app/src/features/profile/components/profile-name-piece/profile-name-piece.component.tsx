@@ -10,7 +10,6 @@ export function ProfileNamePiece({ mine, shown, edit }: ProfileNamePieceProps) {
       view={shown}
       field={<ProfileNameField mine={mine} name={edit.text} onName={edit.setText} />}
       open={edit.open === "name"}
-      place="end"
       canSave={edit.canSave}
       error={edit.error}
       onOpen={() => edit.edit("name")}

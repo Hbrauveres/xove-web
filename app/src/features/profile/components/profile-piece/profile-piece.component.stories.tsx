@@ -9,7 +9,6 @@ const meta = {
     view: <p>Friday games and too much coffee.</p>,
     field: <textarea aria-label="About you" defaultValue="Friday games and too much coffee." rows={3} />,
     open: false,
-    place: "foot",
     canSave: true,
     onOpen: () => {},
     onSave: () => {},
@@ -23,12 +22,24 @@ type Story = StoryObj<typeof meta>;
 /** At rest: as anyone sees it; the pencil shows when pointed at. */
 export const AtRest: Story = {};
 
-/** Open, a box of text: the ✓ and × under it, beside its count. */
-export const OpenFoot: Story = { args: { open: true, aside: <span>33 / 160</span> } };
+/** Open, a field that places the ✓ and × itself: under its box, beside its count. */
+export const OpenUnder: Story = {
+  args: {
+    open: true,
+    field: (acts) => (
+      <div>
+        <textarea aria-label="About you" defaultValue="Friday games and too much coffee." rows={3} />
+        <div>
+          <span>33/160</span> {acts}
+        </div>
+      </div>
+    ),
+  },
+};
 
 /** Open, one line: the ✓ and × at its end. */
 export const OpenEnd: Story = {
-  args: { label: "your name", open: true, place: "end", field: <input aria-label="Name" defaultValue="Marina" /> },
+  args: { label: "your name", open: true, field: <input aria-label="Name" defaultValue="Marina" /> },
 };
 
 /** A save refused: said under the field. */

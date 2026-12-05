@@ -6,7 +6,7 @@ import { ProfileEmptyBox } from "../profile-empty-box";
 import { ProfilePiece } from "../profile-piece";
 import type { ProfileAboutPieceProps } from "./types/profile-about-piece.types";
 
-/** My About, edited where it is, the ✓ and × under its box; with none yet, a box to fill. */
+/** My About, edited where it is, the ✓ and × beside its count under the box; with none yet, a box to fill. */
 export function ProfileAboutPiece({ shown, edit }: ProfileAboutPieceProps) {
   const open = edit.open === "about";
   if (!shown && !open) return <ProfileEmptyBox {...ABOUT_EMPTY} onAdd={() => edit.edit("about")} />;
@@ -15,7 +15,7 @@ export function ProfileAboutPiece({ shown, edit }: ProfileAboutPieceProps) {
     <ProfilePiece
       label="About"
       view={shown}
-      field={
+      field={(acts) => (
         <Field
           label="About you"
           rows={3}
@@ -25,10 +25,10 @@ export function ProfileAboutPiece({ shown, edit }: ProfileAboutPieceProps) {
           count={seenLength(edit.text)}
           note={wrong}
           invalid={!!wrong}
+          action={acts}
         />
-      }
+      )}
       open={open}
-      place="foot"
       canSave={edit.canSave}
       error={edit.error}
       onOpen={() => edit.edit("about")}

@@ -8,11 +8,11 @@ import type { ProfilePieceProps } from "./types/profile-piece.types";
 /**
  * One piece of my profile, edited where it is. At rest it shows as anyone sees it, with a pencil
  * when pointed at or focused; the pencil spreads over the whole piece, so a click anywhere on it
- * opens it. Open, its field with a ✓ and a × (at the field's end, or under it); Esc is the ×, and
- * a click elsewhere leaves it open.
+ * opens it. Open, its field with a ✓ and a × (at the field's end, or where the field puts them);
+ * Esc is the ×, and a click elsewhere leaves it open.
  */
 export function ProfilePiece(props: ProfilePieceProps) {
-  const { label, view, field, open, place, canSave, error, aside, onOpen, onSave, onCancel } = props;
+  const { label, view, field, open, canSave, error, onOpen, onSave, onCancel } = props;
   const box = useRef<HTMLDivElement>(null);
   useEscapeCancel(box, open, onCancel);
   if (!open)
@@ -42,14 +42,12 @@ export function ProfilePiece(props: ProfilePieceProps) {
     </span>
   );
   return (
-    <div ref={box} className={`${styles.open} ${styles[place]}`}>
-      <div className={styles.line}>
-        {field}
-        {place === "end" && acts}
-      </div>
-      {place === "foot" && (
-        <div className={styles.foot}>
-          {aside}
+    <div ref={box} className={styles.open}>
+      {typeof field === "function" ? (
+        field(acts)
+      ) : (
+        <div className={styles.line}>
+          {field}
           {acts}
         </div>
       )}

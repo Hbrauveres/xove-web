@@ -11,7 +11,6 @@ const piece = (props: Partial<Parameters<typeof ProfilePiece>[0]> = {}) => {
       view={<p>Friday games.</p>}
       field={<textarea aria-label="About you" defaultValue="Friday games." />}
       open={false}
-      place="foot"
       canSave
       {...calls}
       {...props}
@@ -71,4 +70,18 @@ it("can't save while something stops it, and says what went wrong", () => {
   piece({ open: true, canSave: false, error: "Couldn't save. Try again." });
   expect(screen.getByRole("button", { name: "Save About" })).toBeDisabled();
   expect(screen.getByText("Couldn't save. Try again.")).toBeInTheDocument();
+});
+
+it("hands the tick and cross to a field that places them itself", () => {
+  piece({
+    open: true,
+    field: (acts) => (
+      <div data-testid="row">
+        <textarea aria-label="About you" />
+        {acts}
+      </div>
+    ),
+  });
+
+  expect(screen.getByTestId("row")).toContainElement(screen.getByRole("button", { name: "Save About" }));
 });
