@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { aProfile } from "@testing/factories/profile.factory";
 import { ProfileView } from "./profile-view.component";
 
@@ -22,7 +21,7 @@ it("shows someone's profile with no way to change it", () => {
   expect(screen.getByText("Joined Jan 2024")).toBeInTheDocument();
   expect(screen.getByRole("list", { name: "Find me on" })).toHaveTextContent("marina Steam");
   expect(screen.getByRole("region", { name: "Profile code" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Edit profile" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Edit|^Change your/ })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /remove/i })).not.toBeInTheDocument();
 });
 
@@ -40,10 +39,25 @@ it("puts the comments in their column", () => {
   expect(screen.getByText("the comments")).toBeInTheDocument();
 });
 
-it("on my own, edits", async () => {
-  const onEdit = vi.fn();
-  render(<ProfileView profile={marina()} mine place="layer" onEdit={onEdit} />);
+it("on my own, puts my pieces in their places, each given what everyone sees there", () => {
+  render(
+    <ProfileView
+      profile={aProfile({ name: "Marina", about: null })}
+      mine
+      place="layer"
+      pieces={{
+        name: (shown) => <div data-testid="name">{shown}</div>,
+        about: (shown) => <p>{shown ? "has About" : "About's box"}</p>,
+        accounts: <p>my accounts</p>,
+        picture: <button type="button">picture's button</button>,
+        banner: <button type="button">banner's button</button>,
+      }}
+    />,
+  );
 
-  await userEvent.click(screen.getByRole("button", { name: "Edit profile" }));
-  expect(onEdit).toHaveBeenCalled();
+  expect(screen.getByTestId("name")).toHaveTextContent("Marina");
+  expect(screen.getByText("About's box")).toBeInTheDocument();
+  expect(screen.getByText("my accounts")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "picture's button" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "banner's button" })).toBeInTheDocument();
 });

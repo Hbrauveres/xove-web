@@ -52,6 +52,14 @@ export const PROFILE_ICONS = {
     svg: FINE,
     parts: [["path", { d: "M15 5.5 18.5 9 9 18.5H5.5V15zm-2 2 3.5 3.5" }]],
   },
+  /** Keep what's typed: a tick. */
+  check: { viewBox: "0 0 24 24", svg: FINE, parts: [["path", { d: "m5.5 12.5 4 4 9-9" }]] },
+  /** Remove for good: a bin. */
+  trash: {
+    viewBox: "0 0 24 24",
+    svg: FINE,
+    parts: [["path", { d: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10.5 11v5M13.5 11v5" }]],
+  },
   /** Previous names: a small arrow down, turned up while open. */
   "chevron-fine": { viewBox: "0 0 24 24", svg: FINE, parts: [["path", { d: "m7 10 5 5 5-5" }]] },
   /** Remove one of a list: a small cross. */

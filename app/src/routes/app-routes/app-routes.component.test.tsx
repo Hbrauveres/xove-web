@@ -137,7 +137,7 @@ describe("screens over the room, and alone", () => {
     member();
     renderApp("/profile");
 
-    expect(await screen.findByRole("button", { name: "Edit profile" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Edit your name" })).toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Your profile" })).toBeInTheDocument();
   });
 

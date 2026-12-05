@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { ImageKind } from "@services/xove-api-service";
 import { ProfileImageCrop } from "./profile-image-crop.component";
 
-/** The crop on a test picture: a gradient with a circle, drawn in the browser. */
+/** The crop on a test picture (a gradient with a circle, drawn in the browser), as the popup shows it. */
 function WithPicture({ kind }: { kind: ImageKind }) {
   const [image, setImage] = useState<ImageBitmap | null>(null);
   useEffect(() => {
@@ -22,7 +22,7 @@ function WithPicture({ kind }: { kind: ImageKind }) {
     }
     void createImageBitmap(canvas).then(setImage);
   }, []);
-  return image && <ProfileImageCrop kind={kind} image={image} onCancel={() => {}} onSave={() => {}} busy={false} />;
+  return image && <ProfileImageCrop kind={kind} image={image} ref={null} />;
 }
 
 const meta: Meta = { title: "Profile/Image crop" };

@@ -39,5 +39,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** As others see it, with Edit profile and the switch on my comments. */
+/** As others see it; each piece edited where it is (point at it), and the switch on my comments. */
 export const View: Story = { beforeEach: () => answerWith() };

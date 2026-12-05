@@ -1,6 +1,16 @@
 import type { ReactNode } from "react";
 import type { Profile } from "@services/xove-api-service";
 
+/** My pieces, edited where they are: each given what everyone sees there (nothing, when it's empty). */
+export interface MyPieces {
+  name: (shown: ReactNode) => ReactNode;
+  about: (shown: ReactNode) => ReactNode;
+  accounts: ReactNode;
+  /** The images' round buttons: on the picture's lower edge, on the banner's top right. */
+  picture: ReactNode;
+  banner: ReactNode;
+}
+
 export interface ProfileViewProps {
   profile: Profile;
   mine: boolean;
@@ -8,8 +18,9 @@ export interface ProfileViewProps {
   place: "layer" | "alone";
   /** The right column: the Comments card. */
   comments?: ReactNode;
-  /** On my own: Edit profile, and an × on each previous name. */
-  onEdit?: (() => void) | undefined;
+  /** On my own: my pieces, in their places. */
+  pieces?: MyPieces | undefined;
+  /** On my own: an × on each previous name. */
   onHideName?: ((name: string) => void) | undefined;
   onHideAll?: (() => void) | undefined;
 }

@@ -1,0 +1,86 @@
+/* At rest: the piece as anyone sees it, a pencil beside it when pointed at or focused. */
+.piece {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The pencil's target covers the whole piece: a click anywhere on it opens it. */
+.pen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* What the piece holds that can be pressed itself (the name's previous names) stays above it. */
+.piece :is(button, a):not(.pen) {
+  position: relative;
+  z-index: var(--layer-raised);
+}
+
+.pen {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-6-5);
+  height: var(--size-6-5);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft-fill);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-120) ease;
+}
+
+.piece:hover .pen,
+.piece:focus-within .pen {
+  opacity: 1;
+}
+
+.pen:hover {
+  background: var(--soft-fill-hover);
+}
+
+/* Open: the field, the ✓ and × at its end or where it puts them; as wide as a line of reading. */
+.open {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure-60);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.line > :first-child {
+  flex: 1;
+}
+
+.acts {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+/* The ✓ keeps: red, as the app's main act. */
+.save,
+.save:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.save:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.error {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--text-sm);
+}

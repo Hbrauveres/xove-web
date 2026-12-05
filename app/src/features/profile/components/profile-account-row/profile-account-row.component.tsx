@@ -4,7 +4,10 @@ import { BRAND_ICONS } from "@shared/constants/brand-icons.constants";
 import styles from "./profile-account-row.component.module.css";
 import type { ProfileAccountRowProps } from "./types/profile-account-row.types";
 
-/** One account in edit mode: its grip, the tile, the name there and the link, change and remove. */
+/**
+ * One of my accounts on my page: its grip on the left, the tile, the name there and the link, then
+ * change and remove; the grip and the acts show when the row is pointed at or holds the focus.
+ */
 export function ProfileAccountRow({ account, place, of, pastPopup, grip, onChange, onRemove }: ProfileAccountRowProps) {
   const title = BRAND_ICONS[account.network].title;
   return (

@@ -1,7 +1,5 @@
-import { useId, useRef } from "react";
+import { useId, useImperativeHandle, useRef } from "react";
 import { imageService } from "@services/image-service";
-import { Button } from "@shared/components/button";
-import { Modal } from "@shared/components/modal";
 import { Slider } from "@shared/components/slider";
 import { CROP_SIZE, ZOOM_MAX, ZOOM_STEP } from "./constants/crop.constants";
 import { useCropView } from "./hooks/use-crop-view.hook";
@@ -10,30 +8,22 @@ import type { ProfileImageCropProps } from "./types/profile-image-crop.types";
 import { cropRect } from "./utils/crop-rect.util";
 
 /**
- * Cropping a chosen image: drag to place it (or the arrow keys), the slider to zoom; a circle for
- * the picture, a wide 3 : 1 frame for the banner. Save draws the kept part at the API's exact size.
+ * The image's popup while a chosen image is cropped: drag to place it (or the arrow keys), the
+ * slider to zoom; a circle for the picture, a wide 3 : 1 frame for the banner. The popup's Save
+ * asks it for the kept part, drawn at the API's exact size.
  */
-export function ProfileImageCrop({ kind, image, onCancel, onSave, busy }: ProfileImageCropProps) {
+export function ProfileImageCrop({ kind, image, ref }: ProfileImageCropProps) {
   const size = CROP_SIZE[kind];
   const canvas = useRef<HTMLCanvasElement>(null);
   const zoomId = useId();
   const crop = useCropView(canvas, image, size);
-  const save = async () => onSave(await imageService.crop(image, cropRect(image, size, crop.view), size));
+  useImperativeHandle(ref, () => ({ crop: () => imageService.crop(image, cropRect(image, size, crop.view), size) }), [
+    image,
+    size,
+    crop.view,
+  ]);
   return (
-    <Modal
-      title={kind === "picture" ? "Your picture" : "Your banner"}
-      onCancel={onCancel}
-      actions={
-        <>
-          <Button variant="ghost" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button onClick={() => void save()} disabled={busy}>
-            {busy ? "Saving…" : "Save"}
-          </Button>
-        </>
-      }
-    >
+    <>
       <div className={styles.stage}>
         <canvas
           ref={canvas}
@@ -60,6 +50,6 @@ export function ProfileImageCrop({ kind, image, onCancel, onSave, busy }: Profil
           onChange={(e) => crop.zoom(Number(e.target.value))}
         />
       </div>
-    </Modal>
+    </>
   );
 }

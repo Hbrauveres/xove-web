@@ -35,7 +35,7 @@ it("opens mine, editable, at my own code", async () => {
   renderScreen(`/u/${MY_CODE}`);
 
   expect(await screen.findByRole("article", { name: /Your profile/ })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Edit profile" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Edit your name" })).toBeInTheDocument();
 });
 
 it("opens someone's, read-only, from their code as typed", async () => {
@@ -44,5 +44,5 @@ it("opens someone's, read-only, from their code as typed", async () => {
   renderScreen("/u/p000-0007");
 
   expect(await screen.findByRole("heading", { level: 1, name: "Marina" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Edit profile" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^Edit|^Change your/ })).not.toBeInTheDocument();
 });

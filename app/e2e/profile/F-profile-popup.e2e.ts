@@ -98,6 +98,6 @@ test("F-profile-popup.4 my own popup has no pencil; my name opens my profile", a
   await expect.soft(popup.getByRole("button", { name: "Copy profile code" })).toHaveCount(0);
   await popup.getByRole("button", { name: "Open your profile" }).click();
   await expect
-    .soft(page.getByRole("dialog", { name: "Henrique Brauveres" }).getByRole("button", { name: "Edit profile" }))
-    .toBeVisible();
+    .soft(page.getByRole("dialog", { name: "Henrique Brauveres" }).getByRole("button", { name: "Edit your name" }))
+    .toBeAttached();
 });

@@ -38,5 +38,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Read-only: no Edit profile, no switch on the comments. */
+/** Read-only: nothing to edit, no switch on the comments. */
 export const ReadOnly: Story = { beforeEach: () => answerWith() };

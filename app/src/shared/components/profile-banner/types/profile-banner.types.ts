@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 interface BannerBase {
   /**
-   * card: the popup's, fading under the name; page: edit mode's, with rounded corners; screen: a
+   * card: the popup's, fading under the name; page: the image popup's preview, with rounded corners; screen: a
    * screen's, behind its top (over the room or alone), fading out just under its words.
    */
   size: "card" | "page" | "screen";
