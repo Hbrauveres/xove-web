@@ -185,7 +185,7 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 
 Every value the CSS uses has a name in `app/src/shared/styles/tokens.css`, and no other CSS file writes a value of its own: a colour, a size, a duration, an easing, a layer or a window size written anywhere else is a finding of the code check ([Architecture](architecture.md#the-checks)). So changing a gap or a shade is one line, and two places meant to match can't drift apart.
 
-- **Sizes are in rem,** 16 px at the browser's default text size, so the whole interface follows the reader's text-size setting: at 20 px everything is 1.25 times larger. Only the hairline (`--hairline`, a one-pixel line) stays in px. The tables give each size in px at the default.
+- **Sizes are in rem,** 16 px at the browser's default text size, so the whole interface follows the reader's text-size setting: at 20 px everything is 1.25 times larger. Only the hairlines (`--hairline`, a one-pixel line, and `--hairline-1-5`, the crop window's edge) stay in px. The tables give each size in px at the default.
 - **Names:** small spacing (padding, gaps, offsets, shadow distances) is one scale numbered as px ÷ 4 (`--space-3` is 12 px); small sizes, corners, lines and blurs have their own such scales; anything with a role is named for it (`--control-md`, `--card-width`, `--info-row`); colours by family and strength (`--white-10` is white at 10%); durations by their milliseconds; layers and window sizes by what they are. Equal values share one name.
 - **Proportions are tokens too:** a share of the window (`--vw-6`), of a box (`--box-width`, `--cqw-20`) or a line's length in characters (`--measure-36`); so is a colour mixed from tokens (`--live-45`). Only `%` and `fr`, which share out a layout, are written as they are.
 - **Zero isn't a value:** it's written `0` (or `0s` where CSS needs a unit).
@@ -199,7 +199,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Mixed shades: a colour token mixed with clear or with another token (live-45 is LIVE's red at 45%).**
 
-`--accent-12` color-mix(in srgb, var(--accent) 12%, transparent) · `--accent-18` color-mix(in srgb, var(--accent) 18%, transparent) · `--accent-on-line-55` color-mix(in srgb, var(--accent) 55%, var(--line)) · `--live-10` color-mix(in srgb, var(--live) 10%, transparent) · `--live-12` color-mix(in srgb, var(--live) 12%, transparent) · `--live-45` color-mix(in srgb, var(--live) 45%, transparent) · `--live-55` color-mix(in srgb, var(--live) 55%, transparent) · `--live-on-surface-18` color-mix(in srgb, var(--live) 18%, var(--surface)) · `--warn-55` color-mix(in srgb, var(--warn) 55%, transparent) · `--warn-on-grey-20-14` color-mix(in srgb, var(--warn) 14%, var(--grey-20-85))
+`--accent-12` color-mix(in srgb, var(--accent) 12%, transparent) · `--accent-18` color-mix(in srgb, var(--accent) 18%, transparent) · `--accent-on-line-55` color-mix(in srgb, var(--accent) 55%, var(--line)) · `--live-10` color-mix(in srgb, var(--live) 10%, transparent) · `--live-12` color-mix(in srgb, var(--live) 12%, transparent) · `--live-20` color-mix(in srgb, var(--live) 20%, transparent) · `--live-45` color-mix(in srgb, var(--live) 45%, transparent) · `--live-55` color-mix(in srgb, var(--live) 55%, transparent) · `--live-on-surface-18` color-mix(in srgb, var(--live) 18%, var(--surface)) · `--warn-55` color-mix(in srgb, var(--warn) 55%, transparent) · `--warn-on-grey-20-14` color-mix(in srgb, var(--warn) 14%, var(--grey-20-85))
 
 **Proportions: a share of the window (vw, vh, vmin), of the box a rule sits in (cqw, cqh), or a line's length in characters (measure-36 is 36 characters). They follow what they measure, not the text size.**
 
@@ -253,11 +253,11 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Corners, numbered as px ÷ 4, and the pill.**
 
-`--radius-0-5` 2 px · `--radius-1` 4 px · `--radius-1-25` 5 px · `--radius-1-5` 6 px · `--radius-2` 8 px · `--radius-2-25` 9 px · `--radius-2-5` 10 px · `--radius-3` 12 px · `--radius-3-5` 14 px · `--radius-4` 16 px · `--radius-4-5` 18 px · `--radius-pill` 999 px
+`--radius-0-5` 2 px · `--radius-1` 4 px · `--radius-1-25` 5 px · `--radius-1-5` 6 px · `--radius-2` 8 px · `--radius-2-25` 9 px · `--radius-2-5` 10 px · `--radius-3` 12 px · `--radius-3-5` 14 px · `--radius-4` 16 px · `--radius-4-5` 18 px · `--radius-5` 20 px · `--radius-pill` 999 px
 
 **Lines: the hairline stays one pixel; thicker lines and outline gaps are numbered as px ÷ 4.**
 
-`--border-0-375` 1.5 px · `--border-0-5` 2 px · `--border-1` 4 px · `--hairline` 1px
+`--border-0-375` 1.5 px · `--border-0-5` 2 px · `--border-1` 4 px · `--hairline` 1px · `--hairline-1-5` 1.5px
 
 **Blurs, numbered as px ÷ 4.**
 
@@ -348,6 +348,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 - A light translucent **track** as tall as the panel's controls, and **one dark pill** (`--sel-bg`, a 1 px inner line, `--sel-shadow`) that slides under the chosen option in 200 ms.
 - An option pointed at gets **a soft light that fades only sideways** (white at 6% in the middle, nothing at its ends, the track's full height), fading in 160 ms, and its text goes from muted to white. **The chosen option doesn't react**: it's already chosen.
 - Plain labels ("Smooth", "Sharp"), with what each does in its tooltip. A radio group: the arrow keys move the choice, with one tab stop.
+- **Every option is at least 40 px wide**, so a short label (the banner editor's 1, 2, 3) gets the room of a word.
 
 ### Pickers
 
@@ -363,6 +364,14 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 ![The camera list open in the settings, floating, the controls under it fading back in](images/design/picker-open.png)
 - The arrow keys move through it; Escape or a click outside closes it.
 - **Cued** (from a live button, with the settings open), [the cue](#rules-for-new-work) goes round the pill and its open list together, over the list.
+
+### The colour picker and the locks
+
+![The banner editor's Colours: the dots on the cover, each colour's row with its locks, the dice](images/design/banner-editor.png)
+
+- **Xovê's own colour picker** (`ColourPicker`, #291): a small card under the colour's swatch, with a saturation and brightness square, a hue bar, the hex code and 8 ready colours; Esc or a click outside closes it alone. The browser's own picker is never used.
+- **A lock beside each thing it keeps** (`LockButton`, #291): a 24 px round lock right after what it keeps (a colour's circle, a slider's end); on a picture, behind its dot, sliding out to the dot's top right when pointed at and staying out while locked. Locked, it's white, and what it keeps can't be changed by hand.
+- **A dice button says why it's off** (#291): the soft square tile (`IconButton` tile, 44 px), greyed with everything locked, its tooltip saying "Everything is kept. Unlock something to roll."
 
 ### Drop-ups
 
@@ -404,11 +413,13 @@ The settings for what you send, from the cog on my own stream or, with nobody li
 | Quiet | Muted words alone, 13 px, no box and no press; white and underlined when pointed at | A quiet way out or back ("Use another account") |
 | White | White fill, dark words, a soft red ring (the accent at 14%, 3 px) when pointed at | Google's sign-in only, its "G" in Google's own colours: the one place outside the tokens |
 
-Two sizes: **md** (10 × 18 px padding, 15 px text) and **sm** (6 × 12 px, 13 px). Weight 600, `--radius-1-5`, 45% opacity when disabled. **A button that goes somewhere is a link with its look** (`to` in the app, `href` out of it): screen readers hear a link, the eye sees the button.
+Two sizes: **md** (10 × 18 px padding, 15 px text) and **sm** (6 × 12 px, 13 px). Weight 600, `--radius-1-5`, 45% opacity when disabled. **A pill** (`pill`) is any look with round ends, for the foot of a card with a cover (the banner editor's); there a ghost is **filled softly** (white at 8%, 13% when pointed at) with white words and no line, beside the red pill. **A button that goes somewhere is a link with its look** (`to` in the app, `href` out of it): screen readers hear a link, the eye sees the button.
 
 ### Sliders
 
 `shared/components/slider` (the `Slider`), white like a video player's: a **3 px track**, white up to the knob and `#ebebec` at 22% after, and a **12 px white knob** that grows to 14 px on hover or keyboard focus. Used for the ambilight's brightness, each sound's volume over the stage and on the phone's feed cards ([upright](#what-i-hear-and-go-live), in the stage's glass pill), and in a small preview's row ([across, after the buttons](#on-the-stage)). WebKit has no part for the filled side, so the `Slider` sets a `--fill` variable; Firefox uses `::-moz-range-progress`.
+
+**A crop's zoom is a row** (`ProfileCropZoom`, #291): a magnifier with a minus (one step out), the slider, a magnifier with a plus (one step in), then the zoom in numbers in the mono face (100% to 400%); the mouse wheel over the image zooms too. The profile picture's popup and the banner editor's Image use the same row.
 
 **A threshold is a line, not a knob** (the `Slider`'s **threshold** variant): the mic's sensitivity is a slim upright white line (3 × 14 px, growing to 16 px) across the same slim track, the common mark for a threshold. **A level can be drawn in its track** (`level`, from 0 to 1): faint, and green once it's `sent`. Unavailable (its setting off), a slider is at 45%, like every control.
 
@@ -428,6 +439,8 @@ The sliders' rules stay one browser per rule, checked by `npm run check:styles` 
 - **The [live dot](#avatars-and-live) (S)** at the top right of a tab's icon while what it sets is live.
 - **Every tab's pane is as tall as the tallest**, so switching never moves the tabs; a pane that scrolls has the slim scrollbar.
 - **Unusable, greyed in place** at 45%, its reason in its tooltip (and in a toast on a touch). The arrow keys move round them; only the chosen tab is a Tab-key stop.
+- **Tabs in words** (`look="words"`, #291): words alone under a card's title, the chosen one white and underlined in white, the others muted; for what fills something (the banner editor's Colours and Image), set apart from the settings under them so they're not taken for one more.
+- **Each its own height** (`fit="each"`, #291), in a card that should hug what it shows: a switch runs in **four steps**: the old pane fades out (120 ms), the content swaps, the card's height glides (220 ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`), the new pane fades in (160 ms). A click mid-switch carries on from what's on screen; reduced motion makes it instant.
 
 ### Dropdown panels
 
@@ -599,13 +612,19 @@ Sign-in, request access (and request sent) and the room's queue, each in the **P
 
 - **Admin:** over the room or alone (above): who's waiting (each a card: a person row with the time, their note quoted with a red line, Approve and Decline) beside the members (person rows, each name opening their profile; Remove asks first; an admin says "Admin" in the solid label pill). One column on a narrow window.
 
-- **A profile** (`/u/<code>`; `/profile` opens mine), over the room or alone, in **layout B**: the banner behind the top (3 : 1; the person's own, or one **generated** from their colour and code: a gradient of two or three colours with one or two soft light foci, the same on every visit), **fading out under the name** (a tall, eased blend that starts gently above the name and is gone at its foot, with a faint shadow behind the name) so whatever lies behind shows through, with no seam; the picture with the name beside it (the arrow to the previous names right after it), About and "Joined <month year>" on the banner's foot; then, kept in from the window's edges and lined up with the name, "Find me on" (rows: the brand tile, the name there, the network) and the **Profile code** card (the code, with its copy button) on the left, **Comments** on the right; on mine, each piece edited where it is (below). The cards are borderless, set apart by a soft fill, with no dividing lines. One column on a narrow window. A code that finds no one: the heading "No one has this code".
+- **A profile** (`/u/<code>`; `/profile` opens mine), over the room or alone, in **layout B**: the banner behind the top (3 : 1; the person's own picture or colours, or one **generated** from their code: two or three colours picked from it and drawn as the banner editor draws, the same on every visit), **fading out under the name** (a tall, eased blend that starts gently above the name and is gone at its foot, with a faint shadow behind the name) so whatever lies behind shows through, with no seam; the picture with the name beside it (the arrow to the previous names right after it), About and "Joined <month year>" on the banner's foot; then, kept in from the window's edges and lined up with the name, "Find me on" (rows: the brand tile, the name there, the network) and the **Profile code** card (the code, with its copy button) on the left, **Comments** on the right; on mine, each piece edited where it is (below). The cards are borderless, set apart by a soft fill, with no dividing lines. One column on a narrow window. A code that finds no one: the heading "No one has this code".
 - **Comments:** each comment a person's face, name, time and words, their replies set in under it (one level), joined to it by a line; "Leave a comment" opens a box with a round send button (no box left open), and Reply opens one under its comment; Delete (for its author, the profile's owner and an admin) asks first. The count beside the title is plain grey; "Leave a comment" is a soft pill. On mine, the "…" beside it holds "Turn comments off" ("Comments are off: no one sees them, you included. Turn them on and they're back.") and "Turn comments on".
-- **My profile, edited where it is** (#285): at rest it looks exactly like anyone's. Pointing at the name or About shows a small round pencil beside it; a click (or Enter) turns it into its field, in place, ending with a round red ✓ and a round × (About's under its box, beside its count); the name keeps its note (what any name may be, or when the next change is allowed). Esc is the ×; a click elsewhere leaves the field open. An empty About is a dashed pill under the name ("A line about you, for friends who find you." and "+ Add a line"); an empty Find me on a dashed card ("+ Add an account"). My accounts sit on a soft fill, each showing, when pointed at, its grip on the left, then a pencil (its dialog) and a × (asking first, "Remove Steam?"); each change saves at once. The picture and the banner each show one round button with a picture icon when pointed at (on the picture's lower edge, at the banner's top right under the header): it opens the image's popup, the image large with "Choose a new picture" (the file chooser, then the crop in the same popup: drag, the arrow keys, a Zoom slider) and "Remove picture" in red words (only when one was chosen), which asks in the popup's foot with Keep and Remove. Esc there is a step back, as Cancel or Keep: from the crop or the question to the image, then the popup closes, never the profile.
+- **My profile, edited where it is** (#285): at rest it looks exactly like anyone's. Pointing at the name or About shows a small round pencil beside it; a click (or Enter) turns it into its field, in place, ending with a round red ✓ and a round × (About's under its box, beside its count); the name keeps its note (what any name may be, or when the next change is allowed). Esc is the ×; a click elsewhere leaves the field open. An empty About is a dashed pill under the name ("A line about you, for friends who find you." and "+ Add a line"); an empty Find me on a dashed card ("+ Add an account"). My accounts sit on a soft fill, each showing, when pointed at, its grip on the left, then a pencil (its dialog) and a × (asking first, "Remove Steam?"); each change saves at once. The picture and the banner each show one round button with a picture icon when pointed at (on the picture's lower edge, at the banner's top right under the header): the banner's opens **the banner editor** (below); the picture's opens the image's popup, the image large with "Choose a new picture" (the file chooser, then the crop in the same popup: drag, the arrow keys, the wheel, the [zoom row](#sliders)) and "Remove picture" in red words (only when one was chosen), which asks in the popup's foot with Keep and Remove. Esc there is a step back, as Cancel or Keep: from the crop or the question to the image, then the popup closes, never the profile.
 
 ![My profile, with a comment](images/design/profile-page.png) ![My profile with nothing set: the boxes to fill](images/design/profile-empty.png)
 
 ![About open in place, its tick and cross beside the count](images/design/profile-piece-open.png) ![The picture's popup](images/design/profile-image-popup.png)
+
+- **The banner editor** (#291): one narrow card (25rem) over the page, rounder (20 px) with no line round it, the banner large as its **cover**, then "Your banner", the [tabs in words](#tabs) **Colours** and **Image**, and Cancel and Save as pills at its foot. It opens on what shows; the tab it's saved on says what shows next, and the picture and the colours are both kept. Cancel, Esc or a click outside forget it.
+  - **Colours:** Type (**Spotlights**, soft lights at each dot; **Bars**, one gradient between two dots that mirror each other through the middle, a middle colour sliding between them), Palette (1, 2 or 3) and the dice; then the three colours' rows, each a swatch with its [picker and lock](#the-colour-picker-and-the-locks) and a strength slider with its lock, the rows past the Palette's count greyed. A colour's dot is dragged on the cover (or moved by the arrow keys), with its place lock behind it. With 1 colour the banner is plain: Type and the strength greyed, no dots.
+  - **Image:** no image yet: stripes on the cover ("No image yet"), one wide "Choose an image", the hint, Save greyed. An image chosen is placed **on the cover itself**: drag it there, zoom with the wheel or the zoom row; under the tabs a wide "Select image" (another), the **overview** (the whole image small, the kept part clear with a white edge, the rest dimmed) and the zoom row; the foot is the crop's, Cancel (back to the tab) and "Use this image". An image kept: "Change image" and a soft red "Remove" sharing the width.
+
+![The banner editor's Image: a photo placed on the cover, the overview and the zoom](images/design/banner-editor-image.png)
 
 ### Phones and tablets: see you on the big screen
 
@@ -700,7 +719,15 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **Removing asks first, where it happens** (a rule for the whole app, #285): in the popup's foot for an image, in a small window for an account (as a comment's Delete), with Keep and Remove.
 - **On a profile, the name sits beside the picture** on the banner's faded foot (a rule for the whole app, #278, #283), in a popup and on the full profile alike; the banner fades out under it, so the name always reads.
 - **Another network is its brand tile** (a rule for the whole app, #278): its mark (from Simple Icons) on a small tile tinted with its brand colour, the only place brand colours appear; their owner orders them; a popup shows at most 5, then "+N" to their full profile.
-- **No banner is a generated one** (a rule for the whole app, #283): a gradient of two or three colours from the person's hue, with one or two soft light foci, drawn from their code, so it's the same on every visit; a still picture, costing nothing.
+- **No banner is a generated one** (a rule for the whole app, #283, drawn by #291's drawing): two or three colours picked from the person's code, drawn as the banner editor draws them, so it's the same on every visit and the editor opens on exactly it; a still picture, costing nothing.
+- **A banner of colours is drawn from numbers** (a rule for the whole app, #291): each colour's colour, strength and place, and a type, saved as numbers and drawn the same everywhere. The ground is each colour at half its brightness, one gradient between the dots, so the colours always cover the banner; a light's strength sets its brightness (none at 0, almost the full colour at about 70%), fading along one smooth curve, so no edge shows; colours mix in OKLab, so far-apart colours never pass through grey; a colour's flat band takes at most 40% of the gap to its neighbours, so close dots still blend; very light colours are drawn a little deeper, and the fade under the name stays.
+- **Random colours follow colour theory** (a rule for the whole app, #291): harmonies weighted neighbours 40%, a bridge 30%, a soft opposite 15%, shades of one hue 10%; picked in OKLCH with a similar strength and the lightness stepping one way (lighter leaning warm); yellows and limes only light, never a muddy start; places spread out, 1 roll in 5 an accent close to an end. What's locked is kept.
+- **One narrow card for an editor** (a rule for the whole app, #291): the thing edited large as the card's cover, its controls under it, no wide layout; a card with a cover is rounder (20 px), has no line round it, and its foot's buttons are pills.
+- **A picture is placed where it shows** (a rule for the whole app, #291): an image is cropped on the cover it fills, never in a second frame; an overview beside the controls shows what's kept and what's cut. The words say "image": Choose an image, Select image, Change image, Use this image.
+- **A step in a card owns the card's foot** (a rule for the whole app, #291): while a step is open (a crop), the foot is the step's (Cancel back, and its act); Cancel and Esc leave the step only, and two Cancels never show at once.
+- **A card's main choice spans it** (a rule for the whole app, #291): one wide pill for the act a pane is about ("Choose an image"), two sharing the width when there are two ("Change image", a soft red "Remove").
+- **Nothing is hidden; unused is greyed** (a rule for the whole app, #291): rows past a count stay, greyed; only what has nothing to show (a dot with no colour to place) goes. A slider's name is for screen readers: no "Strength" beside it.
+- **What's dragged stays wholly in view** (a rule for the whole app, #291): a handle dragged on a picture stops half its size in from the edges, so a rounded corner never hides it and it can always be grabbed again.
 - **Words said, not shown, use `data-said`** (a rule for the whole app, #278): the one rule in `global.css` for a screen reader's words (a heading the layout makes plain, a counter's unit), never a copy of it.
 
 - **Never leave the room** (a rule for the whole app, #283): a screen opened from the room (a profile, Admin, and any later one) is a layer over it, the room going on, dimmed (no blur over video), behind; back closes one step, with the arrow at the layer's top left, Esc or the browser's back; Esc in a window over a screen closes that window alone (#297).
