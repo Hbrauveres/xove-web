@@ -357,11 +357,11 @@ Someone's profile without leaving the room: beside the row that opened it, or fr
 <td><img src="img/today/profile-screen.webp" width="720" alt="Someone's profile, alone, with comments"><br><sub>Someone's profile, alone, with comments</sub></td>
 </tr></table>
 
-One screen at `/u/<code>` (the code taken as typed; `/profile` opens mine; one nobody has says "No one has this code"), over the room or alone under the room's header: the banner (theirs, or generated from their code) fading under the name, the picture, the name and "Joined"; About; Find me on and the Profile code card on the left, Comments on the right, on borderless cards. Mine with Edit profile; someone's read-only.
+One screen at `/u/<code>` (the code taken as typed; `/profile` opens mine; one nobody has says "No one has this code"), over the room or alone under the room's header: the banner (theirs, or generated from their code) fading under the name, the picture, the name and "Joined"; About; Find me on and the Profile code card on the left, Comments on the right, on borderless cards. Mine edited in place; someone's read-only.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/`: `profile-screen/` (with `profile-message/` for loading, a failure or no one with the code) choosing `my-profile/` (my profile asked once, `hooks/use-my-profile`) or `someones-profile/`, the frame `profile-layout/`, view mode `profile-view/` with `profile-code-card/` | Here | New (#278); one screen, over the room or alone, layout B (#283) |
+| `features/profile/`: `profile-screen/` (with `profile-message/` for loading, a failure or no one with the code) choosing `my-profile/` (my profile asked once, `hooks/use-my-profile`) or `someones-profile/`, the profile `profile-view/` with `profile-code-card/` | Here | New (#278); one screen, over the room or alone, layout B (#283); one layout for both, my pieces in its slots (#285) |
 
 ### Comments
 
@@ -371,13 +371,13 @@ Comments on a profile: each with its replies set in under it, one level; "Leave 
 | --- | --- | --- |
 | `features/profile/components/profile-comments/` (its state `use-profile-comments`, its steps `use-comments-card`), `profile-comment-thread/`, `profile-comment/`, `profile-comment-box/`, `profile-comment-delete/`, `profile-comments-acts/` | Here | New (#283) |
 
-### Edit mode
+### Editing my profile in place
 
-Edit profile, on mine: the same layout, each piece its control in place, one footer with Cancel and Save; what's wrong is said where it happens, before saving. The name with its rules (and, past the third change in 30 minutes, when the next is allowed); a picture's or banner's Change and Remove, Change opening the crop (drag or the arrow keys to place it, a slider to zoom; a circle for the picture, a 3 : 1 frame for the banner), saved at once; the accounts, up to 8, each with a grip (drag, or the arrow keys), change and remove; adding one in a dialog, its network picked from tiles. The name, About and the accounts are kept only by Save.
+On mine, each piece edits where it is; nothing editable shows at rest. Pointing at the name or About shows a pencil; a click turns it into its field with a round red ✓ and a ×, Esc cancelling and a click elsewhere keeping it open; saved alone. The name with its rules (and, past the third change in 30 minutes, when the next is allowed). An empty About or Find me on is a dashed box with a "+ Add" pill, only on mine. The accounts, up to 8, each showing its grip (drag, or the arrow keys; saved on drop), pencil (its dialog) and × (asking first) when pointed at; each change saved at once. The picture and the banner each have one round button, opening the image's popup: Choose a new one (then its crop in the same popup: drag or the arrow keys, a slider to zoom; a circle for the picture, 3 : 1 for the banner) or Remove (asking in the popup's foot).
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/components/profile-edit/` (the draft `my-profile/hooks/use-profile-draft`), `profile-name-field/`, `profile-image-control/`, `profile-image-crop/` (a canvas), `profile-account-list/`, `profile-account-row/`, `profile-account-dialog/` (on the shared Modal), `profile-network-picker/` (real radios drawn as tiles); the feature's rules and words in its `constants/`, `utils/`, `types/`; opening and cropping a file `services/image-service/` | Here | New (#278) |
+| `features/profile/components/profile-piece/` (Esc in `use-escape-cancel`), `profile-name-piece/`, `profile-about-piece/` (the open piece `my-profile/hooks/use-piece-edit`), `profile-name-field/`, `profile-empty-box/`, `profile-image-control/`, `profile-image-popup/`, `profile-image-look/`, `profile-image-crop/` (a canvas), `profile-account-list/`, `profile-account-row/`, `profile-account-dialog/` (on the shared Modal), `profile-network-picker/` (real radios drawn as tiles), `profile-remove-question/`; the feature's rules and words in its `constants/`, `utils/`, `types/`; opening and cropping a file `services/image-service/` | Here | New (#278); edited in place, the edit form gone (#285) |
 
 ## Building blocks
 
