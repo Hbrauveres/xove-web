@@ -2,9 +2,13 @@ import { act, renderHook } from "@testing-library/react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { expect, it, vi } from "vitest";
 import type { Account } from "@services/xove-api-service";
+import type { AccountsChange } from "../../../types/my-profile.types";
 import { useAccountOrder } from "./use-account-order.hook";
 
 const a = (network: Account["network"]): Account => ({ network, handle: "v", url: null });
+/** What the last change passed up makes of a list. */
+const lastChange = (onChange: ReturnType<typeof vi.fn>, list: Account[]) =>
+  (onChange.mock.lastCall as [AccountsChange])[0](list);
 const key = (k: string) =>
   ({
     key: k,
@@ -18,7 +22,7 @@ it("moves a row with the arrow keys, and ignores other keys", () => {
   const { result } = renderHook(() => useAccountOrder({ current: null }, accounts, onChange));
 
   result.current.onKeyDown(0)(key("ArrowDown"));
-  expect(onChange).toHaveBeenCalledWith([a("STEAM"), a("X")]);
+  expect(lastChange(onChange, accounts)).toEqual([a("STEAM"), a("X")]);
   result.current.onKeyDown(0)(key("Enter"));
   expect(onChange).toHaveBeenCalledTimes(1);
 });
@@ -40,6 +44,6 @@ it("shows a drag as it goes, and passes the order up once, when it's dropped", a
 
   await act(async () => result.current.onPointerUp());
   expect(onChange).toHaveBeenCalledTimes(1);
-  expect(onChange).toHaveBeenCalledWith([a("STEAM"), a("GITHUB"), a("X")]);
+  expect(lastChange(onChange, accounts)).toEqual([a("STEAM"), a("GITHUB"), a("X")]);
   expect(result.current.shown).toBe(accounts);
 });

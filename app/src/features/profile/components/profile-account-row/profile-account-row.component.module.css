@@ -85,10 +85,3 @@
 .row:focus-within .act {
   opacity: 1;
 }
-
-@media (hover: none) {
-  .grip,
-  .act {
-    opacity: 1;
-  }
-}

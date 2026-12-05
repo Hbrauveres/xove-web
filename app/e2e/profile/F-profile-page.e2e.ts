@@ -236,4 +236,16 @@ test("F-profile-page.12 removing the picture asks in its popup: Keep leaves it, 
   const banner = page.getByRole("dialog", { name: "Your banner" });
   await expect.soft(banner.getByRole("button", { name: "Choose a new banner" })).toBeVisible();
   await expect.soft(banner.getByRole("button", { name: "Remove banner" })).toHaveCount(0);
+  // A banner chosen, cropped and kept the same way; then its popup offers Remove, which asks too.
+  await banner.getByLabel("Choose a banner").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+  await expect.soft(banner.getByRole("slider", { name: "Zoom" })).toBeVisible();
+  await banner.getByRole("button", { name: "Save" }).click();
+  await expect.soft(banner).toHaveCount(0);
+  await page.getByRole("button", { name: "Change your banner" }).click();
+  await banner.getByRole("button", { name: "Remove banner" }).click();
+  await expect.soft(banner.getByText("Remove your banner?")).toBeVisible();
+  await banner.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect.soft(banner).toHaveCount(0);
+  await page.getByRole("button", { name: "Change your banner" }).click();
+  await expect.soft(banner.getByRole("button", { name: "Remove banner" })).toHaveCount(0);
 });

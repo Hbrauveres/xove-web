@@ -5,16 +5,17 @@ import { aProfile } from "@testing/factories/profile.factory";
 import type { ProfileCall } from "../../../types/my-profile.types";
 import { usePieceEdit } from "./use-piece-edit.hook";
 
-const account = { network: "STEAM", handle: "veres", url: null } as const;
-const mine: MyProfile = {
-  profile: aProfile({ name: "Veres", about: null, accounts: [account] }),
+const anAccount = () => ({ network: "STEAM", handle: "veres", url: null }) as const;
+const aMine = (): MyProfile => ({
+  profile: aProfile({ name: "Veres", about: null, accounts: [anAccount()] }),
   nameChangesLeft: 3,
   nextNameChangeAt: null,
-};
-const through = () => vi.fn(async (call: ProfileCall) => call());
+});
+const through = (mine: MyProfile) => vi.fn(async (call: ProfileCall) => call(mine));
 
 it("opens one piece at a time, starting from what shows; Cancel closes it", () => {
-  const { result } = renderHook(() => usePieceEdit(mine, through()));
+  const mine = aMine();
+  const { result } = renderHook(() => usePieceEdit(mine, through(mine)));
 
   act(() => result.current.edit("about"));
   expect(result.current.open).toBe("about");
@@ -27,19 +28,21 @@ it("opens one piece at a time, starting from what shows; Cancel closes it", () =
 });
 
 it("saves only the open piece, the rest as the API last gave it, then closes", async () => {
+  const mine = aMine();
   const save = vi.spyOn(api.myProfile, "save").mockResolvedValue(mine);
-  const { result } = renderHook(() => usePieceEdit(mine, through()));
+  const { result } = renderHook(() => usePieceEdit(mine, through(mine)));
 
   act(() => result.current.edit("about"));
   act(() => result.current.setText("Friday games."));
   await act(() => result.current.save());
 
-  expect(save).toHaveBeenCalledWith({ name: "Veres", about: "Friday games.", accounts: [account] });
+  expect(save).toHaveBeenCalledWith({ name: "Veres", about: "Friday games.", accounts: [anAccount()] });
   expect(result.current.open).toBeNull();
 });
 
 it("closes without a call when nothing changed", async () => {
-  const change = through();
+  const mine = aMine();
+  const change = through(mine);
   const { result } = renderHook(() => usePieceEdit(mine, change));
 
   act(() => result.current.edit("name"));
@@ -50,6 +53,7 @@ it("closes without a call when nothing changed", async () => {
 });
 
 it("a refusal keeps the piece open with its text, said under it", async () => {
+  const mine = aMine();
   const change = vi.fn().mockRejectedValue(new ApiError(422, "About can't have < or >."));
   const { result } = renderHook(() => usePieceEdit(mine, change));
 
@@ -63,7 +67,8 @@ it("a refusal keeps the piece open with its text, said under it", async () => {
 });
 
 it("doesn't send a piece that breaks its rule", async () => {
-  const change = through();
+  const mine = aMine();
+  const change = through(mine);
   const { result } = renderHook(() => usePieceEdit(mine, change));
 
   act(() => result.current.edit("name"));

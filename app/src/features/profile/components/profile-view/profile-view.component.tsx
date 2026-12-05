@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Face } from "@shared/components/face";
 import { ProfileAccounts } from "@shared/components/profile-accounts";
 import { ProfileBanner } from "@shared/components/profile-banner";
@@ -9,7 +8,8 @@ import { PAGE_FACE } from "../../constants/profile-page.constants";
 import { joinedLine } from "./utils/joined-line.util";
 import { ProfileCodeCard } from "../profile-code-card";
 import styles from "./profile-view.component.module.css";
-import type { MyPieces, ProfileViewProps } from "./types/profile-view.types";
+import type { ProfileViewProps } from "./types/profile-view.types";
+import { piecesAsShown } from "./utils/pieces-as-shown.util";
 
 /**
  * A profile as everyone sees it, mine included: the banner behind the top, as tall as what
@@ -36,8 +36,7 @@ export function ProfileView({ profile, mine, place, comments, pieces, onHideName
       <ProfileAccounts accounts={profile.accounts} owner={mine ? "your" : profile.name} layout="rows" />
     </SoftCard>
   );
-  const shown = (piece: ReactNode) => piece;
-  const own: MyPieces = pieces ?? { name: shown, about: shown, accounts, picture: null, banner: null };
+  const own = pieces ?? piecesAsShown(accounts);
   return (
     <article
       className={`${styles.profile} ${styles[place]}`}

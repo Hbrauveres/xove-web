@@ -1,6 +1,5 @@
-import { NAME_MAX, NAME_MIN, RENAME_MINUTES, RENAMES } from "./profile-rules.constants";
+import { NAME_MAX, NAME_MIN } from "./profile-rules.constants";
 
-export const NAME_NOTE = `Anyone can use any name. ${RENAMES} changes every ${RENAME_MINUTES} minutes.`;
 export const NAME_LENGTH = `A name needs ${NAME_MIN} to ${NAME_MAX} characters.`;
 export const NAME_ANGLES = "A name can't have < or >.";
 export const NAME_UNSEEN =

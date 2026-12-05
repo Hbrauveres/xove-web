@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { expect, it, vi, onTestFinished } from "vitest";
 import { ProfilePiece } from "./profile-piece.component";
 
 const piece = (props: Partial<Parameters<typeof ProfilePiece>[0]> = {}) => {
@@ -47,12 +47,12 @@ it("Esc cancels, and goes no further (a layer over the room stays open)", () => 
   const outer = vi.fn();
   const { onCancel } = piece({ open: true });
   document.addEventListener("keydown", outer);
+  onTestFinished(() => document.removeEventListener("keydown", outer));
 
   fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
 
   expect(onCancel).toHaveBeenCalledTimes(1);
   expect(outer).not.toHaveBeenCalled();
-  document.removeEventListener("keydown", outer);
 });
 
 it("a click elsewhere keeps it open with what was typed", async () => {

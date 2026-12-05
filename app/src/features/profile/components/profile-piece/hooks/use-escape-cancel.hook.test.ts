@@ -9,10 +9,10 @@ const press = (target: HTMLElement, key: string) => {
 };
 
 it("while open, Esc cancels and stops there; other keys pass", () => {
-  const box = document.createElement("div");
-  document.body.append(box);
+  const around = document.createElement("div");
+  const box = around.appendChild(document.createElement("div"));
   const outer = vi.fn();
-  document.addEventListener("keydown", outer);
+  around.addEventListener("keydown", outer);
   const onCancel = vi.fn();
   renderHook(() => useEscapeCancel({ current: box }, true, onCancel));
 
@@ -22,8 +22,6 @@ it("while open, Esc cancels and stops there; other keys pass", () => {
   expect(onCancel).toHaveBeenCalledTimes(1);
   expect(escape.defaultPrevented).toBe(true);
   expect(outer).toHaveBeenCalledTimes(1);
-  document.removeEventListener("keydown", outer);
-  box.remove();
 });
 
 it("while closed, Esc does nothing", () => {

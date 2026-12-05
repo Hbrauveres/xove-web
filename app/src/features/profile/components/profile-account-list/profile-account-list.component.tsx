@@ -22,7 +22,7 @@ import type { ProfileAccountListProps } from "./types/profile-account-list.types
 export function ProfileAccountList({ accounts, onChange }: ProfileAccountListProps) {
   const list = useRef<HTMLOListElement>(null);
   const order = useAccountOrder(list, accounts, onChange);
-  const edit = useAccountEdits(accounts, onChange);
+  const edit = useAccountEdits(onChange);
   const windows = (
     <>
       {edit.open && (

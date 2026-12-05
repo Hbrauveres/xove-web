@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { imageService } from "@services/image-service";
 import { ProfileImagePopup } from "./profile-image-popup.component";
 
-const photo = { width: 600, height: 600, close: () => {} } as ImageBitmap;
+const aPhoto = () => ({ width: 600, height: 600, close: () => {} }) as ImageBitmap;
 const png = () => new File([new Uint8Array(8)], "me.png", { type: "image/png" });
 const popup = (props: Partial<Parameters<typeof ProfileImagePopup>[0]> = {}) => {
   const calls = {
@@ -27,7 +27,7 @@ it("shows the image with its acts; Remove only when one was chosen", () => {
 });
 
 it("crops the chosen file in the same popup, and saves it", async () => {
-  vi.spyOn(imageService, "open").mockResolvedValue(photo);
+  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
   const kept = new Blob();
   vi.spyOn(imageService, "crop").mockResolvedValue(kept);
   const { onUpload, onClose } = popup();
@@ -52,4 +52,17 @@ it("asks before removing: Keep leaves it, Remove removes it", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Remove banner" }));
   await userEvent.click(screen.getByRole("button", { name: "Remove" }));
   expect(onRemove).toHaveBeenCalledWith("banner");
+});
+
+it("crops and saves a banner the same way", async () => {
+  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
+  const kept = new Blob();
+  vi.spyOn(imageService, "crop").mockResolvedValue(kept);
+  const { onUpload, onClose } = popup({ kind: "banner", set: false });
+
+  await userEvent.upload(screen.getByLabelText("Choose a banner"), png());
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(onUpload).toHaveBeenCalledWith("banner", kept);
+  expect(onClose).toHaveBeenCalled();
 });

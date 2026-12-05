@@ -36,7 +36,7 @@ export function usePieceEdit(mine: MyProfile | null, change: (call: ProfileCall)
     setSaving(true);
     setError(null);
     try {
-      await change(() => api.myProfile.save(withChange(mine, { [open]: text })));
+      await change((latest) => api.myProfile.save(withChange(latest, { [open]: text })));
       setOpen(null);
     } catch (e) {
       setError(apiErrorMessage(e, SAVE_FAILED));

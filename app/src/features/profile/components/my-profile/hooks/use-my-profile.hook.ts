@@ -1,46 +1,59 @@
-import { useCallback, useEffect, useState } from "react";
-import { type Account, api, apiErrorMessage } from "@services/xove-api-service";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, apiErrorMessage, type MyProfile } from "@services/xove-api-service";
 import { profileCacheStore } from "@shared/stores/profile-cache-store";
 import { toastStore } from "@shared/stores/toast-store";
 import { PROFILE_FAILED, SAVE_FAILED } from "../../../constants/profile-words.constants";
-import type { MyProfileState, ProfileCall } from "../../../types/my-profile.types";
+import type { AccountsChange, MyProfileState, ProfileCall } from "../../../types/my-profile.types";
 import { withChange } from "../../../utils/profile-draft.util";
 
 /**
  * My profile, asked for once; every change at the API answers with it as it now is, which the page
- * shows and the popups' cache keeps. A failed change throws, for its caller to say where it happened;
- * a failed save of my accounts is said in the toast.
+ * shows and the popups' cache keeps. Changes go one after the other, each made from the answer to the
+ * one before, so quick changes never undo each other. A failed change throws, for its caller to say
+ * where it happened; a failed save of my accounts is said in the toast.
  */
 export function useMyProfile() {
   const [state, setState] = useState<MyProfileState>({ status: "loading" });
+  const latest = useRef<MyProfile | null>(null);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const show = useCallback((mine: MyProfile) => {
+    latest.current = mine;
+    setState({ status: "ready", mine });
+  }, []);
   useEffect(() => {
     let current = true;
     api.myProfile
       .current()
-      .then((mine) => current && setState({ status: "ready", mine }))
+      .then((mine) => current && show(mine))
       .catch((e: unknown) => current && setState({ status: "failed", message: apiErrorMessage(e, PROFILE_FAILED) }));
     return () => {
       current = false;
     };
-  }, []);
-  const change = useCallback(async (call: ProfileCall) => {
-    const mine = await call();
-    setState({ status: "ready", mine });
-    profileCacheStore.put(mine.profile);
-    return mine;
-  }, []);
-  /** My accounts saved at once; a refusal said in the toast, the list then as it was. */
+  }, [show]);
+  const change = useCallback(
+    (call: ProfileCall) => {
+      const run = queue.current.then(async () => {
+        if (!latest.current) throw new Error(PROFILE_FAILED);
+        const mine = await call(latest.current);
+        show(mine);
+        profileCacheStore.put(mine.profile);
+        return mine;
+      });
+      queue.current = run.catch(() => undefined);
+      return run;
+    },
+    [show],
+  );
+  /** A change to my accounts, made on them as the last save left them; a refusal said in the toast. */
   const saveAccounts = useCallback(
-    async (accounts: Account[]) => {
-      if (state.status !== "ready") return;
-      const mine = state.mine;
+    async (edit: AccountsChange) => {
       try {
-        await change(() => api.myProfile.save(withChange(mine, { accounts })));
+        await change((mine) => api.myProfile.save(withChange(mine, { accounts: edit(mine.profile.accounts) })));
       } catch (e) {
         toastStore.show(apiErrorMessage(e, SAVE_FAILED));
       }
     },
-    [state, change],
+    [change],
   );
   return { state, change, saveAccounts };
 }

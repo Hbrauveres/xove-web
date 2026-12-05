@@ -4,7 +4,7 @@ import { IMAGE_REFUSED, imageService, ImageRefused } from "@services/image-servi
 import { toastStore } from "@shared/stores/toast-store";
 import { useImagePopup } from "./use-image-popup.hook";
 
-const photo = { width: 600, height: 600, close: () => {} } as ImageBitmap;
+const aPhoto = () => ({ width: 600, height: 600, close: () => {} }) as ImageBitmap;
 const png = () => new File([new Uint8Array(8)], "me.png", { type: "image/png" });
 const popup = (calls: Partial<Parameters<typeof useImagePopup>[0]> = {}) => {
   const all = {
@@ -20,6 +20,7 @@ const popup = (calls: Partial<Parameters<typeof useImagePopup>[0]> = {}) => {
 afterEach(() => vi.restoreAllMocks());
 
 it("a chosen file opens in the crop; Save uploads it and closes", async () => {
+  const photo = aPhoto();
   vi.spyOn(imageService, "open").mockResolvedValue(photo);
   const kept = new Blob();
   const { hook, onUpload, onClose } = popup();
@@ -60,7 +61,7 @@ it("Remove asks first: Keep goes back, Remove removes and closes", async () => {
 });
 
 it("a failed upload is said in the toast, and the crop stays open to try again", async () => {
-  vi.spyOn(imageService, "open").mockResolvedValue(photo);
+  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
   const show = vi.spyOn(toastStore, "show");
   const { hook, onClose } = popup({ onUpload: vi.fn().mockRejectedValue(new Error("Over 5 MB.")) });
 
