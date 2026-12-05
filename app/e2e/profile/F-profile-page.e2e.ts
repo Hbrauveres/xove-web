@@ -249,3 +249,63 @@ test("F-profile-page.12 removing the picture asks in its popup: Keep leaves it, 
   await page.getByRole("button", { name: "Change your banner" }).click();
   await expect.soft(banner.getByRole("button", { name: "Remove banner" })).toHaveCount(0);
 });
+
+test("F-profile-page.13 over the room, Esc closes only the window on my profile, one step at a time", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  await page.getByRole("button", { name: /: account/ }).click();
+  await page.getByRole("button", { name: "Your profile" }).click();
+  const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
+  await layer.waitFor();
+  await choosePicture(page);
+  // The picture's popup: Esc in the crop goes back to the picture, nothing kept.
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  await popup.getByLabel("Choose a picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+  const zoom = popup.getByRole("slider", { name: "Zoom" });
+  await zoom.waitFor();
+  await observe(page, info, { popup }, async () => {
+    await page.keyboard.press("Escape");
+  });
+  await expect.soft(zoom).toHaveCount(0);
+  await expect.soft(popup.getByRole("button", { name: "Choose a new picture" })).toBeVisible();
+  // Esc at "Remove your picture?" is Keep; Esc at the picture closes the popup only.
+  await popup.getByRole("button", { name: "Remove picture" }).click();
+  await page.keyboard.press("Escape");
+  await expect.soft(popup.getByText("Remove your picture?")).toHaveCount(0);
+  await expect.soft(popup.getByRole("button", { name: "Remove picture" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect.soft(popup).toHaveCount(0);
+  await expect.soft(layer).toBeVisible();
+  // The banner's popup: the same.
+  await page.getByRole("button", { name: "Change your banner" }).click();
+  const banner = page.getByRole("dialog", { name: "Your banner" });
+  await banner.waitFor();
+  await page.keyboard.press("Escape");
+  await expect.soft(banner).toHaveCount(0);
+  await expect.soft(layer).toBeVisible();
+  // The account dialog: closed, nothing added.
+  await page.getByRole("button", { name: "Add an account" }).click();
+  const adding = page.getByRole("dialog", { name: "Add an account" });
+  await adding.getByText("Bluesky", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect.soft(adding).toHaveCount(0);
+  await expect.soft(layer.getByRole("button", { name: "Add an account" })).toBeVisible();
+  // "Remove Bluesky?": Esc is Keep.
+  await page.getByRole("button", { name: "Add an account" }).click();
+  await adding.getByText("Bluesky", { exact: true }).click();
+  await adding.getByRole("textbox", { name: "Your name on Bluesky" }).fill("veres.bsky.social");
+  await adding.getByRole("button", { name: "Add" }).click();
+  await page.getByText("veres.bsky.social", { exact: true }).hover();
+  await page.getByRole("button", { name: "Remove Bluesky" }).click();
+  const asking = page.getByRole("dialog", { name: "Remove Bluesky?" });
+  await asking.waitFor();
+  await page.keyboard.press("Escape");
+  await expect.soft(asking).toHaveCount(0);
+  await expect.soft(page.getByText("veres.bsky.social", { exact: true })).toBeVisible();
+  await expect.soft(layer).toBeVisible();
+  // A last Esc closes my profile: the room again.
+  await page.keyboard.press("Escape");
+  await expect.soft(page.getByRole("dialog")).toHaveCount(0);
+});
