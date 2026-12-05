@@ -16,7 +16,13 @@ export function ProfileBannerCover({ paint, dots, onMove, onLockPlace, plain, ch
   const { handlersFor, dragging } = useDotDrag(cover, dots, onMove);
   const showDots = !plain && dots.count > 1;
   return (
-    <div ref={cover} className={styles.cover} style={{ background: paint }} data-dragging={dragging || undefined}>
+    <div
+      ref={cover}
+      className={styles.cover}
+      style={{ background: paint }}
+      data-cover
+      data-dragging={dragging || undefined}
+    >
       {children}
       {showDots &&
         shownPlaces(dots).map((place, i) => {

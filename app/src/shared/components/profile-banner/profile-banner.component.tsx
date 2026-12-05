@@ -11,7 +11,7 @@ export function ProfileBanner(props: ProfileBannerProps) {
   const { size, children } = props;
   const look = props.ground !== undefined ? { image: null, paint: props.ground } : bannerLook(props);
   return (
-    <div className={`${styles.banner} ${styles[size]}`} style={{ background: look.paint }}>
+    <div className={`${styles.banner} ${styles[size]}`} style={{ background: look.paint }} data-banner>
       {look.image && <img className={styles.image} src={look.image} alt="" />}
       {children}
     </div>

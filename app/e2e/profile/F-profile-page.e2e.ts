@@ -214,7 +214,7 @@ test("F-profile-page.11 my empty sections are boxes to fill; someone's empty pag
   await expect.soft(page.getByText("Find me on")).toHaveCount(0);
 });
 
-test("F-profile-page.12 removing the picture asks in its popup: Keep leaves it, Remove brings my initial back", async ({
+test("F-profile-page.12 removing the picture asks in its popup; the banner's picture is chosen and removed in its editor", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
@@ -232,23 +232,28 @@ test("F-profile-page.12 removing the picture asks in its popup: Keep leaves it, 
   await popup.getByRole("button", { name: "Remove", exact: true }).click();
   await expect.soft(popup).toHaveCount(0);
   await expect.soft(page.getByRole("article").locator("[data-initial]").first()).toBeVisible();
-  // The banner's popup: none chosen, so only Choose.
+  // The banner's button opens its editor; a picture chosen on Image, cropped, and saved there.
   await page.getByRole("button", { name: "Change your banner" }).click();
   const banner = page.getByRole("dialog", { name: "Your banner" });
-  await expect.soft(banner.getByRole("button", { name: "Choose a new banner" })).toBeVisible();
-  await expect.soft(banner.getByRole("button", { name: "Remove banner" })).toHaveCount(0);
-  // A banner chosen, cropped and kept the same way; then its popup offers Remove, which asks too.
+  await banner.getByRole("tab", { name: "Image" }).click();
+  await expect.soft(banner.getByRole("button", { name: "Remove" })).toHaveCount(0);
   await banner.getByLabel("Choose a banner").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
   await expect.soft(banner.getByRole("slider", { name: "Zoom" })).toBeVisible();
+  await banner.getByRole("button", { name: "Use this picture" }).click();
+  await banner.getByRole("button", { name: "Save" }).click();
+  await expect.soft(banner).toHaveCount(0);
+  // It opens on Image now; removing it there leaves nothing to save on Image.
+  await page.getByRole("button", { name: "Change your banner" }).click();
+  await expect.soft(banner.getByRole("tab", { name: "Image" })).toHaveAttribute("aria-selected", "true");
+  await banner.getByRole("button", { name: "Remove" }).click();
+  await expect.soft(banner.getByText("No picture yet")).toBeVisible();
+  await expect.soft(banner.getByRole("button", { name: "Save" })).toBeDisabled();
+  await banner.getByRole("tab", { name: "Colours" }).click();
   await banner.getByRole("button", { name: "Save" }).click();
   await expect.soft(banner).toHaveCount(0);
   await page.getByRole("button", { name: "Change your banner" }).click();
-  await banner.getByRole("button", { name: "Remove banner" }).click();
-  await expect.soft(banner.getByText("Remove your banner?")).toBeVisible();
-  await banner.getByRole("button", { name: "Remove", exact: true }).click();
-  await expect.soft(banner).toHaveCount(0);
-  await page.getByRole("button", { name: "Change your banner" }).click();
-  await expect.soft(banner.getByRole("button", { name: "Remove banner" })).toHaveCount(0);
+  await banner.getByRole("tab", { name: "Image" }).click();
+  await expect.soft(banner.getByRole("button", { name: "Choose a picture" })).toBeVisible();
 });
 
 test("F-profile-page.13 over the room, Esc closes only the window on my profile, one step at a time", async ({
@@ -279,10 +284,16 @@ test("F-profile-page.13 over the room, Esc closes only the window on my profile,
   await page.keyboard.press("Escape");
   await expect.soft(popup).toHaveCount(0);
   await expect.soft(layer).toBeVisible();
-  // The banner's popup: the same.
+  // The banner editor: Esc in its colour picker closes the picker only, then the editor.
   await page.getByRole("button", { name: "Change your banner" }).click();
   const banner = page.getByRole("dialog", { name: "Your banner" });
-  await banner.waitFor();
+  await banner.getByRole("button", { name: "Colour 1", exact: true }).click();
+  const picker = banner.getByRole("dialog", { name: "Colour 1" });
+  await picker.waitFor();
+  await page.keyboard.press("Escape");
+  await expect.soft(picker).toHaveCount(0);
+  await expect.soft(banner).toBeVisible();
+  await expect.soft(banner.getByRole("button", { name: "Colour 1", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect.soft(banner).toHaveCount(0);
   await expect.soft(layer).toBeVisible();

@@ -260,6 +260,24 @@ server.profiles = [
   aProfile({ code: "P0000004", name: "Ana", joined: "2026-02-11" }),
   aProfile({ code: "P0000005", name: "Bia", joined: "2024-01-20" }),
 ];
+// &banners=1: Marina saved Bars of three colours, which show; everyone else has the banner from their code.
+if (params.get("banners") === "1")
+  server.profiles = server.profiles.map((p) =>
+    p.code === "P0000002"
+      ? {
+          ...p,
+          bannerShows: "colours",
+          bannerColours: {
+            type: "bars",
+            colours: [
+              { colour: "#2fc1c9", strength: 60, x: 15, y: 20 },
+              { colour: "#7b3fd6", strength: 70, x: 50, y: 50 },
+              { colour: "#c23d78", strength: 80, x: 85, y: 80 },
+            ],
+          },
+        }
+      : p,
+  );
 // &comments=1: Rafa asked Marina about Friday and she answered; Rafa left me a word too.
 if (params.get("comments") === "1")
   server.comments = [
