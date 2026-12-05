@@ -50,6 +50,17 @@ describe("the dots, dragged", () => {
     expect(screen.getByTestId("cover")).not.toHaveAttribute("data-dragging");
   });
 
+  it("stay wholly on the cover, half a dot in from its edges", () => {
+    const onMove = vi.fn();
+    render(<Cover state={dots()} onMove={onMove} />);
+    sized();
+    const dot = screen.getByRole("button", { name: "Colour 1's place" });
+    Object.defineProperty(dot, "offsetWidth", { value: 26 });
+    fireEvent.pointerDown(dot, { pointerId: 1, clientX: 80, clientY: 60 });
+    fireEvent.pointerMove(dot, { pointerId: 1, clientX: 900, clientY: -50 });
+    expect(onMove).toHaveBeenLastCalledWith(expect.arrayContaining([expect.objectContaining({ x: 96.75, y: 6.5 })]));
+  });
+
   it("move by the arrow keys, further with Shift", () => {
     const onMove = vi.fn();
     render(<Cover state={dots()} onMove={onMove} />);

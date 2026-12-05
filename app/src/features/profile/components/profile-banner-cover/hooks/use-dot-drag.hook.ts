@@ -5,18 +5,23 @@ import { ARROWS, DOT_STEP } from "../constants/profile-banner-cover.constants";
 import type { Place } from "../../../types/banner-place.types";
 import type { CoverDots, PressedDot } from "../types/profile-banner-cover.types";
 import { canMove, moved, shownPlaces } from "../../../utils/dot-place.util";
+import { insetPlace } from "../utils/dot-inset.util";
 
 /**
  * The dots, dragged on the cover or moved by the arrow keys (Shift for bigger steps). A drag follows the pointer
- * even past the cover, while the dot stays on it, and selects nothing. A dot that can't move ignores both.
+ * even past the cover, while the dot stays wholly on it (half a dot in from its edges), and selects nothing. A dot
+ * that can't move ignores both.
  */
 export function useDotDrag(cover: RefObject<HTMLElement | null>, dots: CoverDots, onMove: (c: BannerColour[]) => void) {
   const pressed = useRef<PressedDot | null>(null);
   const [dragging, setDragging] = useState(false);
+  const box = () => cover.current?.getBoundingClientRect() ?? { left: 0, top: 0, width: 0, height: 0 };
+  /** A place for the dot, kept wholly on the cover. */
+  const onCover = (place: Place, dot: HTMLElement) => insetPlace(place, box(), dot.offsetWidth);
   const placeOf = (e: PointerEvent<HTMLElement>): Place => {
-    const box = cover.current?.getBoundingClientRect();
-    if (!box?.width || !box.height) return { x: 0, y: 0 };
-    return { x: ((e.clientX - box.left) / box.width) * EDGE, y: ((e.clientY - box.top) / box.height) * EDGE };
+    const { left, top, width, height } = box();
+    if (!width || !height) return { x: 0, y: 0 };
+    return onCover({ x: ((e.clientX - left) / width) * EDGE, y: ((e.clientY - top) / height) * EDGE }, e.currentTarget);
   };
   const end = () => {
     pressed.current = null;
@@ -42,7 +47,7 @@ export function useDotDrag(cover: RefObject<HTMLElement | null>, dots: CoverDots
       if (!way || !now) return;
       e.preventDefault();
       const step = e.shiftKey ? DOT_STEP.large : DOT_STEP.small;
-      onMove(moved(dots, i, { x: now.x + way.x * step, y: now.y + way.y * step }));
+      onMove(moved(dots, i, onCover({ x: now.x + way.x * step, y: now.y + way.y * step }, e.currentTarget)));
     },
   });
   return { handlersFor, dragging };

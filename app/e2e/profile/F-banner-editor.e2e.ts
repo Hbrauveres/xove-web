@@ -106,7 +106,7 @@ test("F-banner-editor.3 the Palette greys the colours past its count; one colour
   await expect.soft(dot(editor, 3)).toBeVisible();
 });
 
-test("F-banner-editor.4 a dot moves its colour; in Bars the ends mirror each other; no dot leaves the cover", async ({
+test("F-banner-editor.4 a dot moves its colour; in Bars the ends mirror each other; a dot stays wholly on the cover", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
@@ -124,9 +124,12 @@ test("F-banner-editor.4 a dot moves its colour; in Bars the ends mirror each oth
   expect.soft(Math.abs(a.x + b.x - a.width)).toBeLessThan(3);
   expect.soft(Math.abs(a.y + b.y - a.height)).toBeLessThan(3);
   await dragDot(page, editor, 1, { x: -200, y: -200 });
+  // Wholly on the cover, half a dot in, so it can be grabbed again under the card's rounded corner.
   const edge = await dotAt(editor, 1);
-  expect.soft(edge.x).toBeGreaterThanOrEqual(-1);
-  expect.soft(edge.y).toBeGreaterThanOrEqual(-1);
+  expect.soft(edge.x).toBeGreaterThanOrEqual(10);
+  expect.soft(edge.y).toBeGreaterThanOrEqual(10);
+  await dragDot(page, editor, 1, { x: 80, y: 40 });
+  expect.soft(Math.abs((await dotAt(editor, 1)).x - 80)).toBeLessThan(3);
 });
 
 test("F-banner-editor.5 a colour is chosen in Xovê's picker; Esc closes the picker only", async ({ page }, info) => {

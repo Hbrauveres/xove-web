@@ -22,10 +22,8 @@ describe("the editor's cover", () => {
   it("shows a numbered dot for each colour in use, where it sits, with its place lock", () => {
     shown({ dots: dots("spots", 2) });
     expect(screen.getAllByRole("button", { name: /^Colour \d's place$/ })).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Colour 2's place" }).parentElement).toHaveStyle({
-      left: "50%",
-      top: "50%",
-    });
+    const place = screen.getByRole("button", { name: "Colour 2's place" }).parentElement?.style;
+    expect([place?.getPropertyValue("--x"), place?.getPropertyValue("--y")]).toEqual(["50%", "50%"]);
     expect(screen.getByRole("button", { name: "Keep colour 1's place" })).toHaveAttribute("aria-pressed", "false");
   });
 

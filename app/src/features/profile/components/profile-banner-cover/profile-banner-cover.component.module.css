@@ -17,6 +17,9 @@
   border: var(--border-0-5) solid var(--white);
   border-radius: 50%;
   box-shadow: var(--banner-dot-shadow);
+  /* Its place, but wholly on the cover: a rolled place at an edge still shows the whole dot. */
+  left: clamp(var(--size-6-5) / 2, var(--x), 100% - var(--size-6-5) / 2);
+  top: clamp(var(--size-6-5) / 2, var(--y), 100% - var(--size-6-5) / 2);
   translate: -50% -50%;
 }
 

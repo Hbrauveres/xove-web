@@ -3,6 +3,7 @@ import { LockButton } from "@shared/components/lock-button";
 import styles from "./profile-banner-cover.component.module.css";
 import { COVER_COPY } from "./constants/profile-banner-cover.constants";
 import { useDotDrag } from "./hooks/use-dot-drag.hook";
+import { dotStyle } from "./utils/dot-style.util";
 import type { ProfileBannerCoverProps } from "./types/profile-banner-cover.types";
 import { canMove, shownPlaces } from "../../utils/dot-place.util";
 
@@ -28,11 +29,7 @@ export function ProfileBannerCover({ paint, dots, onMove, onLockPlace, plain, ch
         shownPlaces(dots).map((place, i) => {
           const locked = !canMove(dots, i);
           return (
-            <div
-              key={i}
-              className={styles.dot}
-              style={{ left: `${place.x}%`, top: `${place.y}%`, background: dots.colours[i]?.colour }}
-            >
+            <div key={i} className={styles.dot} style={dotStyle(place, dots.colours[i]?.colour)}>
               <LockButton
                 className={styles.lock}
                 label={COVER_COPY.lock(i + 1)}
