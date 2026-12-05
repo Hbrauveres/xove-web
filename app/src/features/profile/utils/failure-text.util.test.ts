@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { IMAGE_FAILED } from "../../../constants/profile-words.constants";
+import { IMAGE_FAILED } from "../constants/profile-words.constants";
 import { failureText } from "./failure-text.util";
 
 it("says the failure's own words, or the general one", () => {

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { imageService } from "@services/image-service";
 import { toastStore } from "@shared/stores/toast-store";
 import type { ImagePopupCalls, ImageStep } from "../types/profile-image-popup.types";
-import { failureText } from "../utils/failure-text.util";
+import { failureText } from "../../../utils/failure-text.util";
 
 /**
  * The image's popup: its image and acts, then the chosen file's crop, or asking before removing.

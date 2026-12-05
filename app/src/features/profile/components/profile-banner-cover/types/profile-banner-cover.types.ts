@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import type { BannerColour, BannerType } from "@services/xove-api-service";
-import type { PartLocks } from "@shared/types/banner-palette.types";
+import type { BannerColour } from "@services/xove-api-service";
+import type { PaletteRoll } from "@shared/types/banner-palette.types";
 
 /** A place on the cover, in percent across and down. */
 export type Place = { x: number; y: number };
 
 /** What the dots move: the type, how many colours are in use, the three colours and their locks. */
-export type CoverDots = { type: BannerType; count: number; colours: BannerColour[]; locks: PartLocks[] };
+export type CoverDots = PaletteRoll;
 
 export interface ProfileBannerCoverProps {
   /** The banner as it would show: a CSS background (the drawn colours). */
