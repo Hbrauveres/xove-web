@@ -11,6 +11,7 @@ export function usePickerColour(colour: string, onChange: (colour: string) => vo
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(colour));
   const [code, setCode] = useState(colour);
   const [shown, setShown] = useState(colour);
+  // React's "adjust state when a prop changes" (ADR-0128): once per new input, guarded by the one last seen.
   if (colour !== shown) {
     setShown(colour);
     setCode(colour);
