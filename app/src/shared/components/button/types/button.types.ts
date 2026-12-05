@@ -10,9 +10,11 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
  */
 export type ButtonVariant = "primary" | "danger" | "ghost" | "quiet" | "light" | "soft";
 
-interface ButtonLook {
-  variant?: ButtonVariant;
-  size?: "sm" | "md";
+export interface ButtonLook {
+  variant?: ButtonVariant | undefined;
+  size?: "sm" | "md" | undefined;
+  /** Round ends, as the buttons of a card with a cover (the banner editor's foot). */
+  pill?: boolean | undefined;
 }
 
 /** A button: it does something here. */

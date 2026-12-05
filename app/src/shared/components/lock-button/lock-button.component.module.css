@@ -1,0 +1,51 @@
+/* A lock beside the thing it keeps : 24 px, round, quiet until
+   pointed at, white when it keeps something, faded when the thing isn't in use. */
+.lock {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-6);
+  height: var(--size-6);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white-10);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-120) ease,
+    color var(--duration-120) ease;
+}
+
+.lock svg {
+  width: var(--size-3-5);
+  height: var(--size-3-5);
+}
+
+.lock:hover:not(:disabled) {
+  background: var(--white-18);
+  color: var(--text);
+}
+
+.lock:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}
+
+.lock[aria-pressed="true"],
+.lock[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--white);
+  color: var(--surface);
+}
+
+/* Not in use: faded in place, as every unavailable control. */
+.lock:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock {
+    transition: none;
+  }
+}

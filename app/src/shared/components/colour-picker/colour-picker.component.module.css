@@ -1,0 +1,148 @@
+/* Xovê's colour picker: a small raised card floating under its swatch, over the window it's in. */
+.picker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  color: var(--text);
+  z-index: var(--layer-dropdown);
+  display: grid;
+  gap: var(--space-3);
+  width: var(--colour-picker-width);
+  padding: var(--space-3-5);
+  border-radius: var(--radius-4);
+  background: var(--surface-raised);
+  box-shadow: var(--colour-picker-shadow);
+}
+
+/* Saturation across, brightness up: white and black laid over the hue, set by the component. */
+.square {
+  position: relative;
+  height: var(--colour-picker-square);
+  border-radius: var(--radius-2-5);
+  background-image:
+    linear-gradient(to top, var(--black), transparent), linear-gradient(to right, var(--white), transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* The hue bar: a range input over the hue wheel laid flat, its knob a ringed dot of the hue. */
+.hue {
+  width: 100%;
+  height: var(--size-3);
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--hue-wheel);
+  cursor: pointer;
+  appearance: none;
+}
+
+.hue::-webkit-slider-thumb {
+  width: var(--size-4);
+  height: var(--size-4);
+  border: var(--border-0-5) solid var(--white);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: var(--colour-picker-dot-shadow);
+  appearance: none;
+}
+
+.hue::-moz-range-thumb {
+  width: var(--size-4);
+  height: var(--size-4);
+  border: var(--border-0-5) solid var(--white);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: var(--colour-picker-dot-shadow);
+}
+
+/* The square's ring when one of its sliders has the keyboard. */
+.square:has(input:focus-visible),
+.hue:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}
+
+/* Where the colour sits: a ringed dot of the colour itself. */
+.dot {
+  position: absolute;
+  width: var(--size-4);
+  height: var(--size-4);
+  border: var(--border-0-5) solid var(--white);
+  border-radius: 50%;
+  box-shadow: var(--colour-picker-dot-shadow);
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.now {
+  flex: none;
+  width: var(--size-7);
+  height: var(--size-7);
+  border-radius: 50%;
+}
+
+.code {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-8);
+  padding: 0 var(--space-2-5);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: var(--white-06);
+  color: var(--text);
+  font: 500 var(--text-sm) var(--font-body);
+  letter-spacing: var(--tracking-6);
+  outline: none;
+  text-transform: uppercase;
+}
+
+.code:focus-visible {
+  box-shadow: 0 0 0 var(--border-0-5) var(--white-22);
+}
+
+.ready {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--space-1-5);
+}
+
+.ready button {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: scale var(--duration-120) ease;
+}
+
+.ready button:hover {
+  scale: 1.12;
+}
+
+.ready button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 var(--border-0-5) var(--surface-raised),
+    0 0 0 var(--border-1) var(--white);
+}
+
+.ready button:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ready button {
+    transition: none;
+  }
+}

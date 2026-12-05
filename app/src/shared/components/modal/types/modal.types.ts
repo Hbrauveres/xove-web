@@ -16,7 +16,11 @@ interface WindowProps extends Shared {
   describedBy?: string | undefined;
   /** The browser closed it (a second Escape) while it's still wanted: it opens again. */
   keepOpen?: boolean | undefined;
-  /** sm: a short question (the seat offer); md: a small form (the profile's). */
+  /** A click outside it, on the dimmed page, asks its holder too, as Escape does (the banner editor's). */
+  closeOutside?: boolean | undefined;
+  /** Edge to edge at its top, above its heading: what it's about, large (the banner editor's cover). */
+  cover?: ReactNode | undefined;
+  /** sm: a short question or a narrow card (the seat offer, the banner editor); md: a small form (the profile's). */
   size?: "sm" | "md" | undefined;
   ref?: never;
 }
@@ -30,6 +34,8 @@ interface LayerProps extends Shared {
   actions?: never;
   describedBy?: never;
   keepOpen?: never;
+  cover?: never;
+  closeOutside?: never;
   /** Where the dialog's own element is, to move it (the grow from a popup). */
   ref?: Ref<HTMLDialogElement> | undefined;
 }

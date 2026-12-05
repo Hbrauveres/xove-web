@@ -158,7 +158,42 @@
   outline-offset: var(--border-0-5);
 }
 
+/* A soft square tile with a large icon, on a card: the banner editor's dice. */
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-2xl);
+  height: var(--control-2xl);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-3);
+  background: var(--soft-fill);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--duration-120) ease;
+}
+
+.tile svg {
+  width: var(--size-6-5);
+  height: var(--size-6-5);
+}
+
+.tile:not([aria-disabled="true"]):hover {
+  background: var(--soft-fill-hover);
+}
+
+.tile:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}
+
+.tile.unavailable {
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tile,
   .round {
     transition: none;
   }

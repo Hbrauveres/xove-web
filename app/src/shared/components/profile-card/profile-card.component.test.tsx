@@ -54,3 +54,15 @@ it("on my own, the name says it opens mine, its name holding the name it shows",
   expect(screen.getByRole("article", { name: "Your profile" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Open your profile, Veres" })).toBeInTheDocument();
 });
+
+it("draws the banner from the colours they saved, when those show", () => {
+  const colours = { type: "spots" as const, colours: [{ colour: "#2fc1c9", strength: 70, x: 20, y: 30 }] };
+  const { container } = render(
+    <ProfileCard
+      profile={aProfile({ code: "K7Q4M2XP", name: "Marina", bannerColours: colours, bannerShows: "colours" })}
+      mine={false}
+      onOpen={vi.fn()}
+    />,
+  );
+  expect(container.querySelector("[data-banner]")?.getAttribute("style")).toContain("rgb(47, 193, 201)");
+});

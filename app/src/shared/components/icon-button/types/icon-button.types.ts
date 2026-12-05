@@ -16,6 +16,15 @@ interface RoundProps {
   unavailable?: boolean | undefined;
 }
 
+/** A soft square tile with a large icon, on a card (the banner editor's dice); faded when unavailable. */
+interface TileProps {
+  variant: "tile";
+  size?: never;
+  live?: never;
+  /** Can't be used now (it says why in its tooltip): faded, and disabled for assistive tech. */
+  unavailable?: boolean | undefined;
+}
+
 /**
  * The buttons that aren't round, each for another purpose:
  * - header: the header's buttons, on one glass
@@ -28,7 +37,7 @@ interface OtherProps {
   unavailable?: never;
 }
 
-export type IconButtonProps = (RoundProps | OtherProps) &
+export type IconButtonProps = (RoundProps | TileProps | OtherProps) &
   ButtonHTMLAttributes<HTMLButtonElement> & {
     ref?: Ref<HTMLButtonElement> | undefined;
     children: ReactNode;

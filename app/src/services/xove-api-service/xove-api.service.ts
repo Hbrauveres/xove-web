@@ -12,6 +12,7 @@ import type {
   WatchingTarget,
 } from "./types/api.types";
 import type {
+  BannerLook,
   ImageKind,
   MyProfile,
   PersonResult,
@@ -103,6 +104,8 @@ class ApiClient {
       return this.#request<MyProfile>("PUT", `/api/me/${kind}`, form);
     },
     removeImage: (kind: ImageKind) => this.#request<MyProfile>("DELETE", `/api/me/${kind}`),
+    /** What my banner shows, the picture or the colours, and the colours kept for it. */
+    saveBannerLook: (look: BannerLook) => this.#request<MyProfile>("PUT", "/api/me/banner-look", look),
   };
 
   readonly liveKitToken = () => this.#request<LiveKitAccess>("POST", "/api/livekit/token");

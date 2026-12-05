@@ -25,6 +25,22 @@
   cursor: not-allowed;
 }
 
+/* Round ends, whatever the look. */
+.pill {
+  border-radius: var(--radius-pill);
+}
+
+/* A pill's second action is filled softly, white words, no line (the banner editor's Cancel). */
+.pill.ghost {
+  background: var(--soft-fill);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.pill.ghost:hover:not(:disabled) {
+  background: var(--soft-fill-hover);
+}
+
 .md {
   padding: var(--space-2-5) var(--space-4-5);
   font-size: var(--text-md);

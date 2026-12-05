@@ -43,7 +43,14 @@ export function ProfileView({ profile, mine, place, comments, pieces, onHideName
       aria-label={mine ? "Your profile" : `${profile.name}'s profile`}
     >
       <div className={styles.top}>
-        <ProfileBanner banner={profile.banner} code={profile.code} hue={hue} size="screen" />
+        <ProfileBanner
+          banner={profile.banner}
+          colours={profile.bannerColours}
+          shows={profile.bannerShows}
+          code={profile.code}
+          hue={hue}
+          size="screen"
+        />
         {own.banner && <span className={styles.bannerButton}>{own.banner}</span>}
         <div className={styles.id}>
           <span className={styles.face}>

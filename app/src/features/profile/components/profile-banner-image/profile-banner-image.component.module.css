@@ -1,0 +1,40 @@
+/* The Image tab: its buttons as wide as the card, the hint; or the crop's overview and zoom. */
+.image {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Choose and Select: one wide pill. */
+.image .wide {
+  width: 100%;
+  height: var(--control-2xl);
+  font-size: var(--text-14);
+}
+
+/* Change and Remove share the width. */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.pair .half {
+  height: var(--control-xl);
+  font-size: var(--text-14);
+}
+
+/* Remove: soft red, as it takes the image away. */
+.pair .remove {
+  background: var(--live-12);
+  color: var(--live-text);
+}
+
+.pair .remove:hover:not(:disabled) {
+  background: var(--live-20);
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

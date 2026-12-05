@@ -1,0 +1,101 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { imageService } from "@services/image-service";
+import { ApiError } from "@services/xove-api-service";
+import { toastStore } from "@shared/stores/toast-store";
+import { ProfileBannerEditor } from "./profile-banner-editor.component";
+import type { ProfileBannerEditorProps } from "./types/profile-banner-editor.types";
+
+const violet = { colour: "#7b3fd6", strength: 70, x: 20, y: 30 };
+const coral = { colour: "#e0744a", strength: 80, x: 70, y: 40 };
+const banner = "/api/people/K7Q4M2XP/banner?v=2";
+const colours = { type: "spots" as const, colours: [violet, coral] };
+const editor = (props: Partial<ProfileBannerEditorProps> = {}) => {
+  const calls = { onSave: vi.fn().mockResolvedValue(undefined), onClose: vi.fn() };
+  render(
+    <ProfileBannerEditor
+      source={{ banner: null, colours, shows: "colours", code: "K7Q4M2XP", hue: 270 }}
+      random={() => 0.5}
+      {...calls}
+      {...props}
+    />,
+  );
+  return calls;
+};
+
+describe("the banner editor", () => {
+  it("opens on the colours that show, and saves them to show", async () => {
+    const { onSave, onClose } = editor();
+    expect(screen.getByRole("dialog", { name: "Your banner" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Colours" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.change(screen.getByRole("slider", { name: "Colour 2's strength" }), { target: { value: "35" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith([
+      {
+        kind: "look",
+        look: { shows: "colours", colours: { type: "spots", colours: [violet, { ...coral, strength: 35 }] } },
+      },
+    ]);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("opens on Image when the picture shows, and shows it again with no upload", async () => {
+    const { onSave } = editor({ source: { banner, colours, shows: "image", code: "K7Q4M2XP", hue: 270 } });
+    expect(screen.getByRole("tab", { name: "Image" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith([{ kind: "look", look: { shows: "image", colours } }]);
+  });
+
+  it("greys Save on Image with no picture", async () => {
+    editor();
+    await userEvent.click(screen.getByRole("tab", { name: "Image" }));
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    expect(screen.getByText("No image yet")).toBeInTheDocument();
+  });
+
+  it("changes nothing on Cancel, Esc or a click outside", async () => {
+    const { onSave, onClose } = editor();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 100, 400, 300));
+    fireEvent.click(dialog, { clientX: 5, clientY: 5 });
+    expect(onClose).toHaveBeenCalledTimes(3);
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("stays open saying why when the API refuses", async () => {
+    const show = vi.spyOn(toastStore, "show");
+    const { onClose } = editor({ onSave: vi.fn().mockRejectedValue(new ApiError(400, "That colour isn't one.")) });
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(show).toHaveBeenCalledWith("That colour isn't one.");
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+  });
+
+  it("while cropping, has one Cancel, which drops only the crop; Use keeps it, to save", async () => {
+    vi.spyOn(imageService, "open").mockResolvedValue({ width: 1800, height: 600, close: () => {} } as ImageBitmap);
+    const kept = new Blob();
+    vi.spyOn(imageService, "crop").mockResolvedValue(kept);
+    const { onSave, onClose } = editor();
+    await userEvent.click(screen.getByRole("tab", { name: "Image" }));
+    const png = new File([new Uint8Array(8)], "wide.png", { type: "image/png" });
+    await userEvent.upload(await screen.findByLabelText("Choose a banner"), png);
+    expect(screen.getAllByRole("button", { name: "Cancel" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText(/Drag to place/)).toBeNull();
+    await userEvent.upload(screen.getByLabelText("Choose a banner"), png);
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.upload(screen.getByLabelText("Choose a banner"), png);
+    await userEvent.click(screen.getByRole("button", { name: "Use this image" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith([
+      { kind: "upload", crop: kept },
+      { kind: "look", look: { shows: "image", colours } },
+    ]);
+  });
+});

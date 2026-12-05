@@ -1,0 +1,10 @@
+import { PERCENT } from "@shared/constants/math.constants";
+
+/** A share from 0 to 1 in whole percent. */
+export const wholePercent = (share: number) => Math.round(share * PERCENT);
+
+/** A share from 0 to 1 as a CSS percentage, `"42%"`. */
+export const percent = (share: number) => `${wholePercent(share)}%`;
+
+/** A slider's whole percent, as text, back to a share from 0 to 1. */
+export const shareOf = (value: string) => Number(value) / PERCENT;

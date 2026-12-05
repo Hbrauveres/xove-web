@@ -101,3 +101,31 @@ test("F-profile-popup.4 my own popup has no pencil; my name opens my profile", a
     .soft(page.getByRole("dialog", { name: "Henrique Brauveres" }).getByRole("button", { name: "Edit your name" }))
     .toBeAttached();
 });
+
+test("F-profile-popup.6 the popup's banner is drawn from the colours saved, else from their code", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&banners=1");
+  const people = headerOf(page).people;
+  await observe(page, info, { people }, async () => {
+    await popupOf(page, "Marina's profile", "Marina's profile");
+  });
+  const paint = (name: string) =>
+    page
+      .getByRole("dialog", { name })
+      .locator("[data-banner]")
+      .evaluate((el: HTMLElement) => el.style.background);
+  // Her Bars: one gradient along the line, no lights.
+  const hers = await paint("Marina's profile");
+  expect.soft(hers).toContain("linear-gradient");
+  expect.soft(hers).not.toContain("radial-gradient");
+  await page.keyboard.press("Escape");
+  // Ana's from her camera's preview, under the stage.
+  await page
+    .getByRole("button", { name: /^Ana's profile/ })
+    .first()
+    .click();
+  await page.getByRole("dialog", { name: "Ana's profile" }).waitFor();
+  // Ana never chose one: the dice's Spotlights, from her code.
+  expect.soft(await paint("Ana's profile")).toContain("radial-gradient");
+});

@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { toastStore } from "@shared/stores/toast-store";
+import { TAB_SWITCH } from "./constants/tabs.constants";
 import { Tabs } from "./tabs.component";
 import type { TabItem } from "@shared/types/tab-item.types";
 
@@ -24,6 +25,36 @@ function Holder({ screenUsable = true, live = [] as Key[] }) {
   const [chosen, setChosen] = useState<Key>(screenUsable ? "screen" : "camera");
   return <Tabs tabs={tabs} chosen={chosen} onChoose={setChosen} panel={(k) => <p>{k} settings</p>} />;
 }
+
+function Fitted() {
+  const tabs: TabItem<"colours" | "image">[] = [
+    { key: "colours", label: "Colours" },
+    { key: "image", label: "Image" },
+  ];
+  const [chosen, setChosen] = useState<"colours" | "image">("colours");
+  return (
+    <Tabs tabs={tabs} chosen={chosen} onChoose={setChosen} fit="each" look="words" panel={(k) => <p>{k} panel</p>} />
+  );
+}
+
+describe("tabs that fit each panel", () => {
+  it("draw only the panel on screen, and switch to the chosen one after the old fades out", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(<Fitted />);
+    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    await userEvent.click(screen.getByRole("tab", { name: "Image" }));
+    expect(screen.getByRole("tab", { name: "Image" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("colours panel");
+    act(() => vi.advanceTimersByTime(TAB_SWITCH.out));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("image panel");
+    expect(screen.getByRole("tabpanel", { name: "Image" })).toBeInTheDocument();
+  });
+
+  it("are words alone, with no icon", () => {
+    render(<Fitted />);
+    expect(screen.getByRole("tab", { name: "Colours" }).querySelector("svg")).toBeNull();
+  });
+});
 
 describe("tabs", () => {
   it("are tabs, the chosen one selected, each usable one with its panel", () => {

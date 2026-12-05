@@ -80,3 +80,19 @@ export const Close: Story = {
     </IconButton>
   ),
 };
+/** A tile: the banner editor's dice. */
+export const Tile: Story = {
+  render: () => (
+    <IconButton variant="tile" aria-label="Random colours">
+      <Icon name="dice" />
+    </IconButton>
+  ),
+};
+/** A tile that can't be used now: everything is kept. */
+export const TileUnavailable: Story = {
+  render: () => (
+    <IconButton variant="tile" aria-label="Random colours" unavailable>
+      <Icon name="dice" />
+    </IconButton>
+  ),
+};

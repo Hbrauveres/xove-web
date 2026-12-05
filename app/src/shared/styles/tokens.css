@@ -158,8 +158,11 @@
   /* Mixed shades: a colour token mixed with clear or with another token (live-45 is LIVE's red at 45%). */
   --accent-12: color-mix(in srgb, var(--accent) 12%, transparent);
   --accent-18: color-mix(in srgb, var(--accent) 18%, transparent);
+  /* Red words on a soft red ground: lighter, so they keep 4.5 : 1 on it. */
+  --live-text: color-mix(in srgb, var(--live) 85%, white);
   --live-10: color-mix(in srgb, var(--live) 10%, transparent);
   --live-12: color-mix(in srgb, var(--live) 12%, transparent);
+  --live-20: color-mix(in srgb, var(--live) 20%, transparent);
   --live-45: color-mix(in srgb, var(--live) 45%, transparent);
   --live-55: color-mix(in srgb, var(--live) 55%, transparent);
   --live-on-surface-18: color-mix(in srgb, var(--live) 18%, var(--surface));
@@ -269,6 +272,10 @@
   --soft-fill: rgb(255 255 255 / 0.08);
   --soft-fill-hover: rgb(255 255 255 / 0.13);
   --soft-height: 2.125rem;
+  /* The crop's overview: what's cut dimmed round the kept window, which has a white edge. */
+  --crop-outside: 0 0 0 100vmax rgb(10 10 11 / 0.6), inset 0 0 0 var(--hairline-1-5) var(--white);
+  /* The crop's hint on the cover, over any picture. */
+  --crop-chip: rgb(10 10 11 / 0.6);
   /* A card set apart by a soft fill: no border, no dividing lines. */
   --soft-card: rgb(255 255 255 / 0.045);
   /* A screen over the room: its margins, its ground, the dim behind it (no blur), its bar. */
@@ -326,11 +333,22 @@
   --avatar-big: 3.25rem;
   --card-width: 27.5rem;
   --control-3xl: 3rem;
+  --control-2xl: 2.75rem;
   --control-lg: 2.375rem;
   --control-md: 2.25rem;
   --control-sm: 2.125rem;
   --control-xl: 2.5rem;
   --dropdown-width: 21.25rem;
+  /* The banner editor's dots on its cover: their shadow, and their place lock's ground. */
+  --banner-dot-shadow: 0 var(--space-0-5) var(--space-2-5) var(--black-50);
+  --banner-dot-lock: #2a2a2e;
+  --empty-stripes: repeating-linear-gradient(45deg, var(--white-04) 0 0.75rem, transparent 0.75rem 1.5rem);
+  /* The colour picker: its card, its saturation and brightness square, the hue wheel laid flat, its shadows. */
+  --colour-picker-width: 15.5rem;
+  --colour-picker-square: 8.75rem;
+  --colour-picker-shadow: 0 1.125rem 3.125rem rgb(0 0 0 / 0.6), 0 0 0 var(--hairline) var(--white-05);
+  --colour-picker-dot-shadow: 0 var(--space-0-25) var(--space-1) var(--black-50);
+  --hue-wheel: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000);
   --dropup-width: 14.25rem;
   --error-width: 32.5rem;
   --header-height: 3.75rem;
@@ -367,6 +385,7 @@
   --radius-3-5: 0.875rem;
   --radius-4: 1rem;
   --radius-4-5: 1.125rem;
+  --radius-5: 1.25rem;
   --radius-pill: 62.4375rem;
 
   /* Lines: the hairline stays one pixel; thicker lines and outline gaps are numbered as px ÷ 4. */
@@ -376,6 +395,7 @@
   --border-0-75: 0.1875rem;
   --border-1: 0.25rem;
   --hairline: 1px;
+  --hairline-1-5: 1.5px;
 
   /* Blurs, numbered as px ÷ 4. */
   --blur-0-5: 0.125rem;

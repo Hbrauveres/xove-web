@@ -111,4 +111,20 @@ describe("api client", () => {
     expect(call.headers["Content-Type"]).toBeUndefined();
     expect(call.body).toHaveProperty("file");
   });
+
+  it("saves my banner's look as JSON, with the CSRF token", async () => {
+    const server = installFakeApi();
+    document.cookie = "XSRF-TOKEN=abc-123";
+    const look = {
+      shows: "colours" as const,
+      colours: { type: "bars" as const, colours: [{ colour: "#7b3fd6", strength: 70, x: 20, y: 80 }] },
+    };
+
+    const mine = await api.myProfile.saveBannerLook(look);
+
+    const call = server.calls.at(-1)!;
+    expect(call).toMatchObject({ method: "PUT", path: "/api/me/banner-look", body: look });
+    expect(call.headers["X-XSRF-TOKEN"]).toBe("abc-123");
+    expect(mine.profile).toMatchObject({ bannerShows: "colours", bannerColours: look.colours });
+  });
 });

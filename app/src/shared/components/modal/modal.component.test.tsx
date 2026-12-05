@@ -102,3 +102,31 @@ it("in a layer, a window's Escape and closing are its own: the layer stays", () 
   expect(onBack).not.toHaveBeenCalled();
   expect(reopen).not.toHaveBeenCalled();
 });
+
+it("puts its cover first, above the heading that names it", () => {
+  render(
+    <Modal title="Your banner" onCancel={() => {}} actions={null} cover={<img alt="The banner" src="blob:banner" />}>
+      <p>Colours</p>
+    </Modal>,
+  );
+  const dialog = screen.getByRole("dialog", { name: "Your banner" });
+  const [first] = dialog.children;
+  expect(first).toContainElement(screen.getByRole("img", { name: "The banner" }));
+  expect(first?.nextElementSibling).toBe(screen.getByRole("heading", { name: "Your banner" }));
+});
+
+it("asks its holder on a click outside only when told to, and never on a click inside", () => {
+  const onCancel = vi.fn();
+  render(
+    <Modal title="Your banner" onCancel={onCancel} actions={null} closeOutside>
+      <p>Colours</p>
+    </Modal>,
+  );
+  const dialog = screen.getByRole("dialog", { name: "Your banner" });
+  vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 100, 400, 300));
+  fireEvent.click(screen.getByText("Colours"), { clientX: 5, clientY: 5 });
+  fireEvent.click(dialog, { clientX: 200, clientY: 200 });
+  expect(onCancel).not.toHaveBeenCalled();
+  fireEvent.click(dialog, { clientX: 5, clientY: 5 });
+  expect(onCancel).toHaveBeenCalledOnce();
+});

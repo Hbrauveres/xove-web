@@ -42,6 +42,7 @@
   isolation: isolate;
   border: 0;
   border-radius: var(--radius-pill);
+  min-width: var(--control-xl);
   padding: 0 var(--space-1);
   background: transparent;
   color: var(--text-muted);

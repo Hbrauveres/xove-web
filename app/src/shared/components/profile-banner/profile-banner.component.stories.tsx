@@ -24,6 +24,27 @@ const behindAScreen: Story["decorators"] = [
   ),
 ];
 
+/** Saved colours (Bars), shown instead of a kept picture. */
+export const Colours: Story = {
+  render: () => (
+    <ProfileBanner
+      banner={null}
+      colours={{
+        type: "bars",
+        colours: [
+          { colour: "#7b3fd6", strength: 70, x: 12, y: 80 },
+          { colour: "#c23d78", strength: 55, x: 50, y: 50 },
+          { colour: "#e0744a", strength: 80, x: 88, y: 20 },
+        ],
+      }}
+      shows="colours"
+      code="K3TQ9XWA"
+      hue={320}
+      size="screen"
+    />
+  ),
+};
+
 /** No banner: the one drawn from the person's colour and code, fading under the name. */
 export const None: Story = { render: () => <ProfileBanner banner={null} code="K3TQ9XWA" hue={320} size="card" /> };
 /** On a page. */

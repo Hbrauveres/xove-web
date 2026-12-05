@@ -1,4 +1,4 @@
-import type { Me, PersonResult, Profile, ProfileUpdate } from "@services/xove-api-service";
+import type { BannerLook, Me, PersonResult, Profile, ProfileUpdate } from "@services/xove-api-service";
 import { aProfile } from "../factories/profile.factory";
 import { MY_CODE } from "../factories/person-code.factory";
 
@@ -54,6 +54,11 @@ export function profileRoute(server: FakeServer, method: string, path: string, b
     replaceMine({ previousNames: [] });
     return myAnswer();
   }
+  if (path === "/api/me/banner-look" && method === "PUT") {
+    const look = body as BannerLook;
+    replaceMine({ bannerShows: look.shows, bannerColours: look.colours ?? mine().bannerColours ?? null });
+    return myAnswer();
+  }
   const image = path.match(/^\/api\/me\/(picture|banner)$/);
   if (image && (method === "PUT" || method === "DELETE")) {
     const kind = image[1] as "picture" | "banner";
@@ -61,7 +66,9 @@ export function profileRoute(server: FakeServer, method: string, path: string, b
     const file = body && typeof body === "object" && "file" in body ? body.file : null;
     const kept = file instanceof Blob && typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : null;
     const address = method === "PUT" ? (kept ?? `/api/people/${MY_CODE}/${kind}?v=${Date.now()}`) : null;
-    replaceMine({ [kind]: address });
+    // As the API: a new banner picture shows; without one, the kept colours do.
+    const shows = address ? "image" : mine().bannerColours ? "colours" : null;
+    replaceMine(kind === "banner" ? { banner: address, bannerShows: shows } : { picture: address });
     return myAnswer();
   }
   return null;

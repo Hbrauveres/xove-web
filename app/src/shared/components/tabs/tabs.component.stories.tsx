@@ -31,6 +31,30 @@ function Example({ live = [] as Key[], screenUsable = true }) {
   );
 }
 
+/** The banner editor's two tabs: words alone, each panel its own height. */
+function Words() {
+  const [chosen, setChosen] = useState<"colours" | "image">("colours");
+  return (
+    <div style={{ width: 300, padding: "var(--space-2-5)", background: "var(--surface)", color: "var(--text)" }}>
+      <Tabs
+        tabs={[
+          { key: "colours", label: "Colours" },
+          { key: "image", label: "Image" },
+        ]}
+        chosen={chosen}
+        onChoose={setChosen}
+        fit="each"
+        look="words"
+        panel={(k) => (
+          <p style={{ margin: "var(--space-3) 0", fontSize: "var(--text-xs)" }}>
+            {k === "colours" ? "The colours, their sliders and their locks: a taller panel." : "The picture."}
+          </p>
+        )}
+      />
+    </div>
+  );
+}
+
 const meta = {
   title: "Shared/Tabs",
   component: Example,
@@ -45,3 +69,5 @@ export const Default: Story = {};
 export const Live: Story = { args: { live: ["screen", "voice"] } };
 /** One that can't be used here, greyed in place. */
 export const Unavailable: Story = { args: { screenUsable: false } };
+/** Words alone, underlined; each panel its own height, switched in four steps. */
+export const WordsEachFits: Story = { render: () => <Words /> };

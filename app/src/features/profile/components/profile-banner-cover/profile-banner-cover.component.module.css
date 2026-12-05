@@ -1,0 +1,90 @@
+/* The editor's cover: the banner as it would show, in its own 3 : 1 shape, so Bars line up with the dots. */
+.cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3;
+  background: var(--screen-layer-ground);
+  touch-action: none;
+  user-select: none;
+}
+
+/* A colour's dot: a ringed circle of the colour, its number on it; its lock waits behind it. */
+.dot {
+  position: absolute;
+  z-index: var(--layer-raised);
+  width: var(--size-6-5);
+  height: var(--size-6-5);
+  border: var(--border-0-5) solid var(--white);
+  border-radius: 50%;
+  box-shadow: var(--banner-dot-shadow);
+  /* Its place, but wholly on the cover: a rolled place at an edge still shows the whole dot. */
+  left: clamp(var(--size-6-5) / 2, var(--x), 100% - var(--size-6-5) / 2);
+  top: clamp(var(--size-6-5) / 2, var(--y), 100% - var(--size-6-5) / 2);
+  translate: -50% -50%;
+}
+
+.handle {
+  position: relative;
+  z-index: var(--layer-over);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--white);
+  font: 700 var(--text-11) var(--font-body);
+  cursor: grab;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.handle[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.handle:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}
+
+/* The place lock: behind the dot until it's pointed at, then out to its top right; out while locked. */
+.lock {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--banner-dot-lock);
+  box-shadow: var(--banner-dot-shadow);
+  color: var(--white);
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    translate var(--duration-160) ease,
+    scale var(--duration-160) ease,
+    opacity var(--duration-120) ease;
+}
+
+.dot:hover .lock,
+.lock:focus-visible,
+.lock[aria-pressed="true"] {
+  opacity: 1;
+  scale: 1;
+  translate: var(--space-4-25) calc(var(--space-4-25) * -1);
+}
+
+/* Dragging: the open locks stay hidden, out of the way. */
+.cover[data-dragging] .lock:not([aria-pressed="true"]) {
+  opacity: 0;
+  scale: 0.7;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock {
+    transition: none;
+  }
+}

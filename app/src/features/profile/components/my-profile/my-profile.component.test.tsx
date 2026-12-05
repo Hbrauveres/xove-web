@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import { aProfile } from "@testing/factories/profile.factory";
@@ -139,4 +139,21 @@ it("hides a previous name of mine from everyone", async () => {
 
   expect(await screen.findByRole("button", { name: "Remove hbrauveres" })).toBeInTheDocument();
   expect(server.profiles[0]?.previousNames).toEqual(["hbrauveres"]);
+});
+
+it("opens the banner editor from the banner's button, and keeps the colours saved there", async () => {
+  const server = await open();
+  const user = userEvent.setup();
+
+  await user.click(screen.getByRole("button", { name: "Change your banner" }));
+  const editor = screen.getByRole("dialog", { name: "Your banner" });
+  expect(within(editor).getByRole("tab", { name: "Colours" })).toHaveAttribute("aria-selected", "true");
+  fireEvent.change(within(editor).getByRole("slider", { name: "Colour 1's strength" }), { target: { value: "35" } });
+  await user.click(within(editor).getByRole("button", { name: "Save" }));
+
+  expect(await screen.findByRole("button", { name: "Change your banner" })).toBeInTheDocument();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  const mine = server.profiles.find((p) => p.code === MY_CODE);
+  expect(mine?.bannerShows).toBe("colours");
+  expect(mine?.bannerColours?.colours[0]?.strength).toBe(35);
 });

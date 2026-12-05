@@ -83,8 +83,56 @@
   visibility: hidden;
 }
 
+/* Words alone, at their own widths, the chosen one underlined in white; no sliding marker. */
+.words {
+  display: flex;
+  gap: var(--space-5-5);
+}
+
+.words .marker {
+  display: none;
+}
+
+.words .tab {
+  padding: var(--space-2) 0 var(--space-2-5);
+  border-bottom: 0;
+  font-size: var(--text-14);
+}
+
+.words .tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--border-0-5);
+  border-radius: var(--radius-0-5);
+  background: var(--text);
+}
+
+/* Each panel its own height: the old fades out, the height glides, the new fades in. */
+.each {
+  transition: height var(--duration-220) var(--ease-out);
+}
+
+.each[data-phase="glide"] {
+  overflow: hidden;
+}
+
+.each > .panel {
+  transition: opacity var(--duration-160) ease;
+}
+
+.each[data-phase="out"] > .panel,
+.each[data-phase="glide"] > .panel {
+  opacity: 0;
+  transition-duration: var(--duration-120);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .marker {
+  .marker,
+  .each,
+  .each > .panel {
     transition: none;
   }
 }

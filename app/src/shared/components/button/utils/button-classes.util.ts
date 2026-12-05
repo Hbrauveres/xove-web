@@ -1,13 +1,12 @@
-import type { ButtonLinkProps, ButtonProps, ButtonVariant } from "../types/button.types";
+import type { ButtonLinkProps, ButtonLook, ButtonProps } from "../types/button.types";
 
-/** The classes for a look and a size, and the place's own class if any. */
+/** The classes for a look, a size and a pill's round ends, and the place's own class if any. */
 export function buttonClasses(
   styles: Readonly<Record<string, string>>,
-  variant: ButtonVariant = "primary",
-  size: "sm" | "md" = "md",
+  { variant = "primary", size = "md", pill }: ButtonLook,
   className?: string,
 ): string {
-  return [styles.button, styles[variant], styles[size], className].filter(Boolean).join(" ");
+  return [styles.button, styles[variant], styles[size], pill && styles.pill, className].filter(Boolean).join(" ");
 }
 
 /** A button that goes somewhere is a link. */

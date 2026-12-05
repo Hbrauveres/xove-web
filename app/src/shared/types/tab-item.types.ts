@@ -4,7 +4,8 @@ import type { IconName } from "@shared/types/icon.types";
 export interface TabItem<K extends string> {
   key: K;
   label: string;
-  icon: IconName;
+  /** Its icon, over its words; tabs of words alone have none. */
+  icon?: IconName | undefined;
   /** What it holds is live: a red dot by its icon. */
   live?: boolean | undefined;
   /** Can't be used here: greyed in place, saying why in its tooltip, and in a toast on a touch. */
