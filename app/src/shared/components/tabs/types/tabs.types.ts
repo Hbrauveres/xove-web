@@ -16,6 +16,13 @@ export interface TabsProps<K extends string> {
   panelsClassName?: string | undefined;
   /** Each panel's own layout. */
   panelClassName?: string | undefined;
+  /**
+   * same (the default): every panel in one cell, the box as tall as the tallest, so switching never moves what's
+   * under it; each: each panel its own height, switched in four steps (out, swap, the height glides, in).
+   */
+  fit?: "same" | "each" | undefined;
+  /** icons (the default): icons over words in equal columns, a red marker; words: words alone, underlined in white. */
+  look?: "icons" | "words" | undefined;
   /** The panels scroll with the app's slim scrollbar. */
   slimScroll?: boolean | undefined;
 }
