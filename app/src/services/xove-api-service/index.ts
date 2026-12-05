@@ -16,6 +16,11 @@ export type {
 } from "./types/api.types";
 export type {
   Account,
+  BannerColour,
+  BannerColours,
+  BannerLook,
+  BannerShows,
+  BannerType,
   ImageKind,
   MyProfile,
   Network,
