@@ -1,0 +1,51 @@
+/* One colour of the banner: its swatch and lock, its strength and lock, on a soft card. */
+.row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2-5) var(--space-2) var(--space-3);
+  border-radius: var(--radius-3);
+  background: var(--white-04);
+}
+
+.pair {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.swatch {
+  flex: none;
+  width: var(--size-7-5);
+  height: var(--size-7-5);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch[aria-expanded="true"] {
+  box-shadow:
+    0 0 0 var(--border-0-5) var(--surface),
+    0 0 0 var(--border-1) var(--white);
+}
+
+.swatch[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.swatch:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: var(--border-0-5);
+}
+
+/* Past the Palette's count: greyed in place, as every unavailable control. */
+.row[data-unused] .swatch {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.strength {
+  min-width: 0;
+}

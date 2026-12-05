@@ -331,6 +331,9 @@
   --control-sm: 2.125rem;
   --control-xl: 2.5rem;
   --dropdown-width: 21.25rem;
+  /* The banner editor's dots on its cover: their shadow, and their place lock's ground. */
+  --banner-dot-shadow: 0 var(--space-0-5) var(--space-2-5) var(--black-50);
+  --banner-dot-lock: #2a2a2e;
   /* The colour picker: its card, its saturation and brightness square, the hue wheel laid flat, its shadows. */
   --colour-picker-width: 15.5rem;
   --colour-picker-square: 8.75rem;
