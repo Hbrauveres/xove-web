@@ -95,7 +95,7 @@ it("in a layer, a window's Escape and closing are its own: the layer stays", () 
       </Modal>
     </Modal>,
   );
-  const layer = screen.getByRole("dialog", { name: "Henrique" });
+  const layer = screen.getByRole<HTMLDialogElement>("dialog", { name: "Henrique" });
   const popup = screen.getByRole("dialog", { name: "Your picture" });
   const reopen = vi.spyOn(layer, "showModal");
 

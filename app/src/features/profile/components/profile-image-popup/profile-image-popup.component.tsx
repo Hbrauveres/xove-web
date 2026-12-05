@@ -11,6 +11,7 @@ import type { ProfileImagePopupProps } from "./types/profile-image-popup.types";
 /**
  * My picture's or banner's popup, opened from the round button on it: the image large, Choose a
  * new one (the file chooser, then its crop, here) and Remove, which asks first in the popup's foot.
+ * Escape goes back one step, as Cancel or Keep: from the crop or the question to the image, then closes.
  */
 export function ProfileImagePopup({ kind, preview, set, onUpload, onRemove, onClose }: ProfileImagePopupProps) {
   const words = IMAGE_WORDS[kind];
@@ -48,7 +49,7 @@ export function ProfileImagePopup({ kind, preview, set, onUpload, onRemove, onCl
     ),
   }[popup.step];
   return (
-    <Modal title={words.title} size="md" onCancel={onClose} actions={actions}>
+    <Modal title={words.title} size="md" onCancel={popup.step === "look" ? onClose : popup.back} actions={actions}>
       {popup.step === "crop" && popup.image ? (
         <ProfileImageCrop kind={kind} image={popup.image} ref={cropper} />
       ) : (

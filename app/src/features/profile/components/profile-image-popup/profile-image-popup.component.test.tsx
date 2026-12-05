@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { imageService } from "@services/image-service";
@@ -65,4 +65,26 @@ it("crops and saves a banner the same way", async () => {
 
   expect(onUpload).toHaveBeenCalledWith("banner", kept);
   expect(onClose).toHaveBeenCalled();
+});
+
+it("Escape goes back one step: the crop to the image, the question to Keep, the image closes", async () => {
+  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
+  const { onUpload, onRemove, onClose } = popup();
+  const escape = () => fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+
+  await userEvent.upload(screen.getByLabelText("Choose a picture"), png());
+  escape();
+  expect(screen.queryByLabelText(/Drag to place/)).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Choose a new picture" })).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove picture" }));
+  escape();
+  expect(screen.queryByText("Remove your picture?")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Remove picture" })).toBeInTheDocument();
+  expect(onClose).not.toHaveBeenCalled();
+
+  escape();
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(onUpload).not.toHaveBeenCalled();
+  expect(onRemove).not.toHaveBeenCalled();
 });
