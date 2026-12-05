@@ -32,6 +32,9 @@ const rolls = (from: PaletteRoll, seed: string): BannerColour[][] => {
 };
 const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
+/** How far round the wheel the nearest colour may sit from a kept one, in degrees. */
+const NEAREST_MATCH = 120;
+
 describe("the dice", () => {
   it("always gives three valid colours, inside the banner", () => {
     for (const type of ["spots", "bars"] as const)
@@ -129,8 +132,9 @@ describe("the dice", () => {
     const locks = [{ colour: true, strength: false, place: false }, open(), open()];
     for (const palette of rolls(start("spots", 3, locks), "lead").slice(0, 200)) {
       const kept = hexToOklch(palette[0]!.colour);
-      const near = palette.slice(1).some((c) => hueGap(hexToOklch(c.colour)[2], kept[2]) < 190);
-      expect(near).toBe(true);
+      // Every harmony puts its middle colour at most half its span (≤ 90°) from the first, plus the lean to warm.
+      const nearest = Math.min(...palette.slice(1).map((c) => hueGap(hexToOklch(c.colour)[2], kept[2])));
+      expect(nearest).toBeLessThan(NEAREST_MATCH);
       expect(Math.abs(hexToOklch(palette[1]!.colour)[0] - kept[0])).toBeLessThan(0.36);
     }
   });

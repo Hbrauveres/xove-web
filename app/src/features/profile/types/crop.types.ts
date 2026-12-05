@@ -8,3 +8,6 @@ export type DragPoint = { x: number; y: number };
 
 /** A crop's view and its handlers, as the crop hook gives them. */
 export type CropControls = ReturnType<typeof useCropView>;
+
+/** The crop's view, kept with the image it was made on. */
+export type HeldView = { image: ImageBitmap | null; view: CropView };

@@ -1,5 +1,4 @@
-import { EDGE } from "../../../constants/banner-place.constants";
-import { HALF } from "../../../constants/crop.constants";
+import { HALF, PERCENT } from "@shared/constants/math.constants";
 import type { Place } from "../../../types/banner-place.types";
 
 /**
@@ -8,10 +7,10 @@ import type { Place } from "../../../types/banner-place.types";
  */
 export function insetPlace(place: Place, cover: { width: number; height: number }, dot: number): Place {
   const half = dot * HALF;
-  const across = cover.width ? (half / cover.width) * EDGE : 0;
-  const down = cover.height ? (half / cover.height) * EDGE : 0;
+  const across = cover.width ? (half / cover.width) * PERCENT : 0;
+  const down = cover.height ? (half / cover.height) * PERCENT : 0;
   return {
-    x: Math.min(EDGE - across, Math.max(across, place.x)),
-    y: Math.min(EDGE - down, Math.max(down, place.y)),
+    x: Math.min(PERCENT - across, Math.max(across, place.x)),
+    y: Math.min(PERCENT - down, Math.max(down, place.y)),
   };
 }

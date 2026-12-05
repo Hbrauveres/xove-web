@@ -1,9 +1,9 @@
+import { PERCENT } from "@shared/constants/math.constants";
 import type { BannerColour } from "@services/xove-api-service";
 import {
   BAR_PLACES,
   COIN,
   COLOURS,
-  EDGE,
   HARMONY,
   HARMONY_WEIGHTS,
   MIDDLE,
@@ -99,7 +99,7 @@ function barPlaces(roll: PaletteRoll, random: Random): Place[] {
   const accent = random() < BAR_PLACES.accentOdds;
   const near = between(random, BAR_PLACES.accentNear);
   const along = accent ? (random() < COIN ? near : 1 - near) : between(random, BAR_PLACES.middle);
-  const b = { x: EDGE - x, y: EDGE - y };
+  const b = { x: PERCENT - x, y: PERCENT - y };
   const middle = { x: a.x + (b.x - a.x) * along, y: a.y + (b.y - a.y) * along };
   const last = Math.max(1, roll.count - 1);
   return three((i) => (i === 0 ? a : i === last ? b : middle));

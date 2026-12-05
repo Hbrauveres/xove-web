@@ -5,7 +5,7 @@ import { Icon } from "@shared/components/icon";
 import { ProfileCropOverview } from "../profile-crop-overview";
 import { ProfileCropZoom } from "../profile-crop-zoom";
 import styles from "./profile-banner-image.component.module.css";
-import { IMAGE_TAB_COPY } from "./constants/profile-banner-image.constants";
+import { IMAGE_TAB_COPY, IMAGE_TAB_ICON } from "./constants/profile-banner-image.constants";
 import type { ProfileBannerImageProps } from "./types/profile-banner-image.types";
 
 /**
@@ -18,7 +18,7 @@ export function ProfileBannerImage({ picture, crop, onChoose, onRemove }: Profil
   const choose = () => chooser.current?.click();
   const chooseButton = (words: string) => (
     <Button variant="soft" className={styles.wide} onClick={choose}>
-      <Icon name="image" size={17} /> {words}
+      <Icon name="image" size={IMAGE_TAB_ICON} /> {words}
     </Button>
   );
   return (
@@ -34,10 +34,10 @@ export function ProfileBannerImage({ picture, crop, onChoose, onRemove }: Profil
           {picture ? (
             <div className={styles.pair}>
               <Button variant="soft" className={styles.half} onClick={choose}>
-                <Icon name="image" size={17} /> {IMAGE_TAB_COPY.change}
+                <Icon name="image" size={IMAGE_TAB_ICON} /> {IMAGE_TAB_COPY.change}
               </Button>
               <Button variant="soft" className={`${styles.half} ${styles.remove}`} onClick={onRemove}>
-                <Icon name="trash" size={17} /> {IMAGE_TAB_COPY.remove}
+                <Icon name="trash" size={IMAGE_TAB_ICON} /> {IMAGE_TAB_COPY.remove}
               </Button>
             </div>
           ) : (

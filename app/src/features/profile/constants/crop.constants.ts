@@ -18,9 +18,5 @@ export const ZOOM_STEP = 0.01;
 /** An arrow key moves the image this many of the frame's pixels; with Shift, ten times. */
 export const KEY_STEP = 8;
 export const KEY_STEP_BIG = 80;
-/** A share, in hundredths, as a place on the overview or the zoom shown. */
-export const PERCENT = 100;
 /** The overview's drawing: as wide as the tab, and as tall as the sketch's (shown at half). */
 export const OVERVIEW_SIZE = { width: 640, height: 192 } as const;
-/** Half a length: an image and its frame are centred on each other. */
-export const HALF = 0.5;

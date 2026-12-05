@@ -1,6 +1,6 @@
+import { PERCENT } from "@shared/constants/math.constants";
 import { type KeyboardEvent, type PointerEvent, type RefObject, useRef, useState } from "react";
 import type { BannerColour } from "@services/xove-api-service";
-import { EDGE } from "../../../constants/banner-place.constants";
 import { ARROWS, DOT_STEP } from "../constants/profile-banner-cover.constants";
 import type { Place } from "../../../types/banner-place.types";
 import type { CoverDots, PressedDot } from "../types/profile-banner-cover.types";
@@ -21,7 +21,10 @@ export function useDotDrag(cover: RefObject<HTMLElement | null>, dots: CoverDots
   const placeOf = (e: PointerEvent<HTMLElement>): Place => {
     const { left, top, width, height } = box();
     if (!width || !height) return { x: 0, y: 0 };
-    return onCover({ x: ((e.clientX - left) / width) * EDGE, y: ((e.clientY - top) / height) * EDGE }, e.currentTarget);
+    return onCover(
+      { x: ((e.clientX - left) / width) * PERCENT, y: ((e.clientY - top) / height) * PERCENT },
+      e.currentTarget,
+    );
   };
   const end = () => {
     pressed.current = null;

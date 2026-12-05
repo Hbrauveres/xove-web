@@ -1,3 +1,4 @@
+import { HALF, PERCENT } from "./math.constants";
 import type { HarmonyName } from "../types/banner-palette.types";
 
 /** How many colours a banner has at most: the dice always roll all three. */
@@ -7,8 +8,7 @@ export const COLOURS = 3;
 export const COIN = 0.5;
 
 /** The middle of the banner and its far edge, in percent. */
-export const MIDDLE = 50;
-export const EDGE = 100;
+export const MIDDLE = PERCENT * HALF;
 
 /** The harmonies and how often each comes up, out of 100. */
 export const HARMONY_WEIGHTS: readonly { name: HarmonyName; weight: number }[] = [

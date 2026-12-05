@@ -42,9 +42,6 @@ export const HSV = {
   rise: 4,
 } as const;
 
-/** A share from 0 to 1 is this many percent at 1. */
-export const HUNDRED = 100;
-
 /** The square's two sliders, the keyboard's way into it: saturation across, brightness up. */
 export const SQUARE_SLIDERS = [
   { part: "s", name: PICKER_COPY.saturation },

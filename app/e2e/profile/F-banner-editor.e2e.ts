@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 
@@ -224,4 +225,27 @@ test("F-banner-editor.8 the picture and the colours are both kept; the tab saved
   await expect.soft(picture).toBeVisible();
   // The same address: the kept picture shows again, with no new upload.
   expect.soft(await picture.getAttribute("src")).toBe(address);
+});
+
+test("F-banner-editor.9 a Save in the room shows in my popup at once", async ({ page }, info) => {
+  await openScene(page, "s=live");
+  await page.getByRole("button", { name: /: account/ }).click();
+  await page.getByRole("button", { name: "Your profile" }).click();
+  const editor = await openEditor(page);
+  const before = await paintOf(coverOf(editor));
+  await editor.getByRole("slider", { name: "Colour 1's strength" }).fill("5");
+  const drawn = await paintOf(coverOf(editor));
+  expect(drawn).not.toBe(before);
+  await editor.getByRole("button", { name: "Save" }).click();
+  await expect(editor).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const panel = peoplePanel(page);
+  await observe(page, info, { people: headerOf(page).people }, async () => {
+    await openFrom(headerOf(page).people, panel);
+    await panel.getByRole("button", { name: "Your profile" }).click();
+  });
+  const popup = page.getByRole("dialog", { name: "Your profile" });
+  await popup.waitFor();
+  expect.soft(await paintOf(popup.locator("[data-banner]"))).toBe(drawn);
 });

@@ -27,11 +27,5 @@ export const SPOT = {
  */
 export const BAND = { halfWidth: 8, gapShare: 0.4 } as const;
 
-/** A strength, a place or a stop: 0 to 100. */
-export const PERCENT = 100;
-
 /** How a stop's alpha is written: this many decimals. */
 export const ALPHA_DECIMALS = 2;
-
-/** The middle of the banner, as a share of its width or height. */
-export const MIDDLE = 0.5;

@@ -1,12 +1,12 @@
+import { PERCENT } from "@shared/constants/math.constants";
 import type { BannerColour } from "@services/xove-api-service";
 import { COLOURS } from "@shared/constants/banner-palette.constants";
-import { EDGE } from "../constants/banner-place.constants";
 import type { PaletteRoll } from "@shared/types/banner-palette.types";
 import type { Place } from "../types/banner-place.types";
 
-const inside = (n: number) => Math.min(EDGE, Math.max(0, n));
+const inside = (n: number) => Math.min(PERCENT, Math.max(0, n));
 const kept = ({ x, y }: Place): Place => ({ x: inside(x), y: inside(y) });
-const mirrored = ({ x, y }: Place): Place => ({ x: EDGE - x, y: EDGE - y });
+const mirrored = ({ x, y }: Place): Place => ({ x: PERCENT - x, y: PERCENT - y });
 
 /** How far along the line from `a` to `b` a point falls, from 0 to 1. */
 function along(p: Place, a: Place, b: Place): number {

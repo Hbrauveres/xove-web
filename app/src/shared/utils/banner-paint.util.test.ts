@@ -16,6 +16,9 @@ describe("a banner's paint", () => {
     expect(hexToHsl(deepened("#ffffff"))[2]).toBeCloseTo(62, 0);
     expect(hexToHsl(deepened("#fff9c4"))[2]).toBeCloseTo(62, 0);
     expect(deepened("#7b3fd6")).toBe("#7b3fd6");
+    // Only a colour rebuilt from its numbers reaches the CSS, never the text as it came.
+    expect(deepened("#7B3FD6")).toBe("#7b3fd6");
+    expect(deepened("#fff;background:url(x)")).toMatch(/^#[0-9a-f]{6}$/);
     expect(bannerPaint(look("spots", colour("#ffffff", 0, 0)))).toBe(deepened("#ffffff"));
   });
 

@@ -1,5 +1,5 @@
+import { HALF } from "@shared/constants/math.constants";
 import type { CropRect, PixelSize } from "@services/image-service";
-import { HALF } from "../constants/crop.constants";
 import type { CropView } from "../types/crop.types";
 
 /** How much the image is scaled to cover the frame at this zoom. */

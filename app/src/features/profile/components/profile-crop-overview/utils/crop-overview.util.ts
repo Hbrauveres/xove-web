@@ -1,5 +1,5 @@
+import { HALF, PERCENT } from "@shared/constants/math.constants";
 import type { CropRect, PixelSize } from "@services/image-service";
-import { HALF, PERCENT } from "../../../constants/crop.constants";
 import type { CropView } from "../../../types/crop.types";
 import { cropRect } from "../../../utils/crop-rect.util";
 

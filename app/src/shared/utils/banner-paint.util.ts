@@ -1,13 +1,6 @@
+import { HALF, PERCENT } from "@shared/constants/math.constants";
 import type { BannerColour, BannerColours } from "@services/xove-api-service";
-import {
-  ALPHA_DECIMALS,
-  BAND,
-  BANNER_ASPECT,
-  DEEPEST_LIGHT,
-  MIDDLE,
-  PERCENT,
-  SPOT,
-} from "../constants/banner-paint.constants";
+import { ALPHA_DECIMALS, BAND, BANNER_ASPECT, DEEPEST_LIGHT, SPOT } from "../constants/banner-paint.constants";
 import { HALF_TURN } from "../constants/colour-space.constants";
 import { hexToHsl, hexToRgb, hslToHex, rgbToHex } from "./colour-space.util";
 
@@ -22,7 +15,7 @@ const rgba = (hex: string, alpha: number) =>
 /** A colour as a banner draws it: a very light one a little deeper, so the white name on it stays readable. */
 export function deepened(hex: string): string {
   const [h, s, l] = hexToHsl(hex);
-  return l > DEEPEST_LIGHT ? hslToHex(h, s, DEEPEST_LIGHT) : hex.toLowerCase();
+  return l > DEEPEST_LIGHT ? hslToHex(h, s, DEEPEST_LIGHT) : rgbToHex(hexToRgb(hex));
 }
 
 /** One soft light: as bright as its strength (none at 0), fading along one smooth curve. */
@@ -70,7 +63,7 @@ function bars(colours: BannerColour[], a: Point, b: Point): string {
   // CSS's gradient line for this angle runs corner to corner through the middle: its length, then where a point falls.
   const line = Math.abs(BANNER_ASPECT * Math.sin(angle)) + Math.abs(Math.cos(angle));
   const along = (p: Point) =>
-    (((p.x - BANNER_ASPECT * MIDDLE) * vx + (p.y - MIDDLE) * vy) / length / line + MIDDLE) * PERCENT;
+    (((p.x - BANNER_ASPECT * HALF) * vx + (p.y - HALF) * vy) / length / line + HALF) * PERCENT;
   const placed = colours
     .map((c) => ({ colour: deepened(c.colour), strength: c.strength, t: along(onBanner(c)) }))
     .sort((p, q) => p.t - q.t);

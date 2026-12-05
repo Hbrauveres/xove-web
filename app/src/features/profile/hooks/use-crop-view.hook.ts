@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { PixelSize } from "@services/image-service";
 import { CROP_START, WHEEL_STEP, ZOOM_MAX, ZOOM_MIN } from "../constants/crop.constants";
-import type { CropView, DragPoint } from "../types/crop.types";
+import type { CropView, DragPoint, HeldView } from "../types/crop.types";
 import { clampView, cropRect } from "../utils/crop-rect.util";
 import { keyMove } from "../utils/key-move.util";
 
@@ -19,14 +19,15 @@ import { keyMove } from "../utils/key-move.util";
  * shows past the image's edges. With no image, nothing is drawn; a new image starts whole and centred.
  */
 export function useCropView(canvas: RefObject<HTMLCanvasElement | null>, image: ImageBitmap | null, size: PixelSize) {
-  const [view, setView] = useState<CropView>(CROP_START);
-  const [shown, setShown] = useState(image);
-  if (shown !== image) {
-    setShown(image);
-    setView(CROP_START);
-  }
+  // The view is kept with the image it was made on: another image starts from CROP_START.
+  const [held, setHeld] = useState<HeldView>({ image, view: CROP_START });
+  const view = held.image === image ? held.view : CROP_START;
   const dragFrom = useRef<DragPoint | null>(null);
-  const change = (next: (v: CropView) => CropView) => setView((v) => (image ? clampView(image, size, next(v)) : v));
+  const change = (next: (v: CropView) => CropView) =>
+    setHeld((h) => {
+      const from = h.image === image ? h.view : CROP_START;
+      return { image, view: image ? clampView(image, size, next(from)) : from };
+    });
   const move = (dx: number, dy: number) => change((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
   const zoom = (to: number) => change((v) => ({ ...v, zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, to)) }));
 
