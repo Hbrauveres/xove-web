@@ -9,7 +9,7 @@ import type { ProfileBannerImageProps } from "./types/profile-banner-image.types
 
 /**
  * The banner editor's Image tab: choose a picture, crop it to 3 : 1 (today's crop), change it or remove it. While
- * a picture is cropped, "Choose another" swaps it; the editor's foot keeps or drops the crop. Nothing is saved
+ * a picture is cropped, "Select image" above it swaps it; the editor's foot keeps or drops the crop. Nothing is saved
  * here: the crop and the removal wait for the editor's Save, and its Cancel forgets them.
  */
 export function ProfileBannerImage({ picture, image, cropper, onChoose, onRemove }: ProfileBannerImageProps) {
@@ -19,12 +19,12 @@ export function ProfileBannerImage({ picture, image, cropper, onChoose, onRemove
     <div className={styles.image}>
       {image ? (
         <>
-          <ProfileImageCrop kind="banner" image={image} ref={cropper} />
           <div className={styles.acts}>
             <Button variant="soft" onClick={choose}>
               <Icon name="image" size={15} /> {IMAGE_TAB_COPY.another}
             </Button>
           </div>
+          <ProfileImageCrop kind="banner" image={image} ref={cropper} />
         </>
       ) : (
         <>

@@ -190,9 +190,9 @@ test("F-banner-editor.8 the picture and the colours are both kept; the tab saved
   const editor = await openEditor(page);
   await editor.getByRole("tab", { name: "Image" }).click();
   await editor.getByLabel("Choose a banner").setInputFiles({ name: "wide.png", mimeType: "image/png", buffer: PNG });
-  // While cropping: one Cancel, which drops only the crop; "Choose another" swaps the picture.
+  // While cropping: one Cancel, which drops only the crop; "Select image" swaps the picture.
   await expect.soft(editor.getByRole("button", { name: "Cancel" })).toHaveCount(1);
-  await expect.soft(editor.getByRole("button", { name: "Choose another" })).toBeVisible();
+  await expect.soft(editor.getByRole("button", { name: "Select image" })).toBeVisible();
   await editor.getByRole("button", { name: "Cancel" }).click();
   await expect.soft(editor).toBeVisible();
   await expect.soft(editor.getByRole("slider", { name: "Zoom" })).toHaveCount(0);

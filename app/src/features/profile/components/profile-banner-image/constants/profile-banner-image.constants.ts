@@ -1,7 +1,7 @@
 /** The Image tab's words. */
 export const IMAGE_TAB_COPY = {
   choose: "Choose a picture",
-  another: "Choose another",
+  another: "Select image",
   change: "Change",
   remove: "Remove",
   chooser: "Choose a banner",

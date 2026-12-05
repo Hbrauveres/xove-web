@@ -26,7 +26,10 @@ describe("the Image tab", () => {
   it("crops a chosen picture, with a way to choose another and no Cancel of its own", () => {
     tab({ image: aWidePhoto() });
     expect(screen.getByLabelText(/Drag to place/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Choose another" })).toBeInTheDocument();
+    const select = screen.getByRole("button", { name: "Select image" });
+    expect(select.compareDocumentPosition(screen.getByLabelText(/Drag to place/))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
     expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
   });
 
