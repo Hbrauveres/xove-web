@@ -17,7 +17,7 @@ export function useTabSwitch<K extends string>(
   const [asked, setAsked] = useState(chosen);
   const [state, setState] = useState<TabSwitch<K>>({ shown: chosen, phase: "idle" });
   const from = useRef<number | null>(null);
-  // React's "adjust state when a prop changes" (ADR-0128): once per new input, guarded by the one last seen.
+  // React's "adjust state when a prop changes": once per new input, guarded by the one last seen.
   if (chosen !== asked) {
     setAsked(chosen);
     setState(nextSwitch(state, chosen, on && !reducedMotion()));

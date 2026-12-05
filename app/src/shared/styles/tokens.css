@@ -158,6 +158,8 @@
   /* Mixed shades: a colour token mixed with clear or with another token (live-45 is LIVE's red at 45%). */
   --accent-12: color-mix(in srgb, var(--accent) 12%, transparent);
   --accent-18: color-mix(in srgb, var(--accent) 18%, transparent);
+  /* Red words on a soft red ground: lighter, so they keep 4.5 : 1 on it. */
+  --live-text: color-mix(in srgb, var(--live) 85%, white);
   --live-10: color-mix(in srgb, var(--live) 10%, transparent);
   --live-12: color-mix(in srgb, var(--live) 12%, transparent);
   --live-20: color-mix(in srgb, var(--live) 20%, transparent);

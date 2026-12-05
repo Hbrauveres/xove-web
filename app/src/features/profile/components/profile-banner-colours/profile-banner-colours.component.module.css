@@ -22,7 +22,7 @@
   font-size: var(--text-sm);
 }
 
-/* One colour: nothing to drag. */
+/* One colour: nothing to drag, so no hint; its line is kept, so the card doesn't jump. */
 .hint[data-quiet] {
-  opacity: 0.4;
+  visibility: hidden;
 }
