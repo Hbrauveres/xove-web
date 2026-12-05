@@ -84,3 +84,27 @@ it("as a layer, opens again if the browser closes it, until its holder takes it 
 
   expect(layer).toHaveAttribute("open");
 });
+
+it("in a layer, a window's Escape and closing are its own: the layer stays", () => {
+  const onBack = vi.fn();
+  const onClose = vi.fn();
+  render(
+    <Modal size="layer" title="Henrique" onCancel={onBack}>
+      <Modal title="Your picture" onCancel={onClose} actions={<button type="button">Close</button>}>
+        <p>the picture</p>
+      </Modal>
+    </Modal>,
+  );
+  const layer = screen.getByRole("dialog", { name: "Henrique" });
+  const popup = screen.getByRole("dialog", { name: "Your picture" });
+  const reopen = vi.spyOn(layer, "showModal");
+
+  fireEvent(popup, new Event("cancel", { cancelable: true }));
+  act(() => {
+    popup.removeAttribute("open");
+    fireEvent(popup, new Event("close"));
+  });
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(onBack).not.toHaveBeenCalled();
+  expect(reopen).not.toHaveBeenCalled();
+});
