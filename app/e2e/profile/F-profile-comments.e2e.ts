@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { boxOf } from "../support/geometry.ts";
+import { headerOf } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 
@@ -118,4 +119,27 @@ test("F-profile-comments.6 on a profile whose comments are off, no one can leave
   await expect.soft(page.getByRole("menuitem", { name: "Turn comments on" })).toBeVisible();
   await expect.soft(comments.getByRole("button", { name: "Leave a comment" })).toHaveCount(0);
   await expect.soft(comments.getByRole("article")).toHaveCount(0);
+});
+
+test('F-profile-comments.7 over the room, Esc at "Delete this comment?" keeps the comment and the profile', async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&comments=1");
+  await headerOf(page).search.fill("ma");
+  await page.getByRole("button", { name: "Marina P000-0002" }).click();
+  const layer = page.getByRole("dialog", { name: "Marina" });
+  await layer.waitFor();
+  await card(page).getByRole("button", { name: "Leave a comment" }).click();
+  await card(page).getByRole("textbox").fill("Oops.");
+  await card(page).getByRole("button", { name: "Send" }).click();
+  const mine = commentBy(page, "Henrique Brauveres", "Oops.");
+  await mine.getByRole("button", { name: "Delete" }).click();
+  const ask = page.getByRole("dialog", { name: "Delete this comment?" });
+  await ask.waitFor();
+  await observe(page, info, { ask }, async () => {
+    await page.keyboard.press("Escape");
+  });
+  await expect.soft(ask).toHaveCount(0);
+  await expect.soft(mine).toBeVisible();
+  await expect.soft(layer).toBeVisible();
 });
