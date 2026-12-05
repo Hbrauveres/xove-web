@@ -67,6 +67,8 @@
    lower edge), shown when their image is pointed at or they're focused. */
 .bannerButton {
   position: absolute;
+  /* Beside the banner, not in it (its fade makes it a layer of its own): over the words on it. */
+  z-index: var(--layer-raised);
   top: var(--space-18);
   right: var(--space-4);
 }
