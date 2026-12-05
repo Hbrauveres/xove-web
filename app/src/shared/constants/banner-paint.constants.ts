@@ -17,9 +17,8 @@ export const SPOT = {
   /** The fade: alpha × (1 − distance)^power, written as this many stops. */
   fadePower: 2,
   fadeStops: 6,
-  /** The ground: each colour at this share of its brightness, in a gradient at this angle. */
+  /** The ground: each colour at this share of its brightness, in a gradient between the dots. */
   groundShare: 0.5,
-  groundAngle: 120,
 } as const;
 
 /**

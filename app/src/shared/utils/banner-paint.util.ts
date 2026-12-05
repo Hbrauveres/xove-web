@@ -38,10 +38,17 @@ function light({ colour, strength, x, y }: BannerColour): string {
   return `radial-gradient(ellipse ${size} at ${whole(x)}% ${whole(y)}%, ${fade.join(", ")})`;
 }
 
-/** Spotlights: a soft light at each colour's place, over a gradient of the colours, darker. */
-function spotlights(colours: BannerColour[]): string {
-  const ground = colours.map(({ colour }) => rgbToHex(hexToRgb(deepened(colour)).map((v) => v * SPOT.groundShare)));
-  return [...colours.map(light), `linear-gradient(${SPOT.groundAngle}deg in oklab, ${ground.join(", ")})`].join(", ");
+/**
+ * Spotlights: a soft light at each colour's place, over a ground of the colours, darker, that runs between the
+ * dots as Bars do, so even with no light the colours cover the banner and follow the dots.
+ */
+function spotlights(colours: BannerColour[], a: Point, b: Point): string {
+  const ground = colours.map((c) => ({
+    ...c,
+    colour: rgbToHex(hexToRgb(deepened(c.colour)).map((v) => v * SPOT.groundShare)),
+    strength: 0,
+  }));
+  return [...colours.map(light), bars(ground, a, b)].join(", ");
 }
 
 /** A colour's flat band: wider with its strength, never more than a share of the gap to either neighbour. */
@@ -80,5 +87,6 @@ export function bannerPaint(look: BannerColours): string {
   const last = look.colours.at(-1);
   if (!first || !last) return "none";
   if (first === last) return deepened(first.colour);
-  return look.type === "bars" ? bars(look.colours, onBanner(first), onBanner(last)) : spotlights(look.colours);
+  const [a, b] = [onBanner(first), onBanner(last)];
+  return look.type === "bars" ? bars(look.colours, a, b) : spotlights(look.colours, a, b);
 }

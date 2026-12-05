@@ -24,7 +24,7 @@ describe("a banner's paint", () => {
     expect(paint.match(/radial-gradient/g)).toHaveLength(2);
     expect(paint).toContain("ellipse 55% 100% at 20% 30%");
     expect(paint).toContain("ellipse 85% 140% at 70% 40%");
-    expect(paint).toMatch(/linear-gradient\(120deg in oklab, #[0-9a-f]{6}, #[0-9a-f]{6}\)$/);
+    expect(paint).toMatch(/linear-gradient\([\d.-]+deg in oklab, (#[0-9a-f]{6} [\d.-]+%(, )?){4}\)$/);
   });
 
   it("dims a light smoothly with its strength, to nothing at 0, with no edge in its fade", () => {
@@ -41,6 +41,17 @@ describe("a banner's paint", () => {
     const drops = lit.slice(1).map((a, i) => lit[i]! - a);
     for (let i = 1; i < drops.length; i++) expect(drops[i]!).toBeLessThanOrEqual(drops[i - 1]! + 0.01);
     expect(alphas(30)[0]).toBeLessThan(lit[0]!);
+  });
+
+  it("with no light, still covers the banner with the colours, darker, following the dots", () => {
+    const dim = (x1: number, x2: number) =>
+      bannerPaint(look("spots", colour("#7b3fd6", x1, 50, 0), colour("#e0744a", x2, 50, 0))).split(
+        "linear-gradient",
+      )[1];
+    expect(dim(10, 90)).toMatch(/^\(90\.0deg/);
+    expect(dim(90, 10)).toMatch(/^\(-90\.0deg/);
+    // The ground's colours are the colours, darker.
+    expect(dim(10, 90)).not.toContain("#7b3fd6");
   });
 
   it("runs Bars from the first colour's dot to the last's, at the angle between them on a 3 : 1 banner", () => {
