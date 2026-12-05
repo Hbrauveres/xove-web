@@ -33,7 +33,7 @@ function harmony(random: Random): HarmonyStep[] {
     const chroma = index === 2 ? HARMONY.oppositeMiddleChroma : 1;
     return [{ turn: 0 }, { turn: span / 2, chroma }, { turn: span }];
   }
-  return HARMONY.oneHueTurns.map((turn, i) => ({ turn: turnOf(random, turn), light: HARMONY.oneHueLight[i] }));
+  return HARMONY.oneHueTurns.map((turn, i) => ({ turn: turnOf(random, turn), light: HARMONY.oneHueLight[i] ?? 0 }));
 }
 
 /** A colour in OKLCH, its hue leaning warm when lighter; yellows, limes and browns lifted to light. */
