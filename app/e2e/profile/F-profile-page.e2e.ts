@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
+import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { stageOf } from "../support/stage.ts";
@@ -332,4 +333,62 @@ test("F-profile-page.13 over the room, Esc closes only the window on my profile,
   await page.keyboard.press("Escape");
   await expect.soft(page.getByRole("dialog")).toHaveCount(0);
   await expect.soft(stageOf(page)).toBeVisible();
+});
+
+/** The previous names panel's height every frame, from now until it has changed and held for 10 frames. */
+const panelHeightsWhileChanging = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number[]>((done) => {
+        const heights: number[] = [];
+        const end = performance.now() + 5000;
+        const look = () => {
+          const panel = document.querySelector('section[aria-label="Previous names"]');
+          heights.push(panel ? Math.round(panel.getBoundingClientRect().height * 10) / 10 : 0);
+          const last = heights.slice(-10);
+          const held = last.length === 10 && last.every((h) => h === last[0]) && last[0] !== heights[0];
+          if (held || performance.now() > end) done(heights);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+
+test("F-profile-page.14 Remove all asks in place, the panel growing; Cancel keeps them; Remove all removes them", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&router=browser&mynames=1");
+  await page.getByRole("button", { name: "Previous names" }).click();
+  const names = page.getByRole("region", { name: "Previous names" });
+  await expect.soft(names.getByRole("listitem")).toHaveCount(2);
+  const question = names.getByRole("group", { name: "Remove all your previous names?" });
+  await expect.soft(question).toHaveCount(0);
+  const before = await boxOf(names);
+
+  const growing = panelHeightsWhileChanging(page);
+  await observe(page, info, { names }, async () => {
+    await names.getByRole("button", { name: "Remove all" }).click();
+    await expect(question).toBeVisible();
+  });
+  const heights = await growing;
+  // It grows over several frames, never back, to its new height: no jump.
+  const steps = heights.filter((h, i) => i > 0 && h !== heights[i - 1]);
+  expect.soft(steps.length).toBeGreaterThan(2);
+  expect.soft(heights.every((h, i) => i === 0 || h >= (heights[i - 1] ?? 0) - 0.5)).toBe(true);
+  expect.soft(heights.at(-1) ?? 0).toBeGreaterThan(before.height);
+  await expect.soft(question).toContainText("They're gone for good, for everyone.");
+  await expect.soft(question.getByRole("button", { name: "Cancel" })).toBeFocused();
+  // Side by side: Remove all, then Cancel, on one line.
+  const red = await boxOf(question.getByRole("button", { name: "Remove all" }));
+  const cancel = await boxOf(question.getByRole("button", { name: "Cancel" }));
+  expect.soft(Math.abs(red.y - cancel.y)).toBeLessThan(1);
+  expect.soft(red.x).toBeLessThan(cancel.x);
+
+  await question.getByRole("button", { name: "Cancel" }).click();
+  await expect.soft(question).toHaveCount(0);
+  await expect.soft(names.getByRole("listitem")).toHaveCount(2);
+
+  await names.getByRole("button", { name: "Remove all" }).click();
+  await question.getByRole("button", { name: "Remove all" }).click();
+  await expect.soft(page.getByRole("button", { name: "Previous names" })).toHaveCount(0);
 });

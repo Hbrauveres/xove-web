@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { boxOf } from "../support/geometry.ts";
-import { headerOf } from "../header/header.ts";
+import { headerOf, switchAdminView } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 
@@ -143,4 +143,21 @@ test('F-profile-comments.7 over the room, Esc at "Delete this comment?" keeps th
   await expect.soft(ask).toHaveCount(0);
   await expect.soft(mine).toBeVisible();
   await expect.soft(layer).toBeVisible();
+});
+
+test("F-profile-comments.8 an admin deletes someone else's comment only with the Admin view on", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=person&code=P0000002&comments=1&admin=1");
+  const theirs = commentBy(page, "Rafa", "Friday again?").first();
+  await expect.soft(theirs).toBeVisible();
+  // Off: as a member, no Delete on Rafa's comment on Marina's profile.
+  await expect.soft(theirs.getByRole("button", { name: "Delete" })).toHaveCount(0);
+
+  const comments = card(page);
+  await observe(page, info, { comments }, async () => {
+    await switchAdminView(page);
+  });
+  await expect.soft(theirs.getByRole("button", { name: "Delete" })).toBeVisible();
+  await expect.soft(commentBy(page, "Marina", "Always.").getByRole("button", { name: "Delete" })).toBeVisible();
 });

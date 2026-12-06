@@ -9,7 +9,8 @@
 // &comments=off: mine are turned off.
 // &router=browser: the app on the browser's own history, as in production, so its back button works
 // (the address becomes the page's; the scene's query stays after it).
-// &admin=1: in the room as an admin (my menu shows Admin)
+// &admin=1: in the room as an admin (my menu shows Admin; the API sends the name Marina hid)
+// &mynames=1: my profile has two previous names, to remove
 // &still=1: the pictures drawn once and held, for comparing screenshots
 // &held=1: the browser holds the room's sound back until the page's first click or key
 // &me=down|fail|later: the check of who's signed in gets no answer (down), a 500 (fail), or no answer
@@ -244,12 +245,19 @@ server.seatsInfo = { total: 20, taken: 3, waiting: 0 };
 // Everyone's profile, for the popup and the pages: Marina's filled in, the others plain; mine with
 // my name, each with the day they joined.
 server.profiles = [
-  aProfile({ code: MY_CODE, name: "Henrique Brauveres", joined: "2024-01-15" }),
+  aProfile({
+    code: MY_CODE,
+    name: "Henrique Brauveres",
+    joined: "2024-01-15",
+    previousNames: params.get("mynames") === "1" ? ["Henrique B.", "Rique"] : [],
+  }),
   aProfile({
     code: "P0000002",
     name: "Marina",
     joined: "2024-03-02",
     previousNames: ["Mari"],
+    // A name she hid: the API sends it to admins only.
+    ...(params.get("admin") === "1" ? { hiddenNames: ["Marinha"] } : {}),
     about: "Friday games and too much coffee.",
     accounts: [
       { network: "STEAM", handle: "marina.c", url: "https://steamcommunity.com/id/marina.c" },

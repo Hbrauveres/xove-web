@@ -89,3 +89,11 @@ export async function iShareMyScreen(page: Page): Promise<void> {
 /** A computed style of the element. */
 export const styleOf = (target: Locator, prop: string) =>
   target.first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+
+/** The Admin view switched from my menu (an admin's), then the menu closed by Esc. */
+export async function switchAdminView(page: Page): Promise<void> {
+  await openMine(page);
+  await myMenu(page).getByRole("switch", { name: "Admin view" }).click();
+  await page.keyboard.press("Escape");
+  await rolledUp(myMenu(page));
+}
