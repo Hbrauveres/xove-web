@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { MemoryRouter, useLocation } from "react-router";
@@ -44,12 +44,13 @@ function setup(props: Partial<HeaderMyMenuProps> = {}) {
 }
 
 describe("my menu", () => {
-  it("shows my name, role and connection, the ambilight, my profile, Admin and Sign out", async () => {
+  it("shows my name, role and connection, the switches, my profile, Admin and Sign out", async () => {
     const { user, onSignOut, panel } = setup();
     expect(within(panel).getByText("Henrique")).toBeInTheDocument();
     expect(within(panel).getByText("Admin", { selector: "span" })).toBeInTheDocument();
     expect(within(panel).getByText("Connected")).toBeInTheDocument();
     expect(within(panel).getByRole("switch", { name: "Ambilight" })).toBeChecked();
+    expect(within(panel).getByRole("switch", { name: "Admin view" })).not.toBeChecked();
     expect(within(panel).getByRole("button", { name: "Admin" })).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "Your profile" })).toBeInTheDocument();
 
@@ -83,26 +84,12 @@ describe("my menu", () => {
 
     expect(screen.queryByText("Connected")).not.toBeInTheDocument();
     expect(screen.queryByRole("switch", { name: "Ambilight" })).not.toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Admin view" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Your profile" })).toBeInTheDocument();
   });
 
   it("says the connection in words", () => {
     setup({ connection: "disconnected" });
     expect(screen.getByText("Video offline")).toBeInTheDocument();
-  });
-
-  it("switches the ambilight and sets its brightness", async () => {
-    const { user, onAmbilightChange } = setup();
-
-    await user.click(screen.getByRole("switch", { name: "Ambilight" }));
-    expect(onAmbilightChange).toHaveBeenLastCalledWith({ on: false, brightness: 0.9 });
-    // Space toggles it too, from the keyboard (the test's prefs stay on, so it asks for off again).
-    const calls = onAmbilightChange.mock.calls.length;
-    screen.getByRole("switch", { name: "Ambilight" }).focus();
-    await user.keyboard(" ");
-    expect(onAmbilightChange).toHaveBeenCalledTimes(calls + 1);
-
-    fireEvent.change(screen.getByRole("slider", { name: "Ambilight brightness" }), { target: { value: "0.85" } });
-    expect(onAmbilightChange).toHaveBeenLastCalledWith({ on: true, brightness: 0.85 });
   });
 });

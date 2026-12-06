@@ -27,5 +27,6 @@ describe("useAdminView", () => {
     localStorage.setItem("xove.admin.view", "true");
     const { result } = await viewAs(false);
     expect(result.current.view.on).toBe(false);
+    expect(result.current.view.chosen).toBe(true);
   });
 });

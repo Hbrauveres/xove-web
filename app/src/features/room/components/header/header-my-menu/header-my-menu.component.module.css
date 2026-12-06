@@ -1,4 +1,4 @@
-/* My menu: who I am and my connection, the ambilight, then Admin and Sign out. */
+/* My menu: who I am and my connection, the switches, then my profile, Admin and Sign out. */
 .me {
   padding: var(--space-1-5);
 }
@@ -26,16 +26,6 @@
 
 .status[data-state="connected"] i {
   background: var(--ok);
-}
-
-.light {
-  display: grid;
-  gap: var(--space-2-5);
-  padding: var(--space-3) var(--space-4) var(--space-3-5);
-}
-
-.slider {
-  width: 100%;
 }
 
 .actions {
