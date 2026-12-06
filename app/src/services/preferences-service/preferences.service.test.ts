@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_VOICE, MIC_PROCESSING_KEY } from "./constants/preferences.constants";
 import {
+  loadAdminView,
   loadAmbilight,
   loadCameraDevice,
   loadHearing,
   loadAllStreamSettings,
   loadStreamSettings,
   loadVoicePrefs,
+  saveAdminView,
   saveAmbilight,
   saveCameraDevice,
   saveHearing,
@@ -143,6 +145,21 @@ describe("the ambilight", () => {
   it("ignores a brightness out of range", () => {
     localStorage.setItem("xove.ambilight.brightness", "7");
     expect(loadAmbilight().brightness).toBe(0.9);
+  });
+});
+
+describe("the admin view", () => {
+  it("is off until switched on, then remembered", () => {
+    expect(loadAdminView()).toBe(false);
+    saveAdminView(true);
+    expect(loadAdminView()).toBe(true);
+    saveAdminView(false);
+    expect(loadAdminView()).toBe(false);
+  });
+
+  it("is off for anything but a saved on", () => {
+    localStorage.setItem("xove.admin.view", "yes");
+    expect(loadAdminView()).toBe(false);
   });
 });
 

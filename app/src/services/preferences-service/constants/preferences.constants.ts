@@ -13,6 +13,8 @@ export const HEARING_KEYS: Record<HearingOf, { volume: string; muted: string }> 
 export const CAMERA_DEVICE_KEY = "xove.camera.device";
 export const AMBILIGHT_KEYS = { on: "xove.ambilight.on", brightness: "xove.ambilight.brightness" } as const;
 export const MIC_DEVICE_KEY = "xove.mic.device";
+/** An admin's choice to see what only admins see (hidden names, every comment's delete). */
+export const ADMIN_VIEW_KEY = "xove.admin.view";
 export const MIC_PROCESSING_KEY = "xove.mic.processing";
 
 /** The qualities each kind of stream may be sent at, best first: a camera goes up to 720p. */
