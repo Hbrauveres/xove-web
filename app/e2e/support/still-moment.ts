@@ -1,14 +1,23 @@
 // The moment a record is taken: the same on every run. What moves on its own (an endless animation,
 // a voice's cue) is caught at a different point each time, so a record of it can't be compared.
 import { expect, type Page } from "@playwright/test";
-import { holdClock, releaseClock, runTimers } from "./timing.ts";
 
 /** What a voice lights while it sounds: a button's cue, a face's ring. */
 const TALKING = '[data-cue="talking"], [data-talking]';
-/** How much of the page's time a record moves on to find every voice silent (ms): they pause within it. */
-const SILENCE_WAIT_MS = 20_000;
-/** Each jump of the held clock while it looks for a silence (ms): under the voices' own beats. */
-const SILENCE_STEP_MS = 40;
+/** How long a record waits for every cue to go out once the voices are hushed (ms). */
+const SILENCE_WAIT_MS = 5_000;
+/**
+ * How long the page must go unchanged before a record (ms): longer than every short wait the app
+ * makes before showing a result (a search's pause, a tooltip's rest, a swap), so none lands after it.
+ */
+const QUIET_MS = 500;
+/** How long a page may keep changing before a record gives up (ms). */
+const QUIET_TIMEOUT_MS = 10_000;
+/**
+ * Changes that run on their own and say nothing a record keeps: inline styles (a meter's level, a
+ * position). The voices' cues count: hushed, they settle like the rest.
+ */
+const RESTLESS = ["style"];
 
 type Held = { held?: { animation: Animation; at: CSSNumberish | null }[] };
 
@@ -39,8 +48,8 @@ const release = (page: Page) =>
 
 /**
  * How many things are still on their way: finite animations running, and videos given a stream that
- * haven't drawn a frame with something in it yet (a preview that just came in shows black until then). Read without
- * waiting for a frame.
+ * haven't drawn a frame with something in it yet (a preview that just came in shows black until
+ * then). Read without waiting for a frame.
  */
 const onTheirWay = (page: Page) =>
   page.evaluate(() => {
@@ -65,44 +74,10 @@ const onTheirWay = (page: Page) =>
   });
 
 /**
- * Waits until nothing finite is moving and every video has a frame, without waiting for a frame: it
- * works on a held clock too (reading the animations brings the page's styles up to date, so one just
- * starting counts).
+ * Waits until nothing finite is moving and every video has a frame (reading the animations brings
+ * the page's styles up to date, so one just starting counts).
  */
-const stillNow = (page: Page) => expect.poll(() => onTheirWay(page), { timeout: SILENCE_WAIT_MS }).toBe(0);
-
-type Watched = { stirred?: boolean; watcher?: MutationObserver };
-
-/** Starts noting whether any voice's cue is lit, or lights or goes out, from now. */
-const watchVoices = (page: Page) =>
-  page.evaluate((talking) => {
-    const w = window as Watched;
-    w.watcher?.disconnect();
-    w.stirred = document.querySelector(talking) !== null;
-    w.watcher = new MutationObserver(() => (w.stirred = true));
-    w.watcher.observe(document.body, { subtree: true, attributeFilter: ["data-cue", "data-talking"] });
-  }, TALKING);
-
-/** Whether a voice's cue was lit, or changed, since `watchVoices`; it stops noting. */
-const voicesStirred = (page: Page) =>
-  page.evaluate(() => {
-    const w = window as Watched;
-    w.watcher?.disconnect();
-    return w.stirred === true;
-  });
-
-/**
- * How long the page must go unchanged before a record (ms): longer than every short wait the app
- * makes before showing a result (a search's pause, a tooltip's rest, a swap), so none lands after it.
- */
-const QUIET_MS = 500;
-/** How long a page may keep changing before a record gives up (ms). */
-const QUIET_TIMEOUT_MS = 10_000;
-/**
- * Changes that run on their own and say nothing a record keeps: inline styles (a meter, a position),
- * the voices' cues and a level over its line.
- */
-const RESTLESS = ["style", "data-cue", "data-talking", "data-sent"];
+const stillNow = (page: Page) => expect.poll(() => onTheirWay(page), { timeout: QUIET_TIMEOUT_MS }).toBe(0);
 
 type Changes = { changes?: { count: number; last: string }; changeWatcher?: MutationObserver };
 
@@ -181,44 +156,32 @@ async function heldStill<T>(page: Page, take: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Lets the page draw what the last timers changed: React renders in a message task, not a timer. */
-const drawn = (page: Page) =>
-  page.evaluate(
-    () =>
-      new Promise<void>((done) => {
-        const channel = new MessageChannel();
-        channel.port1.onmessage = () => done();
-        channel.port2.postMessage(0);
-      }),
-  );
+/** Hushes the harness's fake voices, or lets them speak again (e2e/harness/hush.ts). */
+const hush = (page: Page, on: boolean) =>
+  page.evaluate((on) => ((window as { __xoveHush?: boolean }).__xoveHush = on), on);
 
 /**
- * Takes `take` (a record, a screenshot) at a still moment: once the page has gone quiet (no change for
- * a while) and nothing finite is moving, with the endless animations held at their start, and in a
- * silence of every voice. Voices talk in short phrases on rhythms of their own, so two may never be silent together on the real clock; but they
- * and the gate that lights the cue all run on the page's timers. So the page's clock is held and
- * moved on in small jumps until every voice is silent and its cue out, the cue's fade is waited out
- * on the real clock, the record is taken, and the clock is let go.
+ * Hushes every voice and waits for its cue to go out: for a case that then holds the page's clock
+ * (a cue lit when it's held stays lit). A record lets them speak again when it's taken.
+ */
+export async function hushVoices(page: Page): Promise<void> {
+  await hush(page, true);
+  await expect(page.locator(TALKING)).toHaveCount(0, { timeout: SILENCE_WAIT_MS });
+}
+
+/**
+ * Takes `take` (a record, a screenshot) at a still moment: with every voice hushed and its cue out,
+ * once the page has gone quiet (no change for a while) and nothing finite is moving, with the endless
+ * animations held at their start. Then the voices speak again. Everything waits on the real clock,
+ * so nothing else on the page (the controls' fade) moves on faster than in a case with no voice.
  */
 export async function atAStillMoment<T>(page: Page, take: () => Promise<T>): Promise<T> {
-  const talking = page.locator(TALKING);
-  await untilQuiet(page);
-  // Most pages have no voice: taken at once, and kept if no cue was lit or changed while it was taken.
-  await watchVoices(page);
-  await stillNow(page);
-  const taken = await heldStill(page, take);
-  if (!(await voicesStirred(page))) return taken;
-  await holdClock(page);
   try {
-    for (let held = 0; (await talking.count()) > 0; held += SILENCE_STEP_MS) {
-      if (held > SILENCE_WAIT_MS)
-        throw new Error(`No silence of every voice in ${SILENCE_WAIT_MS} ms of the page's time`);
-      await runTimers(page, SILENCE_STEP_MS);
-      await drawn(page);
-    }
+    await hushVoices(page);
+    await untilQuiet(page);
     await stillNow(page);
     return await heldStill(page, take);
   } finally {
-    await releaseClock(page);
+    await hush(page, false);
   }
 }

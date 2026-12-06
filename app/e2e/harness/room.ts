@@ -3,6 +3,7 @@
 // the harness can be clicked through without the query string. Hidden with ?panel=0 (screenshots).
 import { codeOf, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
 import type { Room as FakeRoom } from "@testing/fakes/livekit.fake";
+import { hushed } from "./hush";
 
 type Server = {
   streams: ReturnType<typeof someoneSharing>[];
@@ -97,7 +98,7 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
     beat = (beat + 1) % 16;
     for (const id of voiced) {
       // Only the sound says who speaks: the video server's own guess isn't sent (the app doesn't read it).
-      const on = Boolean(TALK[id % 3]?.[(beat + id * 5) % 16]);
+      const on = !hushed() && Boolean(TALK[id % 3]?.[(beat + id * 5) % 16]);
       const sound = sounds.get(id);
       if (sound && sound.on !== on) {
         sound.gain.gain.setValueAtTime(on ? SPEAKING_GAIN : 0, sound.gain.context.currentTime);

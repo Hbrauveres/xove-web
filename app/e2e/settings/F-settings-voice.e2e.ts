@@ -8,6 +8,7 @@ import { restOn } from "../support/pointer.ts";
 import { shownTip } from "../support/stage.ts";
 import { HEAR_YOURSELF_MS, holdClock, METER_MS, releaseClock, TIP_REST_MS, untilStill } from "../support/timing.ts";
 import { myButtons, myStream, openSettings, panelOf, tabOf } from "./settings.ts";
+import { hushVoices } from "../support/still-moment.ts";
 
 /** How long the countdown may take beyond its 5 s before the case fails (ms): a second's tick. */
 const COUNTDOWN_SLACK_MS = 1000;
@@ -175,7 +176,9 @@ test("F-settings-voice.4 Test plays my voice back for 5 s, counting down", async
 test("F-settings-voice.5 a click on Stop ends the test at once", async ({ page }, info) => {
   const pane = await voiceTab(page, { voice: true });
   // Started on a held clock (with the keyboard: a click waits for frames), so its countdown stays on
-  // its first second until the action: the record before it reads the same each run.
+  // its first second until the action: the record before it reads the same each run. My voice is
+  // hushed first: its cue, lit when the clock is held, would stay lit.
+  await hushVoices(page);
   await holdClock(page);
   await pane.getByRole("button", { name: "Test: hear yourself" }).focus();
   await page.keyboard.press("Enter");

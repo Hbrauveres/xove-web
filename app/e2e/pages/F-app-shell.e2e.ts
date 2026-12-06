@@ -172,7 +172,8 @@ test("F-app-shell.9 the API out of reach: the page says so, counts down to its n
   const heading = cantReach(page);
   await heading.waitFor();
   const line = page.getByText(/^Trying again in \d+ s\.$/);
-  await observe(page, info, { heading, line }, async () => {
+  // The count is checked below; it ticks each second on the flowing clock, so the record leaves it out.
+  await observe(page, info, { heading }, async () => {
     await page.clock.runFor(1_000);
   });
   await expect.soft(line).toHaveText(/^Trying again in [12] s\.$/);

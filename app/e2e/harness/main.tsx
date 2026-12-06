@@ -27,6 +27,7 @@ import { aProfile } from "@testing/factories/profile.factory";
 import { FakeEventSource } from "@testing/fakes/event-source.fake";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
 import { installRoomPanel } from "./room";
+import { hushed } from "./hush";
 
 type Scene = { w: number; h: number; draw: (c: CanvasRenderingContext2D, t: number) => void };
 const scenes: Record<string, Scene> = {
@@ -436,7 +437,7 @@ void wait().then(() =>
         let t = 0;
         setInterval(() => {
           t += 1;
-          gain.gain.value = t % 12 < 7 ? 0.02 + 0.12 * Math.abs(Math.sin(t / 3)) : 0;
+          gain.gain.value = !hushed() && t % 12 < 7 ? 0.02 + 0.12 * Math.abs(Math.sin(t / 3)) : 0;
         }, 80);
         const sent = out.stream.getAudioTracks()[0];
         if (sent) {
