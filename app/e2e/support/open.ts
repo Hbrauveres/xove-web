@@ -5,10 +5,10 @@ import { expect, type Page } from "@playwright/test";
 import { hooksReady } from "./harness.ts";
 import { boxOf, centreX, centreY } from "./geometry.ts";
 import { chromeOf, stageOf } from "./stage.ts";
+import { FIXED_TIME } from "./clock.ts";
 import { untilStill } from "./timing.ts";
 
-/** The moment every test lives in, so times on screen ("1:12:43", "18 min") read the same each run. */
-export const FIXED_TIME = new Date("2026-11-07T20:00:00-03:00");
+export { FIXED_TIME };
 
 /** The scenes with someone live: the stage plays a picture once they're settled. */
 const LIVE_SCENES = new Set(["live", "facecam", "portrait"]);

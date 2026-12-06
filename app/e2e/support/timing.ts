@@ -2,6 +2,7 @@
 // spends a time only where the behaviour is that time (a rest, a hold, a fade after the mouse stops),
 // and then the time is named once, here: the app's own constant wherever the app has one.
 import { expect, type Locator, type Page } from "@playwright/test";
+import { FIXED_TIME } from "./clock.ts";
 import { OPEN_DELAY_MS, TIP_REST_MS } from "../../src/shared/constants/floating.constants.ts";
 import { REST_MS } from "../../src/features/room/constants/sound-slider.constants.ts";
 
@@ -40,8 +41,26 @@ export async function untilStill(scope: Page | Locator, { property }: StillOptio
   await expect.poll(moving, { intervals: [LOOK_EVERY_MS], timeout: STILL_TIMEOUT_MS }).toBe(0);
 }
 
-/** Spends exactly `ms` of real time: only where the behaviour is a time, named by its constant. */
+/**
+ * Spends `ms` of real time: only where the behaviour is a time, named by its constant, and only
+ * where a late wait can't fail the case: a wait for nothing to happen, or a real voice's sound
+ * (its audio runs on its own). A case that checks *when* a timer fires holds the clock instead.
+ */
 export const spend = (page: Page, ms: number): Promise<void> => page.waitForTimeout(ms);
+
+/**
+ * Stops the page's clock: from here no timer fires, and no frame is drawn, until `runTimers` moves
+ * it on or `releaseClock` lets it flow. A case checks a timer's moment this way, exactly, however
+ * busy the machine. Playwright's clicks and `untilStill` need frames: move the pointer and read the
+ * page while it's held, click and wait for stillness after `releaseClock`.
+ */
+export const holdClock = (page: Page): Promise<void> => page.clock.pauseAt(FIXED_TIME);
+
+/** Moves a held clock on by exactly `ms`, firing every timer due on the way. */
+export const runTimers = (page: Page, ms: number): Promise<void> => page.clock.runFor(ms);
+
+/** Lets a held clock flow again, as the page's own. */
+export const releaseClock = (page: Page): Promise<void> => page.clock.resume();
 
 /** One frame at 60 Hz (ms): how early a measured moment may land against the app's own time. */
 export const FRAME_MS = 1000 / 60;
@@ -54,9 +73,6 @@ export const TIME_SLACK_MS = 300;
  * live button's drop-up, a sound's slider (ms).
  */
 export const HOVER_REST_MS = Math.max(TIP_REST_MS, OPEN_DELAY_MS, REST_MS);
-
-/** How far from its time a page's timer may be seen to fire, from the test's side (ms). */
-export const TIMER_SLACK_MS = 250;
 
 /** How long the mic test plays my voice back (ms): MicTest's HEAR_S, which the app doesn't export. */
 export const HEAR_YOURSELF_MS = 5000;
