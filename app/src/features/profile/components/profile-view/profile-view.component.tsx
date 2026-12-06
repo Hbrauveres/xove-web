@@ -3,6 +3,7 @@ import { ProfileAccounts } from "@shared/components/profile-accounts";
 import { ProfileBanner } from "@shared/components/profile-banner";
 import { ProfileName } from "@shared/components/profile-name";
 import { SoftCard } from "@shared/components/soft-card";
+import { useHiddenNamesAsSeen } from "@shared/stores/admin-view-store";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { PAGE_FACE } from "../../constants/profile-page.constants";
 import { joinedLine } from "./utils/joined-line.util";
@@ -19,12 +20,13 @@ import { piecesAsShown } from "./utils/pieces-as-shown.util";
  */
 export function ProfileView({ profile, mine, place, comments, pieces, onHideName, onHideAll }: ProfileViewProps) {
   const hue = hueOf(profile.code);
+  const hiddenNames = useHiddenNamesAsSeen(profile.hiddenNames);
   const joined = joinedLine(profile.joined);
   const name = (
     <ProfileName
       name={profile.name}
       previousNames={profile.previousNames}
-      hiddenNames={profile.hiddenNames}
+      hiddenNames={hiddenNames}
       place="page"
       onRemove={onHideName}
       onRemoveAll={onHideAll}

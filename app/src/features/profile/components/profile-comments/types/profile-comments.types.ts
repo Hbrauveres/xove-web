@@ -23,3 +23,10 @@ export interface CommentBoxesProps {
   /** Adds a comment, or a reply to one; answers null when it worked, or why it didn't. */
   add: (text: string, replyTo?: string) => Promise<string | null>;
 }
+
+/** Who is looking: whether the admin view is on, whether the profile is mine, and my code. */
+export interface CommentViewer {
+  adminView: boolean;
+  mine: boolean;
+  me: PersonCode | null;
+}

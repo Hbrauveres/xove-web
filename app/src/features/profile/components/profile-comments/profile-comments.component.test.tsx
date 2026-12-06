@@ -1,10 +1,13 @@
-import { render, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import type { StoredComment } from "@testing/fakes/comment-api.fake";
 import { aUser, installFakeApi } from "@testing/fakes/api.fake";
 import { MY_CODE } from "@testing/factories/person-code.factory";
 import { aProfile } from "@testing/factories/profile.factory";
+import { adminViewStore } from "@shared/stores/admin-view-store";
+import { AuthProvider } from "@shared/stores/auth-store";
 import { ProfileComments } from "./profile-comments.component";
 
 const MARINA = "P0000002";
@@ -18,9 +21,12 @@ function room({ admin = false } = {}) {
   return server;
 }
 
+/** The card as the app shows it: inside the sign-in, which says who I am. */
+const show = (card: ReactElement) => render(<AuthProvider>{card}</AuthProvider>);
+
 it("leaves a comment from a button that opens the box, and shows it with a plain count", async () => {
   room();
-  render(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
+  show(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
 
   expect(await screen.findByText("No comments yet.")).toBeInTheDocument();
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -37,7 +43,7 @@ it("leaves a comment from a button that opens the box, and shows it with a plain
 it("answers a comment under it, one level deep", async () => {
   const server = room();
   server.comments.push(aComment({ code: "C1", owner: MARINA, author: GABI, replyTo: null, text: "Friday?" }));
-  render(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
+  show(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
 
   await userEvent.click(await screen.findByRole("button", { name: "Reply" }));
   await userEvent.type(screen.getByRole("textbox", { name: "Reply to Gabriela…" }), "Count me in");
@@ -53,7 +59,7 @@ it("deletes only after asking, and only what I may delete", async () => {
     aComment({ code: "C1", owner: MARINA, author: GABI, replyTo: null, text: "not mine" }),
     aComment({ code: "C2", owner: MARINA, author: MY_CODE, replyTo: null, text: "mine" }),
   );
-  render(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
+  show(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
 
   const theirs = await screen.findByRole("article", { name: "Gabriela's comment" });
   expect(within(theirs).queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
@@ -69,7 +75,7 @@ it("deletes only after asking, and only what I may delete", async () => {
 it("on my own, turns them off for everyone and back on", async () => {
   const server = room();
   server.comments.push(aComment({ code: "C1", owner: MY_CODE, author: GABI, replyTo: null, text: "kept" }));
-  render(<ProfileComments code={MY_CODE} ownerName="Me" mine />);
+  show(<ProfileComments code={MY_CODE} ownerName="Me" mine />);
 
   await userEvent.click(await screen.findByRole("button", { name: "Comment options" }));
   await userEvent.click(screen.getByRole("menuitem", { name: "Turn comments off" }));
@@ -86,8 +92,19 @@ it("on my own, turns them off for everyone and back on", async () => {
 it("shows no options on someone else's, and says when theirs are off", async () => {
   const server = room();
   server.commentsOff.add(MARINA);
-  render(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
+  show(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
 
   expect(await screen.findByText("Comments are off.")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Comment options" })).not.toBeInTheDocument();
+});
+
+it("gives an admin the delete on someone else's comment only with the admin view on", async () => {
+  const server = room({ admin: true });
+  server.comments.push(aComment({ code: "C1", owner: MARINA, author: GABI, replyTo: null, text: "not mine" }));
+  show(<ProfileComments code={MARINA} ownerName="Marina" mine={false} />);
+
+  const theirs = await screen.findByRole("article", { name: "Gabriela's comment" });
+  expect(within(theirs).queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+  act(() => adminViewStore.set(true));
+  expect(within(theirs).getByRole("button", { name: "Delete" })).toBeInTheDocument();
 });

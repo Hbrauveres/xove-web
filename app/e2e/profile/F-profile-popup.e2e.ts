@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
-import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
+import { headerOf, openFrom, peoplePanel, switchAdminView } from "../header/header.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
@@ -141,4 +141,35 @@ test("F-profile-popup.6 the popup's banner is drawn from the colours saved, else
   await page.getByRole("dialog", { name: "Ana's profile" }).waitFor();
   // Ana never chose one: the dice's Spotlights, from her code.
   expect.soft(await paint("Ana's profile")).toContain("radial-gradient");
+});
+
+test("F-profile-popup.7 an admin sees the name Marina hid only with the Admin view on, marked hidden", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&admin=1");
+  let popup = await popupOf(page, "Marina's profile", "Marina's profile");
+  await popup.getByRole("button", { name: "Previous names" }).click();
+  const names = () =>
+    page.getByRole("dialog", { name: "Marina's profile" }).getByRole("region", { name: "Previous names" });
+  await expect.soft(names()).toContainText("Mari");
+  // Off, as members see it: the hidden name isn't there.
+  await expect.soft(names()).not.toContainText("Marinha");
+
+  // The scene again, its popup closed, and the Admin view switched on from my menu.
+  await openScene(page, "s=live&admin=1");
+  await switchAdminView(page);
+  popup = await popupOf(page, "Marina's profile", "Marina's profile");
+  const arrow = popup.getByRole("button", { name: "Previous names" });
+  await observe(page, info, { arrow }, async () => {
+    await arrow.click();
+  });
+  const hidden = names().getByRole("listitem").filter({ hasText: "Marinha" });
+  await expect.soft(hidden).toBeVisible();
+  await expect.soft(hidden).toContainText("hidden");
+  // Nothing clips it: the browser finds the row itself at its middle, even past the popup's foot.
+  const reached = await hidden.evaluate((row) => {
+    const r = row.getBoundingClientRect();
+    return row.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  });
+  expect.soft(reached).toBe(true);
 });

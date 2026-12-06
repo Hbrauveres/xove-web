@@ -70,26 +70,7 @@
   color: var(--text);
 }
 
-.all {
-  width: 100%;
-  margin-top: var(--space-1);
-  padding: var(--space-2);
-  border: 0;
-  border-top: var(--hairline) solid var(--panel-line);
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--text-sm);
-  text-align: left;
-}
-
-.all:hover {
-  color: var(--text);
-}
-
-.remove:focus-visible,
-.all:focus-visible {
+.remove:focus-visible {
   outline: var(--border-0-5) solid var(--accent);
   outline-offset: var(--border-0-5);
 }

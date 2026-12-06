@@ -1,9 +1,9 @@
-/* The popup: a panel the dropdowns' width, fixed over the room where its opener says; hidden until placed. */
+/* The popup: a panel the dropdowns' width, fixed over the room where its opener says; hidden until placed.
+   Nothing clips it, so the previous names' panel can hang past its foot (the banner rounds its own corners). */
 .popup {
   position: fixed;
   z-index: var(--layer-profile);
   width: var(--dropdown-width);
-  overflow: hidden;
   visibility: hidden;
 }
 

@@ -1,5 +1,6 @@
 import type { StreamKind, StreamSettings } from "@services/xove-api-service";
 import {
+  ADMIN_VIEW_KEY,
   AMBILIGHT_KEYS,
   CAMERA_DEVICE_KEY,
   DEFAULT_AMBILIGHT,
@@ -74,6 +75,15 @@ export function loadAmbilight(): AmbilightPrefs {
 export function saveAmbilight(prefs: AmbilightPrefs): void {
   writeStored(AMBILIGHT_KEYS.on, String(prefs.on));
   writeStored(AMBILIGHT_KEYS.brightness, String(prefs.brightness));
+}
+
+/** Off unless this browser saved it on: an admin sees Xovê as members do until they choose otherwise. */
+export function loadAdminView(): boolean {
+  return readStored(ADMIN_VIEW_KEY) === "true";
+}
+
+export function saveAdminView(on: boolean): void {
+  writeStored(ADMIN_VIEW_KEY, String(on));
 }
 
 export function loadVoicePrefs(): VoicePrefs {

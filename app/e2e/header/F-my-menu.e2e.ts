@@ -140,3 +140,40 @@ test("F-my-menu.8 Your profile opens my profile over the room", async ({ page },
   await expect.soft(layer.getByRole("button", { name: "Edit your name" })).toBeAttached();
   await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeAttached();
 });
+
+test("F-my-menu.9 an admin's menu has the Admin view under the ambilight, off, then on after a reload", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&admin=1");
+  const { me } = headerOf(page);
+  const menu = myMenu(page);
+  await openFrom(me, menu);
+  const view = menu.getByRole("switch", { name: "Admin view" });
+  const light = menu.getByRole("switch", { name: "Ambilight" });
+  await expect.soft(view).not.toBeChecked();
+  // Under the ambilight's brightness, in the same section.
+  const under = await boxOf(view);
+  const slider = await boxOf(menu.getByRole("slider", { name: "Ambilight brightness" }));
+  expect.soft(under.y).toBeGreaterThan(slider.y + slider.height - 1);
+  expect.soft(Math.abs(under.x - (await boxOf(light)).x)).toBeLessThan(1.5);
+  const seen = await observe(page, info, { view, menu }, async () => {
+    await view.click();
+    await expect(view).toBeChecked();
+  });
+  expect.soft(drift(seen.frames, "menu")).toBeLessThan(1);
+
+  await page.reload();
+  await openFrom(headerOf(page).me, myMenu(page));
+  await expect.soft(myMenu(page).getByRole("switch", { name: "Admin view" })).toBeChecked();
+});
+
+test("F-my-menu.10 a member's menu has no Admin view", async ({ page }, info) => {
+  await openScene(page, "s=live");
+  const { me } = headerOf(page);
+  const menu = myMenu(page);
+  await observe(page, info, { me, menu }, async () => {
+    await openFrom(me, menu);
+  });
+  await expect.soft(myMenu(page).getByRole("switch", { name: "Ambilight" })).toBeVisible();
+  await expect.soft(myMenu(page).getByRole("switch", { name: "Admin view" })).toHaveCount(0);
+});

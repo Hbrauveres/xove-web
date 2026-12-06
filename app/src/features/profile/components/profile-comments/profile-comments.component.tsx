@@ -1,11 +1,14 @@
+import { useMemo } from "react";
 import { SoftCard } from "@shared/components/soft-card";
 import { ProfileCommentBox } from "../profile-comment-box";
 import { ProfileCommentDelete } from "../profile-comment-delete";
 import { ProfileCommentThread } from "../profile-comment-thread";
 import { ProfileCommentsActs } from "../profile-comments-acts";
+import { useCommentViewer } from "./hooks/use-comment-viewer.hook";
 import { useCommentsCard } from "./hooks/use-comments-card.hook";
 import styles from "./profile-comments.component.module.css";
 import type { ProfileCommentsProps } from "./types/profile-comments.types";
+import { commentAsSeen } from "./utils/comment-as-seen.util";
 import { commentsNote } from "./utils/comments-note.util";
 
 /**
@@ -17,6 +20,8 @@ export function ProfileComments({ code, ownerName, mine }: ProfileCommentsProps)
   const card = useCommentsCard(code);
   const note = commentsNote(card.state, mine, card.writing);
   const placeholder = mine ? "Write something…" : `Write something to ${ownerName}…`;
+  const viewer = useCommentViewer(mine);
+  const comments = useMemo(() => card.shown?.comments.map((c) => commentAsSeen(c, viewer)), [card.shown, viewer]);
 
   return (
     <SoftCard
@@ -39,9 +44,9 @@ export function ProfileComments({ code, ownerName, mine }: ProfileCommentsProps)
       )}
       {note && <p className={styles.note}>{note}</p>}
       {card.writing && <ProfileCommentBox placeholder={placeholder} onSend={card.send} onClose={card.stopWriting} />}
-      {card.shown && (
+      {comments && (
         <div className={styles.list}>
-          {card.shown.comments.map((comment) => (
+          {comments.map((comment) => (
             <ProfileCommentThread
               key={comment.code}
               comment={comment}

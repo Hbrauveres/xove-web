@@ -1,9 +1,10 @@
 import { ControlLabel } from "@shared/components/control-label";
 import { Icon } from "@shared/components/icon";
+import { ProfileRemoveAll } from "@shared/components/profile-remove-all";
 import styles from "./profile-previous-names.component.module.css";
 import type { ProfilePreviousNamesProps } from "./types/profile-previous-names.types";
 
-/** Someone's previous names, newest first; on my own, each with an × and "Remove all". */
+/** Someone's previous names, newest first; on my own, each with an × and "Remove all", which asks first. */
 export function ProfilePreviousNames({ previousNames, hiddenNames, onRemove, onRemoveAll }: ProfilePreviousNamesProps) {
   return (
     <section className={styles.list} aria-label="Previous names">
@@ -31,11 +32,7 @@ export function ProfilePreviousNames({ previousNames, hiddenNames, onRemove, onR
           </li>
         ))}
       </ul>
-      {onRemoveAll && previousNames.length > 1 && (
-        <button type="button" className={styles.all} onClick={onRemoveAll}>
-          Remove all
-        </button>
-      )}
+      {onRemoveAll && previousNames.length > 1 && <ProfileRemoveAll onRemoveAll={onRemoveAll} />}
     </section>
   );
 }

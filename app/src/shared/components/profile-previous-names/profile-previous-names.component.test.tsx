@@ -10,7 +10,7 @@ it("lists the names newest first, with nothing to remove on someone else's", () 
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
-it("lets me remove one of mine, or all", async () => {
+it("lets me remove one of mine at once, or all after saying what it does", async () => {
   const onRemove = vi.fn();
   const onRemoveAll = vi.fn();
   render(
@@ -23,10 +23,13 @@ it("lets me remove one of mine, or all", async () => {
   );
 
   await userEvent.click(screen.getByRole("button", { name: "Remove Vee" }));
-  await userEvent.click(screen.getByRole("button", { name: "Remove all" }));
-
   expect(onRemove).toHaveBeenCalledWith("Vee");
-  expect(onRemoveAll).toHaveBeenCalled();
+
+  // Remove all asks first (its question is ProfileRemoveAll's); answered, it removes them all.
+  await userEvent.click(screen.getByRole("button", { name: "Remove all" }));
+  expect(onRemoveAll).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Remove all" }));
+  expect(onRemoveAll).toHaveBeenCalledTimes(1);
 });
 
 it("shows an admin the names their owner hid, marked", () => {
