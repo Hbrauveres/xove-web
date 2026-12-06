@@ -43,6 +43,27 @@ describe("who's speaking, measured from what's heard", () => {
     expect(changes).toEqual([true, false]);
   });
 
+  it("goes off after the hold's time even when a busy page's ticks come late and few", () => {
+    vi.useFakeTimers();
+    const page = { now: 0 };
+    vi.spyOn(performance, "now").mockImplementation(() => page.now);
+    const { level, activity, track } = audio();
+    const changes: boolean[] = [];
+    activity.watch(track, (on) => changes.push(on));
+    level.sample = 0.05;
+    page.now += ACTIVITY_TICK_MS;
+    vi.advanceTimersByTime(ACTIVITY_TICK_MS);
+
+    level.sample = 0;
+    // Two ticks, each half the hold after the last: the hold has passed, though only two ticks came.
+    page.now += HOLD_MS / 2;
+    vi.advanceTimersByTime(ACTIVITY_TICK_MS);
+    expect(changes).toEqual([true]);
+    page.now += HOLD_MS / 2;
+    vi.advanceTimersByTime(ACTIVITY_TICK_MS);
+    expect(changes).toEqual([true, false]);
+  });
+
   it("says nothing in silence, and stops reading once told to", () => {
     vi.useFakeTimers();
     const { level, disconnected, activity, track } = audio();

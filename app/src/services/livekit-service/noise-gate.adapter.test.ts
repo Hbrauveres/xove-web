@@ -39,6 +39,28 @@ describe("the noise gate on my voice", () => {
     await gate.destroy();
   });
 
+  it("closes after the hold's time even when a busy page's ticks come late and few", async () => {
+    vi.useFakeTimers();
+    const page = { now: 0 };
+    vi.spyOn(performance, "now").mockImplementation(() => page.now);
+    const graph = audioGraph();
+    const gate = new NoiseGate(0.3);
+    await gate.init(graph.options);
+    graph.level.sample = 0.1;
+    page.now += TICK_MS;
+    vi.advanceTimersByTime(TICK_MS);
+
+    graph.level.sample = 0;
+    // Two ticks, each half the hold after the last: the hold has passed, though only two ticks came.
+    page.now += HOLD_MS / 2;
+    vi.advanceTimersByTime(TICK_MS);
+    expect(graph.gainTargets).toEqual([1]);
+    page.now += HOLD_MS / 2;
+    vi.advanceTimersByTime(TICK_MS);
+    expect(graph.gainTargets).toEqual([1, 0]);
+    await gate.destroy();
+  });
+
   it("moves the line live: a raised line closes the gate on the same voice", async () => {
     vi.useFakeTimers();
     const graph = audioGraph();

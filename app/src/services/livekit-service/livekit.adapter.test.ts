@@ -19,7 +19,7 @@ async function roomWithTwo({ suspended = false } = {}) {
   room.join("P0000002", "Marina");
   room.join("P0000003", "Rafa");
   const marina = {} as MediaStreamTrack;
-  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
   room.publishVoice("P0000002", marina);
   room.publishVoice("P0000003", {} as MediaStreamTrack);
   room.publishScreen("P0000002");

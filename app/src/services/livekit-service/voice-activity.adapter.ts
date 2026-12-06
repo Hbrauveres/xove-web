@@ -23,9 +23,13 @@ export class VoiceActivity {
     source.connect(analyser);
     const samples = new Float32Array(analyser.fftSize);
     let state = GATE_CLOSED;
+    // The hold counts the time that went by, not the ticks: a busy page's ticks come late and few.
+    let lastTick = performance.now();
     const timer = window.setInterval(() => {
       analyser.getFloatTimeDomainData(samples);
-      const next = gateStep(state, levelOf(samples), ACTIVITY_LINE, ACTIVITY_TICK_MS);
+      const now = performance.now();
+      const next = gateStep(state, levelOf(samples), ACTIVITY_LINE, now - lastTick);
+      lastTick = now;
       if (next.open !== state.open) onChange(next.open);
       state = next;
     }, ACTIVITY_TICK_MS);

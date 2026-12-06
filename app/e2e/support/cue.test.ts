@@ -12,8 +12,8 @@ describe("the speaking cue against the sound", () => {
 
   it("names a late cue, a gap while the sound plays, and one that goes out too soon or never", () => {
     expect(cueAgainstSound(frames((t) => t >= 800 && t < 1750))[0]).toMatch(/lit 288 ms after/);
-    expect(cueAgainstSound(frames((t) => t >= 512 && t < 1750 && (t < 900 || t > 1300)))[0]).toMatch(
-      /out at 912 while it played/,
+    expect(cueAgainstSound(frames((t) => t >= 512 && t < 1750 && (t < 850 || t > 1400)))[0]).toMatch(
+      /out at 864 while it played/,
     );
     expect(cueAgainstSound(frames((t) => t >= 512 && t < 1520))[0]).toMatch(/out 16 ms after/);
     expect(cueAgainstSound(frames((t) => t >= 512))[0]).toMatch(/out never ms after/);
@@ -27,6 +27,17 @@ describe("the speaking cue against the sound", () => {
       sound: words(i * 16),
     }));
     expect(cueAgainstSound(between)).toEqual([]);
+  });
+
+  it("lets a short silence near the end keep it lit: the sound that follows it counts, though too late to judge", () => {
+    // The recording ends at 2992; the voice pauses 2300–2550 and sounds again: that start is too
+    // near the end to judge, but it still ends the silence before it.
+    const late: CueFrame[] = Array.from({ length: 188 }, (_, i) => ({
+      at: i * 16,
+      on: i * 16 >= 512,
+      sound: (i * 16 >= 500 && i * 16 < 2300) || i * 16 >= 2550,
+    }));
+    expect(cueAgainstSound(late)).toEqual([]);
   });
 
   it("lets the page's audio drop out for a moment while the sound plays", () => {
