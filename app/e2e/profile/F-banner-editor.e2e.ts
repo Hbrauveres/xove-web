@@ -184,8 +184,8 @@ test("F-banner-editor.7 the tabs switch their panels, the card taking each one's
   });
   await expect.soft(editor.getByRole("button", { name: "Choose an image" })).toBeVisible();
   await expect.soft(swatch(editor, 1)).toBeHidden();
-  await untilStill(editor);
-  expect.soft((await editor.boundingBox())?.height ?? 0).toBeLessThan(tall);
+  // The card follows its panel's height a moment after the switch: shorter, once it has.
+  await expect.poll(async () => (await editor.boundingBox())?.height ?? 0).toBeLessThan(tall);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await editor.getByRole("tab", { name: "Colours" }).click();
   await expect.soft(swatch(editor, 1)).toBeVisible();
