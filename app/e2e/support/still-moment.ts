@@ -19,7 +19,7 @@ const QUIET_TIMEOUT_MS = 10_000;
  */
 const RESTLESS = ["style"];
 
-type Held = { held?: { animation: Animation; at: CSSNumberish | null }[] };
+type Held = { held?: { animation: Animation; at: CSSNumberish | null }[][] };
 
 /**
  * Holds every endless animation at its start (the empty stage's grid, a halo's breath), so a record
@@ -30,21 +30,24 @@ const holdEndless = (page: Page) =>
     const endless = document
       .getAnimations()
       .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity);
-    (window as Held).held = endless.map((animation) => ({ animation, at: animation.currentTime }));
+    // A stack: a hold inside another keeps its own list, and gives back only its own.
+    const w = window as Held;
+    w.held = [...(w.held ?? []), endless.map((animation) => ({ animation, at: animation.currentTime }))];
     for (const a of endless) {
       a.pause();
       a.currentTime = 0;
     }
   });
 
-const release = (page: Page) =>
-  page.evaluate(() => {
-    for (const { animation, at } of (window as Held).held ?? []) {
+const release = async (page: Page) => {
+  if (page.isClosed()) return; // the take closed it: nothing left to give back
+  await page.evaluate(() => {
+    for (const { animation, at } of (window as Held).held?.pop() ?? []) {
       animation.currentTime = at;
       animation.play();
     }
-    (window as Held).held = [];
   });
+};
 
 /**
  * How many things are still on their way: finite animations running, and videos given a stream that
@@ -70,14 +73,32 @@ const onTheirWay = (page: Page) =>
     const loading = [...document.querySelectorAll("video")].filter(
       (v) => (v.srcObject || v.currentSrc) && (v.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || blank(v)),
     );
-    return moving.length + loading.length;
+    return [
+      ...moving.map((a) => {
+        const name =
+          a instanceof CSSAnimation ? a.animationName : a instanceof CSSTransition ? a.transitionProperty : a.id;
+        const at = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+        return `${name || "an animation"} still running on ${at?.outerHTML.slice(0, 120) ?? "the page"}`;
+      }),
+      ...loading.map(
+        (v) => `a video ${v.readyState < 2 ? "with no frame yet" : "showing only black"}: ${v.outerHTML.slice(0, 120)}`,
+      ),
+    ];
   });
 
 /**
  * Waits until nothing finite is moving and every video has a frame (reading the animations brings
  * the page's styles up to date, so one just starting counts).
  */
-const stillNow = (page: Page) => expect.poll(() => onTheirWay(page), { timeout: QUIET_TIMEOUT_MS }).toBe(0);
+async function stillNow(page: Page): Promise<void> {
+  let left: string[] = [];
+  try {
+    await expect.poll(async () => (left = await onTheirWay(page)).length, { timeout: QUIET_TIMEOUT_MS }).toBe(0);
+  } catch {
+    // Every picture the harness shows has some colour: a video that stays black is broken or off.
+    throw new Error(`The page never came to rest: ${left.join("; ")}`);
+  }
+}
 
 type Changes = { changes?: { count: number; last: string }; changeWatcher?: MutationObserver };
 
@@ -157,13 +178,20 @@ async function heldStill<T>(page: Page, take: () => Promise<T>): Promise<T> {
 }
 
 /** Hushes the fake voices, or lets them speak again (hush.ts). */
-const hush = (page: Page, on: boolean) =>
-  page.evaluate((on) => ((window as { __xoveHush?: boolean }).__xoveHush = on), on);
+const hush = async (page: Page, on: boolean) => {
+  if (page.isClosed()) return;
+  // Counted: a hush inside another (a record inside a case's own) lifts only when the outer one does.
+  await page.evaluate((on) => {
+    const w = window as { __xoveHush?: boolean; __xoveHushes?: number };
+    w.__xoveHushes = Math.max(0, (w.__xoveHushes ?? 0) + (on ? 1 : -1));
+    w.__xoveHush = w.__xoveHushes > 0;
+  }, on);
+};
 
 /**
  * Hushes every voice and waits for its cue to go out and the page to go quiet (a sound already on its
  * way may light a cue once more): for a case that then holds the page's clock, as a cue lit when it's
- * held stays lit. A record lets them speak again when it's taken.
+ * held stays lit. A case's own hush lasts to its end: a record inside it doesn't lift it.
  */
 export async function hushVoices(page: Page): Promise<void> {
   await hush(page, true);

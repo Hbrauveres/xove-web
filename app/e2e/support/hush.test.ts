@@ -27,7 +27,8 @@ function audioClasses() {
     gain = new AudioParam();
   }
   class MediaStreamAudioDestinationNode extends AudioNode {}
-  return { AudioParam, AudioNode, GainNode, MediaStreamAudioDestinationNode };
+  class OscillatorNode extends AudioNode {}
+  return { AudioParam, AudioNode, GainNode, MediaStreamAudioDestinationNode, OscillatorNode };
 }
 let audio = audioClasses();
 
@@ -41,13 +42,14 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete (window as { __xoveHush?: boolean }).__xoveHush;
-  for (const k of ["AudioParam", "AudioNode", "GainNode", "MediaStreamAudioDestinationNode"])
+  for (const k of ["AudioParam", "AudioNode", "GainNode", "MediaStreamAudioDestinationNode", "OscillatorNode"])
     Reflect.set(globalThis, k, Reflect.get(kept, k));
 });
 
-/** A fake voice, as the harness makes one: a gain into a stream. */
+/** A fake voice, as the harness makes one: a tone through a gain into a stream. */
 const voice = () => {
   const gain = new audio.GainNode();
+  new audio.OscillatorNode().connect(gain);
   gain.connect(new audio.MediaStreamAudioDestinationNode());
   return gain.gain;
 };
@@ -62,6 +64,14 @@ describe("installHush", () => {
     expect(a.value).toBe(0);
     hush(false);
     expect(a.value).toBe(0.8);
+  });
+
+  it("leaves a gain into a stream that no tone feeds alone (the app's noise gate)", () => {
+    const gate = new audio.GainNode();
+    gate.connect(new audio.MediaStreamAudioDestinationNode());
+    gate.gain.value = 0.7;
+    hush(true);
+    expect(gate.gain.value).toBe(0.7);
   });
 
   it("leaves a gain that feeds no stream alone (the app's own sound)", () => {

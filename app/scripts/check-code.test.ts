@@ -311,8 +311,8 @@ describe("the code check", () => {
   it("reads the tooling people write, never the harness as built for the tests", () => {
     const app = mkdtempSync(join(tmpdir(), "check-code-"));
     mkdirSync(join(app, "e2e/.harness-build/assets"), { recursive: true });
-    writeFileSync(join(app, "e2e/.harness-build/assets/index.js"), "// from spec 0301\n");
-    writeFileSync(join(app, "e2e/open.ts"), "// from spec 0301\n");
+    writeFileSync(join(app, "e2e/.harness-build/assets/index.js"), "// as decided in spec 0123\n");
+    writeFileSync(join(app, "e2e/open.ts"), "// as decided in spec 0123\n");
     expect(checkTooling(app).map((f) => f.file)).toEqual(["e2e/open.ts"]);
   });
 });
