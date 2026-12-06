@@ -9,7 +9,7 @@ export type CueFrame = { at: number; on: boolean; sound: boolean };
 /**
  * How soon the cue lights after the sound starts, and when it may go out after it stops (ms): sized
  * to the fake voice's beat (260 ms, its shortest sound or silence), so a case proves the cue follows
- * the voice beat by beat. Lit within the shortest sound; out by the hold (300 ms) and a margin, so
+ * the voice beat by beat. Lit within the shortest sound; out by the hold (250 ms) and a margin, so
  * a two-beat silence still turns it off. A real voice runs through real audio, late on a busy
  * machine; the milliseconds are the unit tests' (the gate, on a fake clock).
  */
