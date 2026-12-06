@@ -8,7 +8,13 @@ import { observe } from "../support/observe.ts";
 import { spend, WORDMARK_MS } from "../support/timing.ts";
 import { requestsSoFar, videoRoom } from "../support/harness.ts";
 import { stageOf } from "../support/stage.ts";
-import { headerOf } from "../header/header.ts";
+import { headerOf, myMenu, openFrom } from "../header/header.ts";
+
+/**
+ * My menu opened and settled: a press while it unrolls can be lost (the row under the pointer moves
+ * between the press and the release, on a busy machine).
+ */
+const openMine = (page: Page) => openFrom(page.getByRole("button", { name: /: account/ }), myMenu(page));
 
 test("F-app-shell.1 a member lands in the room, with its header", async ({ page }, info) => {
   await openScene(page, "s=live");
@@ -25,7 +31,7 @@ test("F-app-shell.1 a member lands in the room, with its header", async ({ page 
 
 test("F-app-shell.2 signing out in the room lands on the sign-in page", async ({ page }, info) => {
   await openScene(page, "s=live");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   const signOut = page.getByRole("button", { name: "Sign out" });
   await observe(page, info, { signOut }, async () => {
     await signOut.click();
@@ -36,7 +42,7 @@ test("F-app-shell.2 signing out in the room lands on the sign-in page", async ({
 
 test("F-app-shell.3 an admin's Admin row in my menu opens Admin over the room", async ({ page }, info) => {
   await openScene(page, "s=live&admin=1");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   const admin = page.getByRole("button", { name: "Admin" });
   await observe(page, info, { admin }, async () => {
     await admin.click();
@@ -250,7 +256,7 @@ test("F-app-shell.13 a profile or Admin opens over the room and back, the call n
   const before = await callNow(page);
   const me = page.getByRole("button", { name: /: account/ });
   await observe(page, info, { me }, async () => {
-    await me.click();
+    await openMine(page);
     await page.getByRole("button", { name: "Your profile" }).click();
   });
   await expect.soft(page.getByRole("dialog", { name: "Henrique Brauveres" })).toBeVisible();
@@ -261,7 +267,7 @@ test("F-app-shell.13 a profile or Admin opens over the room and back, the call n
   // the profile is gone before Admin opens (a step back still on its way would undo Admin).
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL(room);
-  await me.click();
+  await openMine(page);
   await page.getByRole("button", { name: "Admin" }).click();
   await page.getByRole("dialog", { name: "Admin" }).getByRole("button", { name: "Back" }).click();
   await expect.soft(page.getByRole("dialog")).toHaveCount(0);
@@ -270,7 +276,7 @@ test("F-app-shell.13 a profile or Admin opens over the room and back, the call n
 
 test("F-app-shell.14 back closes one step at a time: the arrow, Esc and the browser's back", async ({ page }, info) => {
   await openScene(page, "s=live&admin=1&router=browser");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   await page.getByRole("button", { name: "Admin" }).click();
   const admin = page.getByRole("dialog", { name: "Admin" });
   await admin.getByRole("button", { name: "Open Rafa Lima's profile" }).click();
