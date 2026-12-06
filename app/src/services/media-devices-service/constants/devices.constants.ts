@@ -44,7 +44,7 @@ export const LEVEL_STRETCH = 6;
 /** The analyser's window, for the gate and the meter alike. */
 export const ANALYSER_SIZE = 512;
 
-export const GATE_CLOSED: GateState = { open: false, heldFor: 0 };
+export const GATE_CLOSED: GateState = { open: false, heldFor: null };
 
 /** The device lists before the browser has listed any. */
 export const NO_DEVICES: DeviceList = { cameras: [], mics: [] };

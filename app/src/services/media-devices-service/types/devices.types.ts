@@ -29,7 +29,11 @@ export type StreamPreset = {
 };
 
 /** The noise gate between two readings: open or not, and for how long the level has been under the line. */
-export type GateState = { open: boolean; heldFor: number };
+/**
+ * The gate: open or not, and how long it has heard silence since its first silent read (null while
+ * it hears sound, or closed).
+ */
+export type GateState = { open: boolean; heldFor: number | null };
 
 /** What Xovê asks the browser for when sharing a screen (it opens the picker itself, for `windowAudio`). */
 export type ScreenCaptureRequest = DisplayMediaStreamOptions & {

@@ -39,7 +39,7 @@ describe("the noise gate on my voice", () => {
     await gate.destroy();
   });
 
-  it("closes after the hold's time even when a busy page's ticks come late and few", async () => {
+  it("closes after the hold's time, counted from the first silent read, even when a busy page's ticks come late and few", async () => {
     vi.useFakeTimers();
     const page = { now: 0 };
     vi.spyOn(performance, "now").mockImplementation(() => page.now);
@@ -51,7 +51,9 @@ describe("the noise gate on my voice", () => {
     vi.advanceTimersByTime(TICK_MS);
 
     graph.level.sample = 0;
-    // Two ticks, each half the hold after the last: the hold has passed, though only two ticks came.
+    // Late and few: the first silent read starts the hold; two more, each half the hold later, end it.
+    page.now += HOLD_MS * 2;
+    vi.advanceTimersByTime(TICK_MS);
     page.now += HOLD_MS / 2;
     vi.advanceTimersByTime(TICK_MS);
     expect(graph.gainTargets).toEqual([1]);
