@@ -1,6 +1,8 @@
-// One case's record at one size: the named elements' state before and after the action, a screenshot
-// of each, every animation frame while it happens (track.ts) and a strip of screenshots through it.
-// Written under E2E_OUT/observations/<case>/<size>/, where the comparison and the report read them.
+// One case's record at one size: the named elements' state before and after the action, every
+// animation frame while it happens (track.ts), and a screenshot after it. With E2E_STRIP=1 (a rerun of
+// what failed, scripts/e2e run --failed) also one before it and a strip of screenshots through it, for
+// the eye: a passing case doesn't spend the time. Written under E2E_OUT/observations/<case>/<size>/,
+// where the comparison and the report read them.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
@@ -12,6 +14,9 @@ import { startTracking } from "./track.ts";
 /** How much longer than strip × gap the strip may take before it stops (ms). */
 const STRIP_SLACK_MS = 400;
 
+/** Whether this run takes the pictures before and through each change (a rerun of what failed). */
+const pictures = (): boolean => process.env.E2E_STRIP === "1";
+
 export interface Observation {
   before: Record<string, ElementState>;
   after: Record<string, ElementState>;
@@ -19,7 +24,7 @@ export interface Observation {
 }
 
 export interface ObserveOptions {
-  /** How many screenshots the strip takes through the change, and how far apart (ms): its cadence. */
+  /** How many screenshots the strip takes through the change (with E2E_STRIP=1), and how far apart (ms). */
   strip?: number;
   gap?: number;
   /**
@@ -49,13 +54,14 @@ export async function observe(
   // caught at a different frame each run.
   await untilStill(page);
   const before = await stateOf(targets);
-  await page.screenshot({ path: join(dir, "before.png") });
+  const shots = pictures() ? strip : 0;
+  if (shots) await page.screenshot({ path: join(dir, "before.png") });
   const stop = await startTracking(page, targets);
   // The strip is for the eye: small shots (CSS pixels, JPEG) and a time limit, so on a big screen it
   // doesn't outlast what it watches (the controls fade ~2.5 s after the last move).
-  const until = Date.now() + strip * gap + STRIP_SLACK_MS;
+  const until = Date.now() + shots * gap + STRIP_SLACK_MS;
   const shoot = async () => {
-    for (let i = 0; i < strip && Date.now() < until; i++) {
+    for (let i = 0; i < shots && Date.now() < until; i++) {
       await page.screenshot({
         path: join(dir, `strip-${String(i).padStart(2, "0")}.jpg`),
         scale: "css",
