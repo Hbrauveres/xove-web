@@ -56,8 +56,11 @@ export const spend = (page: Page, ms: number): Promise<void> => page.waitForTime
  */
 export const holdClock = (page: Page): Promise<void> => page.clock.pauseAt(FIXED_TIME);
 
-/** Moves a held clock on by exactly `ms`, firing every timer due on the way. */
-export const runTimers = (page: Page, ms: number): Promise<void> => page.clock.runFor(ms);
+/**
+ * Jumps a held clock on by exactly `ms`: every timer due by then fires, once, in order. A jump, not a
+ * run: the frames and the 10 ms ticks on the way aren't each played (that took longer than the wait).
+ */
+export const runTimers = (page: Page, ms: number): Promise<void> => page.clock.fastForward(ms);
 
 /** Lets a held clock flow again, as the page's own. */
 export const releaseClock = (page: Page): Promise<void> => page.clock.resume();

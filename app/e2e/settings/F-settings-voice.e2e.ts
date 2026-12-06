@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
@@ -6,11 +6,35 @@ import { boxOf } from "../support/geometry.ts";
 import { computed, cssOf, LOOK, pxOf, SIZE } from "../support/looks.ts";
 import { restOn } from "../support/pointer.ts";
 import { shownTip } from "../support/stage.ts";
-import { HEAR_YOURSELF_MS, LOOK_EVERY_MS, METER_MS, TIP_REST_MS, untilStill } from "../support/timing.ts";
+import { HEAR_YOURSELF_MS, METER_MS, TIP_REST_MS, untilStill } from "../support/timing.ts";
 import { myButtons, myStream, openSettings, panelOf, tabOf } from "./settings.ts";
 
 /** How long the countdown may take beyond its 5 s before the case fails (ms): a second's tick. */
 const COUNTDOWN_SLACK_MS = 1000;
+
+type Listened = HTMLElement & { saidWords?: string[]; stopWords?: () => void };
+
+/**
+ * Starts writing down every word `target` says, in the page, from now: its first words, then each
+ * change. The returned function stops and gives them, in order.
+ */
+async function wordsOf(target: Locator): Promise<() => Promise<string[]>> {
+  await target.evaluate((el: Listened) => {
+    const words = [(el.textContent ?? "").trim()];
+    const watcher = new MutationObserver(() => {
+      const now = (el.textContent ?? "").trim();
+      if (words.at(-1) !== now) words.push(now);
+    });
+    watcher.observe(el, { subtree: true, childList: true, characterData: true });
+    el.saidWords = words;
+    el.stopWords = () => watcher.disconnect();
+  });
+  return () =>
+    target.evaluate((el: Listened) => {
+      el.stopWords?.();
+      return el.saidWords ?? [];
+    });
+}
 
 /** The Voice tab chosen and the panel still. */
 async function onVoiceTab(page: Page) {
@@ -119,23 +143,18 @@ test("F-settings-voice.4 Test plays my voice back for 5 s, counting down", async
     info,
     { button },
     async () => {
+      // Every word it says, written down by the page as it changes: none is missed however busy the machine.
+      const stopListening = await wordsOf(button);
       await start.click();
       pressed = await button.getAttribute("aria-pressed");
       name = await button.getAttribute("aria-label");
       // Playing, it's white with dark words: readable (read once its colour has eased in).
       await untilStill(button);
       look = { bg: await cssOf(button, "background-color"), color: await cssOf(button, "color") };
-      // What it says, read every frame until it's over (its 5 s).
-      await expect
-        .poll(
-          async () => {
-            const text = ((await button.textContent()) ?? "").trim();
-            if (said.at(-1) !== text) said.push(text);
-            return text === "Test" && said.length > 1;
-          },
-          { intervals: [LOOK_EVERY_MS], timeout: HEAR_YOURSELF_MS + COUNTDOWN_SLACK_MS },
-        )
-        .toBe(true);
+      // Until it's over (its 5 s).
+      await expect(button).toHaveText("Test", { timeout: HEAR_YOURSELF_MS + COUNTDOWN_SLACK_MS });
+      // Its words from the click on: the first written down is "Test", before it.
+      said.push(...(await stopListening()).slice(1));
     },
     { strip: 3, gap: 100 },
   );

@@ -38,7 +38,8 @@ test("F-stage-fade.1 over a playing stream, the controls fade 2.5 s after the mo
   await page.mouse.move(centreX(b) + 4, b.y + b.height * 0.3 + 2);
   await runTimers(page, CHROME_IDLE_MS - 1);
   await expect.soft(chromeOf(page)).toHaveAttribute("data-chrome", "shown");
-  expect.soft(await shownOpacity(goLive)).toBe(1);
+  // Fully shown, once their fade-in (a transition, on the real clock) is over.
+  await expect.poll(() => shownOpacity(goLive)).toBe(1);
   await runTimers(page, 1);
   await expect.soft(chromeOf(page)).toHaveAttribute("data-chrome", "hidden");
   await releaseClock(page);
