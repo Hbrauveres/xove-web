@@ -1,0 +1,37 @@
+// The `test` every case uses: Playwright's, plus, with E2E_COVERAGE=1 (scripts/e2e sets it), the
+// record of the app's files the case ran, written to its records' files.json (coverage.ts).
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test as base } from "@playwright/test";
+import type { RawSourceMap } from "source-map-js";
+import { filesRan } from "./coverage.ts";
+import { recordDir } from "./records.ts";
+
+export { expect } from "@playwright/test";
+
+/** Each script's source map, fetched once per worker from where the script was served. */
+const maps = new Map<string, Promise<RawSourceMap | undefined>>();
+const mapFor = (url: string): Promise<RawSourceMap | undefined> => {
+  if (!maps.has(url)) {
+    const fetched = fetch(`${url.split("?")[0]}.map`)
+      .then((r) => (r.ok ? (r.json() as Promise<RawSourceMap>) : undefined))
+      .catch(() => undefined);
+    maps.set(url, fetched);
+  }
+  return maps.get(url) as Promise<RawSourceMap | undefined>;
+};
+
+export const test = base.extend<{ coverage: void }>({
+  coverage: [
+    async ({ page }, use, info) => {
+      if (process.env.E2E_COVERAGE !== "1") return use();
+      await page.coverage.startJSCoverage({ resetOnNavigation: false });
+      await use();
+      const files = await filesRan(await page.coverage.stopJSCoverage(), mapFor);
+      const dir = recordDir(info);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "files.json"), JSON.stringify(files));
+    },
+    { auto: true },
+  ],
+});

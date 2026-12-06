@@ -1,6 +1,7 @@
 import { VOICE_LISTEN_MS, VOICE_SETTLE_MS, spend } from "../support/timing.ts";
 import { cueAgainstSound, recordCue, recordCueLooks, ringColours } from "../support/cue.ts";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
 import { boxOf } from "../support/geometry.ts";

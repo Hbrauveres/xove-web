@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";

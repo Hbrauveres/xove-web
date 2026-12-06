@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { transitioned } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
 import { boxOf, centreX, centreY, inside, windowBox } from "../support/geometry.ts";

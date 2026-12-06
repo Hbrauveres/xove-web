@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";

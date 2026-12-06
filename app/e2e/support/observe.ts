@@ -7,6 +7,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import type { Frame } from "./frames.ts";
+import { caseOf, recordDir } from "./records.ts";
 import { stateOf, type ElementState } from "./state.ts";
 import { spend, untilStill } from "./timing.ts";
 import { startTracking } from "./track.ts";
@@ -34,9 +35,6 @@ export interface ObserveOptions {
   settle?: number;
 }
 
-/** The case id from a test's title: "F-stage-controls.3 the icon stays" → "F-stage-controls.3". */
-const caseOf = (info: TestInfo) => info.title.split(" ")[0] ?? info.title;
-
 /** Records `action` on `page`, watching `targets`; returns what it saw. */
 export async function observe(
   page: Page,
@@ -45,7 +43,7 @@ export async function observe(
   action: () => Promise<void>,
   { strip = 8, gap = 40, settle = 0 }: ObserveOptions = {},
 ): Promise<Observation> {
-  const dir = join(process.env.E2E_OUT ?? "test-results", "observations", caseOf(info), info.project.name);
+  const dir = recordDir(info);
   mkdirSync(dir, { recursive: true });
   // A case may observe more than once: the last observation's strip alone is kept, with no frame of an
   // earlier, longer one left behind in it.
