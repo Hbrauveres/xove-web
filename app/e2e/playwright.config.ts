@@ -1,10 +1,12 @@
-// The end-to-end tests: one per feature case, at every size. The harness (the app on its test fakes)
-// serves the app; E2E_BASE_URL points them at another copy instead (a reference version, run beside),
-// and E2E_OUT says where each case's records go (docs/testing.md).
+// The end-to-end tests: one per feature case, at every size. The built harness (the app on its test
+// fakes, npm run harness:build) serves the app; E2E_DEV=1 runs them on the development server instead,
+// E2E_BASE_URL on another copy (a reference version, run beside), and E2E_OUT says where each case's
+// records go (docs/testing.md).
 import { defineConfig } from "@playwright/test";
 import { PHONE, SIZES } from "./support/sizes.ts";
 
 const base = process.env.E2E_BASE_URL;
+const dev = Boolean(process.env.E2E_DEV);
 
 export default defineConfig({
   testDir: ".",
@@ -14,6 +16,8 @@ export default defineConfig({
   workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : 8,
   retries: 0,
   timeout: 60_000,
+  // The built harness must be as new as the app (not with E2E_BASE_URL or E2E_DEV).
+  globalSetup: "./support/global-setup.ts",
   reporter: [["list"], ["json", { outputFile: `${process.env.E2E_OUT ?? "test-results"}/results.json` }]],
   outputDir: `${process.env.E2E_OUT ?? "test-results"}/playwright`,
   use: {
@@ -36,7 +40,7 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: "npm run harness",
+          command: dev ? "npm run harness" : "npm run harness:preview",
           url: "http://localhost:5199",
           reuseExistingServer: true,
           timeout: 120_000,
