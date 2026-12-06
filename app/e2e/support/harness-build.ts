@@ -40,7 +40,7 @@ export function newestOf(root: string, paths: string[]): Changed | undefined {
 
 /** Why the build can't be used, with what to run; undefined when it's as new as its sources. */
 export function staleness(builtAt: number | undefined, newest: Changed | undefined): string | undefined {
-  const fix = "build it with `npm run harness:build` (scripts/e2e does it on its own)";
+  const fix = "build it with `npm run harness:build`";
   if (builtAt === undefined) return `There's no built harness: ${fix}.`;
   if (newest && newest.at > builtAt) return `${newest.path} changed after the harness was built: ${fix}.`;
   return undefined;

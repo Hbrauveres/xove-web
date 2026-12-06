@@ -1,14 +1,15 @@
-// One case's record at one size: the named elements' state before and after the action, every
-// animation frame while it happens (track.ts), and a screenshot after it. With E2E_STRIP=1 (a rerun of
-// what failed, scripts/e2e run --failed) also one before it and a strip of screenshots through it, for
-// the eye: a passing case doesn't spend the time. Written under E2E_OUT/observations/<case>/<size>/,
-// where the comparison and the report read them.
+// One case's record at one size: the named elements' state before and after the action, each taken
+// at a still moment (still-moment.ts), every animation frame while it happens (track.ts), and a
+// screenshot after it. With E2E_STRIP=1 (set when rerunning what failed) also one before it and a strip
+// of screenshots through it, for the eye: a passing case doesn't spend the time. Written under
+// E2E_OUT/observations/<case>/<size>/, where the comparison and the report read them.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import type { Frame } from "./frames.ts";
 import { caseOf, recordDir } from "./records.ts";
 import { stateOf, type ElementState } from "./state.ts";
+import { atAStillMoment } from "./still-moment.ts";
 import { spend, untilStill } from "./timing.ts";
 import { startTracking } from "./track.ts";
 
@@ -50,10 +51,12 @@ export async function observe(
   for (const f of readdirSync(dir)) if (f.startsWith("strip-")) rmSync(join(dir, f));
   // The "before" is the page at rest: a fade or a panel still opening from the last step would be
   // caught at a different frame each run.
-  await untilStill(page);
-  const before = await stateOf(targets);
   const shots = pictures() ? strip : 0;
-  if (shots) await page.screenshot({ path: join(dir, "before.png") });
+  const before = await atAStillMoment(page, async () => {
+    const state = await stateOf(targets);
+    if (shots) await page.screenshot({ path: join(dir, "before.png") });
+    return state;
+  });
   const stop = await startTracking(page, targets);
   // The strip is for the eye: small shots (CSS pixels, JPEG) and a time limit, so on a big screen it
   // doesn't outlast what it watches (the controls fade ~2.5 s after the last move).
@@ -73,8 +76,11 @@ export async function observe(
   await untilStill(page);
   if (settle) await spend(page, settle);
   const frames = await stop();
-  const after = await stateOf(targets);
-  await page.screenshot({ path: join(dir, "after.png") });
+  const after = await atAStillMoment(page, async () => {
+    const state = await stateOf(targets);
+    await page.screenshot({ path: join(dir, "after.png") });
+    return state;
+  });
   const record: Observation = { before, after, frames };
   writeFileSync(join(dir, "state.json"), JSON.stringify({ case: caseOf(info), size: info.project.name, ...record }));
   return record;

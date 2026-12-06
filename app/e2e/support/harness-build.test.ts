@@ -24,11 +24,9 @@ describe("the built harness is as new as what it's built from", () => {
 
   it("says what to do when there's no build, or a source changed after it", () => {
     const newest = { path: "src/a.ts", at: 2_000 };
-    expect(staleness(undefined, newest)).toBe(
-      "There's no built harness: build it with `npm run harness:build` (scripts/e2e does it on its own).",
-    );
+    expect(staleness(undefined, newest)).toBe("There's no built harness: build it with `npm run harness:build`.");
     expect(staleness(1_000, newest)).toBe(
-      "src/a.ts changed after the harness was built: build it with `npm run harness:build` (scripts/e2e does it on its own).",
+      "src/a.ts changed after the harness was built: build it with `npm run harness:build`.",
     );
     expect(staleness(3_000, newest)).toBeUndefined();
   });

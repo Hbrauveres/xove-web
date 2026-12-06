@@ -28,10 +28,9 @@ export type StreamPreset = {
   maxBitrate: number;
 };
 
-/** The noise gate between two readings: open or not, and for how long the level has been under the line. */
 /**
- * The gate: open or not, and how long it has heard silence since its first silent read (null while
- * it hears sound, or closed).
+ * The noise gate between two readings: open or not, and how long it has heard silence since its first
+ * silent read (null while it hears sound, or closed).
  */
 export type GateState = { open: boolean; heldFor: number | null };
 

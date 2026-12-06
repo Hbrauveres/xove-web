@@ -1,5 +1,5 @@
 // The `test` every case uses: Playwright's, plus the page's randomness seeded (random.ts) and, with
-// E2E_COVERAGE=1 (scripts/e2e sets it), the record of the app's files the case ran, written to its
+// E2E_COVERAGE=1 (a runner sets it), the record of the app's files the case ran, written to its
 // records' files.json (coverage.ts).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

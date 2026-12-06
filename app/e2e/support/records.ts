@@ -1,5 +1,5 @@
-// Where a case's records go at one size: E2E_OUT/observations/<case>/<size>/, which the comparison
-// and the report read (scripts/e2e).
+// Where a case's records go at one size: E2E_OUT/observations/<case>/<size>/, which a comparison
+// and its report read.
 import { join } from "node:path";
 import type { TestInfo } from "@playwright/test";
 

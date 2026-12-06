@@ -118,7 +118,7 @@ What the tests share lives once in `e2e/support/`, one module per concern; an ar
 - `looks.ts`: the looks a case checks, by the app's token names, resolved by the page into computed values.
 - `glass.ts`: the glass rule (design sheet, "glass fades itself, never its parent"): every shown glass under a parent that would leave its blur nothing to blur, now or on every frame of an action (`glassUnderBreakingParentsWhile`).
 - `observe.ts`, `track.ts`, `frames.ts`, `state.ts`, `records.ts`: recording an action, frame by frame, reading the frames, and where a case's records go.
-- `fixtures.ts`, `coverage.ts`: the `test` every case imports; with `E2E_COVERAGE=1` it records the app's files the case ran (Chromium's coverage of its functions, read back through the build's source maps) to the case's `files.json`, from which the workspace's tools pick the cases a change reaches.
+- `fixtures.ts`, `coverage.ts`, `random.ts`: the `test` every case imports. Every page it opens draws `Math.random` from one seed, so a roll (the banner's dice) reads the same each run, as the fixed clock does. With `E2E_COVERAGE=1` it records the app's files the case ran (Chromium's coverage of its functions, read back through the build's source maps) to the case's `files.json`, from which a runner can pick the cases a change reaches.
 - `harness-build.ts`, `global-setup.ts`: a built harness older than the app it's built from is refused before any case runs, saying how to build it.
 
 Each test opens a scene (`e2e/support/open.ts`: the clock fixed, the pictures still), and records its action with `observe` (`e2e/support/observe.ts`): the named elements' state before (once the page is still) and after (shown, where, how they look, what a screen reader hears), every animation frame while it happens, and a screenshot after. With `E2E_STRIP=1` (a rerun of what failed) it also takes one before and a strip of screenshots through the change, for the eye; a failed case keeps the screen it failed on. `blinks`, `drift` and `transitioned` (`e2e/support/frames.ts`) turn the frames into "must not" checks: an element that must stay never dims or disappears, never moves. The checks are `expect.soft`, so a test records everything and reports every failure. Fourteen browsers run at once, measured on the development machine (`E2E_WORKERS` sets another number), with no retries: a test that passes and fails on the same code is fixed. `E2E_OUT` says where the records go; `E2E_BASE_URL` runs the same tests against another copy of the app, and `E2E_DEV=1` on the development server.
@@ -158,7 +158,7 @@ npm run test:storybook   # every story in headless Chromium, with the accessibil
 npm run storybook        # Storybook on http://localhost:6006
 npm run build            # type check, then the production build
 npm run harness:build    # the harness, built for the end-to-end tests (about 2 s)
-npm run e2e              # every feature case at every size, on the built harness (serves it if it isn't running)
+npm run e2e              # every feature case at every size, on the built harness, which it serves itself (a server already on its port stops the run)
 npm run e2e -- --project=desktop-1080 e2e/pages/   # one size, one folder
 ```
 

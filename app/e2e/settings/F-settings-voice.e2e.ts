@@ -6,7 +6,7 @@ import { boxOf } from "../support/geometry.ts";
 import { computed, cssOf, LOOK, pxOf, SIZE } from "../support/looks.ts";
 import { restOn } from "../support/pointer.ts";
 import { shownTip } from "../support/stage.ts";
-import { HEAR_YOURSELF_MS, METER_MS, TIP_REST_MS, untilStill } from "../support/timing.ts";
+import { HEAR_YOURSELF_MS, holdClock, METER_MS, releaseClock, TIP_REST_MS, untilStill } from "../support/timing.ts";
 import { myButtons, myStream, openSettings, panelOf, tabOf } from "./settings.ts";
 
 /** How long the countdown may take beyond its 5 s before the case fails (ms): a second's tick. */
@@ -174,9 +174,15 @@ test("F-settings-voice.4 Test plays my voice back for 5 s, counting down", async
 
 test("F-settings-voice.5 a click on Stop ends the test at once", async ({ page }, info) => {
   const pane = await voiceTab(page, { voice: true });
-  await pane.getByRole("button", { name: "Test: hear yourself" }).click();
+  // Started on a held clock (with the keyboard: a click waits for frames), so its countdown stays on
+  // its first second until the action: the record before it reads the same each run.
+  await holdClock(page);
+  await pane.getByRole("button", { name: "Test: hear yourself" }).focus();
+  await page.keyboard.press("Enter");
   const stop = pane.getByRole("button", { name: "Stop hearing yourself" });
+  await expect(stop).toHaveText("Stop · 5");
   await observe(page, info, { stop }, async () => {
+    await releaseClock(page);
     await stop.click();
   });
   await expect.soft(pane.getByRole("button", { name: "Test: hear yourself" })).toHaveAttribute("aria-pressed", "false");

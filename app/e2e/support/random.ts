@@ -1,7 +1,7 @@
 // The page's randomness, seeded: a roll of the dice reads the same each run, as the clock does.
 
-/** The seed every case's pages draw from. */
-export const RANDOM_SEED = 301;
+/** The seed every case's pages draw from: any fixed number (the fixed clock's date). */
+export const RANDOM_SEED = 20_261_107;
 
 /**
  * Replaces `Math.random` with a small seeded generator (mulberry32). Self-contained: it's sent to

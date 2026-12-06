@@ -42,8 +42,9 @@ test("F-find-by-code.3 nothing found says so: part of a code, or a name no one h
   const search = headerOf(page).search;
   await observe(page, info, { search }, async () => {
     await search.fill("P000");
+    // Its answer comes after a short wait: the record closes once it's there.
+    await expect.soft(page.getByText('No one called "P000". A code has 8 characters.', { exact: true })).toBeVisible();
   });
-  await expect.soft(page.getByText('No one called "P000". A code has 8 characters.', { exact: true })).toBeVisible();
   await search.fill("zz");
   await expect.soft(page.getByText('No one called "zz" or with that code.', { exact: true })).toBeVisible();
 });

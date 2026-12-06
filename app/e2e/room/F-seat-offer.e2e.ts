@@ -86,9 +86,10 @@ test("F-seat-offer.4 Enter room takes the seat: the room opens, the tab's title 
   const enter = dialog.getByRole("button", { name: "Enter room" });
   await observe(page, info, { dialog, enter }, async () => {
     await enter.click();
+    // The room opens and its stream comes in: the record closes once it's there.
+    await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeVisible(AFTER_EVENT);
+    await expect.soft(page.getByLabel("Marina's shared screen")).toBeVisible(AFTER_EVENT);
   });
-  await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeVisible(AFTER_EVENT);
-  await expect.soft(page.getByLabel("Marina's shared screen")).toBeVisible(AFTER_EVENT);
   await expect.soft(dialog).toHaveCount(0);
   await expect.soft(page).not.toHaveTitle("Your turn — Xovê");
 });

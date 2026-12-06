@@ -1,6 +1,6 @@
 // Which of the app's source files a case ran: Chromium's coverage of each script's functions, read
 // back to the sources through the build's source maps. A file counts when at least one of its
-// functions ran; a bundle's top level runs for every case, so it never counts. scripts/e2e keeps
+// functions ran; a bundle's top level runs for every case, so it never counts. A runner keeps
 // these per case, and a change then runs the cases that ran what it changed.
 import { SourceMapConsumer, type RawSourceMap } from "source-map-js";
 
