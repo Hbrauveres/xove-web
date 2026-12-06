@@ -45,6 +45,9 @@ export async function observe(
   // A case may observe more than once: the last observation's strip alone is kept, with no frame of an
   // earlier, longer one left behind in it.
   for (const f of readdirSync(dir)) if (f.startsWith("strip-")) rmSync(join(dir, f));
+  // The "before" is the page at rest: a fade or a panel still opening from the last step would be
+  // caught at a different frame each run.
+  await untilStill(page);
   const before = await stateOf(targets);
   await page.screenshot({ path: join(dir, "before.png") });
   const stop = await startTracking(page, targets);
