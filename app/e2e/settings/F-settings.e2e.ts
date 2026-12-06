@@ -155,8 +155,9 @@ test("F-settings.5 the ✕ closes the settings and gives the focus back to the c
   const seen = await observe(page, info, { panel, cog }, async () => {
     await close.focus();
     await page.keyboard.press("Enter");
+    // Gone, not only faded: it leaves the page a moment after its fade ends.
+    await expect(panel).toHaveCount(0);
   });
-  await expect.soft(panel).toHaveCount(0);
   await expect.soft(cog).toBeFocused();
   expect.soft(drift(seen.frames, "cog")).toBeLessThan(1);
 });
@@ -168,8 +169,9 @@ test("F-settings.6 Escape closes the settings; the cog closes them too", async (
   const { cog } = myButtons(page);
   await observe(page, info, { panel, cog }, async () => {
     await page.keyboard.press("Escape");
+    // Gone, not only faded: it leaves the page a moment after its fade ends.
+    await expect(panel).toHaveCount(0);
   });
-  await expect.soft(panel).toHaveCount(0);
   await openSettings(page);
   await expect.soft(panel).toBeVisible();
   await wakeStage(page);

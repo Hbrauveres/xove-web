@@ -246,6 +246,7 @@ test("F-app-shell.13 a profile or Admin opens over the room and back, the call n
   page,
 }, info) => {
   await openScene(page, "s=live&admin=1");
+  const room = page.url();
   const before = await callNow(page);
   const me = page.getByRole("button", { name: /: account/ });
   await observe(page, info, { me }, async () => {
@@ -256,8 +257,10 @@ test("F-app-shell.13 a profile or Admin opens over the room and back, the call n
   // The stage plays on behind the layer.
   await expect.soft(stageOf(page).getByLabel("Marina's shared screen")).toBeAttached();
   await page.keyboard.press("Escape");
-  // Esc goes back through the history, a moment later: the profile is gone before Admin opens.
+  // Esc goes back through the history, a moment after the layer closes: back in the room's address,
+  // the profile is gone before Admin opens (a step back still on its way would undo Admin).
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page).toHaveURL(room);
   await me.click();
   await page.getByRole("button", { name: "Admin" }).click();
   await page.getByRole("dialog", { name: "Admin" }).getByRole("button", { name: "Back" }).click();

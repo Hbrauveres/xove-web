@@ -36,15 +36,17 @@ test("F-hearing.1 the person on the stage is heard", async ({ page }, info) => {
   expect.soft(await playing(page)).toEqual([{ volume: 1, muted: false }]);
 });
 
+/** Rafa's screen on the stage, settled: my watching reported and back as the room's count beside his name. */
+async function watchRafa(page: Page) {
+  await watch(page, "Rafa · screen");
+  await expect(page.getByRole("paragraph").filter({ hasText: "LIVE" })).toContainText("1 watching", {
+    timeout: AFTER_EVENT.timeout + REPORT_STILL_MS,
+  });
+}
+
 test("F-hearing.2 a small preview isn't heard until I turn it on", async ({ page }, info) => {
   await openScene(page, "s=live&sound=1");
-  await observe(page, info, { heading: page.getByRole("heading", { level: 2 }) }, async () => {
-    await watch(page, "Rafa · screen");
-    // Settled: my watching reported and back as the room's event, its count beside the heading.
-    await expect(page.getByRole("paragraph").filter({ hasText: "LIVE" })).toContainText("1 watching", {
-      timeout: AFTER_EVENT.timeout + REPORT_STILL_MS,
-    });
-  });
+  await observe(page, info, { heading: page.getByRole("heading", { level: 2 }) }, () => watchRafa(page));
   const row = await marinasRow(page);
   await expect
     .soft(row.getByRole("button", { name: "Unmute Marina's screen sound" }))
@@ -55,7 +57,7 @@ test("F-hearing.2 a small preview isn't heard until I turn it on", async ({ page
 
 test("F-hearing.3 turning a preview's sound on plays it, the stage staying as it is", async ({ page }, info) => {
   await openScene(page, "s=live&sound=1");
-  await watch(page, "Rafa · screen");
+  await watchRafa(page);
   const row = await marinasRow(page);
   const button = row.getByRole("button", { name: /Marina's screen sound/ });
   const heading = page.getByRole("heading", { name: "Rafa", level: 2 });
