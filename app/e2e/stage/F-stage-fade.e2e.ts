@@ -8,7 +8,7 @@ import { boxOf, centreX, centreY } from "../support/geometry.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { shownOpacity } from "../support/screen.ts";
 import { chromeOf, stageOf } from "../support/stage.ts";
-import { CHROME_IDLE_MS, holdClock, releaseClock, runTimers, spend, untilStill } from "../support/timing.ts";
+import { CHROME_IDLE_MS, holdClock, releaseClock, runTimers, untilStill } from "../support/timing.ts";
 import { openMyStream } from "../controls/controls.ts";
 import { restOnStage, stageParts } from "./stage.ts";
 
@@ -160,8 +160,13 @@ test("F-stage-fade.6 a control with the keyboard's focus keeps the controls show
   const goLive = page.getByRole("button", { name: "Go live" });
   await page.keyboard.press("Tab");
   await goLive.focus();
-  // The whole wait the controls would otherwise fade after.
-  await observe(page, info, { goLive }, () => spend(page, CHROME_IDLE_MS), { strip: 4, gap: 200 });
+  // The whole wait the controls would otherwise fade after, on a held clock: every timer due in it fires.
+  await observe(page, info, { goLive }, async () => {
+    await holdClock(page);
+    await runTimers(page, CHROME_IDLE_MS);
+    await releaseClock(page);
+  });
+  await expect.soft(chromeOf(page)).toHaveAttribute("data-chrome", "shown");
   expect.soft(await goLive.evaluate((b) => b.matches(":focus-visible"))).toBe(true);
   expect.soft(await shownOpacity(goLive)).toBe(1);
   expect.soft(await shownOpacity(page.getByRole("button", { name: "Fullscreen" }))).toBe(1);
@@ -202,8 +207,12 @@ test("F-stage-fade.9 the controls never fade while the pointer rests on one of t
   for (const name of ["Go live", "Mute the screen's sound", "Fullscreen"]) {
     const rested = page.getByRole("button", { name });
     await pointAt(page, rested);
-    // Twice the wait they'd fade after.
-    await observe(page, info, { rested }, () => spend(page, CHROME_IDLE_MS * 2), { strip: 4, gap: 600 });
+    // Twice the wait they'd fade after, on a held clock: every timer due in it fires.
+    await observe(page, info, { rested }, async () => {
+      await holdClock(page);
+      await runTimers(page, CHROME_IDLE_MS * 2);
+      await releaseClock(page);
+    });
     await expect.soft(chromeOf(page), name).toHaveAttribute("data-chrome", "shown");
     expect.soft(await shownOpacity(rested), name).toBe(1);
   }

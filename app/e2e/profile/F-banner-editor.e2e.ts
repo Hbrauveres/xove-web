@@ -3,6 +3,7 @@ import { expect, test } from "../support/fixtures.ts";
 import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
+import { untilStill } from "../support/timing.ts";
 
 /** A small opaque PNG, for the banner's picture: 64 × 64 pixels of one colour. */
 const PNG = Buffer.from(
@@ -15,6 +16,8 @@ async function openEditor(page: Page): Promise<Locator> {
   await page.getByRole("button", { name: "Change your banner" }).click();
   const editor = page.getByRole("dialog", { name: "Your banner" });
   await editor.waitFor();
+  // Opened: it grows in, and a size read on the way is short.
+  await untilStill(editor);
   return editor;
 }
 
@@ -181,6 +184,7 @@ test("F-banner-editor.7 the tabs switch their panels, the card taking each one's
   });
   await expect.soft(editor.getByRole("button", { name: "Choose an image" })).toBeVisible();
   await expect.soft(swatch(editor, 1)).toBeHidden();
+  await untilStill(editor);
   expect.soft((await editor.boundingBox())?.height ?? 0).toBeLessThan(tall);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await editor.getByRole("tab", { name: "Colours" }).click();

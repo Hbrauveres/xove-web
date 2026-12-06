@@ -6,7 +6,7 @@ import { boxOf, centreX, type Box } from "../support/geometry.ts";
 import { setShape } from "../support/harness.ts";
 import { wakeStage } from "../support/open.ts";
 import { pictureOf, stageOf } from "../support/stage.ts";
-import { CHROME_IDLE_MS, spend, untilStill } from "../support/timing.ts";
+import { CHROME_IDLE_MS, holdClock, releaseClock, runTimers, untilStill } from "../support/timing.ts";
 
 /** Pictures' shapes (width ÷ height): the harness's wide screen and its tall camera. */
 export const WIDE = 16 / 9;
@@ -55,7 +55,10 @@ export function shownControls(page: Page): Promise<{ name: string; box: Box }[]>
  */
 export async function restOnStage(page: Page): Promise<void> {
   const b = await boxOf(stageParts(page).box);
+  // The idle wait on a held clock: the timer fires as soon as the clock is moved on, not 2.5 s later.
+  await holdClock(page);
   await page.mouse.move(centreX(b), b.y + b.height * 0.3, { steps: 2 });
-  await spend(page, CHROME_IDLE_MS);
+  await runTimers(page, CHROME_IDLE_MS);
+  await releaseClock(page);
   await untilStill(stageOf(page), { property: "opacity" });
 }
