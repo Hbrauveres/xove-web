@@ -83,11 +83,11 @@ How many people are here; it opens the seats and the list of people ("Here now")
 <td><img src="img/today/account-menu.webp" width="280" alt="Opened: who I am, the ambilight&#x27;s switch and brightness, sign out"><br><sub>Opened: who I am, the ambilight&#x27;s switch and brightness, sign out</sub></td>
 </tr></table>
 
-My picture (my photo, or my initial); it opens my menu, with Your profile and, for an admin, Admin, both opening over the room. On a screen alone the menu has my name, my role and Sign out.
+My picture (my photo, or my initial); it opens my menu: my name, role and connection; the switches, Ambilight with its brightness and, for an admin, the Admin view under it (off by default, remembered in this browser: on, profiles also show the names people hid and a Delete on every comment); Your profile and, for an admin, Admin, both opening over the room; Sign out. On a screen alone there's no connection or ambilight: an admin's switches hold only the Admin view.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-my-picture-button/` and `header-my-menu/` (on the shared Dropdown, Switch, Slider, Menu row and Person row); the ambilight's settings in `features/room/stores/room-session/hooks/use-ambilight.hook.ts` | Here | Done (#189); my photo and Your profile (#278); over the room, and alone (#283) |
+| `features/room/components/header/header-my-picture-button/`, `header-my-menu/` and its switches, `header-my-switches/` (on the shared Dropdown, Switch, Slider, Menu row and Person row; the Admin view from `shared/stores/admin-view-store/`); the ambilight's settings in `features/room/stores/room-session/hooks/use-ambilight.hook.ts` | Here | Done (#189); my photo and Your profile (#278); over the room, and alone (#283); the switches their own piece, with the Admin view (#307) |
 
 ## The stage
 
@@ -421,7 +421,7 @@ The shared controls today, and the copies that become one component each.
 | Soft card | `shared/components/soft-card/`: a borderless card set apart by a soft fill, its title with a count and a quiet line; the profile's and Admin's cards | Here | New (#283) |
 | Search field | `shared/components/search-field/`: a magnifier, the text, an × once something is typed; the header's search and the watchers' list | Here | New (#278) |
 | Brand tile | `shared/components/brand-tile/`: a network's mark on a small tile in its brand colour, the only place brand colours appear | Here | New (#278) |
-| Profile card and its pieces | `shared/components/profile-card/` (the popup), `profile-banner/`, `profile-name/`, `profile-previous-names/`, `profile-accounts/` (tiles in the popup, "+N" to the full profile; rows on the profile) | Here | New (#278); `profile-actions/` removed, the banner generated (#283); the banner drawn from its saved colours, the generated one by the same drawing (#291) |
+| Profile card and its pieces | `shared/components/profile-card/` (the popup), `profile-banner/`, `profile-name/`, `profile-previous-names/` (on my own, each with an ×, and "Remove all", which asks first in place, `profile-remove-all/`: "They're gone for good, for everyone." with Remove all and Cancel), `profile-accounts/` (tiles in the popup, "+N" to the full profile; rows on the profile) | Here | New (#278); `profile-actions/` removed, the banner generated (#283); the banner drawn from its saved colours, the generated one by the same drawing (#291); hidden names only with the Admin view on, Remove all asks first (#307) |
 | Person row | `shared/components/person-row/`: a face, the name, a quiet line, something at the end; request access's account, admin's requests and members, my menu, the people list (each drew its own); a row that does something is a button, lit like a menu row | Here | Done (#194, the button #278) |
 | Page text | `shared/components/page-text/`: a page's lead under its heading, and a quiet note (each page had its own rules) | Here | Done (#194) |
 | Panel | `shared/components/panel/`, `panel-section/`: the settings, the menus, the waiting room's card; one piece of glass, its sections parted by a hairline (#249); the dialog form hands its element to its holder (#278) | Here | Done (#188) |
