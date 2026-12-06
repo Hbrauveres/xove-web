@@ -1,0 +1,78 @@
+/*
+ * "Remove all" and its question, at the foot of the previous names: one gives way to the other by its
+ * height (the panel grows and shrinks with it) and fades, on the app's unroll.
+ */
+.foot {
+  display: grid;
+  margin-top: var(--space-1);
+  border-top: var(--hairline) solid var(--panel-line);
+}
+
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--unroll),
+    opacity var(--duration-180) ease;
+}
+
+.fold[data-shown] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.inner {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+}
+
+.all {
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.all:hover {
+  color: var(--text);
+}
+
+.all:focus-visible {
+  outline: var(--border-0-5) solid var(--accent);
+  outline-offset: calc(-1 * var(--border-0-5));
+}
+
+.ask {
+  padding: var(--space-2);
+}
+
+.line {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.two {
+  display: flex;
+  gap: var(--space-1-5);
+}
+
+.two > * {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold {
+    transition: none;
+  }
+}
