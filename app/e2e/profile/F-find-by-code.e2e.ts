@@ -16,9 +16,10 @@ test("F-find-by-code.1 a whole code, in any case and with or without its dash, f
   const search = headerOf(page).search;
   await observe(page, info, { search }, async () => {
     await search.fill("p000-0004");
+    // Its answer comes after a short wait: the record closes once it's there.
+    await expect.soft(results(page)).toBeVisible();
   });
   const ana = page.getByRole("button", { name: "Ana P000-0004" });
-  await expect.soft(results(page)).toBeVisible();
   await expect.soft(ana).toBeVisible();
   await ana.click();
   const layer = layerOf(page, "Ana");

@@ -39,7 +39,7 @@ const release = (page: Page) =>
 
 /**
  * How many things are still on their way: finite animations running, and videos given a stream that
- * haven't drawn a frame yet (a preview that just came in shows black until then). Read without
+ * haven't drawn a frame with something in it yet (a preview that just came in shows black until then). Read without
  * waiting for a frame.
  */
 const onTheirWay = (page: Page) =>
@@ -47,8 +47,19 @@ const onTheirWay = (page: Page) =>
     const moving = document
       .getAnimations()
       .filter((a) => a.playState === "running" && Number.isFinite(Number(a.effect?.getComputedTiming().endTime)));
+    // A stream's first frames can be black, before its source has drawn: a frame of nothing but black
+    // counts as not drawn yet (every picture the app shows has some colour).
+    const sample = document.createElement("canvas");
+    sample.width = 16;
+    sample.height = 9;
+    const pen = sample.getContext("2d", { willReadFrequently: true });
+    const blank = (v: HTMLVideoElement) => {
+      if (!pen) return false;
+      pen.drawImage(v, 0, 0, 16, 9);
+      return pen.getImageData(0, 0, 16, 9).data.every((c, i) => i % 4 === 3 || c < 8);
+    };
     const loading = [...document.querySelectorAll("video")].filter(
-      (v) => (v.srcObject || v.currentSrc) && v.readyState < HTMLMediaElement.HAVE_CURRENT_DATA,
+      (v) => (v.srcObject || v.currentSrc) && (v.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || blank(v)),
     );
     return moving.length + loading.length;
   });
