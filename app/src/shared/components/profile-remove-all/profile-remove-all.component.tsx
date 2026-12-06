@@ -1,4 +1,4 @@
-import { Button } from "@shared/components/button";
+import { ActionPill } from "@shared/components/action-pill";
 import { REMOVE_ALL_WORDS } from "./constants/profile-remove-all.constants";
 import { useAskFirst } from "./hooks/use-ask-first.hook";
 import styles from "./profile-remove-all.component.module.css";
@@ -35,12 +35,12 @@ export function ProfileRemoveAll({ onRemoveAll }: ProfileRemoveAllProps) {
           <div className={styles.ask}>
             <p className={styles.line}>{REMOVE_ALL_WORDS.goneForGood}</p>
             <div className={styles.two}>
-              <Button variant="danger" size="sm" pill onClick={confirm}>
+              <ActionPill size="xs" fill="red" onClick={confirm}>
                 {REMOVE_ALL_WORDS.removeAll}
-              </Button>
-              <Button variant="ghost" size="sm" pill onClick={back}>
+              </ActionPill>
+              <ActionPill size="xs" fill="dark" onClick={back}>
                 {REMOVE_ALL_WORDS.cancel}
-              </Button>
+              </ActionPill>
             </div>
           </div>
         </fieldset>

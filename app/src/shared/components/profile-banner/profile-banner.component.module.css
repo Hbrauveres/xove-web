@@ -6,6 +6,7 @@
 
 .card {
   height: var(--profile-banner-card);
+  border-radius: var(--radius-4) var(--radius-4) 0 0;
   mask-image: var(--banner-fade-card);
 }
 

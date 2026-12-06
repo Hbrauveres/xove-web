@@ -167,9 +167,13 @@ test("F-my-menu.9 an admin's menu has the Admin view under the ambilight, off, t
   await expect.soft(myMenu(page).getByRole("switch", { name: "Admin view" })).toBeChecked();
 });
 
-test("F-my-menu.10 a member's menu has no Admin view", async ({ page }) => {
+test("F-my-menu.10 a member's menu has no Admin view", async ({ page }, info) => {
   await openScene(page, "s=live");
-  await openFrom(headerOf(page).me, myMenu(page));
+  const { me } = headerOf(page);
+  const menu = myMenu(page);
+  await observe(page, info, { me, menu }, async () => {
+    await openFrom(me, menu);
+  });
   await expect.soft(myMenu(page).getByRole("switch", { name: "Ambilight" })).toBeVisible();
   await expect.soft(myMenu(page).getByRole("switch", { name: "Admin view" })).toHaveCount(0);
 });

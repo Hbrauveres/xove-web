@@ -166,4 +166,10 @@ test("F-profile-popup.7 an admin sees the name Marina hid only with the Admin vi
   const hidden = names().getByRole("listitem").filter({ hasText: "Marinha" });
   await expect.soft(hidden).toBeVisible();
   await expect.soft(hidden).toContainText("hidden");
+  // Nothing clips it: the browser finds the row itself at its middle, even past the popup's foot.
+  const reached = await hidden.evaluate((row) => {
+    const r = row.getBoundingClientRect();
+    return row.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  });
+  expect.soft(reached).toBe(true);
 });
