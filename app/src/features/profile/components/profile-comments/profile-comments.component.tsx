@@ -3,9 +3,11 @@ import { ProfileCommentBox } from "../profile-comment-box";
 import { ProfileCommentDelete } from "../profile-comment-delete";
 import { ProfileCommentThread } from "../profile-comment-thread";
 import { ProfileCommentsActs } from "../profile-comments-acts";
+import { useCommentViewer } from "./hooks/use-comment-viewer.hook";
 import { useCommentsCard } from "./hooks/use-comments-card.hook";
 import styles from "./profile-comments.component.module.css";
 import type { ProfileCommentsProps } from "./types/profile-comments.types";
+import { commentAsSeen } from "./utils/comment-as-seen.util";
 import { commentsNote } from "./utils/comments-note.util";
 
 /**
@@ -17,6 +19,7 @@ export function ProfileComments({ code, ownerName, mine }: ProfileCommentsProps)
   const card = useCommentsCard(code);
   const note = commentsNote(card.state, mine, card.writing);
   const placeholder = mine ? "Write something…" : `Write something to ${ownerName}…`;
+  const viewer = useCommentViewer(mine);
 
   return (
     <SoftCard
@@ -44,7 +47,7 @@ export function ProfileComments({ code, ownerName, mine }: ProfileCommentsProps)
           {card.shown.comments.map((comment) => (
             <ProfileCommentThread
               key={comment.code}
-              comment={comment}
+              comment={commentAsSeen(comment, viewer)}
               replying={card.replyingTo?.code === comment.code}
               onReply={() => card.reply(comment)}
               onDelete={card.askDelete}

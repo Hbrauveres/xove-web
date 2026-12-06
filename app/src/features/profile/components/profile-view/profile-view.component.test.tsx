@@ -1,6 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import { aProfile } from "@testing/factories/profile.factory";
+import { aUser, installFakeApi } from "@testing/fakes/api.fake";
+import { adminViewStore } from "@shared/stores/admin-view-store";
+import { AuthProvider } from "@shared/stores/auth-store";
 import { ProfileView } from "./profile-view.component";
 
 const marina = () =>
@@ -60,4 +64,19 @@ it("on my own, puts my pieces in their places, each given what everyone sees the
   expect(screen.getByText("my accounts")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "picture's button" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "banner's button" })).toBeInTheDocument();
+});
+
+it("shows an admin the names Marina hid only with the admin view on", async () => {
+  installFakeApi({ me: aUser({ admin: true }) });
+  render(
+    <AuthProvider>
+      <ProfileView profile={{ ...marina(), hiddenNames: ["Nina"] }} mine={false} place="layer" />
+    </AuthProvider>,
+  );
+
+  await userEvent.click(await screen.findByRole("button", { name: "Previous names" }));
+  expect(screen.getByText("Mari")).toBeInTheDocument();
+  expect(screen.queryByText("Nina")).not.toBeInTheDocument();
+  act(() => adminViewStore.set(true));
+  expect(screen.getByText("Nina")).toBeInTheDocument();
 });

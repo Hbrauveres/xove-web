@@ -1,8 +1,11 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { Account } from "@services/xove-api-service";
 import { aProfile } from "../../../testing/factories/profile.factory";
+import { adminViewStore } from "@shared/stores/admin-view-store";
+import { AuthProvider } from "@shared/stores/auth-store";
+import { aUser, installFakeApi } from "../../../testing/fakes/api.fake";
 import { ProfileCard } from "./profile-card.component";
 
 it("shows who it is, what they wrote and where to find them, with no icons and never their code", () => {
@@ -65,4 +68,24 @@ it("draws the banner from the colours they saved, when those show", () => {
     />,
   );
   expect(container.querySelector("[data-banner]")?.getAttribute("style")).toContain("rgb(47, 193, 201)");
+});
+
+it("shows the names they hid only with the admin view on, marked hidden", async () => {
+  installFakeApi({ me: aUser({ admin: true }) });
+  const profile = aProfile({ name: "Marina", previousNames: ["Mari"], hiddenNames: ["Nina"] });
+  render(
+    <AuthProvider>
+      <ProfileCard profile={profile} mine={false} onOpen={vi.fn()} />
+    </AuthProvider>,
+  );
+  await screen.findByRole("heading", { name: "Marina" });
+  await act(async () => {});
+
+  await userEvent.click(screen.getByRole("button", { name: "Previous names" }));
+  expect(screen.getByText("Mari")).toBeInTheDocument();
+  expect(screen.queryByText("Nina")).not.toBeInTheDocument();
+
+  act(() => adminViewStore.set(true));
+  expect(screen.getByText("Nina")).toBeInTheDocument();
+  expect(screen.getByText("hidden")).toBeInTheDocument();
 });
