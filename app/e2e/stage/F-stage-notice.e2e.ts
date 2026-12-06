@@ -1,5 +1,6 @@
 import { stageOf } from "../support/stage.ts";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { observe } from "../support/observe.ts";
 import { openScene } from "../support/open.ts";
 import type { Box } from "../support/geometry.ts";

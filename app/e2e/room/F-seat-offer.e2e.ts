@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
 import { boxOf, inside, windowBox } from "../support/geometry.ts";
@@ -85,9 +86,10 @@ test("F-seat-offer.4 Enter room takes the seat: the room opens, the tab's title 
   const enter = dialog.getByRole("button", { name: "Enter room" });
   await observe(page, info, { dialog, enter }, async () => {
     await enter.click();
+    // The room opens and its stream comes in: the record closes once it's there.
+    await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeVisible(AFTER_EVENT);
+    await expect.soft(page.getByLabel("Marina's shared screen")).toBeVisible(AFTER_EVENT);
   });
-  await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeVisible(AFTER_EVENT);
-  await expect.soft(page.getByLabel("Marina's shared screen")).toBeVisible(AFTER_EVENT);
   await expect.soft(dialog).toHaveCount(0);
   await expect.soft(page).not.toHaveTitle("Your turn — Xovê");
 });

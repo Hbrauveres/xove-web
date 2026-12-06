@@ -1,5 +1,8 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { analyse, historyInTooling, type Rule } from "./check-code.ts";
+import { analyse, checkTooling, historyInTooling, type Rule } from "./check-code.ts";
 
 /** The rules one file breaks: its path relative to src, its text, and which other files exist. */
 const rules = (path: string, text = "", others: string[] = []) =>
@@ -303,5 +306,13 @@ describe("the code check", () => {
       expect(lines('expect(new RegExp(p).test("shows one (spec 0133)")).toBe(true);\n')).toEqual([]);
       expect(lines("// the time is named once, here\n")).toEqual([]);
     });
+  });
+
+  it("reads the tooling people write, never the harness as built for the tests", () => {
+    const app = mkdtempSync(join(tmpdir(), "check-code-"));
+    mkdirSync(join(app, "e2e/.harness-build/assets"), { recursive: true });
+    writeFileSync(join(app, "e2e/.harness-build/assets/index.js"), "// as decided in spec 0123\n");
+    writeFileSync(join(app, "e2e/open.ts"), "// as decided in spec 0123\n");
+    expect(checkTooling(app).map((f) => f.file)).toEqual(["e2e/open.ts"]);
   });
 });

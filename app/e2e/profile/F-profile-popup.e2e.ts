@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
@@ -16,22 +17,34 @@ async function popupOf(page: Page, row: string, name: string) {
   return popup;
 }
 
-/** The width of the open layer every frame for `ms`, from now: the grow from the popup's box. */
-const layerWidthsFor = (page: Page, ms: number) =>
-  page.evaluate((ms) => {
-    const widths: number[] = [];
-    const end = performance.now() + ms;
-    return new Promise<number[]>((done) => {
-      const look = () => {
-        const layers = [...document.querySelectorAll("dialog[open]")];
-        const layer = layers.at(-1);
-        widths.push(layer ? Math.round(layer.getBoundingClientRect().width) : 0);
-        if (performance.now() < end) requestAnimationFrame(look);
-        else done(widths);
-      };
-      look();
-    });
-  }, ms);
+/** How many frames the grown layer holds its width before the sampling stops: it has stopped growing. */
+const HELD_FRAMES = 10;
+/** The longest the sampling waits for the grow (ms): a busy machine may press late. */
+const GROW_WAIT_MS = 5000;
+
+/**
+ * The width of the open layer every frame, from now until it has grown past the first width and
+ * held still for a few frames: the grow from the popup's box, however late the press lands.
+ */
+const layerWidthsWhileGrowing = (page: Page) =>
+  page.evaluate(
+    ({ held, wait }) => {
+      const widths: number[] = [];
+      const end = performance.now() + wait;
+      return new Promise<number[]>((done) => {
+        const look = () => {
+          const layer = [...document.querySelectorAll("dialog[open]")].at(-1);
+          widths.push(layer ? Math.round(layer.getBoundingClientRect().width) : 0);
+          const last = widths.slice(-held);
+          const grown = last.length === held && last.every((w) => w === last[0] && w > (widths[0] ?? 0));
+          if (grown || performance.now() > end) done(widths);
+          else requestAnimationFrame(look);
+        };
+        look();
+      });
+    },
+    { held: HELD_FRAMES, wait: GROW_WAIT_MS },
+  );
 
 test("F-profile-popup.1 someone's popup shows their profile, its name a way to the full one, no icons", async ({
   page,
@@ -74,7 +87,7 @@ test("F-profile-popup.5 the name grows the popup into the full profile, over the
   const name = popup.getByRole("button", { name: "Open Marina's profile" });
   let widths: number[] = [];
   await observe(page, info, { name }, async () => {
-    const seen = layerWidthsFor(page, 600);
+    const seen = layerWidthsWhileGrowing(page);
     await name.click();
     widths = await seen;
   });

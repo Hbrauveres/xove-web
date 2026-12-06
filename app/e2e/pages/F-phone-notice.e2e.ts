@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { boxOf, centreX, centreY, windowBox } from "../support/geometry.ts";
 import { computed, LOOK } from "../support/looks.ts";
 import { openScene } from "../support/open.ts";

@@ -1,10 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
 import { boxOf, inside, overlap } from "../support/geometry.ts";
 import { pictureWidth } from "../support/harness.ts";
 import { openScene, wakeStage } from "../support/open.ts";
-import { focusedName, pointAt } from "../support/pointer.ts";
+import { focusedName, pointAt, pressResting } from "../support/pointer.ts";
 import { shownOpacity } from "../support/screen.ts";
 import { chromeOf, pictureOf, stageOf } from "../support/stage.ts";
 import { untilStill } from "../support/timing.ts";
@@ -151,8 +152,11 @@ test("F-small-view.6 Hide folds it into the corner button, which takes the focus
   const fullscreen = page.getByRole("button", { name: "Fullscreen" });
   const golive = page.getByRole("button", { name: "Go live" });
   await expect.soft(corner).toBeHidden();
+  // The pointer rests on Hide, as a person's does: the controls never fade from under it.
+  const hide = page.getByRole("button", { name: "Hide the small view" });
+  await pointAt(page, hide);
   const seen = await observe(page, info, { view, corner, fullscreen, golive }, async () => {
-    await page.getByRole("button", { name: "Hide the small view" }).click();
+    await hide.click();
   });
   await expect.soft(view).toHaveCount(0);
   await expect.soft(corner).toBeVisible();
@@ -173,9 +177,11 @@ test("F-small-view.7 the corner button opens it where it was, the focus back on 
   await view.focus();
   await page.keyboard.press("ArrowLeft");
   const was = await boxOf(view);
-  await page.getByRole("button", { name: "Hide the small view" }).click();
+  await pressResting(page, page.getByRole("button", { name: "Hide the small view" }));
   const corner = page.getByRole("button", { name: "Show the small view" });
   await expect(corner).toBeVisible();
+  // The pointer rests on the corner button, as a person's does: the controls never fade from under it.
+  await pointAt(page, corner);
   await untilStill(stageOf(page));
   await observe(page, info, { view, corner }, async () => {
     await corner.click();

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { startMine } from "../support/start.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
@@ -87,10 +87,10 @@ test("F-room.5 what I watch is told to the room: my face joins its watchers", as
   await observe(page, info, { watch, row }, async () => {
     await watch.click();
     await expect(stage.getByLabel("Rafa's shared screen")).toBeVisible();
+    // Reported after a second of stillness, then back as the room's event: I'm Rafa's one watcher.
+    await expect(row).toContainText("1 watching", { timeout: AFTER_EVENT.timeout + REPORT_STILL_MS });
   });
   await expect.soft(stage.getByRole("heading", { name: "Rafa", level: 2 })).toBeVisible();
-  // Reported after a second of stillness, then back as the room's event: I'm Rafa's one watcher.
-  await expect.soft(row).toContainText("1 watching", { timeout: AFTER_EVENT.timeout + REPORT_STILL_MS });
   await expect.soft(row.getByText("3 watching")).toHaveCount(0);
 });
 

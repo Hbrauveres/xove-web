@@ -9,10 +9,18 @@ import { textCut } from "../utils/text-cut.util";
 export function useTip({ tip, anchor, quiet, text, side, cutOnly = false }: TipOptions) {
   const [shown, setShown] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  // Hidden after showing: the next one along the row shows at once for a moment. Warmed as it hides,
+  // not after its render: the pointer may reach the next one in the same move that left this one.
+  const wasShown = useRef(false);
+  const cool = useCallback(() => {
+    if (wasShown.current) floatingStore.warmUp();
+    wasShown.current = false;
+  }, []);
   const hide = useCallback(() => {
     window.clearTimeout(timer.current);
+    cool();
     setShown(false);
-  }, []);
+  }, [cool]);
   // Said only when it adds something: a cut name, whole.
   const show = useCallback(() => {
     if (!cutOnly || textCut(anchor.current)) setShown(true);
@@ -23,16 +31,11 @@ export function useTip({ tip, anchor, quiet, text, side, cutOnly = false }: TipO
     else timer.current = window.setTimeout(show, TIP_REST_MS);
   }, [show]);
   useFloating({ open: shown, kind: "tooltip", close: hide, area: () => tip.current, anchor: () => anchor.current });
-  // Hidden after showing: the next one along the row shows at once for a moment.
-  const wasShown = useRef(false);
+  // Hidden another way (told to keep quiet): warmed once it has.
   useEffect(() => {
-    if (shown) {
-      wasShown.current = true;
-      return;
-    }
-    if (wasShown.current) floatingStore.warmUp();
-    wasShown.current = false;
-  }, [shown]);
+    if (shown) wasShown.current = true;
+    else cool();
+  }, [shown, cool]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   if (quiet && shown) setShown(false);
 

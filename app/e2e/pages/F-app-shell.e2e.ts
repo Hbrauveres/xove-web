@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { blinks } from "../support/frames.ts";
 import { boxOf, centreX, windowBox } from "../support/geometry.ts";
 import { computed, LOOK, pxOf, cssOf } from "../support/looks.ts";
@@ -7,7 +8,7 @@ import { observe } from "../support/observe.ts";
 import { spend, WORDMARK_MS } from "../support/timing.ts";
 import { requestsSoFar, videoRoom } from "../support/harness.ts";
 import { stageOf } from "../support/stage.ts";
-import { headerOf } from "../header/header.ts";
+import { headerOf, openMine } from "../header/header.ts";
 
 test("F-app-shell.1 a member lands in the room, with its header", async ({ page }, info) => {
   await openScene(page, "s=live");
@@ -24,7 +25,7 @@ test("F-app-shell.1 a member lands in the room, with its header", async ({ page 
 
 test("F-app-shell.2 signing out in the room lands on the sign-in page", async ({ page }, info) => {
   await openScene(page, "s=live");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   const signOut = page.getByRole("button", { name: "Sign out" });
   await observe(page, info, { signOut }, async () => {
     await signOut.click();
@@ -35,7 +36,7 @@ test("F-app-shell.2 signing out in the room lands on the sign-in page", async ({
 
 test("F-app-shell.3 an admin's Admin row in my menu opens Admin over the room", async ({ page }, info) => {
   await openScene(page, "s=live&admin=1");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   const admin = page.getByRole("button", { name: "Admin" });
   await observe(page, info, { admin }, async () => {
     await admin.click();
@@ -171,7 +172,8 @@ test("F-app-shell.9 the API out of reach: the page says so, counts down to its n
   const heading = cantReach(page);
   await heading.waitFor();
   const line = page.getByText(/^Trying again in \d+ s\.$/);
-  await observe(page, info, { heading, line }, async () => {
+  // The count is checked below; it ticks each second on the flowing clock, so the record leaves it out.
+  await observe(page, info, { heading }, async () => {
     await page.clock.runFor(1_000);
   });
   await expect.soft(line).toHaveText(/^Trying again in [12] s\.$/);
@@ -245,19 +247,22 @@ test("F-app-shell.13 a profile or Admin opens over the room and back, the call n
   page,
 }, info) => {
   await openScene(page, "s=live&admin=1");
+  const room = page.url();
   const before = await callNow(page);
   const me = page.getByRole("button", { name: /: account/ });
   await observe(page, info, { me }, async () => {
-    await me.click();
+    await openMine(page);
     await page.getByRole("button", { name: "Your profile" }).click();
   });
   await expect.soft(page.getByRole("dialog", { name: "Henrique Brauveres" })).toBeVisible();
   // The stage plays on behind the layer.
   await expect.soft(stageOf(page).getByLabel("Marina's shared screen")).toBeAttached();
   await page.keyboard.press("Escape");
-  // Esc goes back through the history, a moment later: the profile is gone before Admin opens.
+  // Esc goes back through the history, a moment after the layer closes: back in the room's address,
+  // the profile is gone before Admin opens (a step back still on its way would undo Admin).
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await me.click();
+  await expect(page).toHaveURL(room);
+  await openMine(page);
   await page.getByRole("button", { name: "Admin" }).click();
   await page.getByRole("dialog", { name: "Admin" }).getByRole("button", { name: "Back" }).click();
   await expect.soft(page.getByRole("dialog")).toHaveCount(0);
@@ -266,7 +271,7 @@ test("F-app-shell.13 a profile or Admin opens over the room and back, the call n
 
 test("F-app-shell.14 back closes one step at a time: the arrow, Esc and the browser's back", async ({ page }, info) => {
   await openScene(page, "s=live&admin=1&router=browser");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   await page.getByRole("button", { name: "Admin" }).click();
   const admin = page.getByRole("dialog", { name: "Admin" });
   await admin.getByRole("button", { name: "Open Rafa Lima's profile" }).click();

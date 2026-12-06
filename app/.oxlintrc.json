@@ -154,6 +154,7 @@
         "*.config.js",
         "vite.config.ts",
         ".storybook/*.ts",
+        "e2e/support/global-setup.ts",
         "**/*.stories.tsx",
         "scripts/lint-plugin.ts"
       ],

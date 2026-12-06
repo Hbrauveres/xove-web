@@ -1,6 +1,7 @@
 // F-unmute: while the browser holds the room's sound back (no click on the page yet), the unmute pill
 // takes the sounds' place; any click or key starts the sound and the sound buttons are back.
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { blinks } from "../support/frames.ts";
 import { boxOf, inside } from "../support/geometry.ts";
 import { pictureWidth, soundStarts } from "../support/harness.ts";

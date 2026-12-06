@@ -39,7 +39,31 @@ describe("who's speaking, measured from what's heard", () => {
     level.sample = 0;
     vi.advanceTimersByTime(HOLD_MS - ACTIVITY_TICK_MS);
     expect(changes).toEqual([true]);
-    vi.advanceTimersByTime(ACTIVITY_TICK_MS * 2);
+    // The hold counts from the first read that hears the silence, a tick after the sound stopped.
+    vi.advanceTimersByTime(ACTIVITY_TICK_MS * 3);
+    expect(changes).toEqual([true, false]);
+  });
+
+  it("goes off after the hold's time, counted from the first silent read, even when a busy page's ticks come late and few", () => {
+    vi.useFakeTimers();
+    const page = { now: 0 };
+    vi.spyOn(performance, "now").mockImplementation(() => page.now);
+    const { level, activity, track } = audio();
+    const changes: boolean[] = [];
+    activity.watch(track, (on) => changes.push(on));
+    level.sample = 0.05;
+    page.now += ACTIVITY_TICK_MS;
+    vi.advanceTimersByTime(ACTIVITY_TICK_MS);
+
+    level.sample = 0;
+    // Late and few: the first silent read starts the hold; two more, each half the hold later, end it.
+    page.now += HOLD_MS * 2;
+    vi.advanceTimersByTime(ACTIVITY_TICK_MS);
+    page.now += HOLD_MS / 2;
+    vi.advanceTimersByTime(ACTIVITY_TICK_MS);
+    expect(changes).toEqual([true]);
+    page.now += HOLD_MS / 2;
+    vi.advanceTimersByTime(ACTIVITY_TICK_MS);
     expect(changes).toEqual([true, false]);
   });
 

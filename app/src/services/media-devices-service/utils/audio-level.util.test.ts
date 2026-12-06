@@ -25,6 +25,15 @@ describe("the voice's noise gate", () => {
     expect(open.at(-1)).toBe(false);
   });
 
+  it("counts the hold from the first silent read: a late read doesn't take the sound before it for silence", () => {
+    const loud = gateStep(CLOSED, 0.3, 0.12, TICK_MS);
+    // The next read comes long after (a busy page): the voice may have sounded until just before it.
+    const first = gateStep(loud, 0, 0.12, HOLD_MS * 2);
+    expect(first.open).toBe(true);
+    expect(gateStep(first, 0, 0.12, HOLD_MS - 1).open).toBe(true);
+    expect(gateStep(first, 0, 0.12, HOLD_MS).open).toBe(false);
+  });
+
   it("starts the hold over when the sound comes back", () => {
     const half = Math.floor(HOLD_MS / TICK_MS / 2);
     const open = run([0.3, ...Array<number>(half).fill(0), 0.3, ...Array<number>(half + 1).fill(0)], 0.12);

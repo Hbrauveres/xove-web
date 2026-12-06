@@ -6,9 +6,15 @@ import { computed, LOOK } from "./looks.ts";
 /** One frame: when (performance.now()), whether the cue is lit, whether the voice sounds. */
 export type CueFrame = { at: number; on: boolean; sound: boolean };
 
-/** How soon the cue lights after the sound starts, and when it may go out after it stops (ms). */
-const CUE_LIGHTS_WITHIN_MS = 100;
-const CUE_OFF_AFTER_MS = { min: 150, max: 350 } as const;
+/**
+ * How soon the cue lights after the sound starts, and when it may go out after it stops (ms): sized
+ * to the fake voice's beat (260 ms, its shortest sound or silence), so a case proves the cue follows
+ * the voice beat by beat. Lit within the shortest sound; out by the hold (250 ms) and a margin, so
+ * a two-beat silence still turns it off. A real voice runs through real audio, late on a busy
+ * machine; the milliseconds are the unit tests' (the gate, on a fake clock).
+ */
+const CUE_LIGHTS_WITHIN_MS = 200;
+const CUE_OFF_AFTER_MS = { min: 150, max: 500 } as const;
 
 /**
  * Reads, on every frame until the returned stop is called, whether `target` matches `lit` and
@@ -55,12 +61,14 @@ export async function recordCue(
  */
 export function cueAgainstSound(frames: CueFrame[]): string[] {
   const last = frames.at(-1)?.at ?? 0;
-  const changes = frames
-    .filter((f, i) => i > 0 && f.sound !== frames[i - 1]?.sound && f.at < last - CUE_OFF_AFTER_MS.max)
+  const all = frames
+    .filter((f, i) => i > 0 && f.sound !== frames[i - 1]?.sound)
     .map((f) => ({ at: f.at, on: f.sound }));
   const problems: string[] = [];
-  changes.forEach((c, i) => {
-    const next = changes[i + 1]?.at ?? last;
+  all.forEach((c, i) => {
+    // Too near the end to judge; it still ends the change before it.
+    if (c.at >= last - CUE_OFF_AFTER_MS.max) return;
+    const next = all[i + 1]?.at ?? last;
     if (c.on) {
       const lit = frames.find((f) => f.at >= c.at && f.on);
       if (!lit || lit.at - c.at > CUE_LIGHTS_WITHIN_MS)

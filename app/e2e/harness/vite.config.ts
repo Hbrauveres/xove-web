@@ -15,5 +15,9 @@ export default mergeConfig(
     resolve: { alias: { "livekit-client": here("livekit-client.ts"), vitest: here("vi.ts") } },
     css: { postcss: here("../..") },
     server: { port: 5199, strictPort: true, fs: { allow: [here("../..")] } },
+    // The tests run on it built (npm run harness:build), served as a site serves the app: every
+    // address answers with the app. Source maps name the app's files the cases ran.
+    build: { outDir: here("../.harness-build"), emptyOutDir: true, sourcemap: true },
+    preview: { port: 5199, strictPort: true },
   }),
 );

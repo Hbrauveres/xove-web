@@ -47,10 +47,14 @@ export class NoiseGate implements TrackProcessor<Track.Kind.Audio, AudioProcesso
     gain.gain.value = 0;
     const samples = new Float32Array(analyser.fftSize);
     let state = GATE_CLOSED;
+    // The hold counts the time that went by, not the ticks: a busy page's ticks come late and few.
+    let lastTick = performance.now();
     const timer = window.setInterval(() => {
       analyser.getFloatTimeDomainData(samples);
       const was = state.open;
-      state = gateStep(state, levelOf(samples), this.line, TICK_MS);
+      const now = performance.now();
+      state = gateStep(state, levelOf(samples), this.line, now - lastTick);
+      lastTick = now;
       if (state.open !== was) {
         this.open = state.open;
         this.onOpen?.(state.open);

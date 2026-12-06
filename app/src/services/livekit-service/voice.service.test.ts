@@ -185,7 +185,8 @@ describe("my voice", () => {
     act(() => vi.advanceTimersByTime(ACTIVITY_TICK_MS));
     expect(adapter.getState().voiceSpeaking).toBe(true);
     voices.speak(raw, false);
-    act(() => vi.advanceTimersByTime(HOLD_MS + ACTIVITY_TICK_MS));
+    // The hold, from the first read that hears the silence.
+    act(() => vi.advanceTimersByTime(HOLD_MS + ACTIVITY_TICK_MS * 2));
     expect(adapter.getState().voiceSpeaking).toBe(false);
   });
 });

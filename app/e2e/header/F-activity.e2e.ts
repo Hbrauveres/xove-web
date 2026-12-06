@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { FIXED_TIME, openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
@@ -44,9 +44,12 @@ test("F-activity.2 pointed at, the bell lights and stays put; its tooltip says t
   await openScene(page, "s=live");
   const { bell } = headerOf(page);
   const rest = await styleOf(bell, "background-color");
-  const seen = await observe(page, info, { bell }, () => pointAt(page, bell));
+  // The tooltip shows after its delay: the record closes once it's there.
+  const seen = await observe(page, info, { bell }, async () => {
+    await pointAt(page, bell);
+    await expect.soft(page.getByRole("tooltip")).toHaveText("Activity: Ana joined, now, 3 new");
+  });
   expect.soft(await styleOf(bell, "background-color")).not.toBe(rest);
-  await expect.soft(page.getByRole("tooltip")).toHaveText("Activity: Ana joined, now, 3 new");
   // The words and the count don't change on a hover.
   await expect.soft(bell).toHaveAccessibleName("Activity: Ana joined, now, 3 new");
   await expect.soft(activityList(page)).toHaveCount(0);

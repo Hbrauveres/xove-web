@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { headerOf } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
@@ -15,9 +16,10 @@ test("F-find-by-code.1 a whole code, in any case and with or without its dash, f
   const search = headerOf(page).search;
   await observe(page, info, { search }, async () => {
     await search.fill("p000-0004");
+    // Its answer comes after a short wait: the record closes once it's there.
+    await expect.soft(results(page)).toBeVisible();
   });
   const ana = page.getByRole("button", { name: "Ana P000-0004" });
-  await expect.soft(results(page)).toBeVisible();
   await expect.soft(ana).toBeVisible();
   await ana.click();
   const layer = layerOf(page, "Ana");
@@ -41,8 +43,9 @@ test("F-find-by-code.3 nothing found says so: part of a code, or a name no one h
   const search = headerOf(page).search;
   await observe(page, info, { search }, async () => {
     await search.fill("P000");
+    // Its answer comes after a short wait: the record closes once it's there.
+    await expect.soft(page.getByText('No one called "P000". A code has 8 characters.', { exact: true })).toBeVisible();
   });
-  await expect.soft(page.getByText('No one called "P000". A code has 8 characters.', { exact: true })).toBeVisible();
   await search.fill("zz");
   await expect.soft(page.getByText('No one called "zz" or with that code.', { exact: true })).toBeVisible();
 });

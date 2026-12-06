@@ -33,6 +33,13 @@ export async function openFrom(button: Locator, panel: Locator): Promise<void> {
 }
 
 /**
+ * My menu opened and settled: a press while it unrolls can be lost (the row under the pointer moves
+ * between the press and the release, on a busy machine).
+ */
+export const openMine = (page: Page): Promise<void> =>
+  openFrom(page.getByRole("button", { name: /: account/ }), myMenu(page));
+
+/**
  * A panel opened from its button, checked as glass: what breaks a blur on any frame of its unroll
  * (`broken`), and how many pieces of glass it is (`pieces`: glass not sitting on other glass of it).
  */

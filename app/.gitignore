@@ -29,6 +29,7 @@ storybook-static
 # The end-to-end tests' results (npm run e2e)
 test-results
 playwright-report
+e2e/.harness-build
 
 # A test run's reports (vitest --reporter=json)
 .vitest

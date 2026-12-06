@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import type { Locator, Page, TestInfo } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { boxOf, centreX, windowBox } from "../support/geometry.ts";
 import { computed, LOOK, cssOf } from "../support/looks.ts";

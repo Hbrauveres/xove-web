@@ -22,13 +22,12 @@ export interface ElementState {
 export async function stateOf(targets: Record<string, Locator>): Promise<Record<string, ElementState>> {
   const out: Record<string, ElementState> = {};
   for (const [name, locator] of Object.entries(targets)) {
-    const first = locator.first();
-    if ((await locator.count()) === 0) {
-      out[name] = { present: false };
-      continue;
-    }
-    out[name] = await first.evaluate(
-      (el, look) => {
+    // Found and read in one step: an element counted, then gone before it's read (a dialog closing),
+    // would be waited for until the case times out.
+    out[name] = await locator.evaluateAll(
+      (els, look) => {
+        const el = els[0];
+        if (!el) return { present: false };
         const r = el.getBoundingClientRect();
         const s = getComputedStyle(el);
         const round = (n: number) => Math.round(n * 10) / 10;

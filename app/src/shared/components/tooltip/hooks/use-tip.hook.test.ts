@@ -36,3 +36,16 @@ it("with cutOnly, shows only when its control's text is cut", () => {
   act(() => result.current.show());
   expect(result.current.shown).toBe(true);
 });
+
+it("along a row, the next shows at once even when the pointer reaches it in the same move that left the last", () => {
+  vi.useFakeTimers();
+  const last = renderHook(() => useTip(options()));
+  const next = renderHook(() => useTip(options()));
+  act(() => last.result.current.show());
+  // Leaving one and entering the next in one event: nothing else runs between the two.
+  act(() => {
+    last.result.current.hide();
+    next.result.current.rest();
+  });
+  expect(next.result.current.shown).toBe(true);
+});

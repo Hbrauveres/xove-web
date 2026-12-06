@@ -4,11 +4,11 @@ How to run the web app on your own machine. On Windows, do all of this inside WS
 
 ## Prerequisites
 
-| Tool | Version | Why |
-| --- | --- | --- |
-| Git | any recent | |
-| Node.js | 22 (via [nvm](https://github.com/nvm-sh/nvm)) | The web app; Vite 8 needs Node 22 |
-| Docker | Docker Desktop with WSL integration, or Docker Engine on Linux | To build and run the image, and to run the commit checks' vulnerability scan (Trivy) and SAST (Semgrep) here (optional) |
+| Tool    | Version                                                        | Why                                                                                                                     |
+| ------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Git     | any recent                                                     |                                                                                                                         |
+| Node.js | 22 (via [nvm](https://github.com/nvm-sh/nvm))                  | The web app; Vite 8 needs Node 22                                                                                       |
+| Docker  | Docker Desktop with WSL integration, or Docker Engine on Linux | To build and run the image, and to run the commit checks' vulnerability scan (Trivy) and SAST (Semgrep) here (optional) |
 
 ## Clone
 
@@ -29,7 +29,7 @@ Vite forwards every `/api` request to `http://localhost:8080`, so the web app ta
 
 Storybook, every component alone in each of its states: `npm run storybook` (http://localhost:6006); its stories' checks run in a real browser, so the first time, `npx playwright install chromium` ([Testing](testing.md#storybook)).
 
-The tests, the style check and running every test alone: [Testing](testing.md#running-them). The app on its fakes, every screen and state: `npm run harness` (http://localhost:5199); every feature case at every size: `npm run e2e` ([Testing](testing.md#end-to-end-every-feature-at-every-size)). The code checks (`npm run guard` runs them all; `npm run format`, the size budget): [Architecture](architecture.md#the-checks).
+The tests, the style check and running every test alone: [Testing](testing.md#running-them). The app on its fakes, every screen and state: `npm run harness` (http://localhost:5199); every feature case at every size, on the harness built first (`npm run harness:build`, then `npm run e2e`) ([Testing](testing.md#end-to-end-every-feature-at-every-size)). The code checks (`npm run guard` runs them all; `npm run format`, the size budget): [Architecture](architecture.md#the-checks).
 
 ## Run the API next to it
 
@@ -49,10 +49,10 @@ There's no reverse proxy and no API in front of it locally, so this only shows t
 
 ## Environment variables
 
-| Name | Used by | Meaning |
-| --- | --- | --- |
-| `APP_ENV` | Compose | The environment's name; anything locally. It goes into the container's name |
-| `IMAGE_TAG` | Compose | Which published image to run. Unset means "build it locally" |
+| Name                 | Used by                           | Meaning                                                                                                                                                                                                  |
+| -------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`            | Compose                           | The environment's name; anything locally. It goes into the container's name                                                                                                                              |
+| `IMAGE_TAG`          | Compose                           | Which published image to run. Unset means "build it locally"                                                                                                                                             |
 | `XOVE_STREAM_PLACES` | The container (and `npm run dev`) | How many streams can be live at once, 1 to 6; 6 when unset in Compose, the API's answer decides when unset in dev. Served to the app as `/config.json` ([Architecture](architecture.md#the-rooms-state)) |
 
 The web app holds no secret: everything else comes from the API at run time.

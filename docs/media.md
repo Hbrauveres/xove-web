@@ -26,10 +26,10 @@ sequenceDiagram
 
 **Which sound comes along:**
 
-| Picked | Sound sent |
-| --- | --- |
-| A window | Only that app's sound (`windowAudio: "window"`), not Discord's or the system's |
-| A tab | That tab's sound |
+| Picked           | Sound sent                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| A window         | Only that app's sound (`windowAudio: "window"`), not Discord's or the system's                            |
+| A tab            | That tab's sound                                                                                          |
 | The whole screen | The system's sound, without Xovê's own (`restrictOwnAudio`), so viewers don't hear their own streams back |
 
 Sound is captured as music: no echo cancellation, no noise suppression, no automatic volume, in stereo, and sent at 128 kbit/s without silence skipping (`dtx: false`, which chops quiet moments). Whether a share has sound depends on the browser and the system: Chrome offers it for a tab, for a window where the system supports it, and for the whole screen on Windows; Firefox and Safari offer none. A screen without sound says so in its button's tooltip (with a mouse, in the settings' Screen tab), and viewers see its sound button greyed ("No sound in this stream").
@@ -48,9 +48,9 @@ A sharer can talk to the room, alongside their screen or camera, never alone:
 
 - **Asked for only when they turn it on** (the mic button on their stream, or at the right of someone else's while they're live), off by default, never with the camera. The browser asks the first time; refused or missing, the voice stays off and a toast says why and how to allow it. Stopping both streams turns it off. A voice takes none of the 6 places: it isn't a stream for the API.
 - **Captured as a voice**, unlike a screen's sound: the browser's echo cancellation, noise suppression and automatic volume on by default, voice isolation off (where the browser has it), all set in the settings' Voice tab with the mic picked, applied live (`restartTrack` on the same track).
-- **Through a noise gate** (`services/livekit-service/noise-gate.adapter.ts`, its maths in `services/media-devices-service/utils/audio-level.util.ts`): sound under the sharer's sensitivity line isn't sent. A small Web Audio step set on the track as LiveKit's audio processor: an analyser read every 10 ms against the line opens a gain at once when the level crosses it, holds it 250 ms after the level drops, then fades it in 100 ms, so words aren't chopped. The line moves live, without restarting the mic. Where the browser can't run it, the voice goes ungated. It costs a little CPU on the sharer's computer while the voice is on; nothing for viewers.
+- **Through a noise gate** (`services/livekit-service/noise-gate.adapter.ts`, its maths in `services/media-devices-service/utils/audio-level.util.ts`): sound under the sharer's sensitivity line isn't sent. A small Web Audio step set on the track as LiveKit's audio processor: an analyser read every 10 ms against the line opens a gain at once when the level crosses it, holds it 250 ms after the level drops (counted in the time that went by, not in reads, from the first read that hears the silence: on a busy computer a late read neither lengthens the hold nor takes the voice before it for silence), then fades it in 100 ms, so words aren't chopped. The line moves live, without restarting the mic. Where the browser can't run it, the voice goes ungated. It costs a little CPU on the sharer's computer while the voice is on; nothing for viewers.
 - **The level** in the Voice tab reads the mic itself, before the gate, on the gate's own scale, so the line means the same in both; it's measured only while the tab is open and the voice is on (the mic is asked for only then). **Test** plays the voice as it's sent, back to the sharer, for 5 s.
-- **Who's speaking** is measured in my browser, from what I hear (`speaking.service.ts`, `voice-activity.adapter.ts`): each voice I download gets a small analyser in one shared audio context, read about 30 times a second through the noise gate's own maths (`gateStep`: on at once over a line just above silence, `ACTIVITY_LINE`; off 250 ms after it drops). LiveKit's `ActiveSpeakersChanged` isn't read. The context starts with the room's sound, on the first click (`unlockAudio`). A voice I muted or don't download shows nothing; one muted by its sharer shows as off.
+- **Who's speaking** is measured in my browser, from what I hear (`speaking.service.ts`, `voice-activity.adapter.ts`): each voice I download gets a small analyser in one shared audio context, read about 30 times a second through the noise gate's own maths (`gateStep`: on at once over a line just above silence, `ACTIVITY_LINE`; off 250 ms after it drops, by the time that went by, however late a read comes). LiveKit's `ActiveSpeakersChanged` isn't read. The context starts with the room's sound, on the first click (`unlockAudio`). A voice I muted or don't download shows nothing; one muted by its sharer shows as off.
 - **My own speaking** is my noise gate being open (my voice being sent): the gate says when it opens and closes (`onOpen`), which becomes `voiceSpeaking`; where the gate can't run, my raw mic is measured the same way as the others' voices.
 - **When the browser holds the sound back:** a page plays no sound before the person's first click or key. When it refuses a sound the room tried to play, LiveKit says so (`canPlaybackAudio` false, `AudioPlaybackStatusChanged`); the room carries it as `soundHeld`, and the stage's bar shows "Click to unmute" in the sounds' place. The room page starts the sound on any click or key (`useSoundUnlock` → `unlockAudio` → `startAudio`), which LiveKit reports as allowed again.
 
@@ -58,11 +58,11 @@ A sharer can talk to the room, alongside their screen or camera, never alone:
 
 The sharer picks a quality and a mode in the settings, before sharing or while sharing.
 
-| Quality | Size | Frame rate | Up to |
-| --- | --- | --- | --- |
-| 1080p (the default for screens) | 1920 × 1080 | 30 fps | 8 Mbit/s |
-| 720p (the default for cameras) | 1280 × 720 | 30 fps | 4 Mbit/s |
-| 480p | 854 × 480 | 30 fps | 2 Mbit/s |
+| Quality                         | Size        | Frame rate | Up to    |
+| ------------------------------- | ----------- | ---------- | -------- |
+| 1080p (the default for screens) | 1920 × 1080 | 30 fps     | 8 Mbit/s |
+| 720p (the default for cameras)  | 1280 × 720  | 30 fps     | 4 Mbit/s |
+| 480p                            | 854 × 480   | 30 fps     | 2 Mbit/s |
 
 - **Always three layers.** A screen is sent in VP9 (VP8 where the browser can't) as three separate layers, one per quality (`simulcast` with `scalabilityMode: "L1T3"`). The chosen quality is a **cap**: the layers above it aren't sent. So a change of quality is live: same stream, no reload.
 - **No tight limits.** The ceilings are well above what a screen usually needs, so only the sharer's and each viewer's computer and connection limit the picture; the browser and LiveKit lower the bitrate themselves when a connection can't keep up. The sharer uploads every layer up to the cap (about 14 Mbit/s at 1080p on a great connection); each viewer downloads one.

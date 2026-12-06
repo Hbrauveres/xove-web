@@ -247,8 +247,11 @@ export function analyse(r: string, text: string, exists: (path: string) => boole
   return out;
 }
 
+/** Folders of code nobody writes: the packages, and the harness as built for the tests. */
+const NOT_WRITTEN = new Set(["node_modules", ".harness-build"]);
+
 const walk = (p: string): string[] =>
-  statSync(p).isDirectory() ? readdirSync(p).flatMap((n) => (n === "node_modules" ? [] : walk(join(p, n)))) : [p];
+  statSync(p).isDirectory() ? readdirSync(p).flatMap((n) => (NOT_WRITTEN.has(n) ? [] : walk(join(p, n)))) : [p];
 
 /** Every finding under `src` (paths relative to it), or under one folder or file of it. */
 export function checkCode(src: string, target = src): Finding[] {

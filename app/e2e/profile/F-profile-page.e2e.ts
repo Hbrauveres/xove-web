@@ -1,8 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
+import { openMine } from "../header/header.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
 const heading = (page: Page, name = "Henrique Brauveres") => page.getByRole("heading", { level: 1, name });
@@ -260,7 +262,7 @@ test("F-profile-page.13 over the room, Esc closes only the window on my profile,
   page,
 }, info) => {
   await openScene(page, "s=live");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   await page.getByRole("button", { name: "Your profile" }).click();
   const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
   await layer.waitFor();

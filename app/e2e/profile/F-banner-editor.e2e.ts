@@ -1,7 +1,9 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures.ts";
+import { headerOf, openFrom, openMine, peoplePanel } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
+import { untilStill } from "../support/timing.ts";
 
 /** A small opaque PNG, for the banner's picture: 64 × 64 pixels of one colour. */
 const PNG = Buffer.from(
@@ -14,6 +16,8 @@ async function openEditor(page: Page): Promise<Locator> {
   await page.getByRole("button", { name: "Change your banner" }).click();
   const editor = page.getByRole("dialog", { name: "Your banner" });
   await editor.waitFor();
+  // Opened: it grows in, and a size read on the way is short.
+  await untilStill(editor);
   return editor;
 }
 
@@ -180,7 +184,8 @@ test("F-banner-editor.7 the tabs switch their panels, the card taking each one's
   });
   await expect.soft(editor.getByRole("button", { name: "Choose an image" })).toBeVisible();
   await expect.soft(swatch(editor, 1)).toBeHidden();
-  expect.soft((await editor.boundingBox())?.height ?? 0).toBeLessThan(tall);
+  // The card follows its panel's height a moment after the switch: shorter, once it has.
+  await expect.poll(async () => (await editor.boundingBox())?.height ?? 0).toBeLessThan(tall);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await editor.getByRole("tab", { name: "Colours" }).click();
   await expect.soft(swatch(editor, 1)).toBeVisible();
@@ -229,7 +234,7 @@ test("F-banner-editor.8 the picture and the colours are both kept; the tab saved
 
 test("F-banner-editor.9 a Save in the room shows in my popup at once", async ({ page }, info) => {
   await openScene(page, "s=live");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   await page.getByRole("button", { name: "Your profile" }).click();
   const editor = await openEditor(page);
   const before = await paintOf(coverOf(editor));
