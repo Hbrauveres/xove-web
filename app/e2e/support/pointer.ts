@@ -19,6 +19,15 @@ export async function pointAt(page: Page, target: Locator, { steps = STEPS }: Po
   await page.mouse.move(centreX(b), centreY(b), { steps });
 }
 
+/**
+ * Rests the pointer on `target`, then presses it: a stage control stays shown while the pointer
+ * rests on it, so the press lands on it however busy the machine.
+ */
+export async function pressResting(page: Page, target: Locator): Promise<void> {
+  await pointAt(page, target);
+  await target.click();
+}
+
 /** Clicks the middle of `target` with the mouse, even a greyed (aria-disabled) control. */
 export async function clickAt(page: Page, target: Locator): Promise<void> {
   await pointAt(page, target);

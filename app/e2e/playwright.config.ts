@@ -45,7 +45,9 @@ export default defineConfig({
         webServer: {
           command: dev ? "npm run harness" : "npm run harness:preview",
           url: "http://localhost:5199",
-          reuseExistingServer: true,
+          // On the built harness, a server already on the port (a development server left running,
+          // another run) would quietly be tested instead: the run refuses it.
+          reuseExistingServer: dev,
           timeout: 120_000,
         },
       }),

@@ -4,6 +4,9 @@
 // these per case, and a change then runs the cases that ran what it changed.
 import { SourceMapConsumer, type RawSourceMap } from "source-map-js";
 
+/** What a case records when its coverage couldn't be read: it may have run any of the app's files. */
+export const UNKNOWN = "*";
+
 /** One script's coverage, as Playwright's page.coverage gives it. */
 export interface ScriptCoverage {
   url: string;

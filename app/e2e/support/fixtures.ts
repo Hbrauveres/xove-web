@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test as base } from "@playwright/test";
 import type { RawSourceMap } from "source-map-js";
-import { filesRan } from "./coverage.ts";
+import { filesRan, UNKNOWN } from "./coverage.ts";
 import { recordDir } from "./records.ts";
 
 export { expect } from "@playwright/test";
@@ -27,7 +27,8 @@ export const test = base.extend<{ coverage: void }>({
       if (process.env.E2E_COVERAGE !== "1") return use();
       await page.coverage.startJSCoverage({ resetOnNavigation: false });
       await use();
-      const files = await filesRan(await page.coverage.stopJSCoverage(), mapFor);
+      // A case that closed its own page took its coverage with it: "*", it may have run anything.
+      const files = page.isClosed() ? [UNKNOWN] : await filesRan(await page.coverage.stopJSCoverage(), mapFor);
       const dir = recordDir(info);
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, "files.json"), JSON.stringify(files));
