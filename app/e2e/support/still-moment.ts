@@ -156,17 +156,19 @@ async function heldStill<T>(page: Page, take: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Hushes the harness's fake voices, or lets them speak again (e2e/harness/hush.ts). */
+/** Hushes the fake voices, or lets them speak again (hush.ts). */
 const hush = (page: Page, on: boolean) =>
   page.evaluate((on) => ((window as { __xoveHush?: boolean }).__xoveHush = on), on);
 
 /**
- * Hushes every voice and waits for its cue to go out: for a case that then holds the page's clock
- * (a cue lit when it's held stays lit). A record lets them speak again when it's taken.
+ * Hushes every voice and waits for its cue to go out and the page to go quiet (a sound already on its
+ * way may light a cue once more): for a case that then holds the page's clock, as a cue lit when it's
+ * held stays lit. A record lets them speak again when it's taken.
  */
 export async function hushVoices(page: Page): Promise<void> {
   await hush(page, true);
   await expect(page.locator(TALKING)).toHaveCount(0, { timeout: SILENCE_WAIT_MS });
+  await untilQuiet(page);
 }
 
 /**
@@ -178,7 +180,6 @@ export async function hushVoices(page: Page): Promise<void> {
 export async function atAStillMoment<T>(page: Page, take: () => Promise<T>): Promise<T> {
   try {
     await hushVoices(page);
-    await untilQuiet(page);
     await stillNow(page);
     return await heldStill(page, take);
   } finally {

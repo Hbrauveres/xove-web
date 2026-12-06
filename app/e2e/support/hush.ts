@@ -1,0 +1,41 @@
+// The voices hushed while a record is taken (still-moment.ts), on any version of the harness: every
+// fake voice is a tone through a gain into a stream, so the gains that feed a stream are held at 0
+// while `__xoveHush` is on, and given back the loudness last asked of them when it's off.
+
+/** Installs the switch on the page. Self-contained: it's sent to the page as an init script. */
+export function installHush(): void {
+  const value = Object.getOwnPropertyDescriptor(AudioParam.prototype, "value");
+  if (!value?.get || !value.set) return;
+  const write = value.set;
+  const voices = new Set<AudioParam>();
+  const asked = new WeakMap<AudioParam, number>();
+  let hushed = false;
+  const connect = AudioNode.prototype.connect as (this: AudioNode, ...args: unknown[]) => unknown;
+  AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+    if (this instanceof GainNode && args[0] instanceof MediaStreamAudioDestinationNode) {
+      voices.add(this.gain);
+      if (hushed) write.call(this.gain, 0);
+    }
+    return connect.apply(this, args);
+  } as typeof AudioNode.prototype.connect;
+  Object.defineProperty(AudioParam.prototype, "value", {
+    ...value,
+    set(this: AudioParam, v: number) {
+      asked.set(this, v);
+      write.call(this, hushed && voices.has(this) ? 0 : v);
+    },
+  });
+  const setValueAtTime = AudioParam.prototype.setValueAtTime;
+  AudioParam.prototype.setValueAtTime = function (this: AudioParam, v: number, at: number) {
+    asked.set(this, v);
+    return setValueAtTime.call(this, hushed && voices.has(this) ? 0 : v, at);
+  };
+  Object.defineProperty(window, "__xoveHush", {
+    configurable: true,
+    get: () => hushed,
+    set: (on: boolean) => {
+      hushed = on;
+      for (const p of voices) write.call(p, on ? 0 : (asked.get(p) ?? p.defaultValue));
+    },
+  });
+}
