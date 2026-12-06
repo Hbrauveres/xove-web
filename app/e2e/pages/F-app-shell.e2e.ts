@@ -8,13 +8,7 @@ import { observe } from "../support/observe.ts";
 import { spend, WORDMARK_MS } from "../support/timing.ts";
 import { requestsSoFar, videoRoom } from "../support/harness.ts";
 import { stageOf } from "../support/stage.ts";
-import { headerOf, myMenu, openFrom } from "../header/header.ts";
-
-/**
- * My menu opened and settled: a press while it unrolls can be lost (the row under the pointer moves
- * between the press and the release, on a busy machine).
- */
-const openMine = (page: Page) => openFrom(page.getByRole("button", { name: /: account/ }), myMenu(page));
+import { headerOf, openMine } from "../header/header.ts";
 
 test("F-app-shell.1 a member lands in the room, with its header", async ({ page }, info) => {
   await openScene(page, "s=live");

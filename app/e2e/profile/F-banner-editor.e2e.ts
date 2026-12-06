@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
-import { headerOf, openFrom, peoplePanel } from "../header/header.ts";
+import { headerOf, openFrom, openMine, peoplePanel } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { untilStill } from "../support/timing.ts";
@@ -234,7 +234,7 @@ test("F-banner-editor.8 the picture and the colours are both kept; the tab saved
 
 test("F-banner-editor.9 a Save in the room shows in my popup at once", async ({ page }, info) => {
   await openScene(page, "s=live");
-  await page.getByRole("button", { name: /: account/ }).click();
+  await openMine(page);
   await page.getByRole("button", { name: "Your profile" }).click();
   const editor = await openEditor(page);
   const before = await paintOf(coverOf(editor));

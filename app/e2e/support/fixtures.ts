@@ -1,10 +1,12 @@
-// The `test` every case uses: Playwright's, plus, with E2E_COVERAGE=1 (scripts/e2e sets it), the
-// record of the app's files the case ran, written to its records' files.json (coverage.ts).
+// The `test` every case uses: Playwright's, plus the page's randomness seeded (random.ts) and, with
+// E2E_COVERAGE=1 (scripts/e2e sets it), the record of the app's files the case ran, written to its
+// records' files.json (coverage.ts).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test as base } from "@playwright/test";
 import type { RawSourceMap } from "source-map-js";
 import { filesRan, UNKNOWN } from "./coverage.ts";
+import { RANDOM_SEED, seedRandom } from "./random.ts";
 import { recordDir } from "./records.ts";
 
 export { expect } from "@playwright/test";
@@ -21,7 +23,15 @@ const mapFor = (url: string): Promise<RawSourceMap | undefined> => {
   return maps.get(url) as Promise<RawSourceMap | undefined>;
 };
 
-export const test = base.extend<{ coverage: void }>({
+export const test = base.extend<{ steadyRandom: void; coverage: void }>({
+  // On the context, so a page the case opens itself draws from the seed too.
+  steadyRandom: [
+    async ({ context }, use) => {
+      await context.addInitScript(seedRandom, RANDOM_SEED);
+      await use();
+    },
+    { auto: true },
+  ],
   coverage: [
     async ({ page }, use, info) => {
       if (process.env.E2E_COVERAGE !== "1") return use();

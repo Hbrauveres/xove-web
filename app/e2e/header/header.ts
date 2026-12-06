@@ -26,6 +26,13 @@ export const peoplePanel = (page: Page) => page.getByRole("dialog", { name: "Her
 export const myMenu = (page: Page) => page.getByRole("dialog", { name: "Account" });
 
 /** A panel opened from its button, its unroll over. */
+/**
+ * My menu opened and settled: a press while it unrolls can be lost (the row under the pointer moves
+ * between the press and the release, on a busy machine).
+ */
+export const openMine = (page: Page): Promise<void> =>
+  openFrom(page.getByRole("button", { name: /: account/ }), myMenu(page));
+
 export async function openFrom(button: Locator, panel: Locator): Promise<void> {
   await button.click();
   await panel.waitFor();
