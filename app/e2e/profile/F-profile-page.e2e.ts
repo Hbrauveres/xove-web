@@ -383,6 +383,8 @@ test("F-profile-page.14 Remove all asks in place, the panel growing; Cancel keep
   const cancel = await boxOf(question.getByRole("button", { name: "Cancel" }));
   expect.soft(Math.abs(red.y - cancel.y)).toBeLessThan(1);
   expect.soft(red.x).toBeLessThan(cancel.x);
+  // Half the width each.
+  expect.soft(Math.abs(red.width - cancel.width)).toBeLessThan(1.5);
 
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect.soft(question).toHaveCount(0);

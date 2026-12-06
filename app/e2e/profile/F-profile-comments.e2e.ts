@@ -160,4 +160,8 @@ test("F-profile-comments.8 an admin deletes someone else's comment only with the
   });
   await expect.soft(theirs.getByRole("button", { name: "Delete" })).toBeVisible();
   await expect.soft(commentBy(page, "Marina", "Always.").getByRole("button", { name: "Delete" })).toBeVisible();
+
+  // Switched off again: Rafa's Delete goes, as a member's.
+  await switchAdminView(page);
+  await expect.soft(theirs.getByRole("button", { name: "Delete" })).toHaveCount(0);
 });

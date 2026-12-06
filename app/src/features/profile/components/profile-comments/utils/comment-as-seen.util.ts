@@ -1,11 +1,5 @@
-import type { PersonCode, ProfileComment } from "@services/xove-api-service";
-
-/** Who is looking: whether the admin view is on, whether the profile is mine, and my code. */
-export interface CommentViewer {
-  adminView: boolean;
-  mine: boolean;
-  me: PersonCode | null;
-}
+import type { ProfileComment } from "@services/xove-api-service";
+import type { CommentViewer } from "../types/profile-comments.types";
 
 /**
  * A comment and its replies as this viewer sees them. The API lets an admin delete any comment; with the

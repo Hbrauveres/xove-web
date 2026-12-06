@@ -25,10 +25,9 @@ it("lets me remove one of mine at once, or all after saying what it does", async
   await userEvent.click(screen.getByRole("button", { name: "Remove Vee" }));
   expect(onRemove).toHaveBeenCalledWith("Vee");
 
+  // Remove all asks first (its question is ProfileRemoveAll's); answered, it removes them all.
   await userEvent.click(screen.getByRole("button", { name: "Remove all" }));
   expect(onRemoveAll).not.toHaveBeenCalled();
-  const question = screen.getByRole("group", { name: "Remove all your previous names?" });
-  expect(question).toHaveTextContent("They're gone for good, for everyone.");
   await userEvent.click(screen.getByRole("button", { name: "Remove all" }));
   expect(onRemoveAll).toHaveBeenCalledTimes(1);
 });

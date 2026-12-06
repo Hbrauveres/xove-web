@@ -425,7 +425,7 @@ Two sizes: **md** (10 × 18 px padding, 15 px text) and **sm** (6 × 12 px, 13 p
 
 ### Switch
 
-A slim grey track (**36 × 12 px**, `#3a3a3d`) that looks the same off and on, and a **16 px knob** over its height but never past its ends: `#bdbdc0` when off, red when on, sliding in 180 ms. The ambilight's on/off in my menu, the Voice tab's processing.
+A slim grey track (**36 × 12 px**, `#3a3a3d`) that looks the same off and on, and a **16 px knob** over its height but never past its ends: `#bdbdc0` when off, red when on, sliding in 180 ms. The ambilight's on/off and, for admins, the Admin view in my menu; the Voice tab's processing.
 
 **Settings rows** (every settings list, my menu's Ambilight included): the `Switch`'s own row, never restyled where it's used: **30 px** tall, the label on the panel's type scale (12 px, regular, white at 82%), never heavier or bigger than the panel's title; what a row does in its tooltip, not under it; the label 3 px inside its heading; the switch ending 12 px in from the column's edge, where a picker's arrow does.
 
@@ -709,7 +709,18 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A popup has no icons; its name is the way in** (a rule for the whole app, #283): pointed at, the name in a popup shows a subtle underline (thin, half see-through) and a click grows the popup into the full profile; the acts (copy, edit) live on the full profile, as buttons with words. The popup's name sits beside the face, on the banner's foot.
 - **A profile code is written in few places** (a rule for the whole app, #278, #283): the full profile's Profile code card (with "Copy profile code"), the toast after copying ("Copied Marina's code K7Q4-M2XP") and a search result, where it tells people with the same name apart; never in a popup; always in capitals, with its dash.
 - **A name that opens a popup isn't underlined** (#282, narrowed by #283), pointed at or open (the stage's name): the pointer says it can be clicked. A name that opens the **full** profile (a popup's, Admin's members) shows the subtle underline when pointed at (`NameButton`).
-- **Previous names sit behind an arrow** (a rule for the whole app, #278): a small arrow right after a name opens the names they had; on my own, each has an × and there's "Remove all".
+- **Previous names sit behind an arrow** (a rule for the whole app, #278): a small arrow right after a name opens the names they had; on my own, each has an × and there's "Remove all". Their panel hangs past whatever holds it (a popup's foot), never clipped (#307).
+- **A switch for a way of seeing goes with the menu's switches** (a rule for the whole app, #307): a choice of how things look (the ambilight, the Admin view) is a switch row in my menu's switches section, under the ones before it, the same `Switch` row; the action rows (Your profile, Admin, Sign out) stay plain rows.
+
+  ![An admin's menu, the Admin view on under Ambilight](images/design/menu-admin-view.png)
+
+- **A confirm that can't be undone says what happens, in place** (a rule for the whole app, #307): the action's own row gives way, in the same panel, to one muted line saying what happens ("They're gone for good, for everyone.") and the action and Cancel side by side, half the width each, as XS Action pills (the act red, Cancel dark); the panel grows to fit by its height on the unroll (260 ms) and the line fades in; the focus goes to Cancel, and Cancel brings the row back. Something undone at once (one ×) doesn't ask.
+
+  ![Remove all asking, in place](images/design/remove-all-asks.png)
+
+- **What only admins see is marked** (a rule for the whole app, #307): an admin's extra (a name its owner hid) shows after the others, muted, with a small "hidden" note; and only with the Admin view on, so an admin sees what members see until they choose otherwise.
+
+  ![A name Marina hid, marked, in her popup](images/design/hidden-name.png)
 - **Editing happens where the thing is** (a rule for the whole app, #285, replacing #278's edit mode): no page-wide edit mode and no Edit button; each piece edits and saves on its own, in place; a sub-task (adding an account) is a dialog (the shared `Modal`), never inline.
 - **Nothing editable is marked at rest** (a rule for the whole app, #285): what can be edited shows only when pointed at or focused (a pencil, a grip, an image's button), fading in with opacity only.
 - **A pencil beside a piece** says it can be edited (a rule for the whole app, #285): a small round soft button right after it, when pointed at; a click anywhere on the piece opens it.

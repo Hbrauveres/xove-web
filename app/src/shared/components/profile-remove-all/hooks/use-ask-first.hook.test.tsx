@@ -5,23 +5,19 @@ import { useAskFirst } from "./use-ask-first.hook";
 
 /** The hook with a button that asks, and the question's two answers. */
 function Probe() {
-  const { asking, ask, back, done, restBox, askBox } = useAskFirst();
+  const { asking, ask, back, done, askButton, safeButton } = useAskFirst();
   return (
     <>
       <output>{asking ? "asking" : "at rest"}</output>
-      <div ref={restBox}>
-        <button type="button" onClick={ask}>
-          Ask
-        </button>
-      </div>
-      <fieldset ref={askBox}>
-        <button type="button" onClick={done}>
-          Yes
-        </button>
-        <button type="button" onClick={back}>
-          No
-        </button>
-      </fieldset>
+      <button ref={askButton} type="button" onClick={ask}>
+        Ask
+      </button>
+      <button type="button" onClick={done}>
+        Yes
+      </button>
+      <button ref={safeButton} type="button" onClick={back}>
+        No
+      </button>
     </>
   );
 }

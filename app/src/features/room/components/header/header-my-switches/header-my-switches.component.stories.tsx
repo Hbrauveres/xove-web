@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { AmbilightPrefs } from "@services/preferences-service";
+import { userEvent, within } from "storybook/test";
 import { HeaderMySwitches } from "./header-my-switches.component";
 
 const meta = {
@@ -17,5 +18,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Admin: Story = {};
+/** The Admin view switched on (kept in this browser). */
+export const AdminViewOn: Story = {
+  play: async ({ canvasElement }) => {
+    const view = within(canvasElement).getByRole("switch", { name: "Admin view" });
+    if (view.getAttribute("aria-checked") !== "true") await userEvent.click(view);
+  },
+};
 export const Member: Story = { args: { isAdmin: false } };
 export const AdminOnAScreenAlone: Story = { args: { ambilight: undefined, onAmbilightChange: undefined } };

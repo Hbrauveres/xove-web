@@ -54,13 +54,12 @@ describe("my menu's switches", () => {
   });
 
   it("on a screen alone, holds only the Admin view for an admin, and nothing for a member", () => {
-    const { container, unmount } = setup({ ambilight: undefined, onAmbilightChange: undefined });
+    const { unmount } = setup({ ambilight: undefined, onAmbilightChange: undefined });
     expect(screen.queryByRole("switch", { name: "Ambilight" })).not.toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "Admin view" })).toBeInTheDocument();
     unmount();
 
     const member = setup({ isAdmin: false, ambilight: undefined, onAmbilightChange: undefined });
     expect(member.container).toBeEmptyDOMElement();
-    expect(container).toBeEmptyDOMElement();
   });
 });
