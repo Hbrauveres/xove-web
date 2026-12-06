@@ -10,6 +10,7 @@ import type { Frame } from "./frames.ts";
 import { caseOf, recordDir } from "./records.ts";
 import { stateOf, type ElementState } from "./state.ts";
 import { atAStillMoment } from "./still-moment.ts";
+import { awakeThrough } from "./awake.ts";
 import { spend, untilStill } from "./timing.ts";
 import { startTracking } from "./track.ts";
 
@@ -52,11 +53,15 @@ export async function observe(
   // The "before" is the page at rest: a fade or a panel still opening from the last step would be
   // caught at a different frame each run.
   const shots = pictures() ? strip : 0;
-  const before = await atAStillMoment(page, async () => {
-    const state = await stateOf(targets);
-    if (shots) await page.screenshot({ path: join(dir, "before.png") });
-    return state;
-  });
+  // The stage's controls shown now stay so through the wait, and the action has their whole wait
+  // (awake.ts).
+  const before = await awakeThrough(page, () =>
+    atAStillMoment(page, async () => {
+      const state = await stateOf(targets);
+      if (shots) await page.screenshot({ path: join(dir, "before.png") });
+      return state;
+    }),
+  );
   const stop = await startTracking(page, targets);
   // The strip is for the eye: small shots (CSS pixels, JPEG) and a time limit, so on a big screen it
   // doesn't outlast what it watches (the controls fade ~2.5 s after the last move).
@@ -73,13 +78,17 @@ export async function observe(
     }
   };
   await Promise.all([action(), shoot()]);
-  await untilStill(page);
-  if (settle) await spend(page, settle);
-  const frames = await stop();
-  const after = await atAStillMoment(page, async () => {
-    const state = await stateOf(targets);
-    await page.screenshot({ path: join(dir, "after.png") });
-    return state;
+  // From the action's end, the controls shown then are kept up while the page comes to rest.
+  const { frames, after } = await awakeThrough(page, async () => {
+    await untilStill(page);
+    if (settle) await spend(page, settle);
+    const frames = await stop();
+    const after = await atAStillMoment(page, async () => {
+      const state = await stateOf(targets);
+      await page.screenshot({ path: join(dir, "after.png") });
+      return state;
+    });
+    return { frames, after };
   });
   const record: Observation = { before, after, frames };
   writeFileSync(join(dir, "state.json"), JSON.stringify({ case: caseOf(info), size: info.project.name, ...record }));

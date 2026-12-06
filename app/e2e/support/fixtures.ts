@@ -1,5 +1,5 @@
 // The `test` every case uses: Playwright's, plus the page's randomness seeded (random.ts), the
-// voices' hush switch (hush.ts) and, with E2E_COVERAGE=1 (a runner sets it), the record of the app's
+// voices' hush switch (hush.ts), the pointer's watch (awake.ts) and, with E2E_COVERAGE=1 (a runner sets it), the record of the app's
 // files the case ran, written to its records' files.json (coverage.ts).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +8,7 @@ import type { RawSourceMap } from "source-map-js";
 import { filesRan, UNKNOWN } from "./coverage.ts";
 import { RANDOM_SEED, seedRandom } from "./random.ts";
 import { recordDir } from "./records.ts";
+import { awakeScript } from "./awake.ts";
 import { installHush } from "./hush.ts";
 
 export { expect } from "@playwright/test";
@@ -33,10 +34,12 @@ export const test = base.extend<{ steadyRandom: void; hushable: void; coverage: 
     },
     { auto: true },
   ],
-  // The voices' hush switch, on every page, so a record can take them silent (still-moment.ts).
+  // The voices' hush switch, on every page, so a record can take them silent (still-moment.ts), and the
+  // pointer's watch, so it can keep the stage's controls awake while it waits (awake.ts).
   hushable: [
     async ({ context }, use) => {
       await context.addInitScript(installHush);
+      await context.addInitScript({ content: awakeScript() });
       await use();
     },
     { auto: true },
