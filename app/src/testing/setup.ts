@@ -4,6 +4,7 @@ import { afterEach, beforeEach, vi } from "vitest";
 import { appConfig } from "@services/app-config-service";
 import { floatingStore } from "@shared/stores/floating-store";
 import { toastStore } from "@shared/stores/toast-store";
+import { adminViewStore } from "@shared/stores/admin-view-store";
 import { profileCacheStore } from "@shared/stores/profile-cache-store";
 import { eventStream } from "@services/event-stream-service";
 import { fakeCameras, fakeMics, lastRoom, resetFakeLiveKit } from "./fakes/livekit.fake";
@@ -42,6 +43,7 @@ afterEach(() => {
   }
   resetFakeLiveKit();
   toastStore.reset();
+  adminViewStore.reset();
   profileCacheStore.reset();
   floatingStore.reset();
   appConfig.reset();
