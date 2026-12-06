@@ -12,7 +12,7 @@ export { REST_MS } from "../../src/features/room/constants/sound-slider.constant
 export { TOAST_MS } from "../../src/shared/stores/toast-store/constants/toast.constants.ts";
 
 /** How often a wait for a condition looks again (ms): about a frame, so it sees what a person would. */
-export const LOOK_EVERY_MS = 16;
+const LOOK_EVERY_MS = 16;
 
 /** How long a wait for the page to be still may take before the case fails (ms). */
 const STILL_TIMEOUT_MS = 10_000;
