@@ -91,3 +91,25 @@ it("with no picture, opens on my initial, and Escape closes it without saving", 
   expect(onClose).toHaveBeenCalled();
   expect(onSave).not.toHaveBeenCalled();
 });
+
+it("zooms with the wheel anywhere on the card, its bottom row too", async () => {
+  editor();
+  await photo();
+  const zoom = screen.getByRole("slider", { name: /zoom/i });
+  const before = Number(zoom.getAttribute("aria-valuenow") ?? (zoom as HTMLInputElement).value);
+
+  fireEvent.wheel(screen.getByRole("button", { name: "Cancel" }), { deltaY: -200 });
+
+  expect(Number((zoom as HTMLInputElement).value)).toBeGreaterThan(before);
+});
+
+it("shows the photo area dark, not my initial, while the picture in use is coming", async () => {
+  const server = installFakeApi();
+  server.originals.picture = [aRecentImage({ code: "INUSE001", inUse: true })];
+  const load = vi.spyOn(imageService, "load").mockReturnValue(new Promise(() => {}));
+  render(<ProfileImagePopup initial={<span>H</span>} onSave={vi.fn()} onRemove={vi.fn()} onClose={vi.fn()} />);
+
+  await vi.waitFor(() => expect(load).toHaveBeenCalled());
+
+  expect(screen.queryByRole("button", { name: "Choose a picture" })).toBeNull();
+});

@@ -1,13 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { expect, it, vi } from "vitest";
-import { CROP_START } from "../constants/crop.constants";
+import { CROP_SIZE, CROP_START, STAGE_SIZE } from "../constants/crop.constants";
 import type { CropView } from "../types/crop.types";
 import { usePhotoDrag } from "./use-photo-drag.hook";
 
 // the picture's area shown at its drawn width: a page pixel is 512 / 380 of the frame's
-const shown = { clientWidth: 880 };
-const perPixel = 512 / 380;
+const shown = { clientWidth: STAGE_SIZE.picture.width };
+const perPixel = CROP_SIZE.picture.width / STAGE_SIZE.picture.kept;
 const pointer = (clientX: number, clientY: number) =>
   ({ clientX, clientY, pointerId: 1, currentTarget: shown }) as unknown as PointerEvent<HTMLCanvasElement>;
 

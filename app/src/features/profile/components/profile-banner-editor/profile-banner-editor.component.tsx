@@ -23,6 +23,7 @@ import type { ProfileBannerEditorProps } from "./types/profile-banner-editor.typ
  */
 export function ProfileBannerEditor(props: ProfileBannerEditorProps) {
   const { edit, draft, image, removal, paint, chooser, choose, onImage, ...acts } = useBannerEditor(props);
+  const words = EDITOR_WORDS.banner;
   const panel = (key: EditorTab) =>
     key === "colours" ? (
       <ProfileBannerColours palette={draft.palette} {...edit.calls} />
@@ -38,12 +39,12 @@ export function ProfileBannerEditor(props: ProfileBannerEditorProps) {
       plain={onImage || draft.palette.count === 1}
     >
       {onImage && (
-        <div className={styles.stage} onWheel={image.photoView.onWheel}>
+        <div className={styles.stage}>
           <ProfileImageStage
             kind="banner"
             photo={image.photo && image.photoView}
             canvas={image.photoView.drawOn}
-            empty={<span className={styles.empty}>{NO_PICTURE}</span>}
+            empty={image.loading ? null : <span className={styles.empty}>{NO_PICTURE}</span>}
           />
         </div>
       )}
@@ -51,12 +52,13 @@ export function ProfileBannerEditor(props: ProfileBannerEditorProps) {
   );
   return (
     <Modal
-      title={EDITOR_WORDS.banner.title}
+      title={words.title}
       titleOnCover
       size="sm"
       cover={cover}
       closeOutside
       onCancel={acts.cancel}
+      onWheel={onImage ? image.photoView.onWheel : undefined}
       actions={
         <ProfileImageActions
           kind="banner"
@@ -70,13 +72,9 @@ export function ProfileBannerEditor(props: ProfileBannerEditorProps) {
       }
     >
       <Tabs tabs={EDITOR_TABS} chosen={draft.tab} onChoose={edit.tab} panel={panel} fit="each" look="words" />
-      <ProfileFileChooser label={EDITOR_WORDS.banner.chooser} onChoose={acts.pick} ref={chooser} />
+      <ProfileFileChooser label={words.chooser} onChoose={acts.pick} ref={chooser} />
       {removal.asking && (
-        <ProfileRemoveQuestion
-          question={EDITOR_WORDS.banner.question}
-          onConfirm={removal.confirm}
-          onCancel={removal.keep}
-        />
+        <ProfileRemoveQuestion question={words.question} onConfirm={removal.confirm} onCancel={removal.keep} />
       )}
     </Modal>
   );

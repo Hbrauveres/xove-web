@@ -50,7 +50,7 @@ describe("the banner editor", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("opens on Image when the picture shows, and shows it again with no image call", async () => {
+  it("opens on Image when the picture shows, Save greyed until something changes", async () => {
     const inUse = aRecentImage({
       code: "BANNER01",
       width: 3000,
@@ -58,11 +58,13 @@ describe("the banner editor", () => {
       crop: { x: 0, y: 0, w: 3000, h: 1000 },
       inUse: true,
     });
-    const { onSave } = editor({ source: { banner, colours, shows: "image", code: "K7Q4M2XP", hue: 270 } }, [inUse]);
+    editor({ source: { banner, colours, shows: "image", code: "K7Q4M2XP", hue: 270 } }, [inUse]);
     expect(screen.getByRole("tab", { name: "Image" })).toHaveAttribute("aria-selected", "true");
     await screen.findByLabelText("Your banner: drag to move");
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(onSave).toHaveBeenCalledWith([{ kind: "look", look: { shows: "image", colours } }]);
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole("tab", { name: "Colours" }));
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
 
   it("greys Save on Image with no picture", async () => {
@@ -86,6 +88,7 @@ describe("the banner editor", () => {
   it("stays open saying why when the API refuses", async () => {
     const show = vi.spyOn(toastStore, "show");
     const { onClose } = editor({ onSave: vi.fn().mockRejectedValue(new ApiError(400, "That colour isn't one.")) });
+    fireEvent.change(screen.getByRole("slider", { name: "Colour 1's strength" }), { target: { value: "13" } });
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(show).toHaveBeenCalledWith("That colour isn't one.");
     expect(onClose).not.toHaveBeenCalled();

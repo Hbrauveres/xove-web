@@ -14,8 +14,8 @@ import type { ProfileImagePopupProps } from "./types/profile-image-popup.types";
 /**
  * My picture's editor, opened from the round button on it: the photo on top with the circle that's kept and "Your
  * picture" on it; the zoom under it; the recent pictures; Change and the trash on the left, Cancel and Save on the
- * right. It opens on the picture in use, where it was left; the wheel zooms anywhere on it. With no picture, my
- * initial: a click chooses one.
+ * right. It opens on the picture in use, where it was left (the photo area dark till it comes); the wheel zooms
+ * anywhere on the card. With no picture, my initial: a click chooses one.
  */
 export function ProfileImagePopup({ initial, ...calls }: ProfileImagePopupProps) {
   const words = EDITOR_WORDS.picture;
@@ -35,10 +35,14 @@ export function ProfileImagePopup({ initial, ...calls }: ProfileImagePopupProps)
       size="sm"
       closeOutside
       onCancel={cancel}
+      onWheel={photoView.onWheel}
       cover={
-        <div onWheel={photoView.onWheel}>
-          <ProfileImageStage kind="picture" photo={photo && photoView} canvas={photoView.drawOn} empty={empty} />
-        </div>
+        <ProfileImageStage
+          kind="picture"
+          photo={photo && photoView}
+          canvas={photoView.drawOn}
+          empty={editor.loading ? null : empty}
+        />
       }
       actions={
         <ProfileImageActions
@@ -52,7 +56,7 @@ export function ProfileImagePopup({ initial, ...calls }: ProfileImagePopupProps)
         />
       }
     >
-      <div className={styles.tools} onWheel={photoView.onWheel}>
+      <div className={styles.tools}>
         <ProfileCropZoom zoom={photoView.view.zoom} onZoom={photoView.zoom} max={editor.zoomMax} disabled={!photo} />
         {!!recent.list?.length && (
           <ProfileRecentRow

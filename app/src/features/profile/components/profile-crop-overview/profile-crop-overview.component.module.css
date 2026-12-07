@@ -21,5 +21,8 @@
   border-radius: var(--radius-2);
   cursor: grab;
   box-shadow: var(--crop-outside);
-  pointer-events: none;
+}
+
+.kept:active {
+  cursor: grabbing;
 }

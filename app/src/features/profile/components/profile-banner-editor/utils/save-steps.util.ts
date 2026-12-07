@@ -2,9 +2,14 @@ import type { BannerDraft, SaveStep } from "../../../types/banner-draft.types";
 import type { ImageSave } from "../../../types/image-editor.types";
 import { savedColours } from "./banner-draft.util";
 
-/** Whether Save can be used: always on Colours; on Image only with a picture to show. */
-export function canSave({ tab }: BannerDraft, hasPicture: boolean): boolean {
-  return tab === "colours" || hasPicture;
+/**
+ * Whether Save can be used: once something changed since the editor opened (the tab shown, a colour, the photo or its
+ * crop), and on Image only with a photo to show.
+ */
+export function canSave(draft: BannerDraft, start: BannerDraft, image: { shown: boolean; changed: boolean }): boolean {
+  if (draft.tab === "image" && !image.shown) return false;
+  const colours = (d: BannerDraft) => JSON.stringify(savedColours(d.palette));
+  return image.changed || draft.tab !== start.tab || colours(draft) !== colours(start);
 }
 
 /**

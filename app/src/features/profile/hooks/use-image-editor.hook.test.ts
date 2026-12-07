@@ -104,3 +104,20 @@ it("forgetting the photo being looked at empties the editor", async () => {
   expect(result.current.photo).toBeNull();
   expect(result.current.recent.list).toEqual([]);
 });
+
+it("keeps a file chosen while the image in use is still loading, and shows it loading till then", async () => {
+  const server = installFakeApi();
+  server.originals.picture = [aRecentImage({ code: "INUSE001", inUse: true })];
+  let arrive: (b: ImageBitmap) => void = () => {};
+  vi.spyOn(imageService, "load").mockReturnValue(new Promise((r) => (arrive = r)));
+  vi.spyOn(imageService, "open").mockResolvedValue(bitmap(900, 900));
+  const { result } = renderHook(() => useImageEditor("picture"));
+  await waitFor(() => expect(result.current.recent.opening).not.toBeNull());
+  expect(result.current.loading).toBe(true);
+
+  await act(() => result.current.choose(new File(["x"], "mine.png", { type: "image/png" })));
+  await act(async () => arrive(bitmap(1200, 800)));
+
+  expect(result.current.loading).toBe(false);
+  expect(result.current.photo?.from).toHaveProperty("file");
+});

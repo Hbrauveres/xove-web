@@ -4,11 +4,11 @@ import { aProfile } from "@testing/factories/profile.factory";
 import type { ProfileCall } from "../../../types/my-profile.types";
 import { imageEdits } from "./image-edits.util";
 
-const mine = { profile: aProfile(), nameChangesLeft: 3, nextNameChangeAt: null };
-const through = () => vi.fn(async (call: ProfileCall) => call(mine));
+const aMine = () => ({ profile: aProfile(), nameChangesLeft: 3, nextNameChangeAt: null });
+const through = () => vi.fn(async (call: ProfileCall) => call(aMine()));
 
 it("removes each image through the page's change", async () => {
-  const remove = vi.spyOn(api.myProfile, "removeImage").mockResolvedValue(mine);
+  const remove = vi.spyOn(api.myProfile, "removeImage").mockResolvedValue(aMine());
   const change = through();
 
   await imageEdits(change).picture.onRemove();
@@ -20,7 +20,7 @@ it("removes each image through the page's change", async () => {
 
 it("makes the banner's steps in order, stopping at a refusal", async () => {
   const crop = vi.spyOn(api.myProfile, "cropImage").mockRejectedValue(new Error("No such image"));
-  const look = vi.spyOn(api.myProfile, "saveBannerLook").mockResolvedValue(mine);
+  const look = vi.spyOn(api.myProfile, "saveBannerLook").mockResolvedValue(aMine());
   const image = {
     kind: "image" as const,
     save: { kind: "crop" as const, original: "B0000001", crop: { x: 0, y: 0, w: 1500, h: 500 } },

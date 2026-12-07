@@ -18,7 +18,7 @@ import { keepTabInside } from "./utils/keep-tab-inside.util";
  */
 export function Modal(props: ModalProps) {
   const { title, children, onCancel, actions, describedBy, keepOpen, cover, titleOnCover, closeOutside } = props;
-  const { size = "md", ref } = props;
+  const { size = "md", ref, onWheel } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const layer = size === "layer";
@@ -53,6 +53,7 @@ export function Modal(props: ModalProps) {
       onKeyDown={keepTabInside}
       onCancel={answers.onCancel}
       onClose={answers.onClose}
+      onWheel={onWheel}
     >
       {layer ? (
         <>

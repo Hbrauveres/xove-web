@@ -12,7 +12,7 @@ import type { ProfileBannerImageProps } from "./types/profile-banner-image.types
 export function ProfileBannerImage({ editor, onAdd }: ProfileBannerImageProps) {
   const { photo, photoView, recent } = editor;
   return (
-    <div className={styles.image} onWheel={photoView.onWheel}>
+    <div className={styles.image}>
       {photo && <ProfileCropOverview image={photo.image} view={photoView.view} onPlace={photoView.place} />}
       <ProfileCropZoom zoom={photoView.view.zoom} onZoom={photoView.zoom} max={editor.zoomMax} disabled={!photo} />
       {!!recent.list?.length && (

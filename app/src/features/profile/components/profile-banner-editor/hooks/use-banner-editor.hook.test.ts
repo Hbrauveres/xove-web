@@ -29,9 +29,12 @@ it("Cancel closes only the question while it's open, then the editor", async () 
   expect(onClose).toHaveBeenCalled();
 });
 
-it("can save the banner on Image while it has a photo, and not once it's removed", async () => {
+it("can't save before anything changed, nor on Image once its photo is removed", async () => {
   const { hook } = await opened();
+  expect(hook.result.current.canSave).toBe(false);
+  act(() => hook.result.current.edit.tab("colours"));
   expect(hook.result.current.canSave).toBe(true);
+  act(() => hook.result.current.edit.tab("image"));
 
   await act(() => hook.result.current.removal.remove());
 

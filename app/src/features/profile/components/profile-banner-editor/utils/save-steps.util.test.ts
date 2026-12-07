@@ -39,9 +39,20 @@ describe("Save's steps", () => {
 });
 
 describe("whether Save can be used", () => {
-  it("always on Colours, and on Image only with a picture to show", () => {
-    expect(canSave(draft(), false)).toBe(true);
-    expect(canSave(draft({ tab: "image" }), false)).toBe(false);
-    expect(canSave(draft({ tab: "image" }), true)).toBe(true);
+  it("not before anything changed since it opened", () => {
+    expect(canSave(draft(), draft(), { shown: false, changed: false })).toBe(false);
+    expect(canSave(draft({ tab: "image" }), draft({ tab: "image" }), { shown: true, changed: false })).toBe(false);
+  });
+
+  it("once the tab, a colour or the photo changed", () => {
+    const red = { ...violet, colour: "#d63f3f" };
+    const recoloured = draft({ palette: { ...draft().palette, colours: [red, violet, violet] } });
+    expect(canSave(draft({ tab: "image" }), draft(), { shown: true, changed: false })).toBe(true);
+    expect(canSave(recoloured, draft(), { shown: false, changed: false })).toBe(true);
+    expect(canSave(draft(), draft(), { shown: true, changed: true })).toBe(true);
+  });
+
+  it("never on Image with no photo to show", () => {
+    expect(canSave(draft({ tab: "image" }), draft(), { shown: false, changed: true })).toBe(false);
   });
 });
