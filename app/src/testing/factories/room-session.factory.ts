@@ -42,6 +42,17 @@ export function aRoomSession(over: { [K in keyof RoomSession]?: Partial<RoomSess
       },
       ...over.header,
     },
+    people: {
+      people: [ME],
+      meId: ME.id,
+      sharers: [],
+      stageId: null,
+      watchingOf: {},
+      arrivedAt: {},
+      seats: null,
+      meTalking: false,
+      ...over.people,
+    },
     stage: {
       sharers: [],
       stage: aStagePick(),

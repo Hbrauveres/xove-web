@@ -17,7 +17,7 @@ import type { HeaderPeopleButtonProps } from "./types/header-people-button.types
 import { isSharing } from "./utils/is-sharing.util";
 import { peopleOrder } from "./utils/people-order.util";
 import { personNote } from "./utils/person-note.util";
-import { queueLine } from "./utils/queue-line.util";
+import { queueLine } from "../../people/people-list/utils/queue-line.util";
 
 /**
  * Who's here: a people icon and the number. It opens the seats, everyone with what they share or

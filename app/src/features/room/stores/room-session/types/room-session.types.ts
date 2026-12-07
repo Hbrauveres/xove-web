@@ -8,6 +8,8 @@ import type { StreamKind } from "@services/xove-api-service";
 import type { Friend, Sharer } from "../../../types/room-view.types";
 import type { RoomStoreValue } from "./room-store.types";
 import type { StagePick } from "../../../types/stage.types";
+import type { RoomSeatsState } from "@services/xove-api-service";
+import type { PeopleFacts } from "../../../types/people.types";
 import type { StreamControls } from "../../../types/stream-controls.types";
 import type { SettingsGoTo, SettingsSession } from "../../../types/settings.types";
 import type { useSessionCore } from "../hooks/use-session-core.hook";
@@ -49,6 +51,13 @@ export type HeaderSession = {
   me: ComponentProps<typeof HeaderMyPictureButton>;
 };
 
+/** The room's people, for the drawer: who's here and live, on my stage, watching whom, arrivals, the seats. */
+export type PeopleSession = PeopleFacts & {
+  seats: RoomSeatsState | null;
+  /** My voice is being sent: my live face turns green. */
+  meTalking: boolean;
+};
+
 /** What each person shares, by their id. */
 export type SharingOf = HeaderSession["people"]["sharing"];
 
@@ -67,6 +76,7 @@ export type StageSession = {
 /** What the room's areas read: each its own part, shaped as its pieces take it. */
 export type RoomSession = {
   header: HeaderSession;
+  people: PeopleSession;
   stage: StageSession;
   settings: SettingsSession;
   /** The room's problem, said under the stage (or over the player in fullscreen). */
