@@ -381,11 +381,11 @@ On mine, each piece edits where it is; nothing editable shows at rest. Pointing 
 
 ### The banner editor
 
-A narrow card over the page (#291), the banner large as its cover, then the tabs Colours and Image. **Colours:** Type (Spotlights or Bars), Palette (1–3) and the dice; each colour's row (its swatch and Xovê's colour picker, its strength, a lock for each); the dots dragged on the cover, each with its place lock. **Image:** the cover is the crop (drag, the wheel, the zoom row), with "Select image" and the overview under the tabs; then "Change image" and "Remove". It opens on what shows; the tab saved on says what shows next; Cancel, Esc or a click outside forget it.
+A narrow card over the page (#291), the banner large as its cover, then the tabs Colours and Image. **Colours:** Palette (1–3) and the dice; each colour's row (its swatch and Xovê's colour picker, its strength, a lock for each); the dots dragged anywhere on the cover, each with its place lock, a new colour's dot at the emptiest spot (#308); the cover is the blend from dot to dot. **Image:** the cover is the crop (drag, the wheel, the zoom row), with "Select image" and the overview under the tabs; then "Change image" and "Remove". It opens on what shows; the tab saved on says what shows next; Cancel, Esc or a click outside forget it.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/components/profile-banner-editor/` (its draft `use-banner-draft`, the crop step `use-crop-step`, saving `use-editor-save`; the draft's rules and what's saved in its `utils/`), `profile-banner-cover/` (the dots, `use-dot-drag`), `profile-banner-colours/`, `profile-colour-row/`, `profile-banner-image/`, `profile-banner-crop/` (the cover's canvas), `profile-crop-overview/`; the drawing from numbers and the dice in `shared/utils/banner-paint.util.ts` and `banner-palette.util.ts` | Here | New (#291), in place of the banner's image popup |
+| `features/profile/components/profile-banner-editor/` (its draft `use-banner-draft`, the crop step `use-crop-step`, saving `use-editor-save`; the draft's rules, the emptiest spot and what's saved in its `utils/`), `profile-banner-cover/` (the dots, `use-dot-drag`, where a dot may go in `utils/dot-place`), `profile-banner-colours/`, `profile-colour-row/`, `profile-banner-image/`, `profile-banner-crop/` (the cover's canvas), `profile-crop-overview/`; the drawing from numbers (`shared/utils/banner-blend.util.ts`, the picture `bitmap.util.ts`, the CSS background `banner-paint.util.ts`, the fade `banner-fade.util.ts`) and the dice (`banner-palette.util.ts`) | Here | New (#291), in place of the banner's image popup |
 
 ## Building blocks
 

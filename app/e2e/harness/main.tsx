@@ -268,7 +268,8 @@ server.profiles = [
   aProfile({ code: "P0000004", name: "Ana", joined: "2026-02-11" }),
   aProfile({ code: "P0000005", name: "Bia", joined: "2024-01-20" }),
 ];
-// &banners=1: Marina saved Bars of three colours, which show; everyone else has the banner from their code.
+// &banners=1: Marina saved Bars of three colours (an older kind, drawn as the blend now), which show; everyone else
+// has the banner from their code.
 if (params.get("banners") === "1")
   server.profiles = server.profiles.map((p) =>
     p.code === "P0000002"

@@ -4,6 +4,7 @@ import { headerOf, openFrom, peoplePanel, switchAdminView } from "../header/head
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
+import { colourAt, colourGap, paintOf } from "./banner-paint.ts";
 import { untilStill } from "../support/timing.ts";
 
 /** Someone's popup, opened from their row in the people panel. */
@@ -123,15 +124,12 @@ test("F-profile-popup.6 the popup's banner is drawn from the colours saved, else
   await observe(page, info, { people }, async () => {
     await popupOf(page, "Marina's profile", "Marina's profile");
   });
-  const paint = (name: string) =>
-    page
-      .getByRole("dialog", { name })
-      .locator("[data-banner]")
-      .evaluate((el: HTMLElement) => el.style.background);
-  // Her Bars: one gradient along the line, no lights.
-  const hers = await paint("Marina's profile");
-  expect.soft(hers).toContain("linear-gradient");
-  expect.soft(hers).not.toContain("radial-gradient");
+  const banner = (name: string) => page.getByRole("dialog", { name }).locator("[data-banner]");
+  // Her saved Bars, drawn as the blend: each colour at its own dot.
+  const hers = banner("Marina's profile");
+  expect.soft(await paintOf(hers)).toContain("data:image/bmp");
+  expect.soft(colourGap(await colourAt(hers, 15, 20), [0x2f, 0xc1, 0xc9])).toBeLessThan(12);
+  expect.soft(colourGap(await colourAt(hers, 85, 80), [0xc2, 0x3d, 0x78])).toBeLessThan(12);
   await page.keyboard.press("Escape");
   // Ana's from her camera's preview, under the stage.
   await page
@@ -139,8 +137,8 @@ test("F-profile-popup.6 the popup's banner is drawn from the colours saved, else
     .first()
     .click();
   await page.getByRole("dialog", { name: "Ana's profile" }).waitFor();
-  // Ana never chose one: the dice's Spotlights, from her code.
-  expect.soft(await paint("Ana's profile")).toContain("radial-gradient");
+  // Ana never chose one: the dice's colours, from her code, drawn as the same blend.
+  expect.soft(await paintOf(banner("Ana's profile"))).toContain("data:image/bmp");
 });
 
 test("F-profile-popup.7 an admin sees the name Marina hid only with the Admin view on, marked hidden", async ({

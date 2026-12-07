@@ -4,7 +4,7 @@ import type { BannerColour } from "@services/xove-api-service";
 import { ARROWS, DOT_STEP } from "../constants/profile-banner-cover.constants";
 import type { Place } from "../../../types/banner-place.types";
 import type { CoverDots, PressedDot } from "../types/profile-banner-cover.types";
-import { canMove, moved, shownPlaces } from "../../../utils/dot-place.util";
+import { canMove, moved } from "../utils/dot-place.util";
 import { insetPlace } from "../utils/dot-inset.util";
 
 /**
@@ -46,7 +46,7 @@ export function useDotDrag(cover: RefObject<HTMLElement | null>, dots: CoverDots
     onPointerCancel: end,
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
       const way = ARROWS[e.key];
-      const now = shownPlaces(dots)[i];
+      const now = dots.colours[i];
       if (!way || !now) return;
       e.preventDefault();
       const step = e.shiftKey ? DOT_STEP.large : DOT_STEP.small;

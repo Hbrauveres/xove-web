@@ -67,7 +67,7 @@ it("draws the banner from the colours they saved, when those show", () => {
       onOpen={vi.fn()}
     />,
   );
-  expect(container.querySelector("[data-banner]")?.getAttribute("style")).toContain("rgb(47, 193, 201)");
+  expect(container.querySelector("[data-banner]")?.getAttribute("style")).toContain("--banner-paint: #2fc1c9");
 });
 
 it("shows the names they hid only with the admin view on, marked hidden", async () => {

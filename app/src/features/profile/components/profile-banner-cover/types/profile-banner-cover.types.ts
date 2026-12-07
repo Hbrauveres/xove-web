@@ -5,7 +5,7 @@ import type { PaletteRoll } from "@shared/types/banner-palette.types";
 /** The dot being dragged, and the pointer dragging it. */
 export type PressedDot = { dot: number; pointer: number };
 
-/** What the dots move: the type, how many colours are in use, the three colours and their locks. */
+/** What the dots move: how many colours are in use, the three colours and their locks. */
 export type CoverDots = PaletteRoll;
 
 export interface ProfileBannerCoverProps {

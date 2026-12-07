@@ -18,8 +18,8 @@ export type Network =
 /** An account on another network: the name there, and an `https` link or null. */
 export type Account = { network: Network; handle: string; url: string | null };
 
-/** A banner made of colours: soft lights at each colour's place, or one gradient between the dots. */
-export type BannerType = "spots" | "bars";
+/** A banner made of colours: saved as `spots`; `bars` may come from older saves. Both draw the same blend. */
+type BannerType = "spots" | "bars";
 
 /** One of a banner's colours: `#rrggbb`, its strength (0–100), and its place in percent (0–100). */
 export type BannerColour = { colour: string; strength: number; x: number; y: number };

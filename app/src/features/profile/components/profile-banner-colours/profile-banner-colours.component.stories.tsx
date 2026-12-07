@@ -14,8 +14,7 @@ const meta = {
   title: "Profile/Banner colours",
   component: ProfileBannerColours,
   args: {
-    palette: { type: "spots", count: 2, colours, locks: [open, open, open] },
-    onType: none,
+    palette: { count: 2, colours, locks: [open, open, open] },
     onCount: none,
     onRoll: none,
     onColour: none,
@@ -44,10 +43,10 @@ type Story = StoryObj<typeof meta>;
 /** Two colours in Spotlights; the third greyed. */
 export const TwoColours: Story = {};
 /** One colour: a plain banner, the Type and strength greyed. */
-export const OneColour: Story = { args: { palette: { type: "spots", count: 1, colours, locks: [open, open, open] } } };
-/** Bars of three. */
-export const BarsOfThree: Story = { args: { palette: { type: "bars", count: 3, colours, locks: [open, open, open] } } };
+export const OneColour: Story = { args: { palette: { count: 1, colours, locks: [open, open, open] } } };
+/** Three colours. */
+export const ThreeColours: Story = { args: { palette: { count: 3, colours, locks: [open, open, open] } } };
 /** Everything kept: the dice greyed. */
 export const EverythingKept: Story = {
-  args: { palette: { type: "spots", count: 2, colours, locks: [kept, kept, open] } },
+  args: { palette: { count: 2, colours, locks: [kept, kept, open] } },
 };

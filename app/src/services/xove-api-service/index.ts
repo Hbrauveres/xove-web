@@ -20,7 +20,6 @@ export type {
   BannerColours,
   BannerLook,
   BannerShows,
-  BannerType,
   ImageKind,
   MyProfile,
   Network,

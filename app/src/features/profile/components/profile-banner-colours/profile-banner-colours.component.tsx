@@ -4,30 +4,20 @@ import { Segmented } from "@shared/components/segmented";
 import { Tooltip } from "@shared/components/tooltip";
 import { ProfileColourRow } from "../profile-colour-row";
 import styles from "./profile-banner-colours.component.module.css";
-import { COLOURS_COPY, COUNTS, TYPES } from "./constants/profile-banner-colours.constants";
+import { COLOURS_COPY, COUNTS } from "./constants/profile-banner-colours.constants";
 import type { ProfileBannerColoursProps } from "./types/profile-banner-colours.types";
 import { allKept } from "./utils/all-kept.util";
 
 /**
- * The banner editor's Colours tab: the Type (Spotlights or Bars), the Palette (1, 2 or 3 colours) with the dice
- * beside it, and the three colours' rows. Nothing is hidden: rows past the Palette's count are greyed, and with one
- * colour the Type is greyed too. With everything locked, the dice are greyed and say why.
+ * The banner editor's Colours tab: the Palette (1, 2 or 3 colours) with the dice beside it, and the three colours'
+ * rows. Nothing is hidden: rows past the Palette's count are greyed. With everything locked, the dice are greyed and
+ * say why.
  */
 export function ProfileBannerColours(props: ProfileBannerColoursProps) {
-  const { palette, onType, onCount, onRoll, onColour, onStrength, onLock } = props;
+  const { palette, onCount, onRoll, onColour, onStrength, onLock } = props;
   const kept = allKept(palette);
   return (
     <div className={styles.colours}>
-      <div className={styles.setting}>
-        <span className={styles.label}>{COLOURS_COPY.type}</span>
-        <Segmented
-          label={COLOURS_COPY.type}
-          options={TYPES}
-          value={palette.type}
-          disabled={palette.count === 1}
-          onChange={onType}
-        />
-      </div>
       <div className={styles.setting}>
         <span className={styles.label}>{COLOURS_COPY.palette}</span>
         <Segmented

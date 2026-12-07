@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { BannerColour } from "@services/xove-api-service";
 import type { PaletteRoll, PartLocks } from "@shared/types/banner-palette.types";
 import { seededRandom } from "@shared/utils/seeded-random.util";
-import { placed, savedColours, startingDraft, withLock } from "./banner-draft.util";
+import { BANNER_ASPECT } from "@shared/constants/banner-paint.constants";
+import { savedColours, startingDraft, withCount, withLock } from "./banner-draft.util";
 
 const violet: BannerColour = { colour: "#7b3fd6", strength: 70, x: 20, y: 30 };
 const coral: BannerColour = { colour: "#e0744a", strength: 80, x: 70, y: 40 };
 const open = (): PartLocks => ({ colour: false, strength: false, place: false });
-const palette = (type: PaletteRoll["type"], count: number, colours: BannerColour[]): PaletteRoll => ({
-  type,
+const palette = (count: number, colours: BannerColour[]): PaletteRoll => ({
   count,
   colours,
   locks: [open(), open(), open()],
@@ -41,26 +41,39 @@ describe("where the editor opens", () => {
 
 describe("a lock pressed", () => {
   it("toggles that part of that colour only", () => {
-    const locked = withLock(palette("spots", 2, [violet, coral, violet]), 1, "strength");
+    const locked = withLock(palette(2, [violet, coral, violet]), 1, "strength");
     expect(locked.locks.map((l) => l.strength)).toEqual([false, true, false]);
     expect(withLock(locked, 1, "strength").locks[1]?.strength).toBe(false);
-  });
-
-  it("in Bars, keeps both ends' places from either end, but a middle's alone", () => {
-    const bars = palette("bars", 3, [violet, coral, violet]);
-    expect(withLock(bars, 2, "place").locks.map((l) => l.place)).toEqual([true, false, true]);
-    expect(withLock(bars, 1, "place").locks.map((l) => l.place)).toEqual([false, true, false]);
   });
 });
 
 describe("the colours Save keeps", () => {
-  it("are the ones in use, in Bars with the last end mirrored", () => {
-    const saved = savedColours(palette("bars", 2, [violet, coral, violet]));
-    expect(saved.type).toBe("bars");
-    expect(saved.colours).toEqual([violet, { ...coral, x: 80, y: 70 }]);
+  it("are the ones in use, where they are, always sent as spots", () => {
+    const saved = savedColours(palette(2, [violet, coral, violet]));
+    expect(saved).toEqual({ type: "spots", colours: [violet, coral] });
+  });
+});
+
+describe("more colours chosen", () => {
+  it("gives each colour that comes into play the emptiest spot, never on a dot in use", () => {
+    const close = { ...coral, x: 25, y: 35 };
+    const three = withCount(palette(2, [violet, close, { ...violet, x: 24, y: 34 }]), 3);
+    expect(three.count).toBe(3);
+    expect(three.colours.slice(0, 2)).toEqual([violet, close]);
+    const added = three.colours[2]!;
+    for (const d of [violet, close])
+      expect(Math.hypot(added.x - d.x, (added.y - d.y) / BANNER_ASPECT)).toBeGreaterThanOrEqual(25);
   });
 
-  it("leave Spotlights' places as they are", () => {
-    expect(placed(palette("spots", 2, [violet, coral, violet])).colours[1]).toEqual(coral);
+  it("places each new one in turn, from one colour to three", () => {
+    const [, second, third] = withCount(palette(1, [violet, violet, violet]), 3).colours;
+    expect(second).not.toMatchObject({ x: violet.x, y: violet.y });
+    expect(third).not.toMatchObject({ x: second!.x, y: second!.y });
+  });
+
+  it("leaves a colour whose place is locked where it is, and fewer colours as they were", () => {
+    const locked = { ...palette(2, [violet, coral, violet]), locks: [open(), open(), { ...open(), place: true }] };
+    expect(withCount(locked, 3).colours[2]).toEqual(violet);
+    expect(withCount(palette(3, [violet, coral, violet]), 1).colours).toEqual([violet, coral, violet]);
   });
 });

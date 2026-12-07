@@ -6,7 +6,6 @@ import type { CoverDots } from "../types/profile-banner-cover.types";
 import { useDotDrag } from "./use-dot-drag.hook";
 
 const dots = (placeLocked = false): CoverDots => ({
-  type: "spots",
   count: 2,
   locks: [0, 1, 2].map(() => ({ colour: false, strength: false, place: placeLocked })),
   colours: [
