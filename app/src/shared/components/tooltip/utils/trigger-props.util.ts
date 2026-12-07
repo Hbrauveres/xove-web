@@ -8,13 +8,14 @@ interface TipActions {
   rest: () => void;
   show: () => void;
   hide: () => void;
+  cutOnly?: boolean | undefined;
 }
 
 /** What a tooltip adds to its control, keeping the control's own handlers. */
-export function triggerProps(p: TooltipTrigger["props"], { id, text, hidden, rest, show, hide }: TipActions) {
+export function triggerProps(p: TooltipTrigger["props"], { id, text, hidden, rest, show, hide, cutOnly }: TipActions) {
   // Quiet or not, it describes its control: a screen reader hears what a drop-up hides. Unless it
-  // only repeats the control's name, which would be heard twice.
-  const describes = Boolean(text) && text !== p["aria-label"];
+  // only repeats the control's name, or a cut text that's whole in the page, which would be heard twice.
+  const describes = Boolean(text) && text !== p["aria-label"] && !cutOnly;
   return {
     "aria-describedby": describes ? [p["aria-describedby"], id].filter(Boolean).join(" ") : p["aria-describedby"],
     onPointerEnter: (e: PointerEvent<HTMLElement>) => {

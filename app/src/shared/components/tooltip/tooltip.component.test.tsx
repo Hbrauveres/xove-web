@@ -144,6 +144,22 @@ describe("the app's one tooltip", () => {
     expect(screen.getByRole("button", { name: "Settings" })).not.toHaveAccessibleDescription();
   });
 
+  it("pops only when it says a cut text whole; a plain one just fades in", () => {
+    render(
+      <div>
+        <Tooltip text="Maria Eduarda Albuquerque Santos" cutOnly>
+          <button>Maria Eduarda…</button>
+        </Tooltip>
+        <Tooltip text="Settings">
+          <button>Cog</button>
+        </Tooltip>
+      </div>,
+    );
+    const [cut, plain] = screen.getAllByRole("tooltip", { hidden: true });
+    expect(cut).toHaveAttribute("data-pop");
+    expect(plain).not.toHaveAttribute("data-pop");
+  });
+
   it("has nothing to say without text", () => {
     const { camera } = setup({ text: undefined });
     fireEvent.pointerEnter(camera, { pointerType: "mouse" });

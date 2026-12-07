@@ -356,6 +356,8 @@
   --info-row: 6.5rem;
   --info-row-tall: 10.5rem;
   --mic-hear-width: 4rem;
+  /* A person's name: never wider than about 20 characters, in its own font, then "…". */
+  --name-width: 20ch;
   --preview-width: 12.5rem;
   /* The small view on a narrow picture: never narrower than this, or than the picture when it's narrower. */
   --small-view-floor: 12.5rem;

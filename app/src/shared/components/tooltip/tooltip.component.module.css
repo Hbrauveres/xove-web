@@ -24,8 +24,40 @@
   opacity: 1;
 }
 
+/* Saying a cut text whole, it pops out of it: a touch small and low, a touch past its size, then
+   settled. Transform and opacity only, so nothing is laid out again. */
+.tip[data-pop="above"] {
+  transform-origin: bottom center;
+}
+
+.tip[data-pop="beside"] {
+  transform-origin: left center;
+}
+
+.tip[data-pop][data-shown] {
+  animation: pop var(--duration-160) var(--ease-out);
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--space-0-5)) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tip {
     transition: none;
+  }
+
+  .tip[data-pop][data-shown] {
+    animation: none;
   }
 }
