@@ -160,6 +160,30 @@ describe("the app's one tooltip", () => {
     expect(plain).not.toHaveAttribute("data-pop");
   });
 
+  it("sits close on the cut name, not on its whole control, its arrow pointing at the name", () => {
+    render(
+      <Tooltip text="Maria Eduarda Albuquerque Santos" cutOnly>
+        <button>
+          <span data-testid="name">Maria Eduarda…</span> Sharing their screen
+        </button>
+      </Tooltip>,
+    );
+    const row = screen.getByRole("button");
+    const name = screen.getByTestId("name");
+    vi.spyOn(row, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 90, 400, 48));
+    vi.spyOn(name, "getBoundingClientRect").mockReturnValue(new DOMRect(60, 100, 160, 20));
+    Object.defineProperty(name, "clientWidth", { value: 160 });
+    Object.defineProperty(name, "scrollWidth", { value: 260 });
+    fireEvent.pointerEnter(row, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(TIP_REST_MS));
+    const tip = shown() as HTMLElement;
+    // Centred on the name (60 + 160 / 2), 8 px above it; jsdom lays the tooltip out at no size.
+    expect(tip.style.left).toBe("140px");
+    expect(tip.style.top).toBe("92px");
+    expect(tip).toHaveAttribute("data-at", "above");
+    expect(tip.style.getPropertyValue("--arrow")).toBe("0px");
+  });
+
   it("has nothing to say without text", () => {
     const { camera } = setup({ text: undefined });
     fireEvent.pointerEnter(camera, { pointerType: "mouse" });

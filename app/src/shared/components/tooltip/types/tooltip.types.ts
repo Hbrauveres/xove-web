@@ -14,6 +14,14 @@ export type TooltipTrigger = ReactElement<{
 /** Where a tooltip sits: above its control, or beside it (a list's option). */
 export type TipSide = "above" | "beside";
 
+/** Where it was placed, and where along that edge its arrow points (px). */
+export interface TipPlace {
+  left: number;
+  top: number;
+  at: "above" | "below" | "right" | "left";
+  arrow: number;
+}
+
 export interface TooltipProps {
   text?: string | undefined;
   children: TooltipTrigger;

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { textCut } from "./text-cut.util";
+import { cutText } from "./text-cut.util";
 
 /** An element whose text needs `needs` px and has `has`. */
 const box = (has: number, needs: number) => {
@@ -9,19 +9,26 @@ const box = (has: number, needs: number) => {
   return el;
 };
 
-it("is cut when it, or something in it, has less room than its text needs", () => {
+it("finds the text that has less room than it needs: the control's own, or one in it", () => {
   const button = box(200, 200);
-  expect(textCut(button)).toBe(false);
+  expect(cutText(button)).toBeNull();
   button.append(box(160, 160));
-  expect(textCut(button)).toBe(false);
-  button.append(box(160, 231));
-  expect(textCut(button)).toBe(true);
-  expect(textCut(null)).toBe(false);
+  expect(cutText(button)).toBeNull();
+  const name = button.appendChild(box(160, 231));
+  expect(cutText(button)).toBe(name);
+  expect(cutText(null)).toBeNull();
+});
+
+it("is the innermost text when a box and the text in it are both cut: the name in its chip", () => {
+  const chip = box(160, 240);
+  const name = chip.appendChild(box(120, 200));
+  expect(cutText(chip)).toBe(name);
 });
 
 it("isn't cut by a pixel's rounding: a text sized to itself reads a pixel wider than its box", () => {
-  expect(textCut(box(87, 88))).toBe(false);
-  expect(textCut(box(87, 89))).toBe(true);
+  expect(cutText(box(87, 88))).toBeNull();
+  const cut = box(87, 89);
+  expect(cutText(cut)).toBe(cut);
 });
 
 it("counts only what `only` picks, when told: a row's own name, not the line under it", () => {
@@ -29,8 +36,8 @@ it("counts only what `only` picks, when told: a row's own name, not the line und
   const name = row.appendChild(box(160, 160));
   name.dataset.name = "";
   row.append(box(160, 231));
-  expect(textCut(row, "[data-name]")).toBe(false);
-  name.append(box(100, 140));
-  expect(textCut(row, "[data-name]")).toBe(false);
-  expect(textCut(row, "[data-name], [data-name] *")).toBe(true);
+  expect(cutText(row, "[data-name]")).toBeNull();
+  const inner = name.appendChild(box(100, 140));
+  expect(cutText(row, "[data-name]")).toBeNull();
+  expect(cutText(row, "[data-name], [data-name] *")).toBe(inner);
 });
