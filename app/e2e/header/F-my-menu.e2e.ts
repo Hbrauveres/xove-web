@@ -141,7 +141,7 @@ test("F-my-menu.8 Your profile opens my profile over the room", async ({ page },
   await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeAttached();
 });
 
-test("F-my-menu.9 an admin's menu has the Admin view under the ambilight, off, then on after a reload", async ({
+test("F-my-menu.9 an admin's menu has the Admin view first, above the ambilight, off, then on after a reload", async ({
   page,
 }, info) => {
   await openScene(page, "s=live&admin=1");
@@ -151,11 +151,13 @@ test("F-my-menu.9 an admin's menu has the Admin view under the ambilight, off, t
   const view = menu.getByRole("switch", { name: "Admin view" });
   const light = menu.getByRole("switch", { name: "Ambilight" });
   await expect.soft(view).not.toBeChecked();
-  // Under the ambilight's brightness, in the same section.
-  const under = await boxOf(view);
+  // First in the section, the ambilight's switch under it and its brightness last: the switches together.
+  const first = await boxOf(view);
+  const ambilight = await boxOf(light);
   const slider = await boxOf(menu.getByRole("slider", { name: "Ambilight brightness" }));
-  expect.soft(under.y).toBeGreaterThan(slider.y + slider.height - 1);
-  expect.soft(Math.abs(under.x - (await boxOf(light)).x)).toBeLessThan(1.5);
+  expect.soft(ambilight.y).toBeGreaterThan(first.y + first.height - 1);
+  expect.soft(slider.y).toBeGreaterThan(ambilight.y + ambilight.height - 1);
+  expect.soft(Math.abs(first.x - ambilight.x)).toBeLessThan(1.5);
   const seen = await observe(page, info, { view, menu }, async () => {
     await view.click();
     await expect(view).toBeChecked();

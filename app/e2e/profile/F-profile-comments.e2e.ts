@@ -97,16 +97,26 @@ test("F-profile-comments.4 Delete shows only on what I may delete, and asks firs
 test("F-profile-comments.5 turning mine off hides them; on, the same comments are back", async ({ page }, info) => {
   await openScene(page, "page=profile&comments=1");
   const options = card(page).getByRole("button", { name: "Comment options" });
-  const turnTo = (name: string) => page.getByRole("menu", { name: "Comment options" }).getByRole("menuitem", { name });
+  const menu = page.getByRole("dialog", { name: "Comment options" });
+  const comments = menu.getByRole("switch", { name: "Comments" });
+  const icon = menu.locator("[data-icon]");
   await expect.soft(commentBy(page, "Rafa", "Nice stream yesterday.")).toBeVisible();
-  await observe(page, info, { comments: card(page) }, async () => {
-    await options.click();
-    await turnTo("Turn comments off").click();
+  await options.click();
+  // One row: the bubble, "Comments" and its switch, on.
+  await expect.soft(menu.getByRole("switch")).toHaveCount(1);
+  await expect.soft(comments).toBeChecked();
+  await expect.soft(icon).toHaveAttribute("data-icon", "comment");
+  await observe(page, info, { comments: card(page), menu }, async () => {
+    await comments.click();
   });
+  // Off: the switch off, the bubble crossed, the words the same, the menu still open.
+  await expect.soft(comments).not.toBeChecked();
+  await expect.soft(icon).toHaveAttribute("data-icon", "comment-off");
+  await expect.soft(menu).toContainText("Comments");
   await expect.soft(card(page)).toContainText("Comments are off: no one sees them, you included.");
   await expect.soft(commentBy(page, "Rafa", "Nice stream yesterday.")).toHaveCount(0);
-  await options.click();
-  await turnTo("Turn comments on").click();
+  await comments.click();
+  await expect.soft(comments).toBeChecked();
   await expect.soft(commentBy(page, "Rafa", "Nice stream yesterday.")).toBeVisible();
 });
 
@@ -117,7 +127,7 @@ test("F-profile-comments.6 on a profile whose comments are off, no one can leave
     await page.mouse.move(1, 1);
   });
   await comments.getByRole("button", { name: "Comment options" }).click();
-  await expect.soft(page.getByRole("menuitem", { name: "Turn comments on" })).toBeVisible();
+  await expect.soft(page.getByRole("switch", { name: "Comments" })).not.toBeChecked();
   await expect.soft(comments.getByRole("button", { name: "Leave a comment" })).toHaveCount(0);
   await expect.soft(comments.getByRole("article")).toHaveCount(0);
 });
