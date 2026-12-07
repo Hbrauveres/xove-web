@@ -1,11 +1,14 @@
+import { Icon } from "@shared/components/icon";
 import styles from "./switch.component.module.css";
 import type { SwitchProps } from "./types/switch.types";
 
-/** A setting turned on and off, with its words beside it: one line. */
-export function Switch({ label, checked, onToggle, unavailable, className, ref, ...row }: SwitchProps) {
+/** A setting turned on and off, with its words beside it: one line; in a menu, its icon first. */
+export function Switch({ label, checked, onToggle, unavailable, icon, className, ref, ...row }: SwitchProps) {
+  const look = [styles.row, icon && styles.menu, className].filter(Boolean).join(" ");
   return (
-    <label ref={ref} className={className ? `${styles.row} ${className}` : styles.row} {...row}>
-      <span>{label}</span>
+    <label ref={ref} className={look} {...row}>
+      {icon && <Icon name={icon} />}
+      <span className={styles.words}>{label}</span>
       <button
         type="button"
         role="switch"

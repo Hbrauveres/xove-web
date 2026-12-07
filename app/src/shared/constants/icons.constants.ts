@@ -174,6 +174,18 @@ export const ICONS = {
   send: { svg: BUTTON, parts: [["path", { d: "M10 16V4.5M5 9.5l5-5 5 5" }]] },
   /** A comment: a speech bubble. */
   comment: { parts: [["path", { d: BUBBLE, ...SMALL }]] },
+  /** Comments turned off: the speech bubble, crossed, broken where the line goes through it. */
+  "comment-off": {
+    parts: [
+      [
+        "path",
+        {
+          d: "M7 4h9a1 1 0 0 1 1 1v8a1 1 0 0 1-.3.7M12.5 14H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 .4-.8M2.5 2.5l15 15",
+          ...SMALL,
+        },
+      ],
+    ],
+  },
   /** A screen, small: what someone shares, in a list. */
   "stream-screen": { parts: [["path", { d: MONITOR, ...SMALL }]] },
   /** A camera, small: what someone shares, in a list. */

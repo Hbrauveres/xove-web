@@ -12,6 +12,27 @@
   font-weight: 400;
 }
 
+/* In a menu, with its icon: a menu row's type and room (the icon muted, the words medium), the switch at its end. */
+.menu {
+  gap: var(--space-2-5);
+  padding: var(--space-2-25) var(--space-2-75);
+  border-radius: var(--radius-2-25);
+  color: var(--text);
+  font-size: var(--text-13-5);
+  font-weight: 500;
+}
+
+.menu svg {
+  flex: none;
+  width: var(--size-4-25);
+  height: var(--size-4-25);
+  color: var(--text-muted);
+}
+
+.menu .words {
+  flex: 1;
+}
+
 /* A slim grey track, the same off and on, and a bigger knob that overhangs it, grey when off and red
    when on. The button keeps a 36 × 20 px target. */
 .switch {
