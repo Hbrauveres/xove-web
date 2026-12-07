@@ -365,6 +365,8 @@
   --profile-dialog-width: 30rem;
   --settings-min-height: 15rem;
   --settings-width: 17.5rem;
+  /* The people drawer beside the stage, when open. */
+  --drawer-width: 20rem;
   --settings-width-wide: 20rem;
   --strip-item: 8rem;
   --textarea-height: 5.25rem;

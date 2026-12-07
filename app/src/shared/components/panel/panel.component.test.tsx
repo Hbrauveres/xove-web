@@ -38,3 +38,12 @@ it("can be a dialog beside the page, open, named by its holder", () => {
   );
   expect(screen.getByRole("dialog", { name: "Settings" })).toHaveAttribute("open");
 });
+
+it("can be a column beside the page's main content, named by its holder", () => {
+  render(
+    <Panel as="aside" aria-label="People in this room">
+      Who's here
+    </Panel>,
+  );
+  expect(screen.getByRole("complementary", { name: "People in this room" })).toHaveTextContent("Who's here");
+});
