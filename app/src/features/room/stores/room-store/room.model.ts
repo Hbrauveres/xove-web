@@ -3,7 +3,7 @@ import type { ConnectionState, RoomPerson } from "@services/livekit-service";
 import { MAX_STREAM_PLACES } from "@services/app-config-service";
 import { NEXT_STEPS } from "../../constants/room.constants";
 import type { MyStreamStep, PersonId, RoomModel, SeatState } from "../../types/room.types";
-import { wholeName } from "@shared/utils/whole-name.util";
+import { wholeName } from "../../utils/whole-name.util";
 import { keepSame } from "./utils/keep-same.util";
 import { samePeople } from "./utils/same-people.util";
 import { sameStreams, streamOf, streamEvents } from "./utils/room-streams.util";

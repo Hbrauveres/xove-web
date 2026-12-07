@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { eventStream } from "@services/event-stream-service";
-import { wholeName } from "@shared/utils/whole-name.util";
+import { wholeName } from "../../../../utils/whole-name.util";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { NO_NOTICES } from "../constants/comment-notices.constants";
 import type { CommentNotices } from "../types/comment-notices.types";

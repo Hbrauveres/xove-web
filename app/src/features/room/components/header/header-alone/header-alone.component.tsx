@@ -1,5 +1,5 @@
 import { Button } from "@shared/components/button";
-import { wholeName } from "@shared/utils/whole-name.util";
+import { wholeName } from "../../../utils/whole-name.util";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { useRoomActivity } from "./hooks/use-room-activity.hook";
 import { HeaderBell } from "../header-bell";

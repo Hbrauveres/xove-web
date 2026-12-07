@@ -237,7 +237,7 @@ test("F-activity.12 a long name inside a sentence is capped, whole in its toolti
   // Her own name in the news: header.ts's marinaGoesLive waits for "Marina".
   await marinaStartsSharing(page);
   const { bell } = headerOf(page);
-  await expect(bell).toHaveAccessibleName(new RegExp(`^Activity: ${LONG_NAME} started sharing`));
+  await expect(bell).toHaveAccessibleName(/^Activity: Maria Eduarda Albuquerque Santos started sharing/);
   const list = activityList(page);
   await openFrom(bell, list);
   const row = list.getByRole("listitem").first();

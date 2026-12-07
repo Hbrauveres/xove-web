@@ -1,4 +1,4 @@
-// A person's name as the app draws it (#286): whole, capped at about 20 characters of its font, cut
+// A person's name as the app draws it: whole, capped at about 20 characters of its font, cut
 // with "…" past it, and said whole in the tooltip, which sits on it and pops, only when it's cut.
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./fixtures.ts";
@@ -13,7 +13,7 @@ export const FITTING_NAME = "Pizza com Fruki";
 export const nameIn = (where: Locator, name: string): Locator => where.getByText(name, { exact: true });
 
 /** How the name is laid out: cut (more text than room), its width against 20 ch of its own font, its line count. */
-export const layoutOf = (name: Locator) =>
+const layoutOf = (name: Locator) =>
   name.evaluate((el) => {
     const probe = document.createElement("span");
     probe.style.cssText = "position:absolute;visibility:hidden;width:20ch";

@@ -94,7 +94,7 @@ test("F-find-by-code.9 a long name in the results is cut, whole in its tooltip",
   const search = headerOf(page).search;
   await search.fill("ma");
   await expect(results(page)).toBeVisible();
-  const marina = results(page).getByRole("button", { name: new RegExp(`^${LONG_NAME} `) });
+  const marina = results(page).getByRole("button", { name: /^Maria Eduarda Albuquerque Santos / });
   await observe(page, info, { marina }, () => expectTipOnRest(page, marina));
   await expectCut(nameIn(marina, LONG_NAME));
   await expectWhole(marina.getByText("P000-0002", { exact: true }));

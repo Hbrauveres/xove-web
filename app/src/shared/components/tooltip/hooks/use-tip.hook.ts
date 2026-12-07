@@ -2,10 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { TIP_REST_MS } from "@shared/constants/floating.constants";
 import { floatingStore, useFloating } from "@shared/stores/floating-store";
 import type { TipOptions } from "../types/tooltip.types";
-import { NAME_GAP } from "../constants/tooltip.constants";
-import { placeTip } from "../utils/place-tip.util";
+import { placeOn } from "../utils/place-on.util";
 import { cutText } from "../utils/text-cut.util";
-import { textBox } from "../utils/text-box.util";
 
 /** Whether a tooltip shows, where, and what makes it go: one floating thing among the others. */
 export function useTip({ tip, anchor, quiet, text, side, cutOnly = false }: TipOptions) {
@@ -52,19 +50,7 @@ export function useTip({ tip, anchor, quiet, text, side, cutOnly = false }: TipO
       const el = tip.current;
       const control = anchor.current;
       if (!el || !control) return;
-      // Beside a list, it keeps clear of the whole option, its arrow still level with the name.
-      const name = side !== "beside" && cut.current?.isConnected ? cut.current : null;
-      const at = placeTip(
-        name ? textBox(name) : control.getBoundingClientRect(),
-        { width: el.offsetWidth, height: el.offsetHeight },
-        window.innerWidth,
-        side,
-        name ? NAME_GAP : undefined,
-      );
-      el.style.setProperty("left", `${at.left}px`);
-      el.style.setProperty("top", `${at.top}px`);
-      el.style.setProperty("--arrow", `${at.arrow}px`);
-      el.dataset.at = at.at;
+      placeOn(el, control, cut.current, side);
       frame = requestAnimationFrame(place);
     };
     place();

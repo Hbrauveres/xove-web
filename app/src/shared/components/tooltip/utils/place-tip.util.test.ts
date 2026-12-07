@@ -19,7 +19,8 @@ it("stays within the window, and goes below where there's no room above, its arr
     at: "below",
     arrow: 12,
   });
-  const atTheEdge = placeTip(control(1880, 500), { width: 100, height: 20 }, 1920);
+  const wide = 1920;
+  const atTheEdge = placeTip(control(1880, 500), { width: 100, height: 20 }, wide);
   expect(atTheEdge.left).toBe(1812);
   expect(atTheEdge.arrow).toBe(88);
 });
@@ -29,17 +30,17 @@ it("keeps its arrow off its rounded corners", () => {
 });
 
 it("sits as close as it's told", () => {
-  expect(placeTip(control(500, 500), { width: 100, height: 20 }, 1920, "above", 8).top).toBe(472);
+  expect(placeTip(control(500, 500), { width: 100, height: 20 }, 1920, { gap: 8 }).top).toBe(472);
 });
 
 it("beside: right of its control, centred on it, or left of it where the window has no room", () => {
-  expect(placeTip(control(500, 500), { width: 100, height: 20 }, 1920, "beside")).toEqual({
+  expect(placeTip(control(500, 500), { width: 100, height: 20 }, 1920, { side: "beside" })).toEqual({
     left: 550,
     top: 510,
     at: "right",
     arrow: 10,
   });
-  expect(placeTip(control(1800, 500), { width: 100, height: 20 }, 1920, "beside")).toMatchObject({
+  expect(placeTip(control(1800, 500), { width: 100, height: 20 }, 1920, { side: "beside" })).toMatchObject({
     left: 1690,
     at: "left",
   });

@@ -11,12 +11,11 @@ export function placeTip(
   control: DOMRect,
   { width, height }: { width: number; height: number },
   windowWidth: number,
-  side: TipSide = "above",
-  gap: number = GAP,
+  { side = "above", gap = GAP }: { side?: TipSide | undefined; gap?: number | undefined } = {},
 ): TipPlace {
   // An edge too short for both corners' room: the middle.
   const along = (middle: number, start: number, size: number) =>
-    size < ARROW_EDGE * 2 ? size * HALF : Math.min(Math.max(ARROW_EDGE, middle - start), size - ARROW_EDGE);
+    size * HALF < ARROW_EDGE ? size * HALF : Math.min(Math.max(ARROW_EDGE, middle - start), size - ARROW_EDGE);
   if (side === "beside") {
     const right = control.right + gap;
     const fits = right + width <= windowWidth - EDGE;

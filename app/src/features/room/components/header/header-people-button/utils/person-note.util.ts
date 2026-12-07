@@ -1,5 +1,5 @@
 import { SHARING_NOTE } from "../constants/people-button.constants";
-import type { PersonNote } from "../../header-person-row/types/header-person-row.types";
+import type { PersonNote } from "../../../../types/person-note.types";
 import type { SharingOf, WatchingOf } from "../types/header-people-button.types";
 
 /**

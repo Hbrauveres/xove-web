@@ -1,11 +1,6 @@
 import type { StreamKind } from "@services/xove-api-service";
 import type { Friend } from "../../../../types/room-view.types";
-
-/** The line under a person's name, in words, and the name of who they watch apart (null for none, or me). */
-export interface PersonNote {
-  words: string;
-  name: string | null;
-}
+import type { PersonNote } from "../../../../types/person-note.types";
 
 export interface HeaderPersonRowProps {
   person: Friend;
