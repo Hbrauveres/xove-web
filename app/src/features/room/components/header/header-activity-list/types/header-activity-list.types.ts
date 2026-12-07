@@ -28,7 +28,12 @@ export interface ActivityRowContext {
 
 /** What one event's row shows. */
 export interface ActivityRow {
+  /** The whole sentence, as its button says it. */
   text: string;
+  /** Who did it, drawn as a capped name; null for me ("You") or a reconnection. */
+  who: string | null;
+  /** The rest of the sentence ("started sharing"), or all of it when there's no one to name. */
+  what: string;
   /** The stream it's about ("screen" for the people events, which have none). */
   kind: StreamKind;
   /** About a stream starting or stopping: its icon is the accent's. */

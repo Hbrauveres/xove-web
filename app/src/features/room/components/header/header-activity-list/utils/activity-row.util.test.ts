@@ -16,6 +16,8 @@ describe("an activity row", () => {
   it("is watchable when its stream is still live, and watched when it's on my stage", () => {
     expect(activityRow(started("camera"), { nameOf, meId: "me", isLive: live, watching: null })).toMatchObject({
       text: "Bruno turned on their camera",
+      who: "Bruno",
+      what: "turned on their camera",
       kind: "camera",
       isStream: true,
       watchable: true,

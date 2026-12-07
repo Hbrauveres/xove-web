@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { onFakeClock } from "../../../../../testing/factories/clock.factory";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import type { ActivityEvent, Friend } from "../../../types/room-view.types";
 import { HeaderActivityList } from "./header-activity-list.component";
 
@@ -121,7 +122,7 @@ describe("the activity list", () => {
         onOpenMyProfile={vi.fn()}
       />,
     );
-    expect(screen.getByText("Bruno turned off their camera")).toBeInTheDocument();
+    expect(screen.getByRole("listitem")).toHaveTextContent(/^Bruno turned off their camera/);
   });
 
   it("opens my profile from a comment's notice", async () => {
@@ -148,4 +149,25 @@ describe("the activity list", () => {
 
     expect(onOpenMyProfile).toHaveBeenCalled();
   });
+});
+
+it("caps a long name inside its sentence, whole in its tooltip", () => {
+  vi.useFakeTimers();
+  render(
+    <HeaderActivityList
+      events={[ev("1", "joined", "P0000005", 1)]}
+      people={[{ id: "P0000005", name: LONG_NAME, hue: 5, online: true }]}
+      meId="P0000099"
+      unseen={new Set()}
+      isLive={() => false}
+      watching={null}
+      onWatch={vi.fn()}
+      onOpenMyProfile={vi.fn()}
+    />,
+  );
+  const name = screen.getByText(LONG_NAME, IN_PAGE);
+  expect(name.parentElement).toHaveTextContent(`${LONG_NAME} joined`);
+  laidOutCut(name);
+  restOn(name);
+  expect(tipShown()).toHaveTextContent(LONG_NAME);
 });

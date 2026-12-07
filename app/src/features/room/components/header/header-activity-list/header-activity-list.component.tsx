@@ -1,4 +1,5 @@
 import { Icon } from "@shared/components/icon";
+import { PersonName } from "@shared/components/person-name";
 import { shortAgo } from "@shared/utils/time-ago.util";
 import { ACTIVITY_TICK_MS } from "../../../constants/activity.constants";
 import { useNow } from "@shared/hooks/use-now.hook";
@@ -37,7 +38,14 @@ export function HeaderActivityList({
             <span className={styles.icon} data-stream={row.isStream || undefined}>
               <Icon name={activityIconOf(e)} size={13} />
             </span>{" "}
-            <span className={styles.text}>{row.text}</span>{" "}
+            <span className={styles.text}>
+              {row.who && (
+                <>
+                  <PersonName name={row.who} />{" "}
+                </>
+              )}
+              {row.what}
+            </span>{" "}
             {row.watchable && <span className={styles.act}>{row.watched ? "WATCHING" : "WATCH"}</span>}{" "}
             <time className={styles.time}>{ago}</time>
           </>
