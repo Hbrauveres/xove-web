@@ -7,7 +7,6 @@ import type { ProfileBannerColoursProps } from "./types/profile-banner-colours.t
 
 const open = (): PartLocks => ({ colour: false, strength: false, place: false });
 const palette = (count: number, locks: PartLocks[] = [open(), open(), open()]): PaletteRoll => ({
-  type: "spots",
   count,
   locks,
   colours: [
@@ -20,7 +19,6 @@ const tab = (props: Partial<ProfileBannerColoursProps> = {}) =>
   render(
     <ProfileBannerColours
       palette={palette(2)}
-      onType={() => undefined}
       onCount={() => undefined}
       onRoll={() => undefined}
       onColour={() => undefined}
@@ -38,22 +36,15 @@ describe("the Colours tab", () => {
     expect(screen.getByRole("button", { name: "Colour 3" })).toBeDisabled();
   });
 
-  it("sets the type and the count", async () => {
-    const onType = vi.fn();
+  it("sets the count, and has no Type to choose", async () => {
     const onCount = vi.fn();
-    tab({ onType, onCount });
-    await userEvent.click(screen.getByRole("radio", { name: "Bars" }));
+    tab({ onCount });
     await userEvent.click(
       within(screen.getByRole("radiogroup", { name: "Palette" })).getByRole("radio", { name: "3" }),
     );
-    expect(onType).toHaveBeenCalledWith("bars");
     expect(onCount).toHaveBeenCalledWith(3);
-  });
-
-  it("greys the Type with one colour", () => {
-    tab({ palette: palette(1) });
-    for (const radio of within(screen.getByRole("radiogroup", { name: "Type" })).getAllByRole("radio"))
-      expect(radio).toBeDisabled();
+    expect(screen.queryByRole("radiogroup", { name: "Type" })).toBeNull();
+    expect(screen.queryByText("Bars")).toBeNull();
   });
 
   it("rolls the dice, and greys them, saying why, when everything is kept", async () => {
@@ -65,7 +56,6 @@ describe("the Colours tab", () => {
     rerender(
       <ProfileBannerColours
         palette={palette(2, [kept, kept, open()])}
-        onType={() => undefined}
         onCount={() => undefined}
         onRoll={onRoll}
         onColour={() => undefined}

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import type { BannerColour, BannerType } from "@services/xove-api-service";
+import type { BannerColour } from "@services/xove-api-service";
 import type { BannerSource } from "@shared/types/banner-look.types";
 import type { Random } from "@shared/types/banner-palette.types";
 import { rollPalette } from "@shared/utils/banner-palette.util";
 import { seededRandom } from "@shared/utils/seeded-random.util";
 import type { BannerDraft, EditorTab, LockPart } from "../../../types/banner-draft.types";
-import { placed, startingDraft, withLock } from "../utils/banner-draft.util";
+import { startingDraft, withCount, withLock } from "../utils/banner-draft.util";
 
 /**
  * The banner editor's draft: where it opens, every change made in it, and the picture it would show. Nothing
@@ -27,8 +27,7 @@ export function useBannerDraft(source: BannerSource, random: Random = Math.rando
     tab: (tab: EditorTab) => setDraft((d) => ({ ...d, tab })),
     /** The Colours tab's calls, named as its props. */
     calls: {
-      onType: (type: BannerType) => palette((p) => placed({ ...p, type })),
-      onCount: (count: number) => palette((p) => placed({ ...p, count })),
+      onCount: (count: number) => palette((p) => withCount(p, count)),
       onRoll: () => palette((p) => ({ ...p, colours: rollPalette(p, random) })),
       onColour: (index: number, hex: string) => colour(index, { colour: hex }),
       onStrength: (index: number, strength: number) => colour(index, { strength }),

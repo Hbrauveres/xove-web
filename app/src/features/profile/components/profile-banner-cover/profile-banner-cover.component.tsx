@@ -1,11 +1,12 @@
-import { type CSSProperties, useRef } from "react";
+import { useRef } from "react";
+import type { CssVars } from "@shared/types/css-vars.types";
 import { LockButton } from "@shared/components/lock-button";
 import styles from "./profile-banner-cover.component.module.css";
 import { COVER_COPY } from "./constants/profile-banner-cover.constants";
 import { useDotDrag } from "./hooks/use-dot-drag.hook";
 import { dotStyle } from "./utils/dot-style.util";
 import type { ProfileBannerCoverProps } from "./types/profile-banner-cover.types";
-import { canMove, shownPlaces } from "../../utils/dot-place.util";
+import { canMove } from "./utils/dot-place.util";
 
 /**
  * The editor's cover: the banner as it would show, in its 3 : 1 shape, with a numbered dot where each colour sits.
@@ -16,17 +17,12 @@ export function ProfileBannerCover({ paint, dots, onMove, onLockPlace, plain, ch
   const cover = useRef<HTMLDivElement>(null);
   const { handlersFor, dragging } = useDotDrag(cover, dots, onMove);
   const showDots = !plain && dots.count > 1;
+  const style: CssVars = { "--banner-paint": paint };
   return (
-    <div
-      ref={cover}
-      className={styles.cover}
-      style={{ "--banner-paint": paint } as CSSProperties}
-      data-cover
-      data-dragging={dragging || undefined}
-    >
+    <div ref={cover} className={styles.cover} style={style} data-cover data-dragging={dragging || undefined}>
       {children}
       {showDots &&
-        shownPlaces(dots).map((place, i) => {
+        dots.colours.slice(0, dots.count).map((place, i) => {
           const locked = !canMove(dots, i);
           return (
             <div key={i} className={styles.dot} style={dotStyle(place, dots.colours[i]?.colour)}>

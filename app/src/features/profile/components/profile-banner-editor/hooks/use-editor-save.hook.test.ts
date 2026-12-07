@@ -10,7 +10,7 @@ const open = (): PartLocks => ({ colour: false, strength: false, place: false })
 const violet = { colour: "#7b3fd6", strength: 70, x: 20, y: 30 };
 const draft: BannerDraft = {
   tab: "colours",
-  palette: { type: "spots", count: 1, colours: [violet, violet, violet], locks: [open(), open(), open()] },
+  palette: { count: 1, colours: [violet, violet, violet], locks: [open(), open(), open()] },
   crop: null,
   removed: false,
 };

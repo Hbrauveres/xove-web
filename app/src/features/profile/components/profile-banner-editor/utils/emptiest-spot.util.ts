@@ -1,7 +1,7 @@
-import { PERCENT } from "@shared/constants/math.constants";
+import { HALF, PERCENT } from "@shared/constants/math.constants";
 import { BANNER_ASPECT } from "@shared/constants/banner-paint.constants";
 import { SPOT_GRID } from "../constants/emptiest-spot.constants";
-import type { Place } from "../types/banner-place.types";
+import type { Place } from "../../../types/banner-place.types";
 
 /** How far apart two places are on the 3 : 1 cover, its height as 1. */
 const apart = (a: Place, b: Place) => Math.hypot(((a.x - b.x) / PERCENT) * BANNER_ASPECT, (a.y - b.y) / PERCENT);
@@ -11,7 +11,7 @@ const apart = (a: Place, b: Place) => Math.hypot(((a.x - b.x) / PERCENT) * BANNE
  * first such, so the same dots always give the same spot). With no dot, the middle.
  */
 export function emptiestSpot(dots: Place[]): Place {
-  const middle = { x: PERCENT / 2, y: PERCENT / 2 };
+  const middle = { x: PERCENT * HALF, y: PERCENT * HALF };
   if (dots.length === 0) return middle;
   let best = middle;
   let room = -1;

@@ -14,17 +14,16 @@ const source = {
 const draft = () => renderHook(() => useBannerDraft(source, () => 0.5)).result;
 
 describe("the banner editor's draft", () => {
-  it("changes a colour, its strength, the count and the type, in the draft only", () => {
+  it("changes a colour, its strength and the count, in the draft only", () => {
     const result = draft();
     act(() => result.current.calls.onColour(0, "#2fc1c9"));
     act(() => result.current.calls.onStrength(1, 35));
     act(() => result.current.calls.onCount(3));
-    act(() => result.current.calls.onType("bars"));
     const { palette } = result.current.draft;
     expect(palette.colours[0]?.colour).toBe("#2fc1c9");
     expect(palette.colours[1]?.strength).toBe(35);
-    expect(palette).toMatchObject({ count: 3, type: "bars" });
-    expect(palette.colours[2]).toMatchObject({ x: 80, y: 70 });
+    expect(palette.count).toBe(3);
+    expect(palette.colours[2]).not.toMatchObject({ x: palette.colours[1]?.x, y: palette.colours[1]?.y });
   });
 
   it("rolls the dice, keeping a locked colour", () => {

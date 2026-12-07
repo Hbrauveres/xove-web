@@ -1,18 +1,15 @@
-import { PERCENT } from "@shared/constants/math.constants";
 import type { BannerColour } from "@services/xove-api-service";
 import {
-  BAR_PLACES,
   COIN,
   COLOURS,
   HARMONY,
   HARMONY_WEIGHTS,
-  MIDDLE,
   MUDDY,
   SPOT_PLACES,
   STRENGTH,
   TONE,
 } from "../constants/banner-palette.constants";
-import { HALF_TURN, TURN } from "../constants/colour-space.constants";
+import { TURN } from "../constants/colour-space.constants";
 import type { HarmonyName, HarmonyStep, PaletteRoll, Random, Range } from "../types/banner-palette.types";
 import { hexToOklch, oklchToHex } from "./colour-space.util";
 
@@ -82,51 +79,27 @@ function coloursOf(roll: PaletteRoll, random: Random, startHue?: number): string
   });
 }
 
-/** Spotlights' places: spread across the banner, a little apart. */
+/** The dice's places: spread across the banner, a little apart. */
 const spotPlaces = (random: Random): Place[] =>
   three((i) => ({
     x: SPOT_PLACES.across + i * SPOT_PLACES.apart + random() * SPOT_PLACES.spread,
     y: between(random, SPOT_PLACES.down),
   }));
 
-/** Bars' places: one end well out from the middle, the other mirrored, the middle on the line (or near an end). */
-function barPlaces(roll: PaletteRoll, random: Random): Place[] {
-  const angle = (random() * TURN * Math.PI) / HALF_TURN;
-  const reach = between(random, BAR_PLACES.reach);
-  const x = MIDDLE + reach * BAR_PLACES.across * Math.cos(angle);
-  const y = MIDDLE + reach * BAR_PLACES.down * Math.sin(angle);
-  const a = { x, y };
-  const accent = random() < BAR_PLACES.accentOdds;
-  const near = between(random, BAR_PLACES.accentNear);
-  const along = accent ? (random() < COIN ? near : 1 - near) : between(random, BAR_PLACES.middle);
-  const b = { x: PERCENT - x, y: PERCENT - y };
-  const middle = { x: a.x + (b.x - a.x) * along, y: a.y + (b.y - a.y) * along };
-  const last = Math.max(1, roll.count - 1);
-  return three((i) => (i === 0 ? a : i === last ? b : middle));
-}
-
-/** Whether a colour keeps its place: its own lock, or in Bars either end's, since the two ends mirror each other. */
-function placeKept({ type, count, locks }: PaletteRoll, i: number): boolean {
-  const last = count - 1;
-  if (locks[i]?.place) return true;
-  const isEnd = i === 0 || i === last;
-  return type === "bars" && last > 0 && isEnd && !!(locks[0]?.place || locks[last]?.place);
-}
-
 /**
  * A roll of the dice: new colours, strengths and places that follow the usual colour-theory rules, keeping the
- * count, the type and every locked part. Given its random numbers, so a roll can be replayed; a start hue (a
+ * count and every locked part. Given its random numbers, so a roll can be replayed; a start hue (a
  * person's own) makes the banner generated from their code.
  */
 export function rollPalette(roll: PaletteRoll, random: Random, startHue?: number): BannerColour[] {
   const colours = coloursOf(roll, random, startHue);
-  const places = roll.type === "bars" ? barPlaces(roll, random) : spotPlaces(random);
+  const places = spotPlaces(random);
   return roll.colours.map((was, i) => {
     const strength = Math.round(between(random, STRENGTH));
     return {
       colour: colours[i] ?? was.colour,
       strength: roll.locks[i]?.strength ? was.strength : strength,
-      ...(placeKept(roll, i) ? { x: was.x, y: was.y } : (places[i] ?? was)),
+      ...(roll.locks[i]?.place ? { x: was.x, y: was.y } : (places[i] ?? was)),
     };
   });
 }

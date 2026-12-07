@@ -307,12 +307,7 @@
   );
   /* Over light colours, a shade over the fade, as strong as the banner under the name is light, keeps the white
      name readable while the colours stay as picked. */
-  --banner-shade: linear-gradient(
-    180deg,
-    rgb(12 12 13 / 0) 35%,
-    rgb(12 12 13 / 0.45) 67%,
-    rgb(12 12 13 / 0.85) 100%
-  );
+  --banner-shade: linear-gradient(180deg, rgb(12 12 13 / 0) 35%, rgb(12 12 13 / 0.45) 67%, rgb(12 12 13 / 0.85) 100%);
   --banner-fade-screen: linear-gradient(
     180deg,
     rgb(0 0 0 / 1) 45%,
