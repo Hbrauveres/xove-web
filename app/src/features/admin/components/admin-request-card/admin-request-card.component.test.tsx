@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { AccessRequestView } from "@services/xove-api-service";
-import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "../../../../testing/factories/cut-name.factory";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import { AdminRequestCard } from "./admin-request-card.component";
 
 const bruno = (): AccessRequestView => ({

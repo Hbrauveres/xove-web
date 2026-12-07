@@ -21,8 +21,11 @@
   font-size: var(--text-20);
 }
 
+/* The page: the one place the name is whole, never cut, wrapping between its words when it must. */
 .page .name {
   font-size: var(--text-28);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .anchor {

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-import { IN_PAGE, LONG_NAME as LONG, laidOutCut, restOn, tipShown } from "../../../testing/factories/cut-name.factory";
+import { IN_PAGE, LONG_NAME as LONG, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import { PersonName } from "./person-name.component";
 
 beforeEach(() => vi.useFakeTimers());

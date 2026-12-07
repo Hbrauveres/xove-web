@@ -2,6 +2,7 @@ import { render, renderHook, screen, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, beforeEach } from "vitest";
+import { IN_PAGE } from "@testing/factories/cut-name.factory";
 import { aMe, aSharer } from "../../../../../testing/factories/sharer.factory";
 import { useHearing } from "../../../hooks/use-hearing.hook";
 import { useStage } from "../../../hooks/use-stage.hook";
@@ -17,7 +18,7 @@ describe("the row under the stage", () => {
     const stage = renderHook(() => useStage(sharers)).result.current;
     const hearing = renderHook(() => useHearing(sharers, stage.big?.person.id ?? null)).result.current;
     render(<StageInfo meId="P0000999" sharers={sharers} stage={stage} hearing={hearing} places={6} free={4} />);
-    expect(screen.getByText("Bruno")).toBeInTheDocument();
+    expect(screen.getByText("Bruno", IN_PAGE)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Also live" })).toBeInTheDocument();
   });
 

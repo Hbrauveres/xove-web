@@ -5,7 +5,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { ConnectionState } from "@services/livekit-service";
 import type { HeaderMyMenuProps } from "./types/header-my-menu.types";
-import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "../../../../../testing/factories/cut-name.factory";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import { HeaderMyMenu } from "./header-my-menu.component";
 
 /** Where the app is, and what lies underneath. */

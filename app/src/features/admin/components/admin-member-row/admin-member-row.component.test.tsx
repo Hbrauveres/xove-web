@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { IN_PAGE } from "../../../../testing/factories/cut-name.factory";
+import { IN_PAGE } from "@testing/factories/cut-name.factory";
 import { AdminMemberRow } from "./admin-member-row.component";
 
 const ana = () => ({ code: "P0000002", email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false });

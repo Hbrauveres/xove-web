@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { ProfileComment as Comment } from "@services/xove-api-service";
-import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "../../../../testing/factories/cut-name.factory";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import { ProfileComment } from "./profile-comment.component";
 
 const comment = (overrides: Partial<Comment> = {}): Comment => ({

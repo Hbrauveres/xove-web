@@ -11,7 +11,8 @@ it("opens who's watching, me first, and a row opens that person's profile", asyn
   render(<StageWatchersPill watchers={[ana, me]} sharerName="Bruno" meId="P0000999" onProfile={onProfile} />);
 
   await userEvent.click(screen.getByRole("button", { name: "2 watching" }));
-  expect(screen.getByRole("dialog", { name: "Watching Bruno" })).toHaveTextContent("Watching Bruno · 2");
+  expect(screen.getByRole("dialog", { name: "Watching Bruno" })).toHaveTextContent("Watching Bruno2");
+  expect(screen.getByRole("dialog")).not.toHaveTextContent("·");
   const rows = screen.getAllByRole("button", { name: /profile:/ });
   expect(rows.map((b) => b.textContent?.split(":")[0])).toEqual(["Your profile", "Ana's profile"]);
 

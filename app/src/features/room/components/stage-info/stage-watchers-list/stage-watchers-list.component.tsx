@@ -26,7 +26,13 @@ export function StageWatchersList(props: StageWatchersListProps) {
   return (
     <Dropdown open={open} label={`Watching ${sharerName}`} anchor={anchor} align="start" up onClose={close}>
       <PanelSection className={styles.head}>
-        <ControlLabel>{`Watching ${sharerName} · ${watchers.length}`}</ControlLabel>
+        {/* Who and how many: two pieces, apart, never joined by a dot. */}
+        <ControlLabel className={styles.title}>
+          <span>
+            Watching <PersonName name={sharerName} />
+          </span>
+          <span className={styles.count}>{watchers.length}</span>
+        </ControlLabel>
         {watchers.length > FIND_A_NAME_PAST && (
           <SearchField value={find} onChange={setFind} placeholder={FIND_A_NAME} variant="panel" />
         )}

@@ -1,3 +1,5 @@
+import { PersonName } from "@shared/components/person-name";
+import { Tooltip } from "@shared/components/tooltip";
 import { LiveBadge } from "@shared/components/live-badge";
 import { Face } from "@shared/components/face";
 import { useElapsed } from "./hooks/use-elapsed.hook";
@@ -58,9 +60,11 @@ export function StageNowWatching(props: StageNowWatchingProps) {
       </button>
       <div className={styles.text}>
         <h2 className={styles.name}>
-          <button type="button" className={styles.nameButton} aria-haspopup="dialog" onClick={showProfile}>
-            {name}
-          </button>
+          <Tooltip text={name} cutOnly>
+            <button type="button" className={styles.nameButton} aria-haspopup="dialog" onClick={showProfile}>
+              <PersonName name={name} tip={false} />
+            </button>
+          </Tooltip>
         </h2>
         <p className={styles.meta}>
           <LiveBadge variant="stage" />

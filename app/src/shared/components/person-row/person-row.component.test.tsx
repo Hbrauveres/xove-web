@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "../../../testing/factories/cut-name.factory";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import { PersonRow } from "./person-row.component";
 
 it("reads as the face, the name, the line under it, then what ends the row", () => {

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { LONG_NAME, laidOutCut, restOn, tipShown } from "../../../testing/factories/cut-name.factory";
+import { LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import { NameButton } from "./name-button.component";
 
 it("shows the name, says what it opens, and opens it", async () => {
