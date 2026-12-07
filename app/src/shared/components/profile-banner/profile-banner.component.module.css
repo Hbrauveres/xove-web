@@ -1,7 +1,8 @@
-/* The banner: the image, covering; under it (and with none) the drawn banner, set by the component. */
+/* The banner: the image, covering; under it (and with none) the drawn banner, whose paint the component sets. */
 .banner {
   position: relative;
   overflow: hidden;
+  background: var(--banner-paint);
 }
 
 .card {

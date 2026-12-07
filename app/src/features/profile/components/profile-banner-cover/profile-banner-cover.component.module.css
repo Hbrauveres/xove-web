@@ -1,9 +1,10 @@
-/* The editor's cover: the banner as it would show, in its own 3 : 1 shape, so Bars line up with the dots. */
+/* The editor's cover: the banner as it would show, in its own 3 : 1 shape, so the blend lines up with the dots;
+   its paint comes from the component. */
 .cover {
   position: relative;
   overflow: hidden;
   aspect-ratio: 3;
-  background: var(--screen-layer-ground);
+  background: var(--banner-paint, var(--screen-layer-ground));
   touch-action: none;
   user-select: none;
 }

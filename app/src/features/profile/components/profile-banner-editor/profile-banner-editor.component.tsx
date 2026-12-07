@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Button } from "@shared/components/button";
 import { Modal } from "@shared/components/modal";
 import { Tabs } from "@shared/components/tabs";
@@ -25,6 +26,8 @@ import { canSave } from "./utils/save-steps.util";
 export function ProfileBannerEditor({ source, onSave, onClose, random }: ProfileBannerEditorProps) {
   const edit = useBannerDraft(source, random);
   const { draft, picture } = edit;
+  // The blend is computed once per change of the draft, not on every render.
+  const paint = useMemo(() => coverPaint(draft, picture), [draft, picture]);
   const hadPicture = !!source.banner;
   const { busy, save, cancel } = useEditorSave(hadPicture, onSave, onClose);
   const step = useCropStep(edit.crop);
@@ -44,7 +47,7 @@ export function ProfileBannerEditor({ source, onSave, onClose, random }: Profile
   const onImage = draft.tab === "image";
   const cover = (
     <ProfileBannerCover
-      paint={coverPaint(draft, picture)}
+      paint={paint}
       dots={draft.palette}
       onMove={edit.move}
       onLockPlace={(i) => edit.lock(i, "place")}

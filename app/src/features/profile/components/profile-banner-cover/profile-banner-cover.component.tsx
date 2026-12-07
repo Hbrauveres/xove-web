@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { type CSSProperties, useRef } from "react";
 import { LockButton } from "@shared/components/lock-button";
 import styles from "./profile-banner-cover.component.module.css";
 import { COVER_COPY } from "./constants/profile-banner-cover.constants";
@@ -20,7 +20,7 @@ export function ProfileBannerCover({ paint, dots, onMove, onLockPlace, plain, ch
     <div
       ref={cover}
       className={styles.cover}
-      style={{ background: paint }}
+      style={{ "--banner-paint": paint } as CSSProperties}
       data-cover
       data-dragging={dragging || undefined}
     >
