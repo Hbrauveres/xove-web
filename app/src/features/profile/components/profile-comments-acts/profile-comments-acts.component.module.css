@@ -14,3 +14,8 @@
   width: var(--soft-height);
   padding: 0;
 }
+
+/* The menu's one section: its switch row inside the glass, as my menu's rows sit. */
+.section {
+  padding: var(--space-1-5);
+}

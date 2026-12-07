@@ -2,22 +2,20 @@ import { useRef, useState } from "react";
 import { Button } from "@shared/components/button";
 import { Dropdown } from "@shared/components/dropdown";
 import { Icon } from "@shared/components/icon";
-import { MenuRow } from "@shared/components/menu-row";
-import { OPTIONS_LABEL, OPTIONS_WIDTH } from "./constants/profile-comments-acts.constants";
+import { PanelSection } from "@shared/components/panel-section";
+import { Switch } from "@shared/components/switch";
+import { COMMENTS_SWITCH, OPTIONS_LABEL, OPTIONS_WIDTH } from "./constants/profile-comments-acts.constants";
 import styles from "./profile-comments-acts.component.module.css";
 import type { ProfileCommentsActsProps } from "./types/profile-comments-acts.types";
 
 /**
  * The Comments card's acts, at its title's end: Leave a comment while they're on, and on my own a
- * "…" holding the section's options (turning comments off, or back on).
+ * "…" opening the section's options: one switch, Comments, its bubble crossed while they're off. Flipping it leaves
+ * the menu open; Esc, a press outside or the "…" closes it.
  */
 export function ProfileCommentsActs({ canTurn, on, writing, onTurn, onWrite }: ProfileCommentsActsProps) {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLSpanElement>(null);
-  const turn = () => {
-    setOpen(false);
-    onTurn();
-  };
   return (
     <span className={styles.acts}>
       {on && !writing && (
@@ -31,7 +29,7 @@ export function ProfileCommentsActs({ canTurn, on, writing, onTurn, onWrite }: P
             variant="soft"
             className={styles.more}
             aria-label={OPTIONS_LABEL}
-            aria-haspopup="menu"
+            aria-haspopup="dialog"
             aria-expanded={open}
             onClick={() => setOpen((was) => !was)}
           >
@@ -40,17 +38,13 @@ export function ProfileCommentsActs({ canTurn, on, writing, onTurn, onWrite }: P
           <Dropdown
             open={open}
             label={OPTIONS_LABEL}
-            role="menu"
             anchor={anchor}
             width={OPTIONS_WIDTH}
             onClose={() => setOpen(false)}
           >
-            <MenuRow
-              icon="comment"
-              label={on ? "Turn comments off" : "Turn comments on"}
-              role="menuitem"
-              onPick={turn}
-            />
+            <PanelSection className={styles.section}>
+              <Switch label={COMMENTS_SWITCH} icon={on ? "comment" : "comment-off"} checked={on} onToggle={onTurn} />
+            </PanelSection>
           </Dropdown>
         </span>
       )}

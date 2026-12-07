@@ -78,14 +78,16 @@ it("on my own, turns them off for everyone and back on", async () => {
   show(<ProfileComments code={MY_CODE} ownerName="Me" mine />);
 
   await userEvent.click(await screen.findByRole("button", { name: "Comment options" }));
-  await userEvent.click(screen.getByRole("menuitem", { name: "Turn comments off" }));
+  const comments = screen.getByRole("switch", { name: "Comments" });
+  await userEvent.click(comments);
   expect(await screen.findByText(/Comments are off/)).toBeInTheDocument();
   expect(screen.queryByText("kept")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Leave a comment" })).not.toBeInTheDocument();
   expect(server.commentsOff.has(MY_CODE)).toBe(true);
 
-  await userEvent.click(screen.getByRole("button", { name: "Comment options" }));
-  await userEvent.click(screen.getByRole("menuitem", { name: "Turn comments on" }));
+  // The menu stayed open: the same switch turns them back on.
+  expect(comments).not.toBeChecked();
+  await userEvent.click(comments);
   expect(await screen.findByText("kept")).toBeInTheDocument();
 });
 
