@@ -1,4 +1,5 @@
 import type { BannerLook, Me, PersonResult, Profile, ProfileUpdate } from "@services/xove-api-service";
+import { type FakeOriginals, imageRoute } from "./image-api.fake";
 import { aProfile } from "../factories/profile.factory";
 import { MY_CODE } from "../factories/person-code.factory";
 
@@ -9,6 +10,8 @@ export type FakeServer = {
   profiles: Profile[];
   nameChangesLeft: number;
   nextNameChangeAt: string | null;
+  /** My originals of each kind, newest first, as the API keeps them. */
+  originals: FakeOriginals;
 };
 
 /** The profile endpoints: reading members', changing mine, the search. */
@@ -59,19 +62,14 @@ export function profileRoute(server: FakeServer, method: string, path: string, b
     replaceMine({ bannerShows: look.shows, bannerColours: look.colours ?? mine().bannerColours ?? null });
     return myAnswer();
   }
-  const image = path.match(/^\/api\/me\/(picture|banner)$/);
-  if (image && (method === "PUT" || method === "DELETE")) {
-    const kind = image[1] as "picture" | "banner";
-    // In a browser (the e2e harness) the image is kept as an address of its own, so it shows.
-    const file = body && typeof body === "object" && "file" in body ? body.file : null;
-    const kept = file instanceof Blob && typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : null;
-    const address = method === "PUT" ? (kept ?? `/api/people/${MY_CODE}/${kind}?v=${Date.now()}`) : null;
-    // As the API: a new banner picture shows; without one, the kept colours do.
-    const shows = address ? "image" : mine().bannerColours ? "colours" : null;
-    replaceMine(kind === "banner" ? { banner: address, bannerShows: shows } : { picture: address });
-    return myAnswer();
-  }
-  return null;
+  const shown = imageRoute(server.originals, method, path, body);
+  if (!shown) return null;
+  if (shown.answer) return shown.answer;
+  // As the API: a new banner picture shows; without one, the kept colours do.
+  const { kind, address } = shown;
+  const shows = address ? "image" : mine().bannerColours ? "colours" : null;
+  replaceMine(kind === "banner" ? { banner: address, bannerShows: shows } : { picture: address });
+  return myAnswer();
 }
 
 /** My profile as the fake keeps it: from /api/me until a test or a save sets one. */

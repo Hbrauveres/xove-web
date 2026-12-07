@@ -20,6 +20,7 @@ export type {
   BannerColours,
   BannerLook,
   BannerShows,
+  ImageCrop,
   ImageKind,
   MyProfile,
   Network,
@@ -28,6 +29,7 @@ export type {
   ProfileComment,
   ProfileComments,
   ProfileUpdate,
+  RecentImage,
 } from "./types/profile.types";
 export type { PersonCode } from "./types/api.types";
 export { ApiError, api } from "./xove-api.service";

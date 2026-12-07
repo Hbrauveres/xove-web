@@ -2,6 +2,7 @@ import { commentRoute, type StoredComment } from "./comment-api.fake";
 import { vi } from "vitest";
 import { codeOf, MY_CODE } from "../factories/person-code.factory";
 import { profileRoute } from "./profile-api.fake";
+import type { FakeOriginals } from "./image-api.fake";
 import { sendEvent, whenEventSourceOpens } from "./event-source.fake";
 import type {
   AccessRequestView,
@@ -58,6 +59,8 @@ export function installFakeApi(
     left: false,
     /** Every member's profile, mine included; tests add the people they look up. */
     profiles: [] as Profile[],
+    /** My originals of each kind, newest first; tests add some to play recent images. */
+    originals: { picture: [], banner: [], made: 0 } as FakeOriginals,
     /** Every comment on a profile, oldest first; tests add some directly. */
     comments: [] as StoredComment[],
     /** The profiles whose owner turned comments off. */

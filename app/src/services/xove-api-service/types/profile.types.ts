@@ -82,3 +82,20 @@ export type ProfileComments = { on: boolean; count: number; comments: ProfileCom
 
 /** A profile's two images. */
 export type ImageKind = "picture" | "banner";
+
+/** A part of a photo, in its own pixels: a square for the picture, 3 : 1 for the banner. */
+export type ImageCrop = { x: number; y: number; w: number; h: number };
+
+/**
+ * One of my originals: its code, its size, its last crop, whether today's image is cut from it, and the addresses
+ * of the photo and of its last cut (a small copy).
+ */
+export type RecentImage = {
+  code: string;
+  width: number;
+  height: number;
+  crop: ImageCrop;
+  inUse: boolean;
+  original: string;
+  cut: string;
+};
