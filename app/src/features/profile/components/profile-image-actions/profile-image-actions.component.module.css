@@ -1,0 +1,31 @@
+/* The image's buttons at the left, the answer at the right, on one row. */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The trash: a small square, red, as removing is. */
+.remove {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  padding: var(--space-1-75);
+  color: var(--live);
+  background: var(--white-06);
+  border: 0;
+  border-radius: var(--radius-2);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--white-10);
+}

@@ -5,7 +5,7 @@ import { sentAsIs } from "./utils/upload-file.util";
 import { usableFile } from "./utils/usable-file.util";
 
 /** A file that can't be used, said in words for the person. */
-export class ImageRefused extends Error {
+class ImageRefused extends Error {
   constructor() {
     super(IMAGE_REFUSED);
   }

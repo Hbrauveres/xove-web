@@ -1,15 +1,8 @@
 import type { TabItem } from "@shared/types/tab-item.types";
 import type { EditorTab } from "../../../types/banner-draft.types";
 
-/** The editor's words. */
-export const EDITOR_COPY = {
-  title: "Your banner",
-  cancel: "Cancel",
-  save: "Save",
-  saving: "Saving…",
-  use: "Use this image",
-  noPicture: "No image yet",
-} as const;
+/** What the cover says on Image with no picture. */
+export const NO_PICTURE = "No image yet";
 
 /** Its two tabs, in words alone. */
 export const EDITOR_TABS: TabItem<EditorTab>[] = [

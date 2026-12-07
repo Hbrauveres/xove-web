@@ -1,7 +1,8 @@
-import { type SyntheticEvent, useCallback, useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { LayerBar } from "@shared/components/layer-bar";
 import styles from "./modal.component.module.css";
 import type { ModalProps } from "./types/modal.types";
+import { dialogAnswers } from "./utils/dialog-answers.util";
 import { passRef } from "./utils/pass-ref.util";
 import { useCloseOutside } from "./hooks/use-close-outside.hook";
 import { keepTabInside } from "./utils/keep-tab-inside.util";
@@ -13,10 +14,11 @@ import { keepTabInside } from "./utils/keep-tab-inside.util";
  * buttons sit at its foot. As a layer, it's a whole screen over the room, the room
  * dimmed behind it with no blur (a blur over a playing video costs work on every frame); its
  * heading sits in a bar floating at its top, after the back arrow. A window may have a cover, edge to edge at its
- * top, above its heading, and close on a click outside.
+ * top, above its heading or with its heading on it, and close on a click outside.
  */
 export function Modal(props: ModalProps) {
-  const { title, children, onCancel, actions, describedBy, keepOpen, cover, closeOutside, size = "md", ref } = props;
+  const { title, children, onCancel, actions, describedBy, keepOpen, cover, titleOnCover, closeOutside } = props;
+  const { size = "md", ref } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const layer = size === "layer";
@@ -32,17 +34,14 @@ export function Modal(props: ModalProps) {
     shown?.showModal();
     return () => shown?.close();
   }, []);
-  // React passes a window's cancel and close up to the windows around it: each answers only its own.
-  const onDialogCancel = (e: SyntheticEvent<HTMLDialogElement>) => {
-    if (e.target !== e.currentTarget) return;
-    e.preventDefault();
-    onCancel();
-  };
-  const onDialogClose = (e: SyntheticEvent<HTMLDialogElement>) => {
-    const mine = e.target === e.currentTarget;
-    if (mine && (layer || keepOpen) && e.currentTarget.isConnected) e.currentTarget.showModal();
-  };
+  const answers = dialogAnswers(onCancel, { layer, keepOpen });
   useCloseOutside(dialog, !!closeOutside, onCancel);
+  const onCover = cover ? titleOnCover : false;
+  const named = (
+    <h2 id={heading} className={styles.title} data-on-cover={onCover || undefined}>
+      {title}
+    </h2>
+  );
   return (
     <dialog
       ref={setDialog}
@@ -52,8 +51,8 @@ export function Modal(props: ModalProps) {
       aria-labelledby={heading}
       aria-describedby={describedBy}
       onKeyDown={keepTabInside}
-      onCancel={onDialogCancel}
-      onClose={onDialogClose}
+      onCancel={answers.onCancel}
+      onClose={answers.onClose}
     >
       {layer ? (
         <>
@@ -62,10 +61,13 @@ export function Modal(props: ModalProps) {
         </>
       ) : (
         <>
-          {cover && <div className={styles.cover}>{cover}</div>}
-          <h2 id={heading} className={styles.title}>
-            {title}
-          </h2>
+          {cover && (
+            <div className={styles.cover}>
+              {cover}
+              {onCover && named}
+            </div>
+          )}
+          {!onCover && named}
           {children}
           <div className={styles.actions}>{actions}</div>
         </>

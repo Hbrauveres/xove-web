@@ -16,7 +16,7 @@ const wheel = (deltaY: number) => ({ deltaY, deltaMode: 0 }) as WheelEvent<Eleme
 
 it("opens where it was saved, and says it moved only once it does", () => {
   const start = { zoom: 2, x: 100, y: 0 };
-  const { result } = renderHook(() => usePhotoView({ current: null }, photo, "picture", start));
+  const { result } = renderHook(() => usePhotoView(photo, "picture", start));
 
   expect(result.current.view).toEqual(start);
   expect(result.current.moved).toBe(false);
@@ -25,7 +25,7 @@ it("opens where it was saved, and says it moved only once it does", () => {
 });
 
 it("moves with the arrow keys, never past the photo's edges", () => {
-  const { result } = renderHook(() => usePhotoView({ current: null }, photo, "picture", CROP_START));
+  const { result } = renderHook(() => usePhotoView(photo, "picture", CROP_START));
 
   act(() => result.current.zoom(2));
   for (let i = 0; i < 200; i++) act(() => result.current.onKeyDown(key("ArrowRight")));
@@ -34,7 +34,7 @@ it("moves with the arrow keys, never past the photo's edges", () => {
 });
 
 it("zooms with the wheel in proportion, from the frame covered up to four times", () => {
-  const { result } = renderHook(() => usePhotoView({ current: null }, photo, "picture", CROP_START));
+  const { result } = renderHook(() => usePhotoView(photo, "picture", CROP_START));
 
   act(() => result.current.onWheel(wheel(-200)));
   expect(result.current.view.zoom).toBeGreaterThan(1.2);
@@ -45,10 +45,9 @@ it("zooms with the wheel in proportion, from the frame covered up to four times"
 });
 
 it("starts another photo where it was saved, forgetting the last one's view", () => {
-  const { result, rerender } = renderHook(
-    ({ image, start }) => usePhotoView({ current: null }, image, "banner", start),
-    { initialProps: { image: photo, start: CROP_START } },
-  );
+  const { result, rerender } = renderHook(({ image, start }) => usePhotoView(image, "banner", start), {
+    initialProps: { image: photo, start: CROP_START },
+  });
   act(() => result.current.zoom(3));
 
   rerender({ image: { width: 3000, height: 1000 } as ImageBitmap, start: { zoom: 1.5, x: 0, y: 0 } });

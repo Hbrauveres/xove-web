@@ -3,8 +3,11 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 10 / 3;
-  border-radius: var(--radius-2-5);
+  border-radius: var(--radius-3-5);
   background: var(--screen-layer-ground);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
 }
 
 .image {
@@ -15,7 +18,8 @@
 
 .kept {
   position: absolute;
-  border-radius: var(--radius-0-5);
+  border-radius: var(--radius-2);
+  cursor: grab;
   box-shadow: var(--crop-outside);
   pointer-events: none;
 }

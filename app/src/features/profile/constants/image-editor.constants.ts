@@ -1,0 +1,52 @@
+import type { ImageKind } from "@services/xove-api-service";
+
+/** An image editor's words, for the picture and for the banner. */
+export const EDITOR_WORDS: Record<
+  ImageKind,
+  {
+    title: string;
+    photo: string;
+    change: string;
+    remove: string;
+    question: string;
+    choose: string;
+    chooser: string;
+    add: string;
+    use: string;
+    forget: string;
+  }
+> = {
+  picture: {
+    title: "Your picture",
+    photo: "Your picture: drag to move",
+    change: "Change",
+    remove: "Remove your picture",
+    question: "Remove your picture?",
+    choose: "Choose a picture",
+    chooser: "Choose a picture file",
+    add: "Add a new picture",
+    use: "Use this picture",
+    forget: "Forget this picture",
+  },
+  banner: {
+    title: "Your banner",
+    photo: "Your banner: drag to move",
+    change: "Change",
+    remove: "Remove your banner",
+    question: "Remove your banner?",
+    choose: "Choose a banner",
+    chooser: "Choose a banner file",
+    add: "Add a new banner",
+    use: "Use this banner",
+    forget: "Forget this banner",
+  },
+};
+
+/** The words both editors share. */
+export const EDITOR_COPY = {
+  hint: "Drag to move",
+  recent: "Recent",
+  cancel: "Cancel",
+  save: "Save",
+  saving: "Saving…",
+} as const;

@@ -1,10 +1,9 @@
-import { api, type ImageKind } from "@services/xove-api-service";
+import { api } from "@services/xove-api-service";
 import { Face } from "@shared/components/face";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { PAGE_FACE } from "../../constants/profile-page.constants";
 import { ProfileAboutPiece } from "../profile-about-piece";
 import { ProfileAccountList } from "../profile-account-list";
-import type { SaveStep } from "../../types/banner-draft.types";
 import { ProfileBannerEditor } from "../profile-banner-editor";
 import { ProfileComments } from "../profile-comments";
 import { ProfileImageControl } from "../profile-image-control";
@@ -13,7 +12,7 @@ import { ProfileMessage } from "../profile-message";
 import { ProfileNamePiece } from "../profile-name-piece";
 import { ProfileView } from "../profile-view";
 import { useMyProfile } from "./hooks/use-my-profile.hook";
-import { stepCall } from "./utils/step-call.util";
+import { imageEdits } from "./utils/image-edits.util";
 import { usePieceEdit } from "./hooks/use-piece-edit.hook";
 import type { MyProfileProps } from "./types/my-profile.types";
 
@@ -29,20 +28,13 @@ export function MyProfile({ place }: MyProfileProps) {
   const { mine } = state;
   const { profile } = mine;
   const hue = hueOf(profile.code);
-  const images = {
-    onUpload: async (kind: ImageKind, crop: Blob) => void (await change(() => api.myProfile.uploadImage(kind, crop))),
-    onRemove: async (kind: ImageKind) => void (await change(() => api.myProfile.removeImage(kind))),
-  };
+  const images = imageEdits(change);
   const bannerSource = {
     banner: profile.banner,
     colours: profile.bannerColours,
     shows: profile.bannerShows,
     code: profile.code,
     hue,
-  };
-  // The editor's steps, one after the other: a refusal stops the rest and is said in the editor.
-  const saveBanner = async (steps: SaveStep[]) => {
-    for (const step of steps) await change(stepCall(step));
   };
   return (
     <ProfileView
@@ -59,11 +51,9 @@ export function MyProfile({ place }: MyProfileProps) {
             label="Change your picture"
             window={(close) => (
               <ProfileImagePopup
-                kind="picture"
-                set={!!profile.picture}
-                preview={<Face name={profile.name} hue={hue} photo={profile.picture} size={PAGE_FACE} />}
+                initial={<Face name={profile.name} hue={hue} photo={null} size={PAGE_FACE} />}
                 onClose={close}
-                {...images}
+                {...images.picture}
               />
             )}
           />
@@ -71,7 +61,7 @@ export function MyProfile({ place }: MyProfileProps) {
         banner: (
           <ProfileImageControl
             label="Change your banner"
-            window={(close) => <ProfileBannerEditor source={bannerSource} onSave={saveBanner} onClose={close} />}
+            window={(close) => <ProfileBannerEditor source={bannerSource} onClose={close} {...images.banner} />}
           />
         ),
       }}

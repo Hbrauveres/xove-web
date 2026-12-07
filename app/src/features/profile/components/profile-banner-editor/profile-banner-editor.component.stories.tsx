@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { answerRecent } from "@testing/factories/sky-photo.factory";
 import { ProfileBannerEditor } from "./profile-banner-editor.component";
 
 const colours = {
@@ -15,8 +16,11 @@ const meta = {
   args: {
     source: { banner: null, colours, shows: "colours", code: "K7Q4M2XP", hue: 270 },
     onSave: async () => {},
+    onRemove: async () => {},
     onClose: () => {},
   },
+  // No recent banners.
+  beforeEach: answerRecent([]),
 } satisfies Meta<typeof ProfileBannerEditor>;
 
 export default meta;

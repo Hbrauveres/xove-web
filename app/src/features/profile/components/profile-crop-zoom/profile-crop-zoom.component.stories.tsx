@@ -10,3 +10,5 @@ const meta = {
 
 export default meta;
 export const Zoomed: StoryObj<typeof meta> = {};
+/** No photo yet: greyed. */
+export const NoPhoto: StoryObj<typeof meta> = { args: { zoom: 1, disabled: true } };

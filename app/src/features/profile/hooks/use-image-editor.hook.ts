@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { imageService } from "@services/image-service";
 import type { ImageKind, RecentImage } from "@services/xove-api-service";
 import { toastStore } from "@shared/stores/toast-store";
-import { CROP_START } from "../constants/crop.constants";
+import { CROP_START, ZOOM_MAX } from "../constants/crop.constants";
 import type { EditorPhoto, ImageSave } from "../types/image-editor.types";
-import { cropOfView, openedAt } from "../utils/crop-numbers.util";
+import { cropOfView, openedAt, zoomWithin } from "../utils/crop-numbers.util";
+import { editorState } from "../utils/editor-state.util";
 import { failureText } from "../utils/failure-text.util";
 import { usePhotoView } from "./use-photo-view.hook";
 import { useRecentImages } from "./use-recent-images.hook";
@@ -16,10 +17,9 @@ import { useRecentImages } from "./use-recent-images.hook";
  * saved here: the editor's Save does it.
  */
 export function useImageEditor(kind: ImageKind) {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const recent = useRecentImages(kind);
   const [photo, setPhoto] = useState<EditorPhoto | null>(null);
-  const photoView = usePhotoView(canvas, photo?.image ?? null, kind, photo?.start ?? CROP_START);
+  const photoView = usePhotoView(photo?.image ?? null, kind, photo?.start ?? CROP_START);
 
   const pick = useCallback(
     async (original: RecentImage) => {
@@ -64,7 +64,9 @@ export function useImageEditor(kind: ImageKind) {
     await recent.refresh();
   }, [recent]);
 
-  const changed = !!photo && ("file" in photo.from || !photo.from.original.inUse || photoView.moved);
+  // A small photo stops zooming sooner: the crop never gets under what the API keeps.
+  const zoomMax = photo ? zoomWithin(photo.image, kind, ZOOM_MAX) : ZOOM_MAX;
+  const { shown, inUse, changed } = editorState(photo, recent.list, photoView.moved);
   const toSave = useCallback(async (): Promise<ImageSave | null> => {
     if (!photo) return null;
     const crop = cropOfView(photo.image, kind, photoView.view);
@@ -73,7 +75,7 @@ export function useImageEditor(kind: ImageKind) {
   }, [photo, kind, photoView.view]);
 
   return useMemo(
-    () => ({ canvas, photo, photoView, recent, changed, choose, pick, forget, cleared, toSave }),
-    [photo, photoView, recent, changed, choose, pick, forget, cleared, toSave],
+    () => ({ photo, photoView, recent, zoomMax, shown, inUse, changed, choose, pick, forget, cleared, toSave }),
+    [photo, photoView, recent, zoomMax, shown, inUse, changed, choose, pick, forget, cleared, toSave],
   );
 }

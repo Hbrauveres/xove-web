@@ -1,0 +1,97 @@
+/* "Recent": a small label over one row of small copies, + first. */
+.recent {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1-5) 0 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+}
+
+.add,
+.thumb {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.picture {
+  width: var(--space-8-5);
+  height: var(--space-8-5);
+  border-radius: 50%;
+}
+
+.banner {
+  width: calc(var(--space-8-5) * 2);
+  height: var(--space-6);
+  border-radius: var(--radius-1-5);
+}
+
+/* + : dashed, a new one. */
+.add {
+  color: var(--text-muted);
+  background: transparent;
+  border: var(--hairline) dashed var(--text-shade-35);
+}
+
+.add:hover {
+  color: var(--text);
+  border-color: var(--text-shade-82);
+}
+
+.thumb {
+  background: var(--surface-raised);
+  border: 0;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The one in the editor: a white ring. */
+.thumb[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 var(--border-0-5) var(--surface),
+    0 0 0 var(--border-1) var(--white);
+}
+
+/* × : at the corner, shown when the small copy is pointed at. */
+.forget {
+  position: absolute;
+  top: calc(var(--space-1-5) * -1);
+  right: calc(var(--space-1-5) * -1);
+  display: none;
+  place-items: center;
+  width: var(--space-4-25);
+  height: var(--space-4-25);
+  padding: var(--space-0-75);
+  color: var(--text);
+  background: var(--surface-raised);
+  border: var(--hairline) solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.item:hover .forget,
+.forget:focus-visible {
+  display: grid;
+}

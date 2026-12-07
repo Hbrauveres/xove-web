@@ -10,10 +10,8 @@ const meta = {
     label: "Change your picture",
     window: (close) => (
       <ProfileImagePopup
-        kind="picture"
-        set
-        preview={<Face name="Marina" hue={95} size={140} />}
-        onUpload={async () => {}}
+        initial={<Face name="Marina" hue={95} size={140} />}
+        onSave={async () => {}}
         onRemove={async () => {}}
         onClose={close}
       />

@@ -1,104 +1,93 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { imageService } from "@services/image-service";
+import { installFakeApi } from "../../../../testing/fakes/api.fake";
+import { aRecentImage } from "../../../../testing/factories/recent-image.factory";
 import { ProfileImagePopup } from "./profile-image-popup.component";
 
-const aPhoto = () => ({ width: 600, height: 600, close: () => {} }) as ImageBitmap;
-const png = () => new File([new Uint8Array(8)], "me.png", { type: "image/png" });
-const popup = (props: Partial<Parameters<typeof ProfileImagePopup>[0]> = {}) => {
+const bitmap = () => ({ width: 1200, height: 800, close: () => {} }) as ImageBitmap;
+
+/** My picture's editor over a fake API holding `list`, each original loading as a 1200 × 800 photo. */
+function editor(list = [aRecentImage({ code: "INUSE001", inUse: true }), aRecentImage({ code: "OLDONE01" })]) {
+  const server = installFakeApi();
+  server.originals.picture = list;
+  vi.spyOn(imageService, "load").mockResolvedValue(bitmap());
   const calls = {
-    onUpload: vi.fn().mockResolvedValue(undefined),
+    onSave: vi.fn().mockResolvedValue(undefined),
     onRemove: vi.fn().mockResolvedValue(undefined),
     onClose: vi.fn(),
   };
-  render(<ProfileImagePopup kind="picture" preview={<span>H</span>} set {...calls} {...props} />);
+  render(<ProfileImagePopup initial={<span>H</span>} {...calls} />);
   return calls;
-};
+}
 
-afterEach(() => vi.restoreAllMocks());
+const photo = () => screen.findByLabelText("Your picture: drag to move");
 
-it("shows the image with its acts; Remove only when one was chosen", () => {
-  popup({ set: false });
-  const dialog = screen.getByRole("dialog", { name: "Your picture" });
-  expect(dialog).toHaveTextContent("H");
-  expect(screen.getByRole("button", { name: "Choose a new picture" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Remove picture" })).not.toBeInTheDocument();
+it("opens on my picture, named on its photo, with nothing to save until it moves", async () => {
+  editor();
+
+  expect(screen.getByRole("dialog", { name: "Your picture" })).toBeInTheDocument();
+  fireEvent.keyDown(await photo(), { key: "ArrowLeft" });
+
+  expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
 });
 
-it("crops the chosen file in the same popup, and saves it", async () => {
-  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
-  const kept = new Blob();
-  vi.spyOn(imageService, "crop").mockResolvedValue(kept);
-  const { onUpload, onClose } = popup();
+it("saves only the new crop of the photo in use, and closes", async () => {
+  const { onSave, onClose } = editor();
+  const save = screen.getByRole("button", { name: "Save" });
+  expect(save).toBeDisabled();
 
-  await userEvent.upload(screen.getByLabelText("Choose a picture"), png());
-  expect(screen.getByLabelText(/Drag to place/)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  fireEvent.wheel(await photo(), { deltaY: -200 });
+  await userEvent.click(save);
 
-  expect(onUpload).toHaveBeenCalledWith("picture", kept);
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ kind: "crop", original: "INUSE001" }));
   expect(onClose).toHaveBeenCalled();
 });
 
-it("asks before removing: Keep leaves it, Remove removes it", async () => {
-  const { onRemove } = popup({ kind: "banner" });
+it("picks a recent one, which can then be saved", async () => {
+  const { onSave } = editor();
+  await photo();
 
-  await userEvent.click(screen.getByRole("button", { name: "Remove banner" }));
-  expect(screen.getByText("Remove your banner?")).toBeInTheDocument();
+  await userEvent.click(screen.getAllByRole("button", { name: "Use this picture" })[1]!);
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ kind: "crop", original: "OLDONE01" }));
+});
+
+it("asks before removing, in front of it; Keep leaves everything", async () => {
+  const { onRemove } = editor();
+  await photo();
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove your picture" }));
+  expect(screen.getByRole("dialog", { name: "Remove your picture?" })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Keep" }));
-  expect(onRemove).not.toHaveBeenCalled();
-  expect(screen.getByRole("button", { name: "Choose a new banner" })).toBeInTheDocument();
 
-  await userEvent.click(screen.getByRole("button", { name: "Remove banner" }));
+  expect(screen.queryByRole("dialog", { name: "Remove your picture?" })).toBeNull();
+  expect(onRemove).not.toHaveBeenCalled();
+  expect(screen.getByRole("dialog", { name: "Your picture" })).toBeInTheDocument();
+});
+
+it("after Remove stays open, empty, offering my initial to choose one, and Recent", async () => {
+  const { onRemove, onClose } = editor();
+  await photo();
+
+  await userEvent.click(screen.getByRole("button", { name: "Remove your picture" }));
   await userEvent.click(screen.getByRole("button", { name: "Remove" }));
-  expect(onRemove).toHaveBeenCalledWith("banner");
+
+  expect(onRemove).toHaveBeenCalled();
+  expect(onClose).not.toHaveBeenCalled();
+  expect(await screen.findByRole("button", { name: "Choose a picture" })).toHaveTextContent("H");
+  expect(screen.getByRole("region", { name: "Recent" })).toBeInTheDocument();
 });
 
-it("crops and saves a banner the same way", async () => {
-  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
-  const kept = new Blob();
-  vi.spyOn(imageService, "crop").mockResolvedValue(kept);
-  const { onUpload, onClose } = popup({ kind: "banner", set: false });
+it("with no picture, opens on my initial, and Escape closes it without saving", async () => {
+  const { onSave, onClose } = editor([]);
 
-  await userEvent.upload(screen.getByLabelText("Choose a banner"), png());
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByRole("button", { name: "Choose a picture" })).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Recent" })).toBeNull();
+  fireEvent(screen.getByRole("dialog", { name: "Your picture" }), new Event("cancel"));
 
-  expect(onUpload).toHaveBeenCalledWith("banner", kept);
   expect(onClose).toHaveBeenCalled();
-});
-
-it("Escape goes back one step: the crop to the image, the question to Keep, the image closes", async () => {
-  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
-  const { onUpload, onRemove, onClose } = popup();
-  const escape = () => fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
-
-  await userEvent.upload(screen.getByLabelText("Choose a picture"), png());
-  escape();
-  expect(screen.queryByLabelText(/Drag to place/)).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Choose a new picture" })).toBeInTheDocument();
-
-  await userEvent.click(screen.getByRole("button", { name: "Remove picture" }));
-  escape();
-  expect(screen.queryByText("Remove your picture?")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Remove picture" })).toBeInTheDocument();
-  expect(onClose).not.toHaveBeenCalled();
-
-  escape();
-  expect(onClose).toHaveBeenCalledTimes(1);
-  expect(onUpload).not.toHaveBeenCalled();
-  expect(onRemove).not.toHaveBeenCalled();
-});
-
-it("Escape does nothing while saving: the popup stays on its crop", async () => {
-  vi.spyOn(imageService, "open").mockResolvedValue(aPhoto());
-  vi.spyOn(imageService, "crop").mockResolvedValue(new Blob());
-  const { onClose } = popup({ onUpload: vi.fn(() => new Promise<void>(() => {})) });
-
-  await userEvent.upload(screen.getByLabelText("Choose a picture"), png());
-  await userEvent.click(screen.getByRole("button", { name: "Save" }));
-  expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
-  fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
-
-  expect(screen.getByLabelText(/Drag to place/)).toBeInTheDocument();
-  expect(onClose).not.toHaveBeenCalled();
+  expect(onSave).not.toHaveBeenCalled();
 });

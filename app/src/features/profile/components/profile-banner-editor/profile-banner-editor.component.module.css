@@ -1,3 +1,9 @@
+/* The photo on the cover, over the whole of it. */
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
 /* No image yet, on Image: soft stripes under the words. */
 .empty {
   position: absolute;

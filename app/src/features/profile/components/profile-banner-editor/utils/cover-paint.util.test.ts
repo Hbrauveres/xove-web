@@ -8,17 +8,11 @@ const violet = { colour: "#7b3fd6", strength: 70, x: 20, y: 30 };
 const draft = (tab: BannerDraft["tab"]): BannerDraft => ({
   tab,
   palette: { count: 1, colours: [violet, violet, violet], locks: [open(), open(), open()] },
-  crop: null,
-  removed: false,
 });
 
 describe("the cover's paint", () => {
-  it("draws the colours on Colours, whatever picture is kept", () => {
-    expect(coverPaint(draft("colours"), "/api/people/K7Q4M2XP/banner?v=2")).toBe("#7b3fd6");
-  });
-
-  it("covers the cover with the picture on Image, and draws nothing without one", () => {
-    expect(coverPaint(draft("image"), "blob:new")).toBe('center / cover no-repeat url("blob:new")');
-    expect(coverPaint(draft("image"), null)).toBe("none");
+  it("draws the colours on Colours, and nothing on Image, where the photo is drawn", () => {
+    expect(coverPaint(draft("colours"))).toBe("#7b3fd6");
+    expect(coverPaint(draft("image"))).toBe("none");
   });
 });

@@ -4,7 +4,7 @@ import { Icon } from "@shared/components/icon";
 import { SoftCard } from "@shared/components/soft-card";
 import { BRAND_ICONS } from "@shared/constants/brand-icons.constants";
 import { ACCOUNTS_MAX, POPUP_ACCOUNTS } from "../../constants/profile-rules.constants";
-import { ACCOUNTS_EMPTY, ACCOUNTS_NOTE } from "../../constants/profile-words.constants";
+import { ACCOUNT_REMOVE_NOTE, ACCOUNTS_EMPTY, ACCOUNTS_NOTE } from "../../constants/profile-words.constants";
 import { ProfileAccountDialog } from "../profile-account-dialog";
 import { ProfileAccountRow } from "../profile-account-row";
 import { ProfileEmptyBox } from "../profile-empty-box";
@@ -35,7 +35,8 @@ export function ProfileAccountList({ accounts, onChange }: ProfileAccountListPro
       )}
       {edit.asking && (
         <ProfileRemoveQuestion
-          what={BRAND_ICONS[edit.asking.network].title}
+          question={`Remove ${BRAND_ICONS[edit.asking.network].title}?`}
+          note={ACCOUNT_REMOVE_NOTE}
           onConfirm={() => edit.asking && edit.remove(edit.asking)}
           onCancel={edit.keep}
         />

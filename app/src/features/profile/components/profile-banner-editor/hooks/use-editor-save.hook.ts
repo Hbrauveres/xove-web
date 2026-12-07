@@ -1,28 +1,30 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { apiErrorMessage } from "@services/xove-api-service";
 import { toastStore } from "@shared/stores/toast-store";
 import { SAVE_FAILED } from "../../../constants/profile-words.constants";
-import type { BannerDraft, SaveStep } from "../../../types/banner-draft.types";
-import { saveSteps } from "../utils/save-steps.util";
+import type { SaveStep } from "../../../types/banner-draft.types";
 
 /**
- * The editor's Save and Cancel: Save makes its steps and closes; a refusal is said in the toast and the editor
- * stays, ready to try again. While saving, Cancel waits.
+ * The editor's Save and Cancel: Save works out its steps, makes them and closes; a refusal is said in the toast and
+ * the editor stays, ready to try again. While saving, Cancel waits.
  */
-export function useEditorSave(hadPicture: boolean, onSave: (steps: SaveStep[]) => Promise<void>, onClose: () => void) {
+export function useEditorSave(onSave: (steps: SaveStep[]) => Promise<void>, onClose: () => void) {
   const [busy, setBusy] = useState(false);
-  const save = async (draft: BannerDraft) => {
-    setBusy(true);
-    try {
-      await onSave(saveSteps(draft, hadPicture));
-      onClose();
-    } catch (e) {
-      toastStore.show(apiErrorMessage(e, SAVE_FAILED));
-      setBusy(false);
-    }
-  };
-  const cancel = () => {
+  const save = useCallback(
+    async (steps: () => Promise<SaveStep[]>) => {
+      setBusy(true);
+      try {
+        await onSave(await steps());
+        onClose();
+      } catch (e) {
+        toastStore.show(apiErrorMessage(e, SAVE_FAILED));
+        setBusy(false);
+      }
+    },
+    [onSave, onClose],
+  );
+  const cancel = useCallback(() => {
     if (!busy) onClose();
-  };
-  return { busy, save, cancel };
+  }, [busy, onClose]);
+  return useMemo(() => ({ busy, save, cancel }), [busy, save, cancel]);
 }

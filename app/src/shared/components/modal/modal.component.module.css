@@ -38,8 +38,18 @@
 
 /* A cover: edge to edge at the window's top, above its heading. */
 .cover {
+  position: relative;
   flex: none;
   margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) 0;
+}
+
+/* The heading on the cover: its bottom-left, over a short fade into the card, as a name on a banner. */
+.title[data-on-cover] {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-8) var(--space-5) var(--space-3);
+  background: linear-gradient(var(--white-00), var(--surface));
+  pointer-events: none;
 }
 
 .title {
