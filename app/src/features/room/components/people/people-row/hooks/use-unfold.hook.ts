@@ -41,11 +41,15 @@ export function useUnfold(open: boolean, holder: RefObject<HTMLElement | null>, 
     el.style.setProperty("height", `${inner instanceof HTMLElement ? inner.offsetHeight : 0}px`);
   }, [step, holder]);
 
-  // Folded back into the row: said once, when the fold ends.
+  // Folded back into the row: said once per fold, when it ends, whatever the caller passes each render.
+  const said = useRef(onFolded);
+  useLayoutEffect(() => {
+    said.current = onFolded;
+  });
   const folded = step.phase === "idle" && step.shown === "row" && run.steps[0]?.shown === "card";
   useEffect(() => {
-    if (folded) onFolded();
-  }, [folded, onFolded]);
+    if (folded) said.current();
+  }, [folded, run.steps]);
 
   return { shown: step.shown, phase: step.phase };
 }

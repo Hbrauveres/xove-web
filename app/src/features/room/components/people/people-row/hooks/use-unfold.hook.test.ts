@@ -52,6 +52,20 @@ describe("unfolding a row", () => {
     expect(onFolded).toHaveBeenCalledTimes(1);
   });
 
+  it("says it once per fold, even with a new callback every render", () => {
+    onFakeClock();
+    const told = vi.fn();
+    const holder = { current: document.createElement("div") };
+    const hook = renderHook(({ open }) => useUnfold(open, holder, () => told()), { initialProps: { open: false } });
+    hook.rerender({ open: true });
+    UNFOLD_STEPS.forEach(() => act(() => vi.runOnlyPendingTimers()));
+    hook.rerender({ open: false });
+    UNFOLD_STEPS.forEach(() => act(() => vi.runOnlyPendingTimers()));
+    hook.rerender({ open: false });
+    hook.rerender({ open: false });
+    expect(told).toHaveBeenCalledTimes(1);
+  });
+
   it("goes through the same steps at once when motion is reduced", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }));
     const { hook } = setup();

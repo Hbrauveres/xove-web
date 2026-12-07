@@ -1,0 +1,97 @@
+import { act, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { onFakeClock } from "@testing/factories/clock.factory";
+import { aRoomSession } from "../../../../../testing/factories/room-session.factory";
+import { aProfile } from "../../../../../testing/factories/profile.factory";
+import { aSharer } from "../../../../../testing/factories/sharer.factory";
+import { codeOf, installFakeApi } from "../../../../../testing/fakes/api.fake";
+import type { PeopleSession } from "../../../stores/room-session";
+import { PeopleList } from "./people-list.component";
+
+afterEach(() => vi.useRealTimers());
+
+const NAMES = ["Henrique", "Marina", "Rafa", "Veres", "Lu", "Ana", "Bia", "João", "Caio", "Duda", "Tati", "Gabi"];
+
+/** Twelve people, Marina and Rafa live, Marina on my stage; 20 seats, `waiting` in the queue. */
+function twelve(waiting = 0): PeopleSession {
+  const people = NAMES.map((name, i) => ({ id: codeOf(i + 1), name, hue: 10 * i, online: true }));
+  return aRoomSession({
+    people: {
+      people,
+      meId: codeOf(1),
+      sharers: [
+        aSharer({ id: codeOf(3), name: "Rafa", since: 100 }),
+        aSharer({ id: codeOf(2), name: "Marina", since: 200 }),
+      ],
+      stageId: codeOf(2),
+      watchingOf: { [codeOf(4)]: { sharerId: codeOf(2), kind: "screen" } },
+      arrivedAt: Object.fromEntries(people.map((p, i) => [p.id, i])),
+      seats: { total: 20, taken: 12, waiting },
+    },
+  }).people;
+}
+
+function setup(facts = twelve()) {
+  const server = installFakeApi();
+  server.profiles = NAMES.map((name, i) => aProfile({ code: codeOf(i + 1), name }));
+  const user = onFakeClock();
+  render(
+    <MemoryRouter>
+      <PeopleList facts={facts} />
+    </MemoryRouter>,
+  );
+  const settle = async () => {
+    for (let i = 0; i < 12; i++) await act(async () => vi.runOnlyPendingTimers());
+  };
+  return { user, settle };
+}
+
+const names = (heading: string) => {
+  const list = screen.getByRole("list", { name: heading });
+  return within(list)
+    .getAllByRole("button")
+    .map((b) => b.textContent);
+};
+
+describe("the people in the drawer", () => {
+  it("shows the seats, the live first (the stage's), then everyone else, me first, each with their line", () => {
+    setup();
+    expect(screen.getByRole("meter", { name: "Seats taken" })).toHaveAttribute(
+      "aria-valuetext",
+      "12 of 20 seats taken",
+    );
+    expect(names("On screen")[0]).toContain("Marina");
+    expect(names("On screen")[1]).toContain("Rafa");
+    expect(names("Watching")[0]).toContain("Henrique (you)");
+    expect(names("Watching")[1]).toContain("Veres");
+    expect(names("Watching")[1]).toContain("Watching Marina");
+    expect(names("Watching")[2]).toContain("Hanging around");
+  });
+
+  it("finds a name past 8 people: typing ca leaves Caio and hides On screen", async () => {
+    const { user } = setup();
+    await user.type(screen.getByRole("searchbox", { name: "Find a name" }), "ca");
+    expect(names("Watching")).toHaveLength(1);
+    expect(names("Watching")[0]).toContain("Caio");
+    expect(screen.queryByRole("heading", { name: /On screen/ })).toBeNull();
+  });
+
+  it("keeps the waiting line out of what scrolls", () => {
+    setup(twelve(2));
+    const scroll = screen.getByRole("region", { name: "People here" });
+    expect(within(scroll).queryByText(/waiting/)).toBeNull();
+    expect(screen.getByText("2 people are waiting for a seat.")).toBeInTheDocument();
+  });
+
+  it("opens one card at a time: a press on another row folds the first, then unfolds it", async () => {
+    const { user, settle } = setup();
+    await user.click(screen.getByRole("button", { name: /Ana's profile/ }));
+    await settle();
+    expect(screen.getByRole("article", { name: "Ana's profile" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Bia's profile:/ }));
+    await settle();
+    expect(screen.queryByRole("article", { name: "Ana's profile" })).toBeNull();
+    expect(screen.getByRole("article", { name: "Bia's profile" })).toBeInTheDocument();
+  });
+});
