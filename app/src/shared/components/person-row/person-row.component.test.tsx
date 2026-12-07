@@ -43,3 +43,20 @@ it("a row that does something says the cut name whole in its tooltip, as the key
   restOn(screen.getByRole("button"));
   expect(tipShown()).toHaveTextContent(LONG_NAME);
 });
+
+it("says nothing for a cut line under the name: its tooltip is the row's own name", () => {
+  vi.useFakeTimers();
+  render(
+    <PersonRow
+      face={<i>face</i>}
+      name="Ana"
+      line={`Watching ${LONG_NAME}`}
+      tip="Ana"
+      onPick={vi.fn()}
+      pickLabel="Profile"
+    />,
+  );
+  laidOutCut(screen.getByText(`Watching ${LONG_NAME}`, IN_PAGE));
+  restOn(screen.getByRole("button"));
+  expect(tipShown()).toBeNull();
+});

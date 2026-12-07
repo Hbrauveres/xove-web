@@ -23,7 +23,7 @@ export function useTip({ tip, anchor, quiet, text, side, cutOnly = false }: TipO
   }, [cool]);
   // Said only when it adds something: a cut name, whole.
   const show = useCallback(() => {
-    if (!cutOnly || textCut(anchor.current)) setShown(true);
+    if (!cutOnly || textCut(anchor.current, typeof cutOnly === "string" ? cutOnly : undefined)) setShown(true);
   }, [cutOnly, anchor]);
   const rest = useCallback(() => {
     window.clearTimeout(timer.current);

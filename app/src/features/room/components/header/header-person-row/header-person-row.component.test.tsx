@@ -7,7 +7,15 @@ import { HeaderPersonRow } from "./header-person-row.component";
 const ana = { id: "P0000003", name: "Ana", hue: 300, online: true };
 const row = (mine: boolean, onProfile = vi.fn()) =>
   render(
-    <HeaderPersonRow person={ana} mine={mine} onAir={false} talking={false} note="" kinds={[]} onProfile={onProfile} />,
+    <HeaderPersonRow
+      person={ana}
+      mine={mine}
+      onAir={false}
+      talking={false}
+      note={{ words: "", name: null }}
+      kinds={[]}
+      onProfile={onProfile}
+    />,
   );
 
 it("opens the person's profile from the row", async () => {
@@ -34,7 +42,7 @@ it("says a cut name whole in the row's tooltip", () => {
       mine={false}
       onAir={false}
       talking={false}
-      note=""
+      note={{ words: "", name: null }}
       kinds={[]}
       onProfile={vi.fn()}
     />,
@@ -42,4 +50,20 @@ it("says a cut name whole in the row's tooltip", () => {
   laidOutCut(screen.getByText(LONG_NAME, IN_PAGE));
   restOn(screen.getByRole("button"));
   expect(tipShown()).toHaveTextContent(LONG_NAME);
+});
+
+it("draws the name in its line, of who they watch, as a name of its own: capped like every name", () => {
+  render(
+    <HeaderPersonRow
+      person={ana}
+      mine={false}
+      onAir={false}
+      talking={false}
+      note={{ words: "Watching", name: LONG_NAME }}
+      kinds={[]}
+      onProfile={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole("button")).toHaveTextContent(`Watching ${LONG_NAME}`);
+  expect(screen.getByText(LONG_NAME, IN_PAGE)).not.toHaveTextContent("Watching");
 });

@@ -8,7 +8,7 @@ interface TipActions {
   rest: () => void;
   show: () => void;
   hide: () => void;
-  cutOnly?: boolean | undefined;
+  cutOnly?: boolean | string | undefined;
 }
 
 /** What a tooltip adds to its control, keeping the control's own handlers. */

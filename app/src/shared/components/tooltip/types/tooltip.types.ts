@@ -20,8 +20,11 @@ export interface TooltipProps {
   /** Told to keep quiet (a drop-up open over the control). */
   hidden?: boolean | undefined;
   side?: TipSide | undefined;
-  /** Only when the control's own text is cut: then it says it whole. */
-  cutOnly?: boolean | undefined;
+  /**
+   * Only when the control's own text is cut: then it says it whole. A selector narrows it to the text
+   * that counts (a row's own name, not the line under it).
+   */
+  cutOnly?: boolean | string | undefined;
 }
 
 export interface TipOptions {
@@ -31,5 +34,5 @@ export interface TipOptions {
   quiet: boolean;
   text: string | undefined;
   side?: TipSide | undefined;
-  cutOnly?: boolean | undefined;
+  cutOnly?: boolean | string | undefined;
 }

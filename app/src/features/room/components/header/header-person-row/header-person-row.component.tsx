@@ -19,7 +19,15 @@ export function HeaderPersonRow({ person: p, mine, onAir, talking, note, kinds, 
           {mine && <span className={styles.you}> (you)</span>}
         </>
       }
-      line={note}
+      line={
+        note.name ? (
+          <>
+            {note.words} <PersonName name={note.name} tip={false} />
+          </>
+        ) : (
+          note.words
+        )
+      }
       end={<HeaderStreamIcons kinds={kinds} />}
     />
   );
