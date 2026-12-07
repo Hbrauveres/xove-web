@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { BannerColour } from "@services/xove-api-service";
+import { PERCENT } from "@shared/constants/math.constants";
+import { BLEND } from "../constants/banner-blend.constants";
+import { BANNER_ASPECT } from "../constants/banner-paint.constants";
 import { blendAt, blendDots, blendPixels } from "./banner-blend.util";
 
 const colour = (c: string, x: number, y: number, strength = 50): BannerColour => ({ colour: c, strength, x, y });
-const at = (colours: BannerColour[], x: number, y: number) => blendAt(blendDots(colours), (x / 100) * 3, y / 100);
+const at = (colours: BannerColour[], x: number, y: number) =>
+  blendAt(blendDots(colours), (x / PERCENT) * BANNER_ASPECT, y / PERCENT);
 const near = (rgb: number[], want: number[], by = 1) => rgb.forEach((v, i) => expect(v).toBeCloseTo(want[i] ?? 0, -by));
 /** The biggest change of any channel between neighbouring points of the picture. */
 function steepest(pixels: Uint8ClampedArray, width: number): number {
@@ -24,6 +28,10 @@ describe("the banner's blend", () => {
     near(at(two, 80, 50), [0, 0, 255]);
     near(at(two, 0, 0), [255, 0, 0]);
     near(at(two, 100, 100), [0, 0, 255]);
+    const three = [colour("#ff0000", 15, 20), colour("#00ff00", 50, 80), colour("#0000ff", 85, 20)];
+    near(at(three, 15, 20), [255, 0, 0]);
+    near(at(three, 50, 80), [0, 255, 0]);
+    near(at(three, 85, 20), [0, 0, 255]);
   });
 
   it("runs evenly from one dot to the next, in RGB as a CSS gradient: halfway, the halfway colour", () => {
@@ -46,6 +54,8 @@ describe("the banner's blend", () => {
     const stacked = [colour("#ff0000", 50, 50, 50), colour("#0000ff", 50, 50, 50), colour("#00ff00", 50, 50, 50)];
     near(at(stacked, 0, 0), [85, 85, 85]);
     near(at(stacked, 100, 100), [85, 85, 85]);
+    const stronger = at([colour("#ff0000", 50, 50, 100), colour("#0000ff", 50, 50, 0)], 0, 0);
+    expect(stronger[0]).toBeGreaterThan(stronger[2] ?? 0);
   });
 
   it("has no step anywhere, with 2 and 3 dots, far apart, close and on top of each other", () => {
@@ -57,7 +67,7 @@ describe("the banner's blend", () => {
       [colour("#ffffff", 10, 10, 100), colour("#000000", 90, 90, 0)],
     ];
     // A gradient at least 0.6 of the height long changes at most 255 over 30 points: under 10 between neighbours.
-    for (const colours of cases) expect(steepest(blendPixels(colours), 150)).toBeLessThan(12);
+    for (const colours of cases) expect(steepest(blendPixels(colours), BLEND.width)).toBeLessThan(12);
   });
 
   it("is one flat colour with one colour", () => {

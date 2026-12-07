@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BannerColour } from "@services/xove-api-service";
 import type { PaletteRoll, PartLocks } from "@shared/types/banner-palette.types";
 import { seededRandom } from "@shared/utils/seeded-random.util";
+import { BANNER_ASPECT } from "@shared/constants/banner-paint.constants";
 import { savedColours, startingDraft, withCount, withLock } from "./banner-draft.util";
 
 const violet: BannerColour = { colour: "#7b3fd6", strength: 70, x: 20, y: 30 };
@@ -60,7 +61,8 @@ describe("more colours chosen", () => {
     expect(three.count).toBe(3);
     expect(three.colours.slice(0, 2)).toEqual([violet, close]);
     const added = three.colours[2]!;
-    for (const d of [violet, close]) expect(Math.hypot(added.x - d.x, (added.y - d.y) / 3)).toBeGreaterThanOrEqual(25);
+    for (const d of [violet, close])
+      expect(Math.hypot(added.x - d.x, (added.y - d.y) / BANNER_ASPECT)).toBeGreaterThanOrEqual(25);
   });
 
   it("places each new one in turn, from one colour to three", () => {

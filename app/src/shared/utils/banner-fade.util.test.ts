@@ -11,6 +11,11 @@ describe("the fade under the name", () => {
     expect(bannerFade(look(colour("#7a2bd8", 10, 80), colour("#e0502a", 80, 20)))).toBe(0);
   });
 
+  it("starts just past 62% light: a grey just under gives none, one just over a little", () => {
+    expect(bannerFade(look(colour("#9e9e9e", 20, 80)))).toBe(0);
+    expect(bannerFade(look(colour("#a0a0a0", 20, 80)))).toBeGreaterThan(0);
+  });
+
   it("is darkest over white, and in between over a light colour", () => {
     expect(bannerFade(look(colour("#ffffff", 20, 30)))).toBe(1);
     const light = bannerFade(look(colour("#ffd9a0", 20, 30)));

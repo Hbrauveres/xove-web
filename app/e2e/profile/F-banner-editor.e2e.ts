@@ -266,7 +266,7 @@ test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, n
   const editor = await openEditor(page);
   const palette = editor.getByRole("radiogroup", { name: "Palette" });
   await palette.getByText("2", { exact: true }).click();
-  // Two dots side by side, where the third used to land on the second.
+  // Two dots close together: the third must find room away from both.
   await dragDot(page, editor, 1, { x: 120, y: 60 });
   await dragDot(page, editor, 2, { x: 200, y: 90 });
   await observe(page, info, { cover: coverOf(editor) }, async () => {

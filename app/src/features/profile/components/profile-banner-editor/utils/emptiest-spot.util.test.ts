@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { PERCENT } from "@shared/constants/math.constants";
+import { BANNER_ASPECT } from "@shared/constants/banner-paint.constants";
 import { emptiestSpot } from "./emptiest-spot.util";
 
 /** How far apart two places are, in shares of the cover's width. */
 const widths = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-  Math.hypot(a.x - b.x, (a.y - b.y) / 3) / 100;
+  Math.hypot(a.x - b.x, (a.y - b.y) / BANNER_ASPECT) / PERCENT;
 
 describe("the emptiest spot", () => {
   it("is never on a dot: wherever two dots are, at least a quarter of the cover's width from each", () => {

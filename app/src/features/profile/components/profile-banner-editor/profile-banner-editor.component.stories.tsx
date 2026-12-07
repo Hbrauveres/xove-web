@@ -22,10 +22,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Opened on saved colours, in Spotlights. */
+/** Opened on saved colours. */
 export const SavedColours: Story = {};
-/** Opened on Bars of three. */
-export const Bars: Story = {
+/** Opened on colours saved as Bars, an older kind: drawn as the same blend, and saved back as spots. */
+export const SavedBars: Story = {
   args: {
     source: {
       banner: null,
