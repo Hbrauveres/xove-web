@@ -10,8 +10,4 @@ describe("wholeName", () => {
     expect(wholeName(null)).toBe("Someone");
     expect(wholeName("   ")).toBe("Someone");
   });
-
-  it("says the place's own word without a name", () => {
-    expect(wholeName(undefined, "member")).toBe("member");
-  });
 });

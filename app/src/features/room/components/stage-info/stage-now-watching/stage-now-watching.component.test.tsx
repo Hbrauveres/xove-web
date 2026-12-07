@@ -230,7 +230,7 @@ describe("now watching: an empty stage", () => {
   });
 });
 
-it("says the stage's cut name whole in its tooltip, as the keyboard reaches it too", () => {
+it("says the stage's cut name whole in its tooltip, on a rest", () => {
   vi.useFakeTimers();
   const long = { ...bruno(false), person: { ...bruno(false).person, name: LONG_NAME } };
   render(<StageNowWatching meId="P0000999" onProfile={vi.fn()} onWatcherProfile={vi.fn()} sharer={long} />);

@@ -1,5 +1,5 @@
 import { Tooltip } from "@shared/components/tooltip";
-import { ONLY_THE_NAME } from "./constants/person-row.constants";
+import { ONLY_THE_NAME } from "@shared/constants/person-name.constants";
 import styles from "./person-row.component.module.css";
 import type { PersonRowProps } from "./types/person-row.types";
 

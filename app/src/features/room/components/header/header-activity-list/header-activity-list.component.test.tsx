@@ -171,3 +171,23 @@ it("caps a long name inside its sentence, whole in its tooltip", () => {
   restOn(name);
   expect(tipShown()).toHaveTextContent(LONG_NAME);
 });
+
+it("says a long name whole when the keyboard reaches its row, where the row is a button", async () => {
+  const user = onFakeClock();
+  render(
+    <HeaderActivityList
+      events={[ev("1", "started", "P0000005", 1, "screen")]}
+      people={[{ id: "P0000005", name: LONG_NAME, hue: 5, online: true }]}
+      meId="P0000099"
+      unseen={new Set()}
+      isLive={() => true}
+      watching={null}
+      onWatch={vi.fn()}
+      onOpenMyProfile={vi.fn()}
+    />,
+  );
+  laidOutCut(screen.getByText(LONG_NAME, IN_PAGE));
+  await user.tab();
+  expect(screen.getByRole("button")).toHaveFocus();
+  expect(tipShown()).toHaveTextContent(LONG_NAME);
+});

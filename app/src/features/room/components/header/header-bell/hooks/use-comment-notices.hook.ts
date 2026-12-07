@@ -25,7 +25,7 @@ export function useCommentNotices(): CommentNotices {
               events: [...now.events, { id, at: when, kind, actorId: by }],
               authors: [
                 ...now.authors.filter((a) => a.id !== by),
-                { id: by, name: wholeName(name, "Someone"), hue: hueOf(by), picture, online: false },
+                { id: by, name: wholeName(name), hue: hueOf(by), picture, online: false },
               ],
             },
       );

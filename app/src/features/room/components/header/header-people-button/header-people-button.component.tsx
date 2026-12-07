@@ -29,7 +29,7 @@ export function HeaderPeopleButton({ people, meId, sharing, watchingOf, seats, m
   const popup = useProfilePopup("beside");
   const anchor = useRef<HTMLDivElement>(null);
   const count = people.length;
-  const nameOf = (id: string) => (id === meId ? "you" : personName(people, id, "someone"));
+  const who = { meId, nameOf: (id: string) => personName(people, id, "someone") };
   const close = () => {
     setOpen(false);
     setFind("");
@@ -71,7 +71,7 @@ export function HeaderPeopleButton({ people, meId, sharing, watchingOf, seats, m
                     mine={p.id === meId}
                     onAir={isSharing(sharing[p.id])}
                     talking={p.id === meId && !!meTalking}
-                    note={personNote(p.id, sharing, watchingOf, nameOf)}
+                    note={personNote(p.id, sharing, watchingOf, who)}
                     kinds={STREAMS.filter((kind) => sharing[p.id]?.[kind])}
                     onProfile={(row) => popup.open(p.id, row)}
                   />

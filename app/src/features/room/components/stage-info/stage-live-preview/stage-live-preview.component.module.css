@@ -71,7 +71,6 @@
   top: var(--space-1-25);
   z-index: var(--layer-raised);
   display: inline-flex;
-  color: var(--text-muted);
   pointer-events: none;
 }
 
@@ -92,12 +91,12 @@
   cursor: pointer;
 }
 
-/* Pointed at, the label lights and rings, so it reads as its own button over the preview. */
 /* The pill gives way to the picture's edge, and the name in it is cut. */
 .chip > span:last-child {
   min-width: 0;
 }
 
+/* Pointed at, the label lights and rings, so it reads as its own button over the preview. */
 .chip:hover > span {
   background: var(--sel-hover);
   box-shadow: 0 0 0 var(--hairline) var(--white-22);
