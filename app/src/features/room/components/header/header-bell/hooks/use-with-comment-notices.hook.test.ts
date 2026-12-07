@@ -30,5 +30,5 @@ it("puts a comment among the room's events by its time, and names its author", a
   );
 
   expect(result.current.events.map((e) => e.kind)).toEqual(["joined", "comment", "left"]);
-  expect(result.current.people.map((p) => p.name)).toEqual(["Bruno", "Gabriela"]);
+  expect(result.current.people.map((p) => p.name)).toEqual(["Bruno", "Gabriela Souza"]);
 });

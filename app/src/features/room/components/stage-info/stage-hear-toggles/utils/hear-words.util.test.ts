@@ -18,4 +18,9 @@ describe("hearWords", () => {
     expect(hearWords(quiet, "sound", false).label).toBe("Bruno: No screen sound");
     expect(hearWords(quiet, "voice", false).label).toBe("Bruno: Bruno's mic is off");
   });
+
+  it("says a long name whole: the toast and the tooltip wrap their words, never cut a name", () => {
+    const quiet = aSharer({ name: "Maria Eduarda Albuquerque Santos", hasVoice: false });
+    expect(hearWords(quiet, "voice", false).unavailable).toBe("Maria Eduarda Albuquerque Santos's mic is off");
+  });
 });

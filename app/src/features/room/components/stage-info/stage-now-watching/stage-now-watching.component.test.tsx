@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
+
 import type { Friend, Sharer } from "../../../types/room-view.types";
 import { StageNowWatching } from "./stage-now-watching.component";
 const feed = (kind: "screen" | "camera", minutesAgo: number) => ({
@@ -226,4 +228,13 @@ describe("now watching: an empty stage", () => {
 
     expect(onProfile).toHaveBeenCalledWith("P0000007", name);
   });
+});
+
+it("says the stage's cut name whole in its tooltip, on a rest", () => {
+  vi.useFakeTimers();
+  const long = { ...bruno(false), person: { ...bruno(false).person, name: LONG_NAME } };
+  render(<StageNowWatching meId="P0000999" onProfile={vi.fn()} onWatcherProfile={vi.fn()} sharer={long} />);
+  laidOutCut(screen.getByText(LONG_NAME, IN_PAGE));
+  restOn(screen.getByRole("button", { name: LONG_NAME }));
+  expect(tipShown()).toHaveTextContent(LONG_NAME);
 });

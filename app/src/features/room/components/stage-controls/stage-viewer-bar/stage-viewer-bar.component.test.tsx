@@ -332,7 +332,7 @@ describe("room: the viewer's quality and volume", () => {
 
   const watchBruno = async (options: { height?: number; withSound?: boolean; layers?: number } = {}) => {
     const server = installFakeApi({ me: member() });
-    server.streams = [someoneSharing("Bruno Lima", 7)];
+    server.streams = [someoneSharing("Bruno", 7)];
     const view = renderStage();
     await connected();
     await screen.findByRole("heading", { name: "Bruno" });
@@ -398,7 +398,7 @@ describe("room: the viewer's quality and volume", () => {
 
   it("closes the settings when another stream takes the stage", async () => {
     const server = installFakeApi({ me: member() });
-    server.streams = [someoneSharing("Bruno Lima", 7), someoneSharing("Ana Souza", 3)];
+    server.streams = [someoneSharing("Bruno", 7), someoneSharing("Ana", 3)];
     renderStage();
     await connected();
     await screen.findByRole("heading", { name: "Bruno" });

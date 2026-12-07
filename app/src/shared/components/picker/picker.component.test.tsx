@@ -221,15 +221,14 @@ describe("Picker: long names and an upward list", () => {
     { value: "pixy", label: "EMEET PIXY (328f:00c0)" },
   ];
 
-  it("shows the full name as the pill's tooltip and in its accessible name, and on each option", async () => {
+  it("shows the full name as the pill's tooltip and in its accessible name, and names each option whole, once", async () => {
     const user = userEvent.setup();
     render(<Picker label="Camera" options={LONG} value="studio" onChange={() => {}} />);
     const pill = screen.getByRole("button", { name: "Camera: EMEET STUDIO Virtual Camera" });
     expect(pill).toHaveAccessibleDescription("EMEET STUDIO Virtual Camera");
     await user.click(pill);
-    expect(screen.getByRole("menuitemradio", { name: "EMEET PIXY (328f:00c0)" })).toHaveAccessibleDescription(
-      "EMEET PIXY (328f:00c0)",
-    );
+    // Its tooltip only shows a cut option whole: a screen reader hears the whole name already.
+    expect(screen.getByRole("menuitemradio", { name: "EMEET PIXY (328f:00c0)" })).not.toHaveAccessibleDescription();
   });
 
   it("opens an upward list scrolled to the pill's end", async () => {

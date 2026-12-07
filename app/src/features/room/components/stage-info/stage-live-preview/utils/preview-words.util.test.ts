@@ -8,7 +8,8 @@ describe("previewWords", () => {
     expect(s.screen && previewWords(s, s.screen)).toEqual({
       label: "Watch Ana · screen",
       picture: "Ana's shared screen",
-      pill: "Ana · screen",
+      pill: "Ana",
+      kind: "Screen",
       profile: "Ana's profile",
     });
   });
@@ -18,7 +19,8 @@ describe("previewWords", () => {
     expect(s.camera && previewWords(s, s.camera)).toEqual({
       label: "Watch You · camera",
       picture: "Your camera",
-      pill: "You · camera",
+      pill: "You",
+      kind: "Camera",
       profile: "Your profile",
     });
   });

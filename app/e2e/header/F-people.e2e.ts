@@ -1,3 +1,4 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { openScene } from "../support/open.ts";
@@ -5,7 +6,7 @@ import { observe } from "../support/observe.ts";
 import { boxOf } from "../support/geometry.ts";
 import { pxOf, SIZE } from "../support/looks.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
-import { spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
+import { HOVER_REST_MS, spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
 import { recordCueLooks, ringColours } from "../support/cue.ts";
 import { myButtons } from "../settings/settings.ts";
 import { wakeStage } from "../support/open.ts";
@@ -19,6 +20,7 @@ import {
   rolledUp,
   styleOf,
 } from "./header.ts";
+import { expectCut, expectTipOnRest, expectWhole, FITTING_NAME, LONG_NAME, nameIn, tipOf } from "../support/names.ts";
 
 test("F-people.1 the button says how many are here, and lights when pointed at", async ({ page }, info) => {
   await openScene(page, "s=live");
@@ -158,3 +160,31 @@ test("F-people.8 while my voice is sent, my face in the list turns green, nobody
   expect.soft(new Set(frames.map((f) => ringColour(f.looks.mine!)))).toEqual(new Set(["red", "green"]));
   expect.soft(new Set(frames.map((f) => ringColour(f.looks.marina!)))).toEqual(new Set(["red"]));
 });
+
+test("F-people.9 a long name in Here now is cut, and says itself whole in its tooltip on a rest or on Tab", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&long=1");
+  const { people } = headerOf(page);
+  const panel = peoplePanel(page);
+  await openFrom(people, panel);
+  const row = panel.getByRole("button", { name: `${LONG_NAME}'s profile` });
+  const name = nameIn(row, LONG_NAME);
+  await observe(page, info, { row }, () => expectTipOnRest(page, row));
+  await expectCut(name);
+  await expectWhole(nameIn(panel, FITTING_NAME));
+  // A name that fits has none.
+  await restOnFitting(page, panel);
+  // The keyboard's focus says it too.
+  await pointAway(page);
+  await page.keyboard.press("Shift");
+  await row.focus();
+  await expect.soft(tipOf(page)).toHaveText(LONG_NAME);
+});
+
+/** Resting on a row whose name fits shows no tooltip. */
+async function restOnFitting(page: Page, panel: Locator) {
+  await pointAt(page, panel.getByRole("button", { name: `${FITTING_NAME}'s profile` }));
+  await spend(page, HOVER_REST_MS);
+  await expect.soft(tipOf(page)).toHaveCount(0);
+}

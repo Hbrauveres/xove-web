@@ -4,7 +4,7 @@ import { AdminRemoveConfirm } from "./admin-remove-confirm.component";
 const meta = {
   title: "Admin/Remove, asked first",
   component: AdminRemoveConfirm,
-  args: { firstName: "Ana", asking: false, busy: false, onAsk: () => undefined, onRemove: () => undefined },
+  args: { asking: false, busy: false, onAsk: () => undefined, onRemove: () => undefined },
 } satisfies Meta<typeof AdminRemoveConfirm>;
 
 export default meta;

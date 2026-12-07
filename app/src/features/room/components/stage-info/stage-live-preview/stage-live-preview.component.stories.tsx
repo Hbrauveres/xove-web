@@ -36,3 +36,5 @@ export const Screen: Story = {};
 export const Stacked: Story = { args: { sharer: aSharer({ name: "Bruno", kinds: ["screen", "camera"] }) } };
 /** Their voice while they speak: the picture's ring lights. */
 export const Talking: Story = { args: { talking: true } };
+/** A long name: cut at the picture's edge, whole in the label's tooltip; the kind in its own corner label. */
+export const LongName: Story = { args: { sharer: aSharer({ name: "Maria Eduarda Albuquerque Santos" }) } };

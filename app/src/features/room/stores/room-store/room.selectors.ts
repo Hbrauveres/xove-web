@@ -6,7 +6,7 @@ import { ACTIVITY_KEPT } from "../../constants/room.constants";
 import type { PersonId, RoomModel, RoomStream, Watch } from "../../types/room.types";
 import { feedOf } from "./utils/feed.util";
 
-/** Someone as the room shows them: their first name, their colour and their picture, the same on every screen. */
+/** Someone as the room shows them: their whole name, their colour and their picture, the same on every screen. */
 export const personOf = (
   model: Pick<RoomModel, "names"> & Partial<Pick<RoomModel, "pictures">>,
   id: PersonId,

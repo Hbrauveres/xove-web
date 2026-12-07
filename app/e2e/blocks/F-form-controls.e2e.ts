@@ -139,7 +139,9 @@ test("F-form-controls.8 ghost and danger buttons: clear with a border, the ghost
   await expect.soft(decline).toHaveCSS("color", await computed(page, "color", LOOK.text));
   await expect.soft(decline).toHaveCSS("background-color", await computed(page, "background-color", LOOK.raised));
   await page.getByRole("button", { name: "Remove", exact: true }).click();
-  const remove = page.getByRole("button", { name: "Remove Rafa" });
+  // Asking first: the red Remove, beside Cancel.
+  await page.getByRole("button", { name: "Cancel" }).waitFor();
+  const remove = page.getByRole("button", { name: "Remove", exact: true });
   await expect.soft(remove).toHaveCSS("color", await computed(page, "color", LOOK.accent));
   await expect.soft(remove).toHaveCSS("background-color", clear);
   await expect.soft(remove).toHaveCSS("border-top-style", "solid");

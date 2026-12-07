@@ -23,7 +23,7 @@ it("is the room's header without the room: search, Enter room, the bell, my acco
   expect(within(bar).getByRole("searchbox", { name: "Find someone by name or code" })).toBeInTheDocument();
   expect(within(bar).getByRole("link", { name: "Enter room" })).toHaveAttribute("href", "/room");
   expect(within(bar).getByRole("button", { name: /^Activity/ })).toBeInTheDocument();
-  expect(within(bar).getByRole("button", { name: "Henrique: account" })).toBeInTheDocument();
+  expect(within(bar).getByRole("button", { name: "Henrique Brauveres: account" })).toBeInTheDocument();
   expect(within(bar).queryByRole("button", { name: /here$/ })).not.toBeInTheDocument();
   expect(within(bar).queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
 });
@@ -34,7 +34,7 @@ it("rings the bell for what happens in the room while I'm away from it", async (
   header();
   await act(async () => {});
 
-  act(() => server.send("stream.updated", someoneSharing("Ana Lima", 3)));
+  act(() => server.send("stream.updated", someoneSharing("Ana", 3)));
 
   expect(await screen.findByRole("button", { name: /Ana started sharing/ })).toBeInTheDocument();
 });

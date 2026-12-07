@@ -6,6 +6,12 @@ export type SharingOf = Record<string, { screen: boolean; camera: boolean }>;
 /** Whose stream each person has on their stage, by their id. */
 export type WatchingOf = Record<string, { sharerId: string; kind: StreamKind }>;
 
+/** Who's who for a person's line: me, by my id, and everyone else's name. */
+export interface NoteWho {
+  meId: string;
+  nameOf: (id: string) => string;
+}
+
 export interface HeaderPeopleButtonProps {
   /** Everyone in the room, me first. */
   people: Friend[];

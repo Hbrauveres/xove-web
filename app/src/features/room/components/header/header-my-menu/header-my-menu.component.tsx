@@ -1,3 +1,4 @@
+import { PersonName } from "@shared/components/person-name";
 import { Dropdown } from "@shared/components/dropdown";
 import { Face } from "@shared/components/face";
 import { MenuRow } from "@shared/components/menu-row";
@@ -28,7 +29,7 @@ export function HeaderMyMenu(props: HeaderMyMenuProps) {
         <PersonRow
           className={styles.who}
           face={<Face name={me.name} hue={me.hue} photo={me.picture} size={40} />}
-          name={me.name}
+          name={<PersonName name={me.name} />}
           line={isAdmin ? "Admin" : "Member"}
         />
         {connection && (

@@ -9,7 +9,7 @@ const meta = {
     mine: false,
     onAir: true,
     talking: false,
-    note: "Sharing their screen",
+    note: { words: "Sharing their screen", name: null },
     kinds: ["screen"],
     onProfile: () => {},
   },
@@ -32,4 +32,6 @@ type Story = StoryObj<typeof meta>;
 /** Someone sharing their screen. */
 export const Sharing: Story = {};
 /** Me, my voice sent. */
-export const Mine: Story = { args: { mine: true, talking: true, note: "Watching Bruno's screen", kinds: [] } };
+export const Mine: Story = {
+  args: { mine: true, talking: true, note: { words: "Watching", name: "Bruno" }, kinds: [] },
+};

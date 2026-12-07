@@ -3,10 +3,12 @@ import { expect, test } from "../support/fixtures.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
+import { HOVER_REST_MS, spend } from "../support/timing.ts";
 import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
 import { openMine } from "../header/header.ts";
 import { choosePhoto, dragPhoto } from "./profile-images.ts";
+import { expectWhole, LONG_NAME, tipOf } from "../support/names.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
 const heading = (page: Page, name = "Henrique Brauveres") => page.getByRole("heading", { level: 1, name });
@@ -482,4 +484,16 @@ test("F-profile-page.17 a picture saved before the originals were kept opens at 
   expect.soft(Number(await zoomOf(popup).inputValue())).toBeGreaterThan(1);
   await dragPhoto(page, popup, "picture", 30, 0);
   await expect.soft(popup.getByRole("button", { name: "Save" })).toBeEnabled();
+});
+
+test("F-profile-page.18 the profile page shows a long name in full", async ({ page }, info) => {
+  await openScene(page, "page=person&code=P0000002&long=1");
+  const name = heading(page, LONG_NAME);
+  await observe(page, info, { name }, async () => {
+    await name.hover();
+    await spend(page, HOVER_REST_MS);
+  });
+  await expect.soft(name).toBeVisible();
+  await expectWhole(name);
+  await expect.soft(tipOf(page)).toHaveCount(0);
 });

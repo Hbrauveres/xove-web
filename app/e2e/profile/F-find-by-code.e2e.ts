@@ -3,6 +3,7 @@ import { expect, test } from "../support/fixtures.ts";
 import { headerOf } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
+import { expectCut, expectTipOnRest, LONG_NAME, nameIn, expectWhole } from "../support/names.ts";
 
 /** The results' list, under its heading. */
 const results = (page: Page) => page.getByRole("list", { name: "People" });
@@ -86,4 +87,15 @@ test("F-find-by-code.8 Escape hides the results, the field keeping its words", a
   await expect.soft(search).toHaveValue("ma");
   await expect.soft(search).toBeVisible();
   await expect.soft(search).toBeFocused();
+});
+
+test("F-find-by-code.9 a long name in the results is cut, whole in its tooltip", async ({ page }, info) => {
+  await openScene(page, "s=live&long=1");
+  const search = headerOf(page).search;
+  await search.fill("ma");
+  await expect(results(page)).toBeVisible();
+  const marina = results(page).getByRole("button", { name: /^Maria Eduarda Albuquerque Santos / });
+  await observe(page, info, { marina }, () => expectTipOnRest(page, marina));
+  await expectCut(nameIn(marina, LONG_NAME));
+  await expectWhole(marina.getByText("P000-0002", { exact: true }));
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { eventStream } from "@services/event-stream-service";
-import { firstName } from "@shared/utils/first-name.util";
+import { wholeName } from "../../../../utils/whole-name.util";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { NO_NOTICES } from "../constants/comment-notices.constants";
 import type { CommentNotices } from "../types/comment-notices.types";
@@ -25,7 +25,7 @@ export function useCommentNotices(): CommentNotices {
               events: [...now.events, { id, at: when, kind, actorId: by }],
               authors: [
                 ...now.authors.filter((a) => a.id !== by),
-                { id: by, name: firstName(name, "Someone"), hue: hueOf(by), picture, online: false },
+                { id: by, name: wholeName(name), hue: hueOf(by), picture, online: false },
               ],
             },
       );

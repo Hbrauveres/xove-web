@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { VideoRoomState } from "@services/livekit-service";
-import { firstName } from "@shared/utils/first-name.util";
+import { wholeName } from "../../../utils/whole-name.util";
 import { knownPeopleOf, myLiveOf, peopleOf, personOf, sharersOf, watchingOf } from "../../room-store";
 import type { RoomModel } from "../../../types/room.types";
 
@@ -10,7 +10,7 @@ export function useRoomView(model: RoomModel, video: VideoRoomState, myName: str
   const myLive = useMemo(() => myLiveOf({ streams, me: myId }), [streams, myId]);
   // Until the room names me (only when the video access failed), my account's name stands in.
   const me = useMemo(
-    () => (myId ? personOf({ names, pictures }, myId) : { ...personOf({ names }, ""), name: firstName(myName) }),
+    () => (myId ? personOf({ names, pictures }, myId) : { ...personOf({ names }, ""), name: wholeName(myName) }),
     [myId, names, pictures, myName],
   );
   const sharers = useMemo(

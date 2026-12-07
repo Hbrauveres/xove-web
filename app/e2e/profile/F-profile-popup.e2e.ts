@@ -6,6 +6,7 @@ import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { colourAt, colourGap, paintOf } from "./banner-paint.ts";
 import { untilStill } from "../support/timing.ts";
+import { expectCut, expectTipOnRest, LONG_NAME, nameIn } from "../support/names.ts";
 
 /** Someone's popup, opened from their row in the people panel. */
 async function popupOf(page: Page, row: string, name: string) {
@@ -170,4 +171,16 @@ test("F-profile-popup.7 an admin sees the name Marina hid only with the Admin vi
     return row.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
   });
   expect.soft(reached).toBe(true);
+});
+
+test("F-profile-popup.8 a long name in the popup is cut, whole in its tooltip", async ({ page }, info) => {
+  await openScene(page, "s=live&long=1");
+  const popup = await popupOf(page, `${LONG_NAME}'s profile`, `${LONG_NAME}'s profile`);
+  const name = popup.getByRole("button", { name: `Open ${LONG_NAME}'s profile` });
+  await observe(page, info, { popup }, () => expectTipOnRest(page, name));
+  await expectCut(nameIn(popup, LONG_NAME));
+  // The arrow to her previous names right after it, inside the card.
+  const arrow = await boxOf(popup.getByRole("button", { name: "Previous names" }));
+  const card = await boxOf(popup);
+  expect.soft(arrow.x + arrow.width).toBeLessThanOrEqual(card.x + card.width);
 });

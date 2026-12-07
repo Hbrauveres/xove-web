@@ -3,7 +3,7 @@ import type { ConnectionState, RoomPerson } from "@services/livekit-service";
 import { MAX_STREAM_PLACES } from "@services/app-config-service";
 import { NEXT_STEPS } from "../../constants/room.constants";
 import type { MyStreamStep, PersonId, RoomModel, SeatState } from "../../types/room.types";
-import { firstName } from "@shared/utils/first-name.util";
+import { wholeName } from "../../utils/whole-name.util";
 import { keepSame } from "./utils/keep-same.util";
 import { samePeople } from "./utils/same-people.util";
 import { sameStreams, streamOf, streamEvents } from "./utils/room-streams.util";
@@ -39,8 +39,8 @@ export const initialRoom = (placesSetting: number | null = null): RoomModel => (
 
 /** I'm named: by the video access, or the API listing something of mine. */
 export function withMe(model: RoomModel, me: PersonId, name: string): RoomModel {
-  if (model.me === me && model.names[me] === firstName(name)) return model;
-  return { ...model, me, names: withNames(model.names, [[me, firstName(name)]]) };
+  if (model.me === me && model.names[me] === wholeName(name)) return model;
+  return { ...model, me, names: withNames(model.names, [[me, wholeName(name)]]) };
 }
 
 export function withSeat(model: RoomModel, seat: SeatState, seatError: string | null = null): RoomModel {
@@ -63,7 +63,7 @@ export function withStreams(model: RoomModel, answer: StreamsState, at: number, 
     me,
     names: withNames(
       model.names,
-      [...answer.streams, ...(answer.here ?? [])].filter((s) => !s.mine).map((s) => [s.code, firstName(s.name)]),
+      [...answer.streams, ...(answer.here ?? [])].filter((s) => !s.mine).map((s) => [s.code, wholeName(s.name)]),
     ),
     pictures: keepSame(model.pictures, picturesIn(answer)),
     syncedAt: whole ? at : model.syncedAt,
@@ -90,7 +90,7 @@ export function withVideo(model: RoomModel, others: RoomPerson[], connection: Co
     // The API's names come first: the video room only names people the room doesn't know yet.
     names: withNames(
       model.names,
-      others.filter((p) => !(p.identity in model.names)).map((p) => [p.identity, firstName(p.name)]),
+      others.filter((p) => !(p.identity in model.names)).map((p) => [p.identity, wholeName(p.name)]),
     ),
     connection,
   };

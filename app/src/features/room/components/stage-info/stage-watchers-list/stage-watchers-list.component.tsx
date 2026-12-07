@@ -1,3 +1,4 @@
+import { PersonName } from "@shared/components/person-name";
 import { useState } from "react";
 import { ControlLabel } from "@shared/components/control-label";
 import { Dropdown } from "@shared/components/dropdown";
@@ -25,7 +26,13 @@ export function StageWatchersList(props: StageWatchersListProps) {
   return (
     <Dropdown open={open} label={`Watching ${sharerName}`} anchor={anchor} align="start" up onClose={close}>
       <PanelSection className={styles.head}>
-        <ControlLabel>{`Watching ${sharerName} · ${watchers.length}`}</ControlLabel>
+        {/* Who and how many: two pieces, apart, never joined by a dot. */}
+        <ControlLabel className={styles.title}>
+          <span>
+            Watching <PersonName name={sharerName} />
+          </span>
+          <span className={styles.count}>{watchers.length}</span>
+        </ControlLabel>
         {watchers.length > FIND_A_NAME_PAST && (
           <SearchField value={find} onChange={setFind} placeholder={FIND_A_NAME} variant="panel" />
         )}
@@ -40,12 +47,13 @@ export function StageWatchersList(props: StageWatchersListProps) {
                   face={<Face name={p.name} hue={p.hue} photo={p.picture} size={28} />}
                   name={
                     <>
-                      {p.name}
+                      <PersonName name={p.name} tip={false} />
                       {p.id === meId && <span className={styles.you}> (you)</span>}
                     </>
                   }
                   pickLabel={p.id === meId ? "Your profile" : `${p.name}'s profile`}
                   onPick={(row) => onProfile(p.id, row)}
+                  tip={p.name}
                 />
               </li>
             ))}

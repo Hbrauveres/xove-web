@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { AccessRequestView } from "@services/xove-api-service";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import { AdminRequestCard } from "./admin-request-card.component";
 
 const bruno = (): AccessRequestView => ({
@@ -16,7 +17,7 @@ const bruno = (): AccessRequestView => ({
 it("shows who asks, when, and their note, quoted", () => {
   vi.setSystemTime(new Date("2026-11-14T10:03:00Z"));
   render(<AdminRequestCard request={bruno()} busy={false} onApprove={vi.fn()} onDecline={vi.fn()} />);
-  expect(screen.getByText("Bruno")).toBeInTheDocument();
+  expect(screen.getByText("Bruno", IN_PAGE)).toBeInTheDocument();
   expect(screen.getByText("bruno@example.com")).toBeInTheDocument();
   expect(screen.getByText("“it's me”")).toBeInTheDocument();
   expect(screen.getByText("3 min ago")).toHaveAttribute("datetime", "2026-11-14T10:00:00Z");
@@ -38,4 +39,15 @@ it("waits while another action runs, and leaves out a note never written", () =>
   expect(screen.getByRole("button", { name: "Approve" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Decline" })).toBeDisabled();
   expect(screen.queryByText(/“/)).not.toBeInTheDocument();
+});
+
+it("says a cut name whole in the tooltip", () => {
+  vi.useFakeTimers();
+  render(
+    <AdminRequestCard request={{ ...bruno(), name: LONG_NAME }} busy={false} onApprove={vi.fn()} onDecline={vi.fn()} />,
+  );
+  const name = screen.getByText(LONG_NAME, IN_PAGE);
+  laidOutCut(name);
+  restOn(name);
+  expect(tipShown()).toHaveTextContent(LONG_NAME);
 });

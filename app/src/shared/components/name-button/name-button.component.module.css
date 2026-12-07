@@ -1,6 +1,6 @@
-/* The plain name, in its place's font, cut short with an ellipsis when it doesn't fit. */
+/* The plain name, in its place's font, capped like every name and cut with an ellipsis past it. */
 .name {
-  max-width: 100%;
+  max-width: min(var(--name-width), 100%);
   padding: 0;
   overflow: hidden;
   font: inherit;

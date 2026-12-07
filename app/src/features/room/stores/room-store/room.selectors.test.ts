@@ -24,8 +24,8 @@ function room() {
 describe("what the room shows", () => {
   it("lists me first, in the colour everyone sees me in", () => {
     expect(peopleOf(room()).map((p) => [p.id, p.name, p.hue])).toEqual([
-      ["P0000007", "Henrique", hueOf("P0000007")],
-      ["P0000002", "Marina", hueOf("P0000002")],
+      ["P0000007", "Henrique Brauveres", hueOf("P0000007")],
+      ["P0000002", "Marina Souza", hueOf("P0000002")],
     ]);
   });
 

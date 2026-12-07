@@ -11,7 +11,7 @@ import { triggerProps } from "./utils/trigger-props.util";
  * gets none (a tap leaves a control "hovered"); a greyed-out control says why in the toast instead.
  * It floats on its own layer, above its control or below where there's no room (or beside it, for a
  * list's option), never clipped, and follows its control while shown. With `cutOnly` it shows only
- * when the control's text is cut. One floating thing at a time: it replaces another tooltip or what
+ * when the control's text is cut, and pops. One floating thing at a time: it replaces another tooltip or what
  * opened on a mouse rest, and something opening closes it; it never closes what the person opened.
  */
 export function Tooltip({ text, children, hidden = false, side, cutOnly }: TooltipProps) {
@@ -22,13 +22,21 @@ export function Tooltip({ text, children, hidden = false, side, cutOnly }: Toolt
   const { shown, show, hide, rest } = useTip({ tip, anchor, quiet, text, side, cutOnly });
   // Its own ref and the control's own, both.
   const ref = useBothRefs(anchor, children.props.ref);
-  const props = triggerProps(children.props, { id, text, hidden, rest, show, hide });
+  const props = triggerProps(children.props, { id, text, hidden, rest, show, hide, cutOnly });
   return (
     <>
       {cloneElement(children, { ...props, ref })}
       {text &&
         createPortal(
-          <span ref={tip} id={id} role="tooltip" className={styles.tip} data-shown={shown || undefined}>
+          <span
+            ref={tip}
+            id={id}
+            role="tooltip"
+            className={styles.tip}
+            data-shown={shown || undefined}
+            // Saying a cut text whole, it pops out of it.
+            data-pop={cutOnly ? (side ?? "above") : undefined}
+          >
             {text}
           </span>,
           // In the browser's fullscreen only the fullscreen element is drawn: it floats there.

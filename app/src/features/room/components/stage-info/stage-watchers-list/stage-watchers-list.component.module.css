@@ -5,6 +5,18 @@
   padding: var(--space-3-5) var(--space-4) var(--space-2-5);
 }
 
+/* "Watching Marina", then how many, apart. */
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.count {
+  color: var(--text-muted);
+}
+
 /* About 8 rows, then it scrolls. */
 .list {
   max-height: var(--search-results-height);

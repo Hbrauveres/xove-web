@@ -1,5 +1,5 @@
 import { Button } from "@shared/components/button";
-import { firstName } from "@shared/utils/first-name.util";
+import { wholeName } from "../../../utils/whole-name.util";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { useRoomActivity } from "./hooks/use-room-activity.hook";
 import { HeaderBell } from "../header-bell";
@@ -15,7 +15,7 @@ import type { HeaderAloneProps } from "./types/header-alone.types";
  */
 export function HeaderAlone({ me, onSignOut }: HeaderAloneProps) {
   const activity = useRoomActivity(me.code, me.name);
-  const friend = { id: me.code, name: firstName(me.name), hue: hueOf(me.code), picture: me.picture, online: true };
+  const friend = { id: me.code, name: wholeName(me.name), hue: hueOf(me.code), picture: me.picture, online: true };
   return (
     <HeaderFrame alone>
       <Button variant="soft" to="/room">

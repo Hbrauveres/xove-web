@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { AdminMembers } from "./admin-members.component";
 
@@ -25,7 +25,7 @@ it("counts the members under its heading, lists each, and says what removing doe
   ).toBeInTheDocument();
 });
 
-it("asks about one member at a time: only the member asked about shows Remove and their name", () => {
+it("asks about one member at a time: only the member asked about shows Cancel", () => {
   render(
     <AdminMembers
       members={[
@@ -39,7 +39,8 @@ it("asks about one member at a time: only the member asked about shows Remove an
       onOpen={() => undefined}
     />,
   );
-  expect(screen.getByRole("button", { name: "Remove Rafa" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Remove Ana" })).not.toBeInTheDocument();
-  expect(screen.getAllByRole("button", { name: "Remove" })).toHaveLength(1);
+  const [ana, rafa] = screen.getAllByRole("listitem");
+  expect(within(rafa!).getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+  expect(within(ana!).queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
+  expect(screen.getAllByRole("button", { name: "Cancel" })).toHaveLength(1);
 });

@@ -235,7 +235,7 @@ describe("room: viewers follow the sharer's changes", () => {
 
   it("asks for Auto, at most the sharer's quality", async () => {
     const server = installFakeApi({ me: member() });
-    server.streams = [someoneSharing("Bruno Lima", 7)];
+    server.streams = [someoneSharing("Bruno", 7)];
     renderStage();
     await connected();
     await screen.findByRole("heading", { name: "Bruno" });

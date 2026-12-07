@@ -144,6 +144,67 @@ describe("the app's one tooltip", () => {
     expect(screen.getByRole("button", { name: "Settings" })).not.toHaveAccessibleDescription();
   });
 
+  it("pops only when it says a cut text whole; a plain one just fades in", () => {
+    render(
+      <div>
+        <Tooltip text="Maria Eduarda Albuquerque Santos" cutOnly>
+          <button>Maria Eduarda…</button>
+        </Tooltip>
+        <Tooltip text="Settings">
+          <button>Cog</button>
+        </Tooltip>
+      </div>,
+    );
+    const [cut, plain] = screen.getAllByRole("tooltip", { hidden: true });
+    expect(cut).toHaveAttribute("data-pop");
+    expect(plain).not.toHaveAttribute("data-pop");
+  });
+
+  it("sits close on the cut name, not on its whole control, its arrow pointing at the name", () => {
+    render(
+      <Tooltip text="Maria Eduarda Albuquerque Santos" cutOnly>
+        <button>
+          <span data-testid="name">Maria Eduarda…</span> Sharing their screen
+        </button>
+      </Tooltip>,
+    );
+    const row = screen.getByRole("button");
+    const name = screen.getByTestId("name");
+    vi.spyOn(row, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 90, 400, 48));
+    vi.spyOn(name, "getBoundingClientRect").mockReturnValue(new DOMRect(60, 100, 160, 20));
+    Object.defineProperty(name, "clientWidth", { value: 160 });
+    Object.defineProperty(name, "scrollWidth", { value: 260 });
+    fireEvent.pointerEnter(row, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(TIP_REST_MS));
+    const tip = shown() as HTMLElement;
+    // Centred on the name (60 + 160 / 2), 8 px above it; jsdom lays the tooltip out at no size.
+    expect(tip.style.left).toBe("140px");
+    expect(tip.style.top).toBe("92px");
+    expect(tip).toHaveAttribute("data-at", "above");
+    expect(tip.style.getPropertyValue("--arrow")).toBe("0px");
+  });
+
+  it("beside a list, keeps clear of the whole option, not only its cut name", () => {
+    render(
+      <Tooltip text="Logitech BRIO Ultra HD Pro Business Webcam" side="beside" cutOnly>
+        <button>
+          <span data-testid="name">Logitech BRIO…</span>
+        </button>
+      </Tooltip>,
+    );
+    const option = screen.getByRole("button");
+    const name = screen.getByTestId("name");
+    vi.spyOn(option, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 400, 250, 30));
+    vi.spyOn(name, "getBoundingClientRect").mockReturnValue(new DOMRect(112, 405, 200, 20));
+    Object.defineProperty(name, "clientWidth", { value: 200 });
+    Object.defineProperty(name, "scrollWidth", { value: 300 });
+    fireEvent.pointerEnter(option, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(TIP_REST_MS));
+    // Right of the option (100 + 250 + 10), level with it.
+    expect((shown() as HTMLElement).style.left).toBe("360px");
+    expect((shown() as HTMLElement).style.top).toBe("415px");
+  });
+
   it("has nothing to say without text", () => {
     const { camera } = setup({ text: undefined });
     fireEvent.pointerEnter(camera, { pointerType: "mouse" });

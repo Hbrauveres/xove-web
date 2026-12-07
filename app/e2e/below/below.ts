@@ -8,7 +8,7 @@ import { untilStill } from "../support/timing.ts";
 export const smallViewOf = (page: Page): Locator =>
   page.getByRole("application", { name: /drag or use the arrow keys/ });
 
-/** Puts `person`'s stream on the stage from their preview ("Rafa · screen"), and waits until it plays. */
+/** Puts `person`'s stream on the stage from their preview ("Watch Rafa · screen"), and waits until it plays. */
 export async function watch(page: Page, preview: string): Promise<void> {
   await page.getByRole("button", { name: `Watch ${preview}` }).click();
   await stageUpFor(page, preview.split(" · ")[0] ?? preview);

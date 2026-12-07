@@ -1,4 +1,4 @@
-import { VOICE_LISTEN_MS, VOICE_SETTLE_MS, spend } from "../support/timing.ts";
+import { HOVER_REST_MS, VOICE_LISTEN_MS, VOICE_SETTLE_MS, spend } from "../support/timing.ts";
 import { cueAgainstSound, recordCue, recordCueLooks, ringColours } from "../support/cue.ts";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
@@ -7,14 +7,15 @@ import { observe } from "../support/observe.ts";
 import { boxOf } from "../support/geometry.ts";
 import { everyoneStops, togglesStream, voiceOn } from "../support/harness.ts";
 import { openScene, wakeStage } from "../support/open.ts";
-import { pointAt, pointAway } from "../support/pointer.ts";
+import { pointAt, pointAway, restOn } from "../support/pointer.ts";
 import { pictureOf, stageOf } from "../support/stage.ts";
 import { iShareMyScreen } from "../header/header.ts";
 import { stageUpFor } from "./below.ts";
+import { expectCut, expectTipOnRest, FITTING_NAME, LONG_NAME, nameIn, tipOf } from "../support/names.ts";
 
 const previewsOf = (page: Page) =>
   page.getByRole("list", { name: "Other streams" }).getByRole("button", { name: /^Watch / });
-/** Each preview's label, its own button: the words shown (its pill), and it opens that person's profile. */
+/** Each preview's label, its own button: the name alone (its pill), and it opens that person's profile. */
 const labelsOf = (page: Page) =>
   page
     .getByRole("list", { name: "Other streams" })
@@ -39,9 +40,12 @@ test("F-also-live.1 the other streams are previews beside the places, the one on
   });
   await expect.soft(page.getByRole("region", { name: "Also live" })).toBeVisible();
   // The newest sharing first (Ana, 95 s), the longest beside the places (Rafa, 38 min).
-  await expect.soft(labelsOf(page)).toHaveText(["Ana · camera", "Rafa · screen"]);
+  await expect.soft(labelsOf(page)).toHaveText(["Ana", "Rafa"]);
+  // What each is, apart from the name: its own small label in the picture.
   await expect.soft(page.getByRole("button", { name: "Watch Rafa · screen" })).toBeVisible();
+  await expect.soft(page.getByRole("button", { name: "Watch Rafa · screen" })).toContainText("Screen");
   await expect.soft(page.getByRole("button", { name: "Watch Ana · camera" })).toBeVisible();
+  await expect.soft(page.getByRole("button", { name: "Watch Ana · camera" })).toContainText("Camera");
   await expect.soft(page.getByRole("button", { name: /Watch Marina/ })).toHaveCount(0);
   // Under the picture, one row: the previews (scrolling where room runs short), then the places,
   // level with them and always whole in the window. Each preview can be scrolled to.
@@ -64,7 +68,7 @@ test("F-also-live.2 pointing at a preview rings it in red, nothing moving", asyn
   await openScene(page, "s=live");
   const rafa = page.getByRole("button", { name: "Watch Rafa · screen" });
   const ana = page.getByRole("button", { name: "Watch Ana · camera" });
-  const pill = rafa.getByText("Rafa · screen");
+  const pill = rafa.getByText("Screen", { exact: true });
   const atRest = await ringOf(rafa);
   const seen = await observe(page, info, { rafa, ana, pill }, async () => {
     await pointAt(page, rafa);
@@ -91,7 +95,7 @@ test("F-also-live.3 a click puts that stream on the stage, the one there becomes
   await expect
     .soft(page.getByRole("region", { name: "Shared screen" }).getByLabel("Rafa's shared screen"))
     .toHaveCount(1);
-  await expect.soft(labelsOf(page)).toHaveText(["Ana · camera", "Marina · screen"]);
+  await expect.soft(labelsOf(page)).toHaveText(["Ana", "Marina"]);
   await expect.soft(places).toHaveAccessibleName("3 of 6 live, 3 seats open");
   expect.soft(drift(seen.frames, "places")).toBeLessThan(1);
   expect.soft(blinks(seen.frames, "places")).toEqual([]);
@@ -106,7 +110,7 @@ test("F-also-live.4 with the keyboard, Enter on a preview puts it on the stage",
     await stageUpFor(page, "Ana");
   });
   await expect.soft(page.getByRole("heading", { name: "Ana", level: 2 })).toBeVisible();
-  await expect.soft(labelsOf(page)).toHaveText(["Rafa · screen", "Marina · screen"]);
+  await expect.soft(labelsOf(page)).toHaveText(["Rafa", "Marina"]);
 });
 
 test("F-also-live.5 the places show how many are live, and say it when pointed at", async ({ page }, info) => {
@@ -153,7 +157,7 @@ test("F-also-live.7 a stream that starts enters at the far end: no preview moves
     await togglesStream(page, 5, "screen");
     await page.getByRole("button", { name: "Watch Bruno · screen" }).waitFor();
   });
-  await expect.soft(labelsOf(page)).toHaveText(["Bruno · screen", "Ana · camera", "Rafa · screen"]);
+  await expect.soft(labelsOf(page)).toHaveText(["Bruno", "Ana", "Rafa"]);
   expect.soft(drift(seen.frames, "rafa")).toBeLessThan(1);
   expect.soft(drift(seen.frames, "ana")).toBeLessThan(1);
   // Still Rafa under the pointer.
@@ -270,4 +274,32 @@ test("F-also-live.10 a preview's label opens that person's profile; the rest of 
   await popup.waitFor({ state: "detached" });
   await page.getByRole("button", { name: "Watch Rafa · screen" }).click();
   await expect.soft(page.getByRole("heading", { name: "Rafa", level: 2 })).toBeVisible();
+});
+
+test("F-also-live.11 a preview's label is the name alone, its kind in the corner; a long name is cut, whole in its tooltip", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&long=1");
+  await page.getByRole("button", { name: `Watch ${FITTING_NAME} · screen` }).click();
+  await stageUpFor(page, FITTING_NAME);
+  const marina = page.getByRole("button", { name: `Watch ${LONG_NAME} · screen` });
+  const label = page.getByRole("button", { name: `${LONG_NAME}'s profile` });
+  await observe(page, info, { marina, label }, () => expectTipOnRest(page, label));
+  await expect.soft(labelsOf(page)).toHaveText(["Ana", LONG_NAME]);
+  await expectCut(nameIn(label, LONG_NAME));
+  // What each is: its own label, in the picture's top-left corner; no dot anywhere.
+  const kind = marina.getByText("Screen", { exact: true });
+  const pic = await boxOf(marina);
+  const k = await boxOf(kind);
+  expect.soft(k.x - pic.x).toBeLessThan(12);
+  expect.soft(k.y - pic.y).toBeLessThan(12);
+  await expect.soft(page.getByRole("list", { name: "Other streams" })).not.toContainText("·");
+  // The label stays inside its picture.
+  const l = await boxOf(label);
+  expect.soft(l.x + l.width).toBeLessThanOrEqual(pic.x + pic.width + 0.5);
+  // A name that fits has nothing to say whole: no tooltip (its label's words for screen readers don't count).
+  await page.mouse.move(0, 0);
+  await expect.soft(tipOf(page)).toHaveCount(0);
+  await restOn(page, page.getByRole("button", { name: "Ana's profile" }), HOVER_REST_MS);
+  await expect.soft(tipOf(page)).toHaveCount(0);
 });

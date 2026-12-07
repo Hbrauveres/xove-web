@@ -1,0 +1,11 @@
+/* A person's name: whole, up to --name-width, cut with "…" past it or where its place ends first. */
+.name {
+  display: inline-block;
+  min-width: 0;
+  max-width: min(var(--name-width), 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* In a sentence it sits on the words' line, not above it (a clipped inline-block's own baseline). */
+  vertical-align: bottom;
+}

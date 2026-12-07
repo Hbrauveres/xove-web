@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ActivityEvent } from "../types/room-view.types";
-import { describeEvent } from "./activity-text.util";
+import { describeEvent, eventParts } from "./activity-text.util";
 
 const nameOf = (id: string) => (id === "ana" ? "Ana" : "Someone");
 const event = (e: Partial<ActivityEvent>): ActivityEvent => ({ id: "1", kind: "joined", actorId: "ana", at: 0, ...e });
@@ -29,5 +29,22 @@ describe("what happened, in words", () => {
   it("says who left a comment or a reply on my profile", () => {
     expect(describeEvent(event({ kind: "comment" }), nameOf, "me")).toBe("Ana commented on your profile");
     expect(describeEvent(event({ kind: "reply" }), nameOf, "me")).toBe("Ana replied on your profile");
+  });
+});
+
+describe("what happened, in two parts", () => {
+  it("is who did it and what they did, so the name can be drawn apart", () => {
+    expect(eventParts(event({ kind: "started", stream: "screen" }), nameOf, "me")).toEqual({
+      who: "Ana",
+      what: "started sharing",
+    });
+  });
+
+  it("has no one to name for me or a reconnection: the words alone", () => {
+    expect(eventParts(event({ kind: "joined", actorId: "me" }), nameOf, "me")).toEqual({
+      who: null,
+      what: "You joined",
+    });
+    expect(eventParts(event({ kind: "reconnected" }), nameOf, "me")).toEqual({ who: null, what: "Reconnected" });
   });
 });

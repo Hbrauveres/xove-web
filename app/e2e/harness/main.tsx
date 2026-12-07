@@ -30,6 +30,7 @@ import { aProfile } from "@testing/factories/profile.factory";
 import { aSkyImage, skyPhoto } from "@testing/factories/sky-photo.factory";
 import { FakeEventSource } from "@testing/fakes/event-source.fake";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
+import { harnessName, harnessQuery } from "./query";
 import { installRoomPanel } from "./room";
 
 type Scene = { w: number; h: number; draw: (c: CanvasRenderingContext2D, t: number) => void };
@@ -205,7 +206,7 @@ const server = installFakeApi({
         requests: [
           {
             code: "P0000001",
-            name: "Marina Costa",
+            name: harnessName("Marina Costa"),
             email: "marina@example.com",
             avatarUrl: null,
             message: "Hi, it's Marina from the Friday games.",
@@ -213,7 +214,13 @@ const server = installFakeApi({
           },
         ],
         members: [
-          { code: "P0000003", name: "Rafa Lima", email: "rafa@example.com", avatarUrl: null, admin: false },
+          {
+            code: "P0000003",
+            name: harnessName("Rafa Lima"),
+            email: "rafa@example.com",
+            avatarUrl: null,
+            admin: false,
+          },
           ...(params.get("withAdmin") === "1"
             ? [{ code: "P0000005", name: "Bia Rocha", email: "bia@example.com", avatarUrl: null, admin: true }]
             : []),
@@ -240,9 +247,9 @@ if (page === "waiting") server.seat = { status: "waiting", place: 2 };
 if (page === "offered")
   server.seat = { status: "offered", until: new Date(Date.now() + 30_000).toISOString(), seconds: 30 };
 server.here = [
-  { code: MY_CODE, name: "Henrique", picture: null, since: ago(24), mine: true },
-  { code: "P0000002", name: "Marina", picture: null, since: ago(18), mine: false },
-  { code: "P0000003", name: "Rafa", picture: null, since: ago(0.2), mine: false },
+  { code: MY_CODE, name: harnessName("Henrique"), picture: null, since: ago(24), mine: true },
+  { code: "P0000002", name: harnessName("Marina"), picture: null, since: ago(18), mine: false },
+  { code: "P0000003", name: harnessName("Rafa"), picture: null, since: ago(0.2), mine: false },
 ];
 server.seatsInfo = { total: 20, taken: 3, waiting: 0 };
 // Everyone's profile, for the popup and the pages: Marina's filled in, the others plain; mine with
@@ -256,7 +263,7 @@ server.profiles = [
   }),
   aProfile({
     code: "P0000002",
-    name: "Marina",
+    name: harnessName("Marina"),
     joined: "2024-03-02",
     previousNames: ["Mari"],
     // A name she hid: the API sends it to admins only.
@@ -267,7 +274,7 @@ server.profiles = [
       { network: "DISCORD", handle: "marina", url: null },
     ],
   }),
-  aProfile({ code: "P0000003", name: "Rafa", joined: "2025-06-20" }),
+  aProfile({ code: "P0000003", name: harnessName("Rafa"), joined: "2025-06-20" }),
   aProfile({ code: "P0000004", name: "Ana", joined: "2026-02-11" }),
   aProfile({ code: "P0000005", name: "Bia", joined: "2024-01-20" }),
 ];
@@ -353,8 +360,8 @@ if (scenario === "live") {
 }
 if (scenario === "live")
   server.streams = [
-    someoneSharing("Marina", 2, "screen", undefined, new Date(Date.now() - 4_360_000)),
-    someoneSharing("Rafa", 3, "screen", undefined, new Date(Date.now() - 2_285_000)),
+    someoneSharing(harnessName("Marina"), 2, "screen", undefined, new Date(Date.now() - 4_360_000)),
+    someoneSharing(harnessName("Rafa"), 3, "screen", undefined, new Date(Date.now() - 2_285_000)),
     someoneSharing("Ana", 4, "camera", undefined, new Date(Date.now() - 95_000)),
   ];
 // Two others watch Marina's screen: the stage's info row shows who.
@@ -368,8 +375,8 @@ if (scenario === "live")
 // Marina shares her screen and her camera: the camera is the facecam over her screen.
 if (scenario === "facecam")
   server.streams = [
-    someoneSharing("Marina", 2, "screen", undefined, new Date(Date.now() - 4_360_000)),
-    someoneSharing("Marina", 2, "camera", undefined, new Date(Date.now() - 4_300_000)),
+    someoneSharing(harnessName("Marina"), 2, "screen", undefined, new Date(Date.now() - 4_360_000)),
+    someoneSharing(harnessName("Marina"), 2, "camera", undefined, new Date(Date.now() - 4_300_000)),
   ];
 // The portrait scene's people are Matheus and Ana, in the room's list as on the stage.
 if (scenario === "portrait")
@@ -391,8 +398,8 @@ const wait = () =>
 void wait().then(() =>
   setTimeout(() => {
     const room = lastRoom();
-    room.join("P0000002", scenario === "portrait" ? "Matheus" : "Marina");
-    room.join("P0000003", scenario === "portrait" ? "Ana" : "Rafa");
+    room.join("P0000002", scenario === "portrait" ? "Matheus" : harnessName("Marina"));
+    room.join("P0000003", scenario === "portrait" ? "Ana" : harnessName("Rafa"));
     if (scenario === "live") {
       // &sound=1: Marina's screen comes with its sound (the volume mixer).
       pictureOf.set(room.publishScreen("P0000002", { withSound: params.get("sound") === "1" }), "game");
@@ -420,13 +427,13 @@ void wait().then(() =>
       },
       // Marina starts sharing her screen (the room then watches her).
       marinaGoesLive: () => {
-        server.streams = [...server.streams, someoneSharing("Marina", 2, "screen", undefined, new Date())];
+        server.streams = [...server.streams, someoneSharing(harnessName("Marina"), 2, "screen", undefined, new Date())];
         server.tell();
         pictureOf.set(room.publishScreen("P0000002"), "game");
       },
       // Marina starts sharing, her video on its way for a moment (the stage's "Loading…" while it starts).
       marinaGoesLiveSlowly: () => {
-        server.streams = [...server.streams, someoneSharing("Marina", 2, "screen", undefined, new Date())];
+        server.streams = [...server.streams, someoneSharing(harnessName("Marina"), 2, "screen", undefined, new Date())];
         server.tell();
         setTimeout(() => pictureOf.set(room.publishScreen("P0000002"), "game"), SLOW_VIDEO_MS);
       },
@@ -449,7 +456,7 @@ void wait().then(() =>
         server.send("comment.added", {
           code: MY_CODE,
           by: "P0000003",
-          name: "Rafa",
+          name: harnessName("Rafa"),
           picture: null,
           at: new Date().toISOString(),
           reply,
@@ -530,9 +537,3 @@ createRoot(document.getElementById("root")!).render(
     <MemoryRouter initialEntries={[startAt]}>{app}</MemoryRouter>
   ),
 );
-
-/** The scene's query, kept for the tab: the app's addresses drop it, so a reload reads it back. */
-function harnessQuery(): string {
-  if (location.search) sessionStorage.setItem("harness-query", location.search);
-  return location.search || (sessionStorage.getItem("harness-query") ?? "");
-}

@@ -7,7 +7,7 @@ import { WINDOW_MARGIN_PX } from "../../src/shared/components/dropdown/constants
 import { pxOf, SIZE } from "../support/looks.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { untilStill } from "../support/timing.ts";
-import { commentArrives } from "../support/harness.ts";
+import { commentArrives, marinaGoesLive as marinaStartsSharing } from "../support/harness.ts";
 import {
   activityList,
   everyoneStops,
@@ -19,6 +19,7 @@ import {
   rolledUp,
   styleOf,
 } from "./header.ts";
+import { expectCut, expectTipOnRest, LONG_NAME, nameIn, tipOf } from "../support/names.ts";
 
 /** How far past the scene's moment the clock goes: an hour and a half, which rounded to nearest would read 2 h. */
 const LATER_MS = 90 * 60_000;
@@ -228,4 +229,22 @@ test("F-activity.11 a comment on my profile is counted on the bell, and its noti
   await page.keyboard.press("Escape");
   await commentArrives(page, true);
   await expect.soft(bell).toHaveAccessibleName(/Rafa replied on your profile/);
+});
+
+test("F-activity.12 a long name inside a sentence is capped, whole in its tooltip", async ({ page }, info) => {
+  await openScene(page, "s=live&long=1");
+  await everyoneStops(page);
+  // Her own name in the news: header.ts's marinaGoesLive waits for "Marina".
+  await marinaStartsSharing(page);
+  const { bell } = headerOf(page);
+  await expect(bell).toHaveAccessibleName(/^Activity: Maria Eduarda Albuquerque Santos started sharing/);
+  const list = activityList(page);
+  await openFrom(bell, list);
+  const row = list.getByRole("listitem").first();
+  const name = nameIn(row, LONG_NAME);
+  await observe(page, info, { row }, () => expectTipOnRest(page, name));
+  await expectCut(name);
+  await expect.soft(row).toContainText(`${LONG_NAME} started sharing`);
+  // The tooltip says the name alone, not the sentence.
+  await expect.soft(tipOf(page)).not.toContainText("started");
 });

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "@testing/factories/cut-name.factory";
 import { HeaderSearchResults } from "./header-search-results.component";
 
 const results = () => [
@@ -29,4 +30,13 @@ it("says why nothing was found, or what went wrong", () => {
     <HeaderSearchResults id="r" search={{ status: "failed", message: "Too many searches." }} onPick={vi.fn()} />,
   );
   expect(screen.getByText("Too many searches.")).toBeInTheDocument();
+});
+
+it("says a cut name whole in its result's tooltip", () => {
+  vi.useFakeTimers();
+  const found = [{ code: "K7Q4M2XP", name: LONG_NAME, picture: null }];
+  render(<HeaderSearchResults id="r" search={{ status: "done", text: "mar", results: found }} onPick={vi.fn()} />);
+  laidOutCut(screen.getByText(LONG_NAME, IN_PAGE));
+  restOn(screen.getByRole("button", { name: /K7Q4-M2XP/ }));
+  expect(tipShown()).toHaveTextContent(LONG_NAME);
 });

@@ -1,3 +1,4 @@
+import { PersonName } from "@shared/components/person-name";
 import { ControlLabel } from "@shared/components/control-label";
 import { Face } from "@shared/components/face";
 import { Panel } from "@shared/components/panel";
@@ -31,9 +32,10 @@ export function HeaderSearchResults({ search, id, onPick }: HeaderSearchResultsP
                 <li key={person.code}>
                   <PersonRow
                     face={<Face name={person.name} hue={hueOf(person.code)} photo={person.picture} size={32} />}
-                    name={person.name}
+                    name={<PersonName name={person.name} tip={false} />}
                     line={writtenCode(person.code)}
                     onPick={() => onPick(person.code)}
+                    tip={person.name}
                   />
                 </li>
               ))}

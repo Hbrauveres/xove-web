@@ -24,8 +24,80 @@
   opacity: 1;
 }
 
+/* Saying a cut text whole, it sits on it like a speech balloon: its arrow points at the text,
+   wherever the window let it sit. */
+.tip[data-pop]::before {
+  content: "";
+  position: absolute;
+  left: var(--arrow);
+  top: 100%;
+  width: var(--space-2-5);
+  height: var(--space-2-5);
+  border-radius: var(--radius-0-5);
+  background: inherit;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.tip[data-pop][data-at="below"]::before {
+  top: 0;
+}
+
+.tip[data-pop][data-at="right"]::before,
+.tip[data-pop][data-at="left"]::before {
+  left: 0;
+  top: var(--arrow);
+}
+
+.tip[data-pop][data-at="left"]::before {
+  left: 100%;
+}
+
+/* It pops out of its arrow: a touch small and towards the text, a touch past its size, then
+   settled. Transform and opacity only, so nothing is laid out again. */
+.tip[data-pop][data-at="above"] {
+  --pop-from: translateY(var(--space-0-5));
+  transform-origin: var(--arrow) 100%;
+}
+
+.tip[data-pop][data-at="below"] {
+  --pop-from: translateY(calc(var(--space-0-5) * -1));
+  transform-origin: var(--arrow) 0;
+}
+
+.tip[data-pop][data-at="right"] {
+  --pop-from: translateX(calc(var(--space-0-5) * -1));
+  transform-origin: 0 var(--arrow);
+}
+
+.tip[data-pop][data-at="left"] {
+  --pop-from: translateX(var(--space-0-5));
+  transform-origin: 100% var(--arrow);
+}
+
+.tip[data-pop][data-shown] {
+  animation: pop var(--duration-160) var(--ease-out);
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: var(--pop-from, none) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tip {
     transition: none;
+  }
+
+  .tip[data-pop][data-shown] {
+    animation: none;
   }
 }

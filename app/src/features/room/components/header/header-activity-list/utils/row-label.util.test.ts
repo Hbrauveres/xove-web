@@ -4,6 +4,8 @@ import { rowLabel } from "./row-label.util";
 
 const row = (r: Partial<ActivityRow>): ActivityRow => ({
   text: "Ana started sharing",
+  who: "Ana",
+  what: "started sharing",
   kind: "screen",
   isStream: true,
   watchable: false,
