@@ -51,7 +51,8 @@ test("F-banner-editor.1 the editor opens on what my banner shows, the generated 
   });
   await expect.soft(editor.getByRole("tab", { name: "Colours" })).toHaveAttribute("aria-selected", "true");
   expect.soft(await paintOf(coverOf(editor))).toBe(shown);
-  await expect.soft(editor.getByRole("button", { name: "Save" })).toBeEnabled();
+  // Nothing changed yet: nothing to save.
+  await expect.soft(editor.getByRole("button", { name: "Save" })).toBeDisabled();
 });
 
 test("F-banner-editor.2 Save shows the new banner at once; Cancel, Esc and a click outside change nothing", async ({
@@ -297,4 +298,36 @@ test("F-banner-editor.11 the preview's window is dragged, or jumps where the pre
   await page.mouse.click(area.x + area.width - 4, area.y + area.height / 2);
   const jumped = await kept.boundingBox();
   expect.soft(jumped!.x).toBeGreaterThan(before.x);
+  // Pressed at its top: the window goes up to the photo's top edge, and that part is the banner once saved.
+  await page.mouse.click(area.x + area.width / 2, area.y + 2);
+  await editor.getByRole("button", { name: "Save" }).click();
+  await expect.soft(editor).toHaveCount(0);
+  await expect.soft(pageBanner(page).locator("img")).toHaveAttribute("src", /#\d+,0,\d+$/);
+});
+
+test("F-banner-editor.12 Recent offers the banners used before: one is picked and saved, another forgotten", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&images=1");
+  const editor = await openEditor(page);
+  const recent = editor.getByRole("region", { name: "Recent" });
+  const uses = recent.getByRole("button", { name: "Use this banner" });
+  await expect.soft(uses).toHaveCount(2);
+  await expect.soft(uses.first()).toHaveAttribute("aria-pressed", "true");
+  await observe(page, info, { recent }, async () => {
+    await uses.nth(1).click();
+  });
+  await expect.soft(uses.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await editor.getByRole("button", { name: "Save" }).click();
+  await expect.soft(editor).toHaveCount(0);
+  // The picked photo (its sky ends in #7fd1c7) is the banner now.
+  await expect.soft(pageBanner(page).locator("img")).toHaveAttribute("src", /7fd1c7/);
+  // Reopened: the one in use before can be forgotten, and stays gone.
+  await openEditor(page);
+  await uses.last().hover();
+  await recent.getByRole("button", { name: "Forget this banner" }).click();
+  await expect.soft(uses).toHaveCount(1);
+  await editor.getByRole("button", { name: "Cancel" }).click();
+  await openEditor(page);
+  await expect.soft(uses).toHaveCount(1);
 });

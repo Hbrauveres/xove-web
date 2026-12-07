@@ -373,7 +373,7 @@ Comments on a profile: each with its replies set in under it, one level; "Leave 
 
 ### Editing my profile in place
 
-On mine, each piece edits where it is; nothing editable shows at rest. Pointing at the name or About shows a pencil; a click turns it into its field with a round red ✓ and a ×, Esc cancelling and a click elsewhere keeping it open; saved alone. The name with its rules (and, past the third change in 30 minutes, when the next is allowed). An empty About or Find me on is a dashed box with a "+ Add" pill, only on mine. The accounts, up to 8, each showing its grip (drag, or the arrow keys; saved on drop), pencil (its dialog) and × (asking first) when pointed at; each change saved at once. The picture and the banner each have one round button: the picture's opens [the picture's editor](#the-image-editors), the banner's [the banner editor](#the-banner-editor).
+On mine, each piece edits where it is; nothing editable shows at rest. Pointing at the name or About shows a pencil; a click turns it into its field with a round red ✓ and a ×, Esc cancelling and a click elsewhere keeping it open; saved alone. The name with its rules (and, past the third change in 30 minutes, when the next is allowed). An empty About or Find me on is a dashed box with a soft "+ Add" button, only on mine. The accounts, up to 8, each showing its grip (drag, or the arrow keys; saved on drop), pencil (its dialog) and × (asking first) when pointed at; each change saved at once. The picture and the banner each have one round button: the picture's opens [the picture's editor](#the-image-editors), the banner's [the banner editor](#the-banner-editor).
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
@@ -389,7 +389,7 @@ The picture's editor and the banner's Image tab (#298), one pattern: the photo o
 
 ### The banner editor
 
-A narrow card over the page (#291), the banner large as its cover, then the tabs Colours and Image. **Colours:** Palette (1–3) and the dice; each colour's row (its swatch and Xovê's colour picker, its strength, a lock for each); the dots dragged anywhere on the cover, each with its place lock, a new colour's dot at the emptiest spot (#308); the cover is the blend from dot to dot. **Image:** [the image editor](#the-image-editors) on the cover, with the preview under the tabs (its window dragged, or moved where it's pressed); a photo placed there waits while Colours shows the colours. It opens on what shows; the tab saved on says what shows next; Cancel, Esc or a click outside forget it.
+A narrow card over the page (#291), the banner large as its cover with "Your banner" on it, then the tabs Colours and Image. **Colours:** Palette (1–3) and the dice; each colour's row (its swatch and Xovê's colour picker, its strength, a lock for each); the dots dragged anywhere on the cover, each with its place lock, a new colour's dot at the emptiest spot (#308); the cover is the blend from dot to dot. **Image:** [the image editor](#the-image-editors) on the cover, with the preview under the tabs (its window dragged, or moved where it's pressed); a photo placed there waits while Colours shows the colours. It opens on what shows; the tab saved on says what shows next; Cancel, Esc or a click outside forget it.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
