@@ -1,7 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 /** A photo as a PNG file, `width` × `height`, drawn in the page: a gradient, so a crop shows where it cut. */
-export async function photoPng(page: Page, width: number, height: number): Promise<Buffer> {
+async function photoPng(page: Page, width: number, height: number): Promise<Buffer> {
   const data = await page.evaluate(
     ([w, h]) => {
       const canvas = document.createElement("canvas");

@@ -456,7 +456,9 @@ test("F-profile-page.16 Recent offers the pictures used before: one is picked, a
   await expect.soft(uses).toHaveCount(2);
   await popup.getByRole("button", { name: "Save" }).click();
   await expect.soft(popup).toHaveCount(0);
-  await expect.soft(pictureOf(page)).toHaveAttribute("src", /^data:image\/svg\+xml.*7fd1c7.*#/);
+  // The picked photo (its sky ends in #7fd1c7), cut anew.
+  await expect.soft(pictureOf(page)).toHaveAttribute("src", /7fd1c7/);
+  expect.soft(await pictureOf(page).getAttribute("src")).toMatch(/#\d+,\d+,\d+$/);
 });
 
 test("F-profile-page.17 a picture saved before the originals were kept opens at 100%, and zooms in only", async ({
