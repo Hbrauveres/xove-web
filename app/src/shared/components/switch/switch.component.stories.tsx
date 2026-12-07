@@ -28,3 +28,7 @@ export const Off: Story = {};
 export const On: Story = { args: { checked: true } };
 /** Can't be used here (a browser without it). */
 export const Unavailable: Story = { args: { label: "Voice isolation", unavailable: true } };
+/** In a menu, with its icon: the comments' menu, comments on. */
+export const InAMenu: Story = { args: { label: "Comments", icon: "comment", checked: true } };
+/** In a menu, turned off: its icon crossed. */
+export const InAMenuOff: Story = { args: { label: "Comments", icon: "comment-off", checked: false } };

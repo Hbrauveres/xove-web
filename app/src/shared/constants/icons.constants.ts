@@ -1,21 +1,15 @@
 import type { IconDrawing } from "../types/icon.types";
 import { EDITOR_ICONS } from "./editor-icons.constants";
+import { LINE, ROUND_ENDS, SMALL } from "./icon-lines.constants";
 import { PROFILE_ICONS } from "./profile-icons.constants";
 
-/** A line with round ends, in the text's colour. */
-const ROUND_ENDS = { fill: "none", stroke: "currentColor", strokeLinecap: "round" } as const;
-/** A line drawn round at its ends and corners, in the text's colour. */
-const LINE = { ...ROUND_ENDS, strokeLinejoin: "round" } as const;
 /** The round buttons' set: a 20 × 20 grid, lines 1.75 px wide with round ends, set on the whole drawing. */
 const BUTTON = { ...LINE, strokeWidth: 1.75 } as const;
-/** The small icons' lines, set on each shape. */
-const SMALL = { ...LINE, strokeWidth: 1.8 } as const;
 const SPEAKER = "M3.5 8v4h3l4 3.5v-11l-4 3.5z";
 const MONITOR = "M3 4.5h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM7 17.5h6M10 14.5v3";
 const CAMERA = "M3 6h9a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM13 9l5-3v8l-5-3";
 const SWAP = "M4 7h11M12 4l3 3-3 3M16 13H5M8 10l-3 3 3 3";
 const HEAD = "M2.5 17c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2";
-const BUBBLE = "M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z";
 
 /** Every icon the app draws, each exactly as it was drawn where it's used. */
 export const ICONS = {
@@ -172,8 +166,6 @@ export const ICONS = {
   back: { svg: BUTTON, parts: [["path", { d: "M12.5 4.5 7 10l5.5 5.5" }]] },
   /** Send what was written: an arrow up. */
   send: { svg: BUTTON, parts: [["path", { d: "M10 16V4.5M5 9.5l5-5 5 5" }]] },
-  /** A comment: a speech bubble. */
-  comment: { parts: [["path", { d: BUBBLE, ...SMALL }]] },
   /** A screen, small: what someone shares, in a list. */
   "stream-screen": { parts: [["path", { d: MONITOR, ...SMALL }]] },
   /** A camera, small: what someone shares, in a list. */

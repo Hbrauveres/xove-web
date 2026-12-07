@@ -21,4 +21,16 @@ describe("a switch", () => {
     render(<Switch label="Voice isolation" checked={false} unavailable onToggle={() => undefined} />);
     expect(screen.getByRole("switch", { name: "Voice isolation" })).toHaveAttribute("aria-disabled", "true");
   });
+
+  it("can show an icon before its words, and keeps its name to the words alone", () => {
+    const { container } = render(<Switch label="Comments" icon="comment-off" checked={false} onToggle={() => {}} />);
+    const row = container.querySelector("label");
+    expect(row?.firstElementChild).toHaveAttribute("data-icon", "comment-off");
+    expect(screen.getByRole("switch", { name: "Comments" })).not.toBeChecked();
+  });
+
+  it("draws no icon when it's given none", () => {
+    const { container } = render(<Switch label="Ambilight" checked onToggle={() => {}} />);
+    expect(container.querySelector("svg")).toBeNull();
+  });
 });

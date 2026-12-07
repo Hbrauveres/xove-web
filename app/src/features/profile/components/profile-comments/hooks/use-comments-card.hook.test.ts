@@ -1,9 +1,10 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { ProfileComment } from "@services/xove-api-service";
 import { aUser, installFakeApi } from "@testing/fakes/api.fake";
 import { MY_CODE } from "@testing/factories/person-code.factory";
 import { aProfile } from "@testing/factories/profile.factory";
+import { toastStore } from "@shared/stores/toast-store";
 import { useCommentsCard } from "./use-comments-card.hook";
 
 const MARINA = "P0000002";
@@ -66,4 +67,57 @@ it("keeps the same card while nothing changed", async () => {
   rerender();
 
   expect(result.current).toBe(first);
+});
+
+/** My own card, its comments on. */
+const mine = async () => {
+  const server = installFakeApi({ me: aUser({ status: "MEMBER", code: MY_CODE }) });
+  server.profiles = [aProfile({ code: MY_CODE, name: "Henrique" })];
+  const hook = renderHook(() => useCommentsCard(MY_CODE));
+  await waitFor(() => expect(hook.result.current.on).toBe(true));
+  return { server, result: hook.result };
+};
+
+it("turns off at once, before the API answers", async () => {
+  const { server, result } = await mine();
+  server.hanging.add("PUT /api/me/comments");
+
+  act(() => void result.current.turn());
+
+  expect(result.current.on).toBe(false);
+});
+
+it("sends a second flip only once the first is answered, never two at once", async () => {
+  const { server, result } = await mine();
+  server.hanging.add("PUT /api/me/comments");
+  const puts = () => server.calls.filter((c) => c.method === "PUT").map((c) => c.body);
+
+  act(() => void result.current.turn());
+  act(() => void result.current.turn());
+
+  expect(puts()).toEqual([{ on: false }]);
+  expect(result.current.on).toBe(true);
+});
+
+it("saves the last flip after the first, and shows it", async () => {
+  const { server, result } = await mine();
+  const puts = () => server.calls.filter((c) => c.method === "PUT").map((c) => c.body);
+
+  act(() => void result.current.turn());
+  act(() => void result.current.turn());
+
+  await waitFor(() => expect(puts()).toEqual([{ on: false }, { on: true }]));
+  await waitFor(() => expect(result.current.on).toBe(true));
+});
+
+it("goes back on, saying why in a toast, when the API refuses", async () => {
+  const { server, result } = await mine();
+  const show = vi.spyOn(toastStore, "show");
+  server.failures.set("PUT /api/me/comments", { status: 400, body: { detail: "Can't save that now." } });
+
+  await act(() => result.current.turn());
+
+  expect(result.current.on).toBe(true);
+  expect(show).toHaveBeenCalledWith("Can't save that now.");
+  expect(result.current.error).toBeNull();
 });

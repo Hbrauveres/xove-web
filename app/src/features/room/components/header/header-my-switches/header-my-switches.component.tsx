@@ -7,8 +7,8 @@ import styles from "./header-my-switches.component.module.css";
 import type { HeaderMySwitchesProps } from "./types/header-my-switches.types";
 
 /**
- * My menu's switches, for ways of seeing: the ambilight with its brightness (the room's, so not on a
- * screen alone), then, for admins, the Admin view, which shows what only admins see.
+ * My menu's switches, for ways of seeing: for admins, the Admin view first, which shows what only admins see; then
+ * the ambilight (the room's, so not on a screen alone), its brightness last, under its own switch.
  */
 export function HeaderMySwitches({ isAdmin, ambilight, onAmbilightChange }: HeaderMySwitchesProps) {
   const adminView = useAdminView();
@@ -17,6 +17,9 @@ export function HeaderMySwitches({ isAdmin, ambilight, onAmbilightChange }: Head
 
   return (
     <PanelSection className={styles.switches}>
+      {isAdmin && (
+        <Switch label="Admin view" checked={adminView.chosen} onToggle={() => adminView.set(!adminView.chosen)} />
+      )}
       {light && (
         <>
           <Switch
@@ -35,9 +38,6 @@ export function HeaderMySwitches({ isAdmin, ambilight, onAmbilightChange }: Head
             onChange={(e) => onAmbilightChange({ ...ambilight, brightness: Number(e.target.value) })}
           />
         </>
-      )}
-      {isAdmin && (
-        <Switch label="Admin view" checked={adminView.chosen} onToggle={() => adminView.set(!adminView.chosen)} />
       )}
     </PanelSection>
   );

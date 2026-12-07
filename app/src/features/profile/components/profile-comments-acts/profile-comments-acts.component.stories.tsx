@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { userEvent, within } from "storybook/test";
 import { ProfileCommentsActs } from "./profile-comments-acts.component";
 
 const meta = {
@@ -15,3 +16,16 @@ export const Mine: Story = {};
 
 /** On someone's: Leave a comment only. */
 export const Theirs: Story = { args: { canTurn: false } };
+
+/** The "…" open: the menu with its one switch, Comments, on. */
+const openOptions: Story["play"] = async ({ canvasElement }) => {
+  await userEvent.click(within(canvasElement).getByRole("button", { name: "Comment options" }));
+};
+
+export const MenuOpen: Story = { play: openOptions };
+
+/** The menu while they're off: the switch off, its bubble crossed. */
+export const MenuOpenOff: Story = {
+  args: { on: false },
+  play: openOptions,
+};

@@ -33,11 +33,13 @@ describe("my menu's switches", () => {
     expect(onAmbilightChange).toHaveBeenLastCalledWith({ on: true, brightness: 0.85 });
   });
 
-  it("gives an admin the Admin view under the ambilight, off until switched, then remembered", async () => {
-    const { user, unmount } = setup();
+  it("gives an admin the Admin view first, then the ambilight and its slider last; off until switched, then remembered", async () => {
+    const { user, unmount, container } = setup();
 
-    const switches = screen.getAllByRole("switch").map((s) => s.getAttribute("aria-label") ?? s.textContent);
-    expect(switches.at(-1)).toMatch(/Admin view/);
+    const order = [...container.querySelectorAll("[role=switch], [type=range]")].map((c) =>
+      c.getAttribute("aria-label"),
+    );
+    expect(order).toEqual(["Admin view", "Ambilight", "Ambilight brightness"]);
     const adminView = screen.getByRole("switch", { name: "Admin view" });
     expect(adminView).not.toBeChecked();
     await user.click(adminView);
