@@ -24,7 +24,7 @@ const behindAScreen: Story["decorators"] = [
   ),
 ];
 
-/** Saved colours (Bars), shown instead of a kept picture. */
+/** Saved colours, shown instead of a kept picture: saved as Bars (an older kind), drawn as the blend. */
 export const Colours: Story = {
   render: () => (
     <ProfileBanner
@@ -43,6 +43,28 @@ export const Colours: Story = {
       size="screen"
     />
   ),
+};
+
+/** Light colours: drawn as picked, white as white, the fade under the name darker over them. */
+export const LightColours: Story = {
+  render: () => (
+    <ProfileBanner
+      banner={null}
+      colours={{
+        type: "spots",
+        colours: [
+          { colour: "#ffffff", strength: 70, x: 15, y: 70 },
+          { colour: "#f7a6c1", strength: 60, x: 50, y: 40 },
+          { colour: "#6a4cff", strength: 80, x: 85, y: 30 },
+        ],
+      }}
+      shows="colours"
+      code="K3TQ9XWA"
+      hue={320}
+      size="screen"
+    />
+  ),
+  decorators: behindAScreen,
 };
 
 /** No banner: the one drawn from the person's colour and code, fading under the name. */

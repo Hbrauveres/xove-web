@@ -11,7 +11,7 @@ describe("a generated banner's colours", () => {
     expect(all.size).toBe(codes().length);
   });
 
-  it("are Spotlights of 2 or 3 colours, both counts coming up across people", () => {
+  it("are 2 or 3 colours, sent as spots, both counts coming up across people", () => {
     const counts = codes().map((code) => generatedColours(code, 20));
     for (const look of counts) expect(look.type).toBe("spots");
     expect(new Set(counts.map((look) => look.colours.length))).toEqual(new Set([2, 3]));
