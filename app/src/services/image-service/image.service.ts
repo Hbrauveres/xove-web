@@ -1,6 +1,7 @@
-import { IMAGE_REFUSED, JPEG_QUALITY } from "./constants/image.constants";
+import { IMAGE_REFUSED, IMAGE_UNREACHABLE, JPEG_QUALITY } from "./constants/image.constants";
 import type { CropRect, PixelSize } from "./types/image.types";
 import { allOpaque } from "./utils/all-opaque.util";
+import { sentAsIs } from "./utils/upload-file.util";
 import { usableFile } from "./utils/usable-file.util";
 
 /** A file that can't be used, said in words for the person. */
@@ -10,10 +11,17 @@ export class ImageRefused extends Error {
   }
 }
 
+/** A kept image that couldn't be loaded back, said in words for the person. */
+class ImageUnreachable extends Error {
+  constructor() {
+    super(IMAGE_UNREACHABLE);
+  }
+}
+
 /**
- * Pictures and banners, chosen and cropped in the browser: it opens the file (any format it
- * decodes, so the API only ever gets a PNG or a JPEG) and draws the kept part at its exact size.
- * `imageService` is the one instance.
+ * Pictures and banners in the browser: it opens a chosen file (any format it decodes, upright, as the
+ * API turns it), gets it ready to send (the API only ever gets a PNG or a JPEG), and loads a kept
+ * original back. `imageService` is the one instance.
  */
 class ImageService {
   /** Opens a chosen file; a wrong type, a file over 5 MB or one that isn't really an image is refused. */
@@ -23,6 +31,25 @@ class ImageService {
       return await createImageBitmap(file);
     } catch {
       throw new ImageRefused();
+    }
+  }
+
+  /** The file to send for a photo: a PNG or a JPEG as it is; another kind redrawn whole, at its own size. */
+  async forUpload(file: File, image: ImageBitmap): Promise<Blob> {
+    if (sentAsIs(file)) return file;
+    const size = { width: image.width, height: image.height };
+    return this.crop(image, { x: 0, y: 0, ...size }, size);
+  }
+
+  /** One of my kept originals, from its address (the session's cookie goes with it, as for any image). */
+  async load(address: string): Promise<ImageBitmap> {
+    const image = new Image();
+    image.src = address;
+    try {
+      await image.decode();
+      return await createImageBitmap(image);
+    } catch {
+      throw new ImageUnreachable();
     }
   }
 
