@@ -37,6 +37,25 @@ function Fitted() {
   );
 }
 
+function Pill() {
+  const tabs: TabItem<"people" | "chat">[] = [
+    { key: "people", label: "People", count: 7 },
+    { key: "chat", label: "Chat" },
+  ];
+  const [chosen, setChosen] = useState<"people" | "chat">("people");
+  return <Tabs tabs={tabs} chosen={chosen} onChoose={setChosen} look="pill" panel={(k) => <p>{k} panel</p>} />;
+}
+
+describe("tabs in a pill", () => {
+  it("say a tab's count with its words, and switch like any tabs", async () => {
+    render(<Pill />);
+    expect(screen.getByRole("tab", { name: "People 7" })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(screen.getByRole("tab", { name: "Chat" }));
+    expect(screen.getByRole("tab", { name: "Chat" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Chat" })).toHaveTextContent("chat panel");
+  });
+});
+
 describe("tabs that fit each panel", () => {
   it("draw only the panel on screen, and switch to the chosen one after the old fades out", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });

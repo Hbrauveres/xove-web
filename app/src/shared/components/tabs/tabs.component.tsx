@@ -14,7 +14,8 @@ import type { TabsProps } from "./types/tabs.types";
 
 /**
  * Tabs with icons and words: a red marker sliding under the chosen one, a live dot on what's live,
- * and one that can't be used greyed in place; or words alone, underlined. Every panel is drawn in one cell, the
+ * and one that can't be used greyed in place; or words alone, underlined; or words in a pill, with a
+ * count. Every panel is drawn in one cell, the
  * hidden ones invisible, so the box is as tall as the tallest and switching never moves the tabs; or, opted in,
  * each panel takes its own height and the switch runs in four steps.
  */
@@ -53,6 +54,12 @@ export function Tabs<K extends string>(props: TabsProps<K>) {
             >
               {t.icon && <Icon name={t.icon} size={ICON_SIZE} />}
               {t.label}
+              {t.count !== undefined && (
+                <>
+                  {" "}
+                  <span className={styles.count}>{t.count}</span>
+                </>
+              )}
               {t.live && <LiveDot size="s" className={styles.dot} />}
             </button>
           </Tooltip>

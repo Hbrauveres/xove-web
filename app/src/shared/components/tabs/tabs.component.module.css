@@ -136,3 +136,44 @@
     transition: none;
   }
 }
+
+/* Words in a rounded track, as wide as they are, the chosen one filled; no marker, no hairline (a drawer's header). */
+.pill {
+  display: inline-flex;
+  gap: var(--space-0-5);
+  padding: var(--space-0-75);
+  border: var(--hairline) solid var(--panel-line);
+  border-radius: var(--radius-pill);
+  background: var(--grey-12);
+}
+
+.pill .marker {
+  display: none;
+}
+
+.pill .tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: var(--space-1) var(--space-3-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+
+.pill .tab[aria-selected="true"] {
+  background: var(--surface-raised);
+}
+
+.pill .tab:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+/* A tab's count: quiet, in the numbers' type. */
+.count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  font-weight: 500;
+}
