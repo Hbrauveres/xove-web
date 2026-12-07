@@ -328,8 +328,8 @@ describe("room: several people sharing", () => {
   async function threeSharing() {
     const server = installFakeApi({ me: member() });
     server.streams = [
-      someoneSharing("Ana Souza", 3, "screen", undefined, minutesAgo(10)),
-      someoneSharing("Bruno Lima", 7, "screen", undefined, minutesAgo(5)),
+      someoneSharing("Ana", 3, "screen", undefined, minutesAgo(10)),
+      someoneSharing("Bruno", 7, "screen", undefined, minutesAgo(5)),
       someoneSharing("Caio Reis", 9, "camera", undefined, minutesAgo(1)),
     ];
     renderStage();
@@ -355,7 +355,7 @@ describe("room: several people sharing", () => {
       .getAllByRole("button", { name: /watch/i })
       .map((b) => b.getAttribute("aria-label"));
     // The newest sharing first: Caio (a minute ago), then Ana (ten).
-    expect(names).toEqual(["Watch Caio · camera", "Watch Ana · screen"]);
+    expect(names).toEqual(["Watch Caio Reis · camera", "Watch Ana · screen"]);
   });
 
   it("asks for Auto for the big player, and keeps a stream on Auto when it leaves it", async () => {

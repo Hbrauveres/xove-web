@@ -156,7 +156,7 @@ describe("the room's store: in the room", () => {
     await settle();
     await settle();
     expect(store.getState().model.me).toBe(MY_CODE);
-    expect(store.getState().model.names[MY_CODE]).toBe("Henrique");
+    expect(store.getState().model.names[MY_CODE]).toBe("Henrique Brauveres");
     expect(lastRoom().connectedWith?.token).toBe("test-token");
     expect(store.getState().model.streams?.map((s) => s.kind)).toEqual(["screen"]);
     expect(calls(server, "GET /api/streams")).toBe(0);
@@ -172,7 +172,7 @@ describe("the room's store: in the room", () => {
     server.send("stream.updated", marina);
     expect(listed()).toEqual([marina.code]);
     server.send("person.changed", { code: marina.code, name: "Nina Souza", picture: null });
-    expect(store.getState().model.names[marina.code]).toBe("Nina");
+    expect(store.getState().model.names[marina.code]).toBe("Nina Souza");
     server.send("stream.ended", { code: marina.code, kind: "screen" });
     expect(listed()).toEqual([]);
   });
@@ -188,7 +188,7 @@ describe("the room's store: in the room", () => {
 
     server.send("person.changed", { code: MY_CODE, name: "Nina Souza", picture: null });
 
-    expect(store.getState().model.names[me ?? ""]).toBe("Nina");
+    expect(store.getState().model.names[me ?? ""]).toBe("Nina Souza");
     expect(store.myName).toBe("Nina Souza");
   });
 
@@ -209,7 +209,7 @@ describe("the room's store: in the room", () => {
     await told(server);
 
     expect(store.getState().model.me).toBe(MY_CODE);
-    expect(store.getState().model.names[MY_CODE]).toBe("Nina");
+    expect(store.getState().model.names[MY_CODE]).toBe("Nina Souza");
   });
 
   it("stops following and leaves the video room when closed", async () => {

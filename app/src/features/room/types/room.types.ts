@@ -24,7 +24,7 @@ export type Watch = { sharerId: PersonId; kind: StreamKind };
 export type RoomModel = {
   /** My id, once the video access or the API names me. */
   me: PersonId | null;
-  /** Everyone the room has seen, by id: their first name. */
+  /** Everyone the room has seen, by id: their whole name. */
   names: Record<PersonId, string>;
   /** The pictures of those who have one, by id, me included. */
   pictures: Record<PersonId, string>;

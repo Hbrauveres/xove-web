@@ -1,7 +1,5 @@
 export interface AdminRemoveConfirmProps {
-  /** Their first name, on the confirming button ("Remove Ana"). */
-  firstName: string;
-  /** This removal is being asked about: "Remove Ana" and Cancel show. */
+  /** This removal is being asked about: "Remove" and Cancel show. */
   asking: boolean;
   /** Another action is running: the confirming button waits. */
   busy: boolean;

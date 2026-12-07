@@ -7,10 +7,10 @@ const marinaScreen = () => aLiveStream();
 const marinaCamera = () => aLiveStream({ kind: "camera" });
 
 describe("the room's model", () => {
-  it("names me by my id, with my first name", () => {
+  it("names me by my id, with my whole name", () => {
     const room = withMe(initialRoom(), "P0000007", "Henrique Brauveres");
     expect(room.me).toBe("P0000007");
-    expect(room.names["P0000007"]).toBe("Henrique");
+    expect(room.names["P0000007"]).toBe("Henrique Brauveres");
     expect(withMe(room, "P0000007", "Henrique Brauveres")).toBe(room);
   });
 
@@ -41,7 +41,7 @@ describe("the room's model", () => {
         settings: marinaScreen().settings,
       },
     ]);
-    expect(room.names["P0000002"]).toBe("Marina");
+    expect(room.names["P0000002"]).toBe("Marina Souza");
     expect(room.free).toBe(5);
     expect(room.activity).toEqual([]);
   });
@@ -93,7 +93,7 @@ describe("the room's model", () => {
   it("takes who's connected, in order, and keeps the list while it's the same people", () => {
     const room = withVideo(initialRoom(), [{ identity: "P0000002", name: "Marina Souza" }], "connected", AT);
     expect(room.present).toEqual(["P0000002"]);
-    expect(room.names["P0000002"]).toBe("Marina");
+    expect(room.names["P0000002"]).toBe("Marina Souza");
     expect(withVideo(room, [{ identity: "P0000002", name: "Marina Souza" }], "connected", AT)).toBe(room);
   });
 

@@ -21,7 +21,7 @@ it("while asked about, removes them by their id, or takes the question back", as
   const onRemove = vi.fn();
   render(<AdminMemberRow member={ana()} busy={false} asking onAsk={onAsk} onRemove={onRemove} onOpen={vi.fn()} />);
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Remove Ana" }));
+  await user.click(screen.getByRole("button", { name: "Remove" }));
   expect(onRemove).toHaveBeenCalledWith("P0000002");
   await user.click(screen.getByRole("button", { name: "Cancel" }));
   expect(onAsk).toHaveBeenCalledWith(null);

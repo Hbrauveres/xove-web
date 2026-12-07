@@ -5,7 +5,6 @@ import { PersonRow } from "@shared/components/person-row";
 import { AdminRemoveConfirm } from "../admin-remove-confirm";
 import styles from "./admin-member-row.component.module.css";
 import type { AdminMemberRowProps } from "./types/admin-member-row.types";
-import { firstName } from "@shared/utils/first-name.util";
 
 /** A member: their face, name and email, and Remove; an admin says Admin instead. Their name opens their profile. */
 export function AdminMemberRow({ member, busy, asking, onAsk, onRemove, onOpen }: AdminMemberRowProps) {
@@ -23,7 +22,6 @@ export function AdminMemberRow({ member, busy, asking, onAsk, onRemove, onOpen }
             <LabelPill tone="solid">Admin</LabelPill>
           ) : (
             <AdminRemoveConfirm
-              firstName={firstName(member.name, "member")}
               asking={asking}
               busy={busy}
               onAsk={(on) => onAsk(on ? member.code : null)}

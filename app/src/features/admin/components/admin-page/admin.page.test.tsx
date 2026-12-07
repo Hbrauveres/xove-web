@@ -56,7 +56,7 @@ describe("the admin page", () => {
 
     const ana = (await screen.findByText("ana@example.com")).closest("li") ?? document.body;
     await user.click(within(ana).getByRole("button", { name: "Remove" }));
-    await user.click(within(ana).getByRole("button", { name: "Remove Ana" }));
+    await user.click(within(ana).getByRole("button", { name: "Remove" }));
 
     expect(await screen.findByText("admin@example.com")).toBeInTheDocument();
     expect(screen.queryByText("ana@example.com")).not.toBeInTheDocument();

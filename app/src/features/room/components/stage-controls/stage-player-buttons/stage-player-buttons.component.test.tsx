@@ -285,7 +285,7 @@ describe("room: my screen and camera buttons on the player", () => {
 
     // Watching someone, not live: what I hear at the left, Go live at the right, nothing of mine in the middle.
     act(() => {
-      server.streams = [someoneSharing("Bruno Lima", 7)];
+      server.streams = [someoneSharing("Bruno", 7)];
       server.tell();
     });
     await screen.findByRole("heading", { name: "Bruno" });
@@ -318,7 +318,7 @@ describe("room: my screen and camera buttons on the player", () => {
 
   it("fade with the player's bars over a stream", async () => {
     const server = installFakeApi({ me: member() });
-    server.streams = [someoneSharing("Bruno Lima", 7)];
+    server.streams = [someoneSharing("Bruno", 7)];
     renderStage();
     await connected();
     act(() => {

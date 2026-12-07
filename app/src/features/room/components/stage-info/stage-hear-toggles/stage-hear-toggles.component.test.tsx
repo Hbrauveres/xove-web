@@ -95,8 +95,8 @@ describe("room: whose sound plays", () => {
   async function anaAndBrunoWithSound() {
     const server = installFakeApi({ me: member() });
     server.streams = [
-      someoneSharing("Ana Souza", 3, "screen", undefined, minutesAgo(10)),
-      someoneSharing("Bruno Lima", 7, "screen", undefined, minutesAgo(5)),
+      someoneSharing("Ana", 3, "screen", undefined, minutesAgo(10)),
+      someoneSharing("Bruno", 7, "screen", undefined, minutesAgo(5)),
     ];
     renderStage();
     await connected();
@@ -172,8 +172,8 @@ describe("room: whose sound plays", () => {
     localStorage.setItem("xove.watch.volume", "0.6");
     const server = installFakeApi({ me: member() });
     server.streams = [
-      someoneSharing("Ana Souza", 3, "screen", undefined, minutesAgo(10)),
-      someoneSharing("Bruno Lima", 7, "screen", undefined, minutesAgo(5)),
+      someoneSharing("Ana", 3, "screen", undefined, minutesAgo(10)),
+      someoneSharing("Bruno", 7, "screen", undefined, minutesAgo(5)),
     ];
     renderStage();
     await connected();
@@ -209,8 +209,8 @@ describe("room: whose sound plays", () => {
   it("greys a camera's screen sound, and its voice while the mic is off", async () => {
     const server = installFakeApi({ me: member() });
     server.streams = [
-      someoneSharing("Ana Souza", 3, "camera", undefined, minutesAgo(10)),
-      someoneSharing("Bruno Lima", 7, "camera", undefined, minutesAgo(5)),
+      someoneSharing("Ana", 3, "camera", undefined, minutesAgo(10)),
+      someoneSharing("Bruno", 7, "camera", undefined, minutesAgo(5)),
     ];
     renderStage();
     await connected();

@@ -15,7 +15,7 @@ describe("what the room shows", () => {
 
     const view = renderHook(() => useRoomView(model, START, "Henrique Brauveres")).result.current;
 
-    expect(view.people.map((p) => p.name)).toEqual(["Henrique", "Marina"]);
+    expect(view.people.map((p) => p.name)).toEqual(["Henrique Brauveres", "Marina Souza"]);
     expect(view.myLive).toEqual({ screen: true, camera: false });
     expect(view.sharers.map((s) => s.isMe)).toEqual([true]);
   });
@@ -35,8 +35,8 @@ describe("what the room shows", () => {
 
   it("shows me with my account's name before the room names me", () => {
     const view = renderHook(() => useRoomView(initialRoom(), START, "Henrique Brauveres")).result.current;
-    expect(view.me.name).toBe("Henrique");
-    expect(view.people[0]?.name).toBe("Henrique");
+    expect(view.me.name).toBe("Henrique Brauveres");
+    expect(view.people[0]?.name).toBe("Henrique Brauveres");
   });
 
   it("gives the same value while nothing changes", () => {

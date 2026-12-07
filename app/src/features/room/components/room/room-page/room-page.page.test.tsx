@@ -55,7 +55,7 @@ describe("room: joining the video room", () => {
     await connected();
 
     act(() => {
-      lastRoom().join("P0000007", "Bruno Lima");
+      lastRoom().join("P0000007", "Bruno");
     });
     // The people button counts them; its panel names them.
     const user = clockUser();
@@ -197,12 +197,12 @@ describe("room: theater mode", () => {
     renderRoom();
     await connected();
     act(() => {
-      server.streams = [someoneSharing("Bruno Lima", 7, "screen"), someoneSharing("Bruno Lima", 7, "camera")];
+      server.streams = [someoneSharing("Bruno", 7, "screen"), someoneSharing("Bruno", 7, "camera")];
       server.tell();
     });
     await screen.findByRole("heading", { name: "Bruno" });
     act(() => {
-      lastRoom().join("P0000007", "Bruno Lima");
+      lastRoom().join("P0000007", "Bruno");
       lastRoom().publishScreen("P0000007");
       lastRoom().publishCamera("P0000007");
     });
@@ -223,13 +223,13 @@ describe("room: theater mode", () => {
 
   it("shows who watches what in the people panel", async () => {
     const server = installFakeApi({ me: member() });
-    server.streams = [someoneSharing("Bruno Lima", 7)];
+    server.streams = [someoneSharing("Bruno", 7)];
     server.watching = [{ code: "P0000003", sharerCode: "P0000007", kind: "screen", mine: false }];
     renderRoom();
     await connected();
     act(() => {
-      lastRoom().join("P0000003", "Ana Souza");
-      lastRoom().join("P0000007", "Bruno Lima");
+      lastRoom().join("P0000003", "Ana");
+      lastRoom().join("P0000007", "Bruno");
       lastRoom().publishScreen("P0000007");
     });
     const user = clockUser();

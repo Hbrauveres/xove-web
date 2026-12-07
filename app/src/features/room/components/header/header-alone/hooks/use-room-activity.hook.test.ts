@@ -11,7 +11,7 @@ it("hears the room's streams start and stop, without a seat", async () => {
   const { result } = renderHook(() => useRoomActivity(MY_CODE, "Me"));
   await waitFor(() => expect(server.calls.some((c) => c.path === "/api/room/enter")).toBe(false));
 
-  const ana = someoneSharing("Ana Lima", 3);
+  const ana = someoneSharing("Ana", 3);
   act(() => server.send("stream.updated", ana));
   act(() => server.send("stream.ended", { code: ana.code, kind: ana.kind }));
 

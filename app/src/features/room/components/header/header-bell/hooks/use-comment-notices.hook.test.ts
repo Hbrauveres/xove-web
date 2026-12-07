@@ -24,7 +24,7 @@ it("hears a comment or a reply on my profile, with who left it", async () => {
 
   expect(result.current.events.map((e) => e.kind)).toEqual(["comment", "reply"]);
   expect(result.current.events[0]?.actorId).toBe("P0000002");
-  expect(result.current.authors).toEqual([expect.objectContaining({ id: "P0000002", name: "Gabriela" })]);
+  expect(result.current.authors).toEqual([expect.objectContaining({ id: "P0000002", name: "Gabriela Souza" })]);
 });
 
 it("counts the same notice once, heard again after a fresh snapshot", async () => {

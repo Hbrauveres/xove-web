@@ -88,7 +88,7 @@ describe("room: under the stage", () => {
 
   it("shows who's watching the stage: me included, never the sharer", async () => {
     const server = installFakeApi({ me: member() });
-    server.streams = [someoneSharing("Bruno Lima", 7)];
+    server.streams = [someoneSharing("Bruno", 7)];
     // Ana watches Bruno; Bruno's own stage shows himself, which doesn't count.
     server.watching = [
       { code: "P0000003", sharerCode: "P0000007", kind: "screen", mine: false },
@@ -97,8 +97,8 @@ describe("room: under the stage", () => {
     renderStage();
     await connected();
     act(() => {
-      lastRoom().join("P0000003", "Ana Souza");
-      lastRoom().join("P0000007", "Bruno Lima");
+      lastRoom().join("P0000003", "Ana");
+      lastRoom().join("P0000007", "Bruno");
       lastRoom().publishScreen("P0000007");
     });
 
@@ -119,8 +119,8 @@ describe("room: under the stage", () => {
     expect(await screen.findByText("Nobody else is here yet.")).toBeInTheDocument();
 
     act(() => {
-      lastRoom().join("P0000003", "Ana Souza");
-      lastRoom().join("P0000007", "Bruno Lima");
+      lastRoom().join("P0000003", "Ana");
+      lastRoom().join("P0000007", "Bruno");
     });
 
     expect(screen.getByRole("heading", { name: "Nobody is sharing yet" })).toBeInTheDocument();
