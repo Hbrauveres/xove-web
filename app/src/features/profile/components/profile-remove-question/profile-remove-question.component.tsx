@@ -1,13 +1,12 @@
 import { Button } from "@shared/components/button";
 import { Modal } from "@shared/components/modal";
-import { ACCOUNT_REMOVE_NOTE } from "../../constants/profile-words.constants";
 import type { ProfileRemoveQuestionProps } from "./types/profile-remove-question.types";
 
-/** Asks before one of my accounts goes from my profile: Keep, or Remove. */
-export function ProfileRemoveQuestion({ what, onConfirm, onCancel }: ProfileRemoveQuestionProps) {
+/** Asks before something goes from my profile (an account, an image), in front of what's open: Keep, or Remove. */
+export function ProfileRemoveQuestion({ question, note, onConfirm, onCancel }: ProfileRemoveQuestionProps) {
   return (
     <Modal
-      title={`Remove ${what}?`}
+      title={question}
       size="sm"
       onCancel={onCancel}
       actions={
@@ -21,7 +20,7 @@ export function ProfileRemoveQuestion({ what, onConfirm, onCancel }: ProfileRemo
         </>
       }
     >
-      <p>{ACCOUNT_REMOVE_NOTE}</p>
+      {note && <p>{note}</p>}
     </Modal>
   );
 }

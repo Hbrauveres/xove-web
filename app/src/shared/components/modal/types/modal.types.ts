@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode, Ref, WheelEventHandler } from "react";
 
 interface Shared {
   /** Its heading, which names it. */
@@ -20,6 +20,10 @@ interface WindowProps extends Shared {
   closeOutside?: boolean | undefined;
   /** Edge to edge at its top, above its heading: what it's about, large (the banner editor's cover). */
   cover?: ReactNode | undefined;
+  /** The heading on the cover's bottom-left, over a short fade into the card (an image's editor). */
+  titleOnCover?: boolean | undefined;
+  /** The wheel anywhere on it, the card and its cover alike (an image's editor zooms with it). */
+  onWheel?: WheelEventHandler<HTMLDialogElement> | undefined;
   /** sm: a short question or a narrow card (the seat offer, the banner editor); md: a small form (the profile's). */
   size?: "sm" | "md" | undefined;
   ref?: never;
@@ -35,7 +39,9 @@ interface LayerProps extends Shared {
   describedBy?: never;
   keepOpen?: never;
   cover?: never;
+  titleOnCover?: never;
   closeOutside?: never;
+  onWheel?: never;
   /** Where the dialog's own element is, to move it (the grow from a popup). */
   ref?: Ref<HTMLDialogElement> | undefined;
 }

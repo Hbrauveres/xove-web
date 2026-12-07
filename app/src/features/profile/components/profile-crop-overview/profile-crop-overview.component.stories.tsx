@@ -5,6 +5,7 @@ import { ProfileCropOverview } from "./profile-crop-overview.component";
 /** The overview of a test picture (a sky, drawn in the browser), zoomed in a little. */
 function WithPicture() {
   const [image, setImage] = useState<ImageBitmap | null>(null);
+  const [view, setView] = useState({ zoom: 1.4, x: 0, y: 0 });
   useEffect(() => {
     const canvas = new OffscreenCanvas(1200, 800);
     const draw = canvas.getContext("2d");
@@ -18,7 +19,7 @@ function WithPicture() {
     void createImageBitmap(canvas).then(setImage);
   }, []);
   return (
-    <div style={{ width: 320 }}>{image && <ProfileCropOverview image={image} view={{ zoom: 1.4, x: 0, y: 0 }} />}</div>
+    <div style={{ width: 320 }}>{image && <ProfileCropOverview image={image} view={view} onPlace={setView} />}</div>
   );
 }
 

@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { useBannerDraft } from "./use-banner-draft.hook";
 
 const violet = { colour: "#7b3fd6", strength: 70, x: 20, y: 30 };
@@ -33,17 +33,6 @@ describe("the banner editor's draft", () => {
     const { colours } = result.current.draft.palette;
     expect(colours[0]?.colour).toBe(violet.colour);
     expect(colours[1]?.colour).not.toBe(coral.colour);
-  });
-
-  it("shows a new crop over the kept picture, and nothing once it's removed", () => {
-    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:new");
-    const result = draft();
-    expect(result.current.picture).toBe(source.banner);
-    act(() => result.current.crop(new Blob()));
-    expect(result.current.picture).toBe("blob:new");
-    act(() => result.current.remove());
-    expect(result.current.picture).toBeNull();
-    expect(result.current.draft).toMatchObject({ crop: null, removed: true });
   });
 
   it("switches tabs", () => {

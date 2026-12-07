@@ -115,6 +115,18 @@ it("puts its cover first, above the heading that names it", () => {
   expect(first?.nextElementSibling).toBe(screen.getByRole("heading", { name: "Your banner" }));
 });
 
+it("can put its heading on its cover instead, still naming it", () => {
+  render(
+    <Modal title="Your picture" titleOnCover onCancel={() => {}} actions={null} cover={<canvas aria-label="Photo" />}>
+      <p>Zoom</p>
+    </Modal>,
+  );
+  const dialog = screen.getByRole("dialog", { name: "Your picture" });
+  const [first] = dialog.children;
+  expect(first).toContainElement(screen.getByRole("heading", { name: "Your picture" }));
+  expect(screen.getAllByRole("heading")).toHaveLength(1);
+});
+
 it("asks its holder on a click outside only when told to, and never on a click inside", () => {
   const onCancel = vi.fn();
   render(

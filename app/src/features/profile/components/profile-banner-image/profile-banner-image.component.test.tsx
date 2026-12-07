@@ -1,41 +1,39 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
+import { imageService } from "@services/image-service";
+import { installFakeApi } from "../../../../testing/fakes/api.fake";
+import { aRecentImage } from "../../../../testing/factories/recent-image.factory";
+import { useImageEditor } from "../../hooks/use-image-editor.hook";
 import { ProfileBannerImage } from "./profile-banner-image.component";
-import type { ProfileBannerImageProps } from "./types/profile-banner-image.types";
 
-const aWidePhoto = () => ({ width: 1800, height: 600, close: () => {} }) as ImageBitmap;
-const png = () => new File([new Uint8Array(8)], "wide.png", { type: "image/png" });
-const tab = (props: Partial<ProfileBannerImageProps> = {}) => {
-  const calls = { onChoose: vi.fn(), onRemove: vi.fn() };
-  render(<ProfileBannerImage picture={null} crop={null} {...calls} {...props} />);
-  return calls;
-};
+/** The tab over a real image editor, the API holding `list`. */
+function tab(list = [aRecentImage({ code: "INUSE001", inUse: true }), aRecentImage({ code: "OLDONE01" })]) {
+  installFakeApi().originals.banner = list;
+  vi.spyOn(imageService, "load").mockResolvedValue({ width: 3000, height: 1000, close: () => {} } as ImageBitmap);
+  const onAdd = vi.fn();
+  function WithEditor() {
+    return <ProfileBannerImage editor={useImageEditor("banner")} onAdd={onAdd} />;
+  }
+  const view = render(<WithEditor />);
+  return { onAdd, view };
+}
 
-describe("the Image tab", () => {
-  it("offers to choose an image when there's none, and hands the file over", async () => {
-    const { onChoose } = tab();
-    expect(screen.getByRole("button", { name: "Choose an image" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
-    const file = png();
-    await userEvent.upload(screen.getByLabelText("Choose a banner"), file);
-    expect(onChoose).toHaveBeenCalledWith(file);
-  });
+it("shows the photo in use whole, with its kept window, the zoom and Recent; + adds one", async () => {
+  const { onAdd, view } = tab();
 
-  it("while an image is placed on the cover, offers another, shows what's kept, and zooms", async () => {
-    const onZoom = vi.fn();
-    tab({ crop: { image: aWidePhoto(), view: { zoom: 1.4, x: 0, y: 0 }, onZoom } });
-    expect(screen.getByRole("button", { name: "Select image" })).toBeInTheDocument();
-    expect(screen.getByText("140%")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Zoom in" }));
-    expect(onZoom).toHaveBeenCalledWith(expect.closeTo(1.6));
-    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
-  });
+  expect(await screen.findByRole("button", { name: "Add a new banner" })).toBeInTheDocument();
+  await vi.waitFor(() => expect(view.container.querySelector("[data-overview] [data-kept]")).not.toBeNull());
+  expect(screen.getByRole("slider")).toBeEnabled();
+  await userEvent.click(screen.getByRole("button", { name: "Add a new banner" }));
 
-  it("offers to change or remove a kept image", async () => {
-    const { onRemove } = tab({ picture: "/api/people/K7Q4M2XP/banner?v=2" });
-    expect(screen.getByRole("button", { name: "Change image" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
-    expect(onRemove).toHaveBeenCalledOnce();
-  });
+  expect(onAdd).toHaveBeenCalled();
+});
+
+it("with no banner and none before, has only the zoom, waiting", async () => {
+  const { view } = tab([]);
+
+  await vi.waitFor(() => expect(screen.getByRole("slider")).toBeDisabled());
+  expect(view.container.querySelector("[data-overview]")).toBeNull();
+  expect(screen.queryByRole("region", { name: "Recent" })).toBeNull();
 });

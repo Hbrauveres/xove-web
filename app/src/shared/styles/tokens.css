@@ -158,11 +158,8 @@
   /* Mixed shades: a colour token mixed with clear or with another token (live-45 is LIVE's red at 45%). */
   --accent-12: color-mix(in srgb, var(--accent) 12%, transparent);
   --accent-18: color-mix(in srgb, var(--accent) 18%, transparent);
-  /* Red words on a soft red ground: lighter, so they keep 4.5 : 1 on it. */
-  --live-text: color-mix(in srgb, var(--live) 85%, white);
   --live-10: color-mix(in srgb, var(--live) 10%, transparent);
   --live-12: color-mix(in srgb, var(--live) 12%, transparent);
-  --live-20: color-mix(in srgb, var(--live) 20%, transparent);
   --live-45: color-mix(in srgb, var(--live) 45%, transparent);
   --live-55: color-mix(in srgb, var(--live) 55%, transparent);
   --live-on-surface-18: color-mix(in srgb, var(--live) 18%, var(--surface));
@@ -363,8 +360,9 @@
   /* The small view on a narrow picture: never narrower than this, or than the picture when it's narrower. */
   --small-view-floor: 12.5rem;
   --seat-offer-width: 25rem;
+  /* An image editor's Save: never narrower, whatever its words. */
+  --save-min-width: 6rem;
   --profile-dialog-width: 30rem;
-  --crop-picture: 17.5rem;
   --settings-min-height: 15rem;
   --settings-width: 17.5rem;
   --settings-width-wide: 20rem;

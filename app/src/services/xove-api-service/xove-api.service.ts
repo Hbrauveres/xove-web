@@ -13,15 +13,18 @@ import type {
 } from "./types/api.types";
 import type {
   BannerLook,
+  ImageCrop,
   ImageKind,
   MyProfile,
   PersonResult,
   Profile,
   ProfileComments,
   ProfileUpdate,
+  RecentImage,
 } from "./types/profile.types";
 import { DEFAULT_ERROR_MESSAGE, FALLBACK_MESSAGES } from "./constants/api.constants";
 import { csrfTokenFrom } from "./utils/csrf-token.util";
+import { imageForm } from "./utils/image-form.util";
 import { requestHeaders } from "./utils/request-headers.util";
 import type { RequestOptions } from "./types/request-options.types";
 
@@ -97,12 +100,20 @@ class ApiClient {
     save: (update: ProfileUpdate) => this.#request<MyProfile>("PUT", "/api/me/profile", update),
     hideName: (name: string) => this.#request<MyProfile>("POST", "/api/me/previous-names/hide", { name }),
     hideAllNames: () => this.#request<MyProfile>("POST", "/api/me/previous-names/hide-all"),
-    /** The cropped image, as the page drew it. */
-    uploadImage: (kind: ImageKind, image: Blob) => {
-      const form = new FormData();
-      form.append("file", image, `${kind}.png`);
-      return this.#request<MyProfile>("PUT", `/api/me/${kind}`, form);
-    },
+    /**
+     * A photo, kept by the API as the image's original, with the part to cut from it in its pixels; without a crop,
+     * the image already at the kind's size.
+     */
+    uploadImage: (kind: ImageKind, image: Blob, crop?: ImageCrop) =>
+      this.#request<MyProfile>("PUT", `/api/me/${kind}`, imageForm(kind, image, crop)),
+    /** My originals of that kind, newest first, the one in use marked. */
+    recentImages: (kind: ImageKind) => this.#request<RecentImage[]>("GET", `/api/me/${kind}/recent`),
+    /** Today's image cut again from one of my originals: adjusted, or a recent one used again. */
+    cropImage: (kind: ImageKind, original: string, crop: ImageCrop) =>
+      this.#request<MyProfile>("PUT", `/api/me/${kind}/crop`, { original, ...crop }),
+    /** Forgets one of my originals for good. */
+    forgetImage: (kind: ImageKind, code: string) =>
+      this.#request<void>("DELETE", `/api/me/${kind}/originals/${encodeURIComponent(code)}`),
     removeImage: (kind: ImageKind) => this.#request<MyProfile>("DELETE", `/api/me/${kind}`),
     /** What my banner shows, the picture or the colours, and the colours kept for it. */
     saveBannerLook: (look: BannerLook) => this.#request<MyProfile>("PUT", "/api/me/banner-look", look),

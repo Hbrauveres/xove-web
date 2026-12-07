@@ -1,73 +1,77 @@
 import { useRef } from "react";
-import { Button } from "@shared/components/button";
 import { Modal } from "@shared/components/modal";
-import { ProfileImageCrop } from "../profile-image-crop";
-import { ProfileImageLook } from "../profile-image-look";
-import type { CropHandle } from "../../types/crop-handle.types";
-import { IMAGE_WORDS } from "../../constants/image-popup.constants";
-import { useImagePopup } from "./hooks/use-image-popup.hook";
+import { EDITOR_WORDS } from "../../constants/image-editor.constants";
+import { ProfileCropZoom } from "../profile-crop-zoom";
+import { ProfileFileChooser } from "../profile-file-chooser";
+import { ProfileImageActions } from "../profile-image-actions";
+import { ProfileImageStage } from "../profile-image-stage";
+import { ProfileRecentRow } from "../profile-recent-row";
+import { ProfileRemoveQuestion } from "../profile-remove-question";
+import styles from "./profile-image-popup.component.module.css";
+import { usePictureEditor } from "./hooks/use-picture-editor.hook";
 import type { ProfileImagePopupProps } from "./types/profile-image-popup.types";
 
 /**
- * My picture's or banner's popup, opened from the round button on it: the image large, Choose a
- * new one (the file chooser, then its crop, here) and Remove, which asks first in the popup's foot.
- * Escape goes back one step, as Cancel or Keep: from the crop or the question to the image, then
- * closes; while saving or removing, it does nothing.
+ * My picture's editor, opened from the round button on it: the photo on top with the circle that's kept and "Your
+ * picture" on it; the zoom under it; the recent pictures; Change and the trash on the left, Cancel and Save on the
+ * right. It opens on the picture in use, where it was left (the photo area dark till it comes); the wheel zooms
+ * anywhere on the card. With no picture, my initial: a click chooses one.
  */
-export function ProfileImagePopup({ kind, preview, set, onUpload, onRemove, onClose }: ProfileImagePopupProps) {
-  const words = IMAGE_WORDS[kind];
-  const cropper = useRef<CropHandle>(null);
-  const popup = useImagePopup({ kind, onUpload, onRemove, onClose });
-  const save = async () => {
-    const crop = await cropper.current?.crop();
-    if (crop) await popup.save(crop);
-  };
-  // Escape is a step back, as Cancel or Keep; while saving or removing, it waits.
-  const cancel = () => {
-    if (popup.busy) return;
-    if (popup.step === "look") onClose();
-    else popup.back();
-  };
-  const actions = {
-    look: (
-      <Button variant="ghost" onClick={onClose}>
-        Close
-      </Button>
-    ),
-    crop: (
-      <>
-        <Button variant="ghost" onClick={popup.back}>
-          Cancel
-        </Button>
-        <Button onClick={() => void save()} disabled={popup.busy}>
-          {popup.busy ? "Saving…" : "Save"}
-        </Button>
-      </>
-    ),
-    remove: (
-      <>
-        <Button variant="ghost" onClick={popup.back}>
-          Keep
-        </Button>
-        <Button variant="danger" onClick={() => void popup.remove()} disabled={popup.busy}>
-          Remove
-        </Button>
-      </>
-    ),
-  }[popup.step];
+export function ProfileImagePopup({ initial, ...calls }: ProfileImagePopupProps) {
+  const words = EDITOR_WORDS.picture;
+  const chooser = useRef<HTMLInputElement>(null);
+  const choose = () => chooser.current?.click();
+  const { editor, removal, busy, save, cancel } = usePictureEditor(calls);
+  const { photo, photoView, recent } = editor;
+  const empty = (
+    <button type="button" className={styles.initial} aria-label={words.choose} onClick={choose}>
+      {initial}
+    </button>
+  );
   return (
-    <Modal title={words.title} size="md" onCancel={cancel} actions={actions}>
-      {popup.step === "crop" && popup.image ? (
-        <ProfileImageCrop kind={kind} image={popup.image} ref={cropper} />
-      ) : (
-        <ProfileImageLook
-          kind={kind}
-          preview={preview}
-          set={set}
-          asking={popup.step === "remove"}
-          onChoose={(file) => void popup.choose(file)}
-          onAsk={popup.ask}
+    <Modal
+      title={words.title}
+      titleOnCover
+      size="sm"
+      closeOutside
+      onCancel={cancel}
+      onWheel={photoView.onWheel}
+      cover={
+        <ProfileImageStage
+          kind="picture"
+          photo={photo && photoView}
+          canvas={photoView.drawOn}
+          empty={editor.loading ? null : empty}
         />
+      }
+      actions={
+        <ProfileImageActions
+          kind="picture"
+          onChange={choose}
+          onRemove={editor.inUse ? removal.ask : undefined}
+          onCancel={cancel}
+          onSave={() => void save()}
+          canSave={editor.changed}
+          busy={busy}
+        />
+      }
+    >
+      <div className={styles.tools}>
+        <ProfileCropZoom zoom={photoView.view.zoom} onZoom={photoView.zoom} max={editor.zoomMax} disabled={!photo} />
+        {!!recent.list?.length && (
+          <ProfileRecentRow
+            kind="picture"
+            list={recent.list}
+            shown={editor.shown}
+            onAdd={choose}
+            onPick={(image) => void editor.pick(image)}
+            onForget={(code) => void editor.forget(code)}
+          />
+        )}
+      </div>
+      <ProfileFileChooser label={words.chooser} onChoose={(file) => void editor.choose(file)} ref={chooser} />
+      {removal.asking && (
+        <ProfileRemoveQuestion question={words.question} onConfirm={removal.confirm} onCancel={cancel} />
       )}
     </Modal>
   );

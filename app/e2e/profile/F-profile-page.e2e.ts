@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
@@ -6,23 +6,21 @@ import { observe } from "../support/observe.ts";
 import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
 import { openMine } from "../header/header.ts";
+import { choosePhoto, dragPhoto } from "./profile-images.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
 const heading = (page: Page, name = "Henrique Brauveres") => page.getByRole("heading", { level: 1, name });
-/** My picture, chosen through its round button and its popup's crop. */
+/** My picture, chosen through its round button and its editor, and saved. */
 async function choosePicture(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Change your picture" }).click();
   const popup = page.getByRole("dialog", { name: "Your picture" });
-  await popup.getByLabel("Choose a picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
-  await expect(popup.getByRole("slider", { name: "Zoom" })).toBeVisible();
+  await choosePhoto(page, popup, "picture");
   await popup.getByRole("button", { name: "Save" }).click();
   await expect(popup).toHaveCount(0);
 }
-/** A small opaque PNG, for the picture: 64 × 64 pixels of one colour. */
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeklEQVR4nO3PUQkAIBTAwBfMEMY2liH8OITBAtzm7PV1wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWPHYB/FJBPPKcubgAAAAASUVORK5CYII=",
-  "base64",
-);
+/** My picture's photo on the page (the banner's is the other image). */
+const pictureOf = (page: Page) => page.getByRole("article").locator("img:not([data-banner] img)").first();
+const zoomOf = (popup: Locator) => popup.getByRole("slider", { name: "Zoom" });
 
 test("F-profile-page.1 my page shows my profile as others see it; a pencil only when a piece is pointed at", async ({
   page,
@@ -119,7 +117,7 @@ test("F-profile-page.5 an account is added from its box, changed with its pencil
   await expect.soft(page.getByRole("button", { name: "Add an account" })).toBeVisible();
 });
 
-test("F-profile-page.6 the picture's button opens its popup, where a new one is chosen, cropped and kept", async ({
+test("F-profile-page.6 the picture's button opens its editor, where a new one is chosen, placed and kept", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
@@ -129,8 +127,14 @@ test("F-profile-page.6 the picture's button opens its popup, where a new one is 
     await expect(button).toHaveCSS("opacity", "1");
     await choosePicture(page);
   });
+  await expect.soft(pictureOf(page)).toBeVisible();
+  // It opens on it now: the photo where it was kept, Remove, and in Recent, ringed.
   await button.click();
-  await expect.soft(page.getByRole("button", { name: "Remove picture" })).toBeVisible();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  await expect.soft(popup.getByLabel("Your picture: drag to move")).toBeVisible();
+  await expect.soft(popup.getByRole("button", { name: "Remove your picture" })).toBeVisible();
+  await expect.soft(popup.getByRole("button", { name: "Use this picture" })).toHaveAttribute("aria-pressed", "true");
+  await expect.soft(popup.getByRole("button", { name: "Save" })).toBeDisabled();
 });
 
 test("F-profile-page.7 someone's page shows their profile, with no way to change it", async ({ page }, info) => {
@@ -217,47 +221,50 @@ test("F-profile-page.11 my empty sections are boxes to fill; someone's empty pag
   await expect.soft(page.getByText("Find me on")).toHaveCount(0);
 });
 
-test("F-profile-page.12 removing the picture asks in its popup; the banner's picture is chosen and removed in its editor", async ({
+test("F-profile-page.12 removing an image asks in front of its editor, which then stays open, empty", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
   await choosePicture(page);
-  const button = page.getByRole("button", { name: "Change your picture" });
   const popup = page.getByRole("dialog", { name: "Your picture" });
+  const question = page.getByRole("dialog", { name: "Remove your picture?" });
+  await page.getByRole("button", { name: "Change your picture" }).click();
   await observe(page, info, { popup }, async () => {
-    await button.click();
-    await popup.getByRole("button", { name: "Remove picture" }).click();
+    await popup.getByRole("button", { name: "Remove your picture" }).click();
   });
-  await expect.soft(popup.getByText("Remove your picture?")).toBeVisible();
-  await popup.getByRole("button", { name: "Keep" }).click();
-  await expect.soft(popup.getByRole("button", { name: "Remove picture" })).toBeVisible();
-  await popup.getByRole("button", { name: "Remove picture" }).click();
-  await popup.getByRole("button", { name: "Remove", exact: true }).click();
-  await expect.soft(popup).toHaveCount(0);
+  await expect.soft(question).toBeVisible();
+  await question.getByRole("button", { name: "Keep" }).click();
+  await expect.soft(question).toHaveCount(0);
+  await expect.soft(popup.getByLabel("Your picture: drag to move")).toBeVisible();
+  await popup.getByRole("button", { name: "Remove your picture" }).click();
+  await question.getByRole("button", { name: "Remove", exact: true }).click();
+  // Removed at once: the editor stays, my initial in it to choose another, the old one in Recent.
+  await expect.soft(popup.getByRole("button", { name: "Choose a picture" })).toBeVisible();
+  await expect.soft(popup.getByRole("button", { name: "Use this picture" })).toHaveCount(1);
+  await expect.soft(popup.getByRole("button", { name: "Remove your picture" })).toHaveCount(0);
+  await popup.getByRole("button", { name: "Cancel" }).click();
   await expect.soft(page.getByRole("article").locator("[data-initial]").first()).toBeVisible();
-  // The banner's button opens its editor; a picture chosen on Image, cropped, and saved there.
+  // The banner: none at first, so no Remove; one chosen and saved; then removed the same way.
   await page.getByRole("button", { name: "Change your banner" }).click();
   const banner = page.getByRole("dialog", { name: "Your banner" });
   await banner.getByRole("tab", { name: "Image" }).click();
-  await expect.soft(banner.getByRole("button", { name: "Remove" })).toHaveCount(0);
-  await banner.getByLabel("Choose a banner").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
-  await expect.soft(banner.getByRole("slider", { name: "Zoom" })).toBeVisible();
-  await banner.getByRole("button", { name: "Use this image" }).click();
+  await expect.soft(banner.getByRole("button", { name: "Remove your banner" })).toHaveCount(0);
+  await choosePhoto(page, banner, "banner");
   await banner.getByRole("button", { name: "Save" }).click();
   await expect.soft(banner).toHaveCount(0);
-  // It opens on Image now; removing it there leaves nothing to save on Image.
   await page.getByRole("button", { name: "Change your banner" }).click();
   await expect.soft(banner.getByRole("tab", { name: "Image" })).toHaveAttribute("aria-selected", "true");
-  await banner.getByRole("button", { name: "Remove" }).click();
+  await banner.getByRole("button", { name: "Remove your banner" }).click();
+  await page
+    .getByRole("dialog", { name: "Remove your banner?" })
+    .getByRole("button", { name: "Remove", exact: true })
+    .click();
   await expect.soft(banner.getByText("No image yet")).toBeVisible();
   await expect.soft(banner.getByRole("button", { name: "Save" })).toBeDisabled();
-  await banner.getByRole("tab", { name: "Colours" }).click();
-  await banner.getByRole("button", { name: "Save" }).click();
-  await expect.soft(banner).toHaveCount(0);
-  await page.getByRole("button", { name: "Change your banner" }).click();
-  await banner.getByRole("tab", { name: "Image" }).click();
-  await expect.soft(banner.getByRole("button", { name: "Choose an image" })).toBeVisible();
+  await expect.soft(pageBannerImage(page)).toHaveCount(0);
 });
+
+const pageBannerImage = (page: Page) => page.getByRole("article").locator("[data-banner] img");
 
 test("F-profile-page.13 over the room, Esc closes only the window on my profile, one step at a time", async ({
   page,
@@ -268,22 +275,25 @@ test("F-profile-page.13 over the room, Esc closes only the window on my profile,
   const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
   await layer.waitFor();
   await choosePicture(page);
-  // The picture's popup: Esc in the crop goes back to the picture, nothing kept.
+  // The picture's editor: Esc with a new photo in it closes it, nothing kept.
   const popup = page.getByRole("dialog", { name: "Your picture" });
+  const kept = await pictureOf(page).getAttribute("src");
   await page.getByRole("button", { name: "Change your picture" }).click();
-  await popup.getByLabel("Choose a picture").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
-  const zoom = popup.getByRole("slider", { name: "Zoom" });
-  await zoom.waitFor();
+  await choosePhoto(page, popup, "picture");
   await observe(page, info, { popup }, async () => {
     await page.keyboard.press("Escape");
   });
-  await expect.soft(zoom).toHaveCount(0);
-  await expect.soft(popup.getByRole("button", { name: "Choose a new picture" })).toBeVisible();
-  // Esc at "Remove your picture?" is Keep; Esc at the picture closes the popup only.
-  await popup.getByRole("button", { name: "Remove picture" }).click();
+  await expect.soft(popup).toHaveCount(0);
+  await expect.soft(layer).toBeVisible();
+  expect.soft(await pictureOf(page).getAttribute("src")).toBe(kept);
+  // Esc at "Remove your picture?" is Keep; Esc then closes the editor only.
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  await popup.getByRole("button", { name: "Remove your picture" }).click();
+  const question = page.getByRole("dialog", { name: "Remove your picture?" });
+  await question.waitFor();
   await page.keyboard.press("Escape");
-  await expect.soft(popup.getByText("Remove your picture?")).toHaveCount(0);
-  await expect.soft(popup.getByRole("button", { name: "Remove picture" })).toBeVisible();
+  await expect.soft(question).toHaveCount(0);
+  await expect.soft(popup.getByRole("button", { name: "Remove your picture" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect.soft(popup).toHaveCount(0);
   await expect.soft(layer).toBeVisible();
@@ -393,4 +403,83 @@ test("F-profile-page.14 Remove all asks in place, the panel growing; Cancel keep
   await names.getByRole("button", { name: "Remove all" }).click();
   await question.getByRole("button", { name: "Remove all" }).click();
   await expect.soft(page.getByRole("button", { name: "Previous names" })).toHaveCount(0);
+});
+
+test("F-profile-page.15 a kept picture opens where it was, and moving or zooming it saves only a new crop", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&images=1");
+  const kept = await pictureOf(page).getAttribute("src");
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  await popup.getByLabel("Your picture: drag to move").waitFor();
+  const save = popup.getByRole("button", { name: "Save" });
+  await expect.soft(save).toBeDisabled();
+  await observe(page, info, { popup }, async () => {
+    await dragPhoto(page, popup, "picture", 40, 10);
+    await page.mouse.wheel(0, -200);
+  });
+  await expect.soft(save).toBeEnabled();
+  const zoom = Number(await zoomOf(popup).inputValue());
+  expect.soft(zoom).toBeGreaterThan(1);
+  await save.click();
+  await expect.soft(popup).toHaveCount(0);
+  // The same photo, cut anew: the fake's address names the original and where it was cut.
+  const now = await pictureOf(page).getAttribute("src");
+  expect.soft(now).not.toBe(kept);
+  expect.soft(now).toMatch(/#\d+,\d+,\d+$/);
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  await popup.getByLabel("Your picture: drag to move").waitFor();
+  expect.soft(Number(await zoomOf(popup).inputValue())).toBeCloseTo(zoom, 1);
+});
+
+test("F-profile-page.16 Recent offers the pictures used before: one is picked, another forgotten", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&images=1");
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  const recent = popup.getByRole("region", { name: "Recent" });
+  const uses = recent.getByRole("button", { name: "Use this picture" });
+  await expect.soft(uses).toHaveCount(3);
+  await expect.soft(uses.first()).toHaveAttribute("aria-pressed", "true");
+  // The one in use can't be forgotten; the others can.
+  const forget = recent.getByRole("button", { name: "Forget this picture", includeHidden: true });
+  await expect.soft(forget).toHaveCount(2);
+  await observe(page, info, { recent }, async () => {
+    await uses.nth(1).click();
+  });
+  await expect.soft(uses.nth(1)).toHaveAttribute("aria-pressed", "true");
+  // Its × shows once the copy is pointed at.
+  await uses.last().hover();
+  await recent.getByRole("button", { name: "Forget this picture" }).click();
+  await expect.soft(uses).toHaveCount(2);
+  await popup.getByRole("button", { name: "Save" }).click();
+  await expect.soft(popup).toHaveCount(0);
+  // The picked photo (its sky ends in #7fd1c7), cut anew.
+  await expect.soft(pictureOf(page)).toHaveAttribute("src", /7fd1c7/);
+  expect.soft(await pictureOf(page).getAttribute("src")).toMatch(/#\d+,\d+,\d+$/);
+  // Reopened: the forgotten one stays gone, the picked one is in use.
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  await expect.soft(uses).toHaveCount(2);
+  await expect.soft(uses.first()).toHaveAttribute("aria-pressed", "true");
+});
+
+test("F-profile-page.17 a picture saved before the originals were kept opens at 100%, and zooms in only", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&images=old");
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  await popup.getByLabel("Your picture: drag to move").waitFor();
+  await expect.soft(zoomOf(popup)).toHaveValue("1");
+  await observe(page, info, { popup }, async () => {
+    await popup.getByLabel("Your picture: drag to move").hover();
+    await page.mouse.wheel(0, 300);
+  });
+  await expect.soft(zoomOf(popup)).toHaveValue("1");
+  await popup.getByRole("button", { name: "Zoom in" }).click();
+  expect.soft(Number(await zoomOf(popup).inputValue())).toBeGreaterThan(1);
+  await dragPhoto(page, popup, "picture", 30, 0);
+  await expect.soft(popup.getByRole("button", { name: "Save" })).toBeEnabled();
 });

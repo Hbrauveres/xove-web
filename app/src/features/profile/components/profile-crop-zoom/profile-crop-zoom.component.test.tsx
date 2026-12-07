@@ -14,3 +14,16 @@ it("zooms out and in a step with the magnifiers, or anywhere with the slider, an
   fireEvent.change(screen.getByRole("slider", { name: "Zoom" }), { target: { value: "3" } });
   expect(onZoom).toHaveBeenLastCalledWith(3);
 });
+
+it("stops where this photo can't be zoomed further", () => {
+  render(<ProfileCropZoom zoom={1} onZoom={() => {}} max={2.5} />);
+
+  expect(screen.getByRole("slider", { name: "Zoom" })).toHaveAttribute("max", "2.5");
+});
+
+it("is greyed with no photo yet", () => {
+  render(<ProfileCropZoom zoom={1} onZoom={() => {}} disabled />);
+
+  expect(screen.getByRole("slider", { name: "Zoom" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Zoom in" })).toBeDisabled();
+});

@@ -28,7 +28,7 @@ export function startingDraft(source: BannerSource, random: Random): BannerDraft
     random,
   );
   const palette = { count, colours, locks: GENERATED.blank.map(open) };
-  return { tab: bannerLook(source).image ? "image" : "colours", palette, crop: null, removed: false };
+  return { tab: bannerLook(source).image ? "image" : "colours", palette };
 }
 
 /** A lock pressed or released. */

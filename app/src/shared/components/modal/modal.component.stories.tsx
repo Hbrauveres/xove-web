@@ -34,6 +34,16 @@ export const WithCover: Story = {
   },
 };
 
+/** Its heading on its cover's bottom-left, over a fade into the card: an image's editor. */
+export const TitleOnCover: Story = {
+  args: {
+    size: "sm",
+    title: "Your picture",
+    titleOnCover: true,
+    cover: <div style={{ aspectRatio: 1.76, background: "var(--accent)" }} />,
+  },
+};
+
 /** A whole screen over the room: the bar floating at its top, the back arrow, Esc. */
 export const Layer: Story = {
   args: {

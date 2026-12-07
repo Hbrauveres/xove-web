@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { installFakeApi } from "../../testing/fakes/api.fake";
+import { aRecentImage } from "../../testing/factories/recent-image.factory";
 import { api, ApiError } from "./xove-api.service";
 
 describe("api client", () => {
@@ -110,6 +111,39 @@ describe("api client", () => {
     expect(call.headers["X-XSRF-TOKEN"]).toBe("abc-123");
     expect(call.headers["Content-Type"]).toBeUndefined();
     expect(call.body).toHaveProperty("file");
+  });
+
+  it("sends a crop with the uploaded photo, in its pixels, as whole numbers", async () => {
+    const server = installFakeApi();
+
+    await api.myProfile.uploadImage("picture", new Blob(["jpg"], { type: "image/jpeg" }), {
+      x: 10,
+      y: 20,
+      w: 300,
+      h: 300,
+    });
+
+    const call = server.calls.at(-1)!;
+    expect(call).toMatchObject({ method: "PUT", path: "/api/me/picture" });
+    expect(call.body).toMatchObject({ x: "10", y: "20", w: "300", h: "300" });
+  });
+
+  it("names each original by its code in the calls that list, cut again and forget them", async () => {
+    const server = installFakeApi();
+    server.originals.picture = [aRecentImage({ code: "K7Q4M2XP" }), aRecentImage({ code: "M2XPK7Q4", inUse: true })];
+    document.cookie = "XSRF-TOKEN=abc-123";
+
+    await api.myProfile.recentImages("banner");
+    expect(server.calls.at(-1)).toMatchObject({ method: "GET", path: "/api/me/banner/recent" });
+    await api.myProfile.cropImage("picture", "K7Q4M2XP", { x: 0, y: 0, w: 64, h: 64 });
+    expect(server.calls.at(-1)).toMatchObject({
+      method: "PUT",
+      path: "/api/me/picture/crop",
+      body: { original: "K7Q4M2XP", x: 0, y: 0, w: 64, h: 64 },
+    });
+    expect(server.calls.at(-1)!.headers["X-XSRF-TOKEN"]).toBe("abc-123");
+    await api.myProfile.forgetImage("picture", "M2XPK7Q4");
+    expect(server.calls.at(-1)).toMatchObject({ method: "DELETE", path: "/api/me/picture/originals/M2XPK7Q4" });
   });
 
   it("saves my banner's look as JSON, with the CSRF token", async () => {
