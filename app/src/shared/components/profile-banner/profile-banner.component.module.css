@@ -5,6 +5,16 @@
   background: var(--banner-paint);
 }
 
+/* Over light colours, a shade darkens the fade under the name, as much as the banner there is light. */
+.banner::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--banner-shade);
+  opacity: var(--banner-light, 0);
+  pointer-events: none;
+}
+
 .card {
   height: var(--profile-banner-card);
   border-radius: var(--radius-4) var(--radius-4) 0 0;

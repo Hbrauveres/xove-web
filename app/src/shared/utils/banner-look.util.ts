@@ -1,5 +1,6 @@
 import type { BannerColours } from "@services/xove-api-service";
 import type { BannerLook, BannerSource } from "../types/banner-look.types";
+import { bannerFade } from "./banner-fade.util";
 import { bannerPaint } from "./banner-paint.util";
 import { generatedColours } from "./generated-colours.util";
 
@@ -10,10 +11,12 @@ export function shownColours({ colours, code, hue }: BannerSource): BannerColour
 
 /**
  * What a banner shows: the colours when it's told to, else the kept picture, else the
- * colours (saved or generated). The paint is always given, so the picture has a ground while it loads.
+ * colours (saved or generated). The paint is always given, so the picture has a ground while it loads. The fade
+ * darkens over light colours, never over a picture.
  */
 export function bannerLook(source: BannerSource): BannerLook {
   const showsColours = source.shows === "colours" && !!source.colours;
   const image = showsColours ? null : source.banner;
-  return { image, paint: bannerPaint(shownColours(source)) };
+  const colours = shownColours(source);
+  return { image, paint: bannerPaint(colours), fade: image ? 0 : bannerFade(colours) };
 }
