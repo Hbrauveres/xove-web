@@ -87,7 +87,7 @@ My picture (my photo, or my initial); it opens my menu: my name, role and connec
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-my-picture-button/`, `header-my-menu/` and its switches, `header-my-switches/` (on the shared Dropdown, Switch, Slider, Menu row and Person row; the Admin view from `shared/stores/admin-view-store/`); the ambilight's settings in `features/room/stores/room-session/hooks/use-ambilight.hook.ts` | Here | Done (#189); my photo and Your profile (#278); over the room, and alone (#283); the switches their own piece, with the Admin view (#307) |
+| `features/room/components/header/header-my-picture-button/`, `header-my-menu/` and its switches, `header-my-switches/` (on the shared Dropdown, Switch, Slider, Menu row and Person row; the Admin view from `shared/stores/admin-view-store/`); the ambilight's settings in `features/room/stores/room-session/hooks/use-ambilight.hook.ts` | Here | Done (#189); my photo and Your profile (#278); over the room, and alone (#283); the switches their own piece, with the Admin view (#307), first in the switches since #300 |
 
 ## The stage
 
@@ -365,7 +365,7 @@ One screen at `/u/<code>` (the code taken as typed; `/profile` opens mine; one n
 
 ### Comments
 
-Comments on a profile: each with its replies set in under it, one level; "Leave a comment" and Reply open a box with a round send button; Delete for its author, the owner and an admin, asked first; on mine, the "…" beside "Leave a comment" holds "Turn comments off" (or on); a line joins each reply to its comment; the count plain grey.
+Comments on a profile: each with its replies set in under it, one level; "Leave a comment" and Reply open a box with a round send button; Delete for its author, the owner and an admin, asked first; on mine, the "…" beside "Leave a comment" opens a menu (my menu's panel) with one switch, Comments, its bubble crossed while off, open after a flip (#300); a line joins each reply to its comment; the count plain grey.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
@@ -420,7 +420,7 @@ The shared controls today, and the copies that become one component each.
 | Lock button | `shared/components/lock-button/`: a small round lock, white when locked; the banner editor's colours, strengths and places | Here | New (#291) |
 | Video frame | `features/room/components/stage/stage-video-frame/`: 16:9, black, 8 px corners; Also live's cards and the camera's preview | Here | Done (#193) |
 | Label pill | `shared/components/label-pill/`: a label, a face, an icon or a dot first, or words alone; glass over a picture (the previews' names, "Only you see this"), soft red for a status ("Waiting for approval"), solid red for a role ("Admin"); S 22 px or M on a page | Here | Done (#191, #193, tones #194) |
-| Switch | `shared/components/switch/`: a setting's row, 30 px, its words and the switch; my menu and the Voice tab (the tab restyled it) | Already there | Merged; its row #193 |
+| Switch | `shared/components/switch/`: a setting's row, 30 px, its words and the switch; my menu and the Voice tab (the tab restyled it); with an `icon`, a setting in a menu, in a menu row's type (the comments' menu, #300) | Already there | Merged; its row #193 |
 | Icons | `shared/components/icon/` and its drawings in `shared/constants/icons.constants.ts` (was `stage/icons.tsx`, `room/ActivityIcon.tsx` and inline drawings) | Already there | Merged |
 | LIVE badge | `shared/components/live-badge/`: beside who's on the stage, and over my preview | Already there | Merged |
 | Headline | `shared/components/headline/`: the big statement with its key words in the accent and in capitals (sign-in, request access, the phone notice) | Already there | Merged; request access and the phone notice on it #194 |
