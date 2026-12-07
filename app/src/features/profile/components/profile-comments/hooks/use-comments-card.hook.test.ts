@@ -87,6 +87,29 @@ it("turns off at once, before the API answers", async () => {
   expect(result.current.on).toBe(false);
 });
 
+it("sends a second flip only once the first is answered, never two at once", async () => {
+  const { server, result } = await mine();
+  server.hanging.add("PUT /api/me/comments");
+  const puts = () => server.calls.filter((c) => c.method === "PUT").map((c) => c.body);
+
+  act(() => void result.current.turn());
+  act(() => void result.current.turn());
+
+  expect(puts()).toEqual([{ on: false }]);
+  expect(result.current.on).toBe(true);
+});
+
+it("saves the last flip after the first, and shows it", async () => {
+  const { server, result } = await mine();
+  const puts = () => server.calls.filter((c) => c.method === "PUT").map((c) => c.body);
+
+  act(() => void result.current.turn());
+  act(() => void result.current.turn());
+
+  await waitFor(() => expect(puts()).toEqual([{ on: false }, { on: true }]));
+  await waitFor(() => expect(result.current.on).toBe(true));
+});
+
 it("goes back on, saying why in a toast, when the API refuses", async () => {
   const { server, result } = await mine();
   const show = vi.spyOn(toastStore, "show");
