@@ -53,3 +53,6 @@ export const EDITOR_COPY = {
 
 /** The + in Recent, in px: small in its circle or its strip. */
 export const ADD_ICON = 16;
+
+/** The icons in an editor's bottom row (Change's picture, the trash), in px. */
+export const ACTION_ICON = 17;

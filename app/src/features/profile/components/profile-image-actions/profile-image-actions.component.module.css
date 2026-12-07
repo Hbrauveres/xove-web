@@ -1,9 +1,10 @@
-/* The image's buttons at the left, the answer at the right, on one row. */
+/* The image's buttons at the left, the answer at the right, across the whole card. */
 .actions {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-2-5);
 }
 
 .side {
@@ -12,20 +13,45 @@
   gap: var(--space-2);
 }
 
-/* The trash: a small square, red, as removing is. */
+/* Change: a small rounded square, its picture icon before the word. */
+.actions .change {
+  height: var(--control-md);
+  padding: 0 var(--space-3);
+}
+
+/* The trash: a square as tall as Change, red, as removing is. */
 .remove {
   display: grid;
   place-items: center;
-  width: var(--space-8);
-  height: var(--space-8);
-  padding: var(--space-1-75);
+  width: var(--control-md);
+  height: var(--control-md);
+  padding: 0;
   color: var(--live);
-  background: var(--white-06);
+  background: var(--soft-fill);
   border: 0;
-  border-radius: var(--radius-2);
+  border-radius: var(--radius-2-5);
   cursor: pointer;
 }
 
 .remove:hover {
-  background: var(--white-10);
+  background: var(--soft-fill-hover);
+}
+
+/* Cancel: words alone, white, no box; Save: white, wider. Both taller than the image's buttons. */
+.actions .cancel,
+.actions .save {
+  height: var(--control-2xl);
+  border-radius: var(--radius-3);
+  font-size: var(--text-md);
+}
+
+.actions .cancel {
+  padding: 0 var(--space-3-5);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.actions .save {
+  min-width: var(--save-min-width);
+  padding: 0 var(--space-4-5);
 }
