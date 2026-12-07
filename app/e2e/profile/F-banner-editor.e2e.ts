@@ -5,12 +5,7 @@ import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { untilStill } from "../support/timing.ts";
 import { paintOf } from "./banner-paint.ts";
-
-/** A small opaque PNG, for the banner's picture: 64 × 64 pixels of one colour. */
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeklEQVR4nO3PUQkAIBTAwBfMEMY2liH8OITBAtzm7PV1wwUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWPHYB/FJBPPKcubgAAAAASUVORK5CYII=",
-  "base64",
-);
+import { choosePhoto } from "./profile-images.ts";
 
 /** My banner's editor, opened from the banner's round button on my page. */
 async function openEditor(page: Page): Promise<Locator> {
@@ -179,43 +174,43 @@ test("F-banner-editor.6 the dice roll new colours, keeping what's locked; with e
   await expect.soft(page.getByRole("tooltip")).toHaveText("Everything is kept. Unlock something to roll.");
 });
 
-test("F-banner-editor.7 the tabs switch their panels, the card taking each one's height", async ({ page }, info) => {
+test("F-banner-editor.7 the tabs switch their panels; Colours shows the colours while a photo waits on Image", async ({
+  page,
+}, info) => {
   await openScene(page, "page=profile");
   const editor = await openEditor(page);
   const tall = (await editor.boundingBox())?.height ?? 0;
   await observe(page, info, { editor }, async () => {
     await editor.getByRole("tab", { name: "Image" }).click();
   });
-  await expect.soft(editor.getByRole("button", { name: "Choose an image" })).toBeVisible();
+  await expect.soft(editor.getByText("No image yet")).toBeVisible();
   await expect.soft(swatch(editor, 1)).toBeHidden();
   // The card follows its panel's height a moment after the switch: shorter, once it has.
   await expect.poll(async () => (await editor.boundingBox())?.height ?? 0).toBeLessThan(tall);
+  // A photo placed on Image waits there: Colours shows the colours and their dots, Image the photo again.
+  await choosePhoto(page, editor, "banner");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await editor.getByRole("tab", { name: "Colours" }).click();
   await expect.soft(swatch(editor, 1)).toBeVisible();
+  await expect.soft(editor.getByLabel("Your banner: drag to move")).toHaveCount(0);
+  await expect.soft(dot(editor, 1)).toBeVisible();
+  await editor.getByRole("tab", { name: "Image" }).click();
+  await expect.soft(editor.getByLabel("Your banner: drag to move")).toBeVisible();
   await page.emulateMedia({ reducedMotion: "no-preference" });
 });
 
-test("F-banner-editor.8 the picture and the colours are both kept; the tab saved on says which shows", async ({
+test("F-banner-editor.8 the photo and the colours are both kept; the tab saved on says which shows", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
   const editor = await openEditor(page);
   await editor.getByRole("tab", { name: "Image" }).click();
-  await editor.getByLabel("Choose a banner").setInputFiles({ name: "wide.png", mimeType: "image/png", buffer: PNG });
-  // The cover is the crop: the image is placed on it, zoomed under the tabs with the magnifiers or the slider.
-  await expect.soft(editor.locator("[data-cover]").getByLabel(/Drag to place/)).toBeVisible();
+  // The cover is what's kept: the photo is placed on it, zoomed with the magnifiers, the slider or the wheel.
+  await choosePhoto(page, editor, "banner");
+  await expect.soft(coverOf(editor).getByLabel("Your banner: drag to move")).toBeVisible();
   await expect.soft(editor.getByText("100%")).toBeVisible();
   await editor.getByRole("button", { name: "Zoom in" }).click();
   await expect.soft(editor.getByText("120%")).toBeVisible();
-  // While cropping: one Cancel, which drops only the crop; "Select image" swaps the picture.
-  await expect.soft(editor.getByRole("button", { name: "Cancel" })).toHaveCount(1);
-  await expect.soft(editor.getByRole("button", { name: "Select image" })).toBeVisible();
-  await editor.getByRole("button", { name: "Cancel" }).click();
-  await expect.soft(editor).toBeVisible();
-  await expect.soft(editor.getByRole("slider", { name: "Zoom" })).toHaveCount(0);
-  await editor.getByLabel("Choose a banner").setInputFiles({ name: "wide.png", mimeType: "image/png", buffer: PNG });
-  await editor.getByRole("button", { name: "Use this image" }).click();
   await editor.getByRole("button", { name: "Save" }).click();
   const picture = pageBanner(page).locator("img");
   await expect.soft(picture).toBeVisible();
@@ -227,12 +222,12 @@ test("F-banner-editor.8 the picture and the colours are both kept; the tab saved
   await openEditor(page);
   await expect.soft(editor.getByRole("tab", { name: "Colours" })).toHaveAttribute("aria-selected", "true");
   await editor.getByRole("tab", { name: "Image" }).click();
-  await expect.soft(editor.getByRole("button", { name: "Change image" })).toBeVisible();
+  await expect.soft(editor.getByLabel("Your banner: drag to move")).toBeVisible();
   await observe(page, info, { banner: pageBanner(page) }, async () => {
     await editor.getByRole("button", { name: "Save" }).click();
   });
   await expect.soft(picture).toBeVisible();
-  // The same address: the kept picture shows again, with no new upload.
+  // The same address: the kept photo shows again, with no new image call.
   expect.soft(await picture.getAttribute("src")).toBe(address);
 });
 
@@ -276,4 +271,30 @@ test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, n
   const [a, b, c] = [await dotAt(editor, 1), await dotAt(editor, 2), await dotAt(editor, 3)];
   for (const other of [a, b])
     expect.soft(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(c.width / 4 - 2);
+});
+
+test("F-banner-editor.11 the preview's window is dragged, or jumps where the preview is pressed", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&images=1");
+  const editor = await openEditor(page);
+  const preview = editor.locator("[data-overview]");
+  const kept = preview.locator("[data-kept]");
+  await kept.waitFor();
+  const before = await kept.boundingBox();
+  const area = await preview.boundingBox();
+  if (!before || !area) throw new Error("the preview isn't drawn");
+  // Dragged by its middle, to the left: it follows, and stays inside the photo.
+  await observe(page, info, { preview }, async () => {
+    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(before.x + before.width / 2 - 30, before.y + before.height / 2, { steps: 6 });
+    await page.mouse.up();
+  });
+  const dragged = await kept.boundingBox();
+  expect.soft(dragged!.x).toBeLessThan(before.x);
+  // Pressed far right: it jumps there, as far as the photo lets it.
+  await page.mouse.click(area.x + area.width - 4, area.y + area.height / 2);
+  const jumped = await kept.boundingBox();
+  expect.soft(jumped!.x).toBeGreaterThan(before.x);
 });
