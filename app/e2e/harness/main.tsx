@@ -11,6 +11,8 @@
 // (the address becomes the page's; the scene's query stays after it).
 // &admin=1: in the room as an admin (my menu shows Admin; the API sends the name Marina hid)
 // &mynames=1: my profile has two previous names, to remove
+// &images=1: my picture and banner are drawn photos in use, each with older ones in Recent; &images=old: my picture
+// was saved before the originals were kept: it is its own original, 512 × 512, kept whole
 // &still=1: the pictures drawn once and held, for comparing screenshots
 // &held=1: the browser holds the room's sound back until the page's first click or key
 // &me=down|fail|later: the check of who's signed in gets no answer (down), a 500 (fail), or no answer
@@ -25,6 +27,7 @@ import { isHandheld } from "@services/media-devices-service";
 import { PhoneNoticePage } from "@features/phone-notice";
 import { aUser, codeOf, installFakeApi, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
 import { aProfile } from "@testing/factories/profile.factory";
+import { aSkyImage, skyPhoto } from "@testing/factories/sky-photo.factory";
 import { FakeEventSource } from "@testing/fakes/event-source.fake";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
 import { installRoomPanel } from "./room";
@@ -268,6 +271,35 @@ server.profiles = [
   aProfile({ code: "P0000004", name: "Ana", joined: "2026-02-11" }),
   aProfile({ code: "P0000005", name: "Bia", joined: "2024-01-20" }),
 ];
+// &images=1 or old: my images and the recent ones, as the API keeps them.
+const images = params.get("images");
+if (images === "1") {
+  const wide = (code: string, top: string, bottom: string, inUse = false) =>
+    aSkyImage(code, skyPhoto(top, bottom, 2400, 1000), {
+      width: 2400,
+      height: 1000,
+      crop: { x: 300, y: 200, w: 1800, h: 600 },
+      inUse,
+    });
+  server.originals.picture = [
+    aSkyImage("A0000001", skyPhoto("#2d2766", "#f39a5b"), { inUse: true }),
+    aSkyImage("A0000002", skyPhoto("#0e3b4a", "#7fd1c7")),
+    aSkyImage("A0000003", skyPhoto("#3a1240", "#e86fa8")),
+  ];
+  server.originals.banner = [wide("B0000001", "#1b2a4a", "#e0744a", true), wide("B0000002", "#0e3b4a", "#7fd1c7")];
+}
+if (images === "old") {
+  const kept = skyPhoto("#2d2766", "#f39a5b", 512, 512);
+  const whole = { x: 0, y: 0, w: 512, h: 512 };
+  server.originals.picture = [aSkyImage("C0000001", kept, { width: 512, height: 512, crop: whole, inUse: true })];
+}
+const inUse = (kind: "picture" | "banner") => server.originals[kind].find((o) => o.inUse)?.cut ?? null;
+if (images)
+  server.profiles = server.profiles.map((p) =>
+    p.code === MY_CODE
+      ? { ...p, picture: inUse("picture"), banner: inUse("banner"), bannerShows: inUse("banner") ? "image" : null }
+      : p,
+  );
 // &banners=1: Marina saved Bars of three colours (an older kind, drawn as the blend now), which show; everyone else
 // has the banner from their code.
 if (params.get("banners") === "1")

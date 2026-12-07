@@ -1,5 +1,5 @@
 import { Icon } from "@shared/components/icon";
-import { EDITOR_COPY, EDITOR_WORDS } from "../../constants/image-editor.constants";
+import { ADD_ICON, EDITOR_COPY, EDITOR_WORDS } from "../../constants/image-editor.constants";
 import styles from "./profile-recent-row.component.module.css";
 import type { ProfileRecentRowProps } from "./types/profile-recent-row.types";
 
@@ -17,7 +17,7 @@ export function ProfileRecentRow({ kind, list, shown, onAdd, onPick, onForget }:
       <ul className={styles.row}>
         <li>
           <button type="button" className={`${styles.add} ${styles[kind]}`} aria-label={words.add} onClick={onAdd}>
-            <Icon name="plus" />
+            <Icon name="plus" size={ADD_ICON} />
           </button>
         </li>
         {list.map((image) => (

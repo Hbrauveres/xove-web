@@ -50,3 +50,6 @@ export const EDITOR_COPY = {
   save: "Save",
   saving: "Saving…",
 } as const;
+
+/** The + in Recent, in px: small in its circle or its strip. */
+export const ADD_ICON = 16;
