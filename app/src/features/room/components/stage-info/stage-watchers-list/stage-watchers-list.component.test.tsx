@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { expect, it, vi } from "vitest";
 import type { Friend } from "../../../types/room-view.types";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "../../../../../testing/factories/cut-name.factory";
 import { StageWatchersList } from "./stage-watchers-list.component";
 
 const many = (n: number): Friend[] =>
@@ -44,4 +45,12 @@ it("finds a name past 8 watching", async () => {
 
   expect(screen.getAllByRole("listitem")).toHaveLength(1);
   expect(screen.getByRole("listitem")).toHaveTextContent("Duda");
+});
+
+it("says a cut name whole in its row's tooltip", () => {
+  vi.useFakeTimers();
+  list([{ id: "P0000005", name: LONG_NAME, hue: 5, online: true }]);
+  laidOutCut(screen.getByText(LONG_NAME, IN_PAGE));
+  restOn(screen.getByRole("button", { name: /profile:/ }));
+  expect(tipShown()).toHaveTextContent(LONG_NAME);
 });

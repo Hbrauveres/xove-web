@@ -13,6 +13,8 @@ export interface PersonRowProps {
   end?: ReactNode;
   /** A row that does something (opens the person's profile): pressed, with the row itself. */
   onPick?: ((row: HTMLElement) => void) | undefined;
+  /** A row that does something: the whole name, said in its tooltip when the name is cut. */
+  tip?: string | undefined;
   /** What pressing the row does, said to screen readers ("Marina's profile"). */
   pickLabel?: string | undefined;
   /** Its place, set by what holds it. */

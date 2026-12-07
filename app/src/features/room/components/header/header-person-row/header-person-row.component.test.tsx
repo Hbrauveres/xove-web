@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "../../../../../testing/factories/cut-name.factory";
 import { HeaderPersonRow } from "./header-person-row.component";
 
 const ana = { id: "P0000003", name: "Ana", hue: 300, online: true };
@@ -23,4 +24,22 @@ it("marks my own row and names it my profile", () => {
   row(true);
 
   expect(screen.getByRole("button", { name: /^Your profile:/ })).toHaveTextContent("Ana (you)");
+});
+
+it("says a cut name whole in the row's tooltip", () => {
+  vi.useFakeTimers();
+  render(
+    <HeaderPersonRow
+      person={{ ...ana, name: LONG_NAME }}
+      mine={false}
+      onAir={false}
+      talking={false}
+      note=""
+      kinds={[]}
+      onProfile={vi.fn()}
+    />,
+  );
+  laidOutCut(screen.getByText(LONG_NAME, IN_PAGE));
+  restOn(screen.getByRole("button"));
+  expect(tipShown()).toHaveTextContent(LONG_NAME);
 });

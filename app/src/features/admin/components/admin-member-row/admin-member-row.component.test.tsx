@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+import { IN_PAGE } from "../../../../testing/factories/cut-name.factory";
 import { AdminMemberRow } from "./admin-member-row.component";
 
 const ana = () => ({ code: "P0000002", email: "ana@example.com", name: "Ana Souza", avatarUrl: null, admin: false });
@@ -10,7 +11,7 @@ it("shows a member's name and email, and asks about their removal by their id", 
   render(
     <AdminMemberRow member={ana()} busy={false} asking={false} onAsk={onAsk} onRemove={vi.fn()} onOpen={vi.fn()} />,
   );
-  expect(screen.getByText("Ana Souza")).toBeInTheDocument();
+  expect(screen.getByText("Ana Souza", IN_PAGE)).toBeInTheDocument();
   expect(screen.getByText("ana@example.com")).toBeInTheDocument();
   await userEvent.setup().click(screen.getByRole("button", { name: "Remove" }));
   expect(onAsk).toHaveBeenCalledWith("P0000002");

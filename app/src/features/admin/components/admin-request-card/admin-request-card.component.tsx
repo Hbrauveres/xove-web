@@ -1,3 +1,4 @@
+import { PersonName } from "@shared/components/person-name";
 import { Button } from "@shared/components/button";
 import { Face } from "@shared/components/face";
 import { PersonRow } from "@shared/components/person-row";
@@ -11,7 +12,7 @@ export function AdminRequestCard({ request, busy, onApprove, onDecline }: AdminR
     <li className={styles.card}>
       <PersonRow
         face={<Face name={request.name} photo={request.avatarUrl} size={36} />}
-        name={request.name}
+        name={<PersonName name={request.name} />}
         line={request.email}
         end={
           <time className={styles.time} dateTime={request.createdAt}>

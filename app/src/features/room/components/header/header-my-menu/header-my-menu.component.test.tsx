@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { ConnectionState } from "@services/livekit-service";
 import type { HeaderMyMenuProps } from "./types/header-my-menu.types";
+import { IN_PAGE, LONG_NAME, laidOutCut, restOn, tipShown } from "../../../../../testing/factories/cut-name.factory";
 import { HeaderMyMenu } from "./header-my-menu.component";
 
 /** Where the app is, and what lies underneath. */
@@ -92,4 +93,13 @@ describe("my menu", () => {
     setup({ connection: "disconnected" });
     expect(screen.getByText("Video offline")).toBeInTheDocument();
   });
+});
+
+it("says my whole name at its top, cut and whole in the tooltip when long", () => {
+  vi.useFakeTimers();
+  setup({ me: { id: "P0000099", name: LONG_NAME, hue: 210, online: true } });
+  const name = screen.getByText(LONG_NAME, IN_PAGE);
+  laidOutCut(name);
+  restOn(name);
+  expect(tipShown()).toHaveTextContent(LONG_NAME);
 });

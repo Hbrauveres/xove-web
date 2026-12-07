@@ -1,3 +1,4 @@
+import { PersonName } from "@shared/components/person-name";
 import { Face } from "@shared/components/face";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { COMMENT_FACE, REPLY_FACE } from "./constants/comment.constants";
@@ -20,7 +21,7 @@ export function ProfileComment({ comment, reply = false, onReply, onDelete }: Pr
       />
       <div className={styles.body}>
         <div className={styles.who}>
-          {comment.name}
+          <PersonName name={comment.name} />
           <time className={styles.when} dateTime={comment.at}>
             {commentTime(comment.at)}
           </time>
