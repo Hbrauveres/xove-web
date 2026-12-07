@@ -184,6 +184,27 @@ describe("the app's one tooltip", () => {
     expect(tip.style.getPropertyValue("--arrow")).toBe("0px");
   });
 
+  it("beside a list, keeps clear of the whole option, not only its cut name", () => {
+    render(
+      <Tooltip text="Logitech BRIO Ultra HD Pro Business Webcam" side="beside" cutOnly>
+        <button>
+          <span data-testid="name">Logitech BRIO…</span>
+        </button>
+      </Tooltip>,
+    );
+    const option = screen.getByRole("button");
+    const name = screen.getByTestId("name");
+    vi.spyOn(option, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 400, 250, 30));
+    vi.spyOn(name, "getBoundingClientRect").mockReturnValue(new DOMRect(112, 405, 200, 20));
+    Object.defineProperty(name, "clientWidth", { value: 200 });
+    Object.defineProperty(name, "scrollWidth", { value: 300 });
+    fireEvent.pointerEnter(option, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(TIP_REST_MS));
+    // Right of the option (100 + 250 + 10), level with it.
+    expect((shown() as HTMLElement).style.left).toBe("360px");
+    expect((shown() as HTMLElement).style.top).toBe("415px");
+  });
+
   it("has nothing to say without text", () => {
     const { camera } = setup({ text: undefined });
     fireEvent.pointerEnter(camera, { pointerType: "mouse" });

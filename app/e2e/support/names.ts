@@ -1,5 +1,5 @@
 // A person's name as the app draws it (#286): whole, capped at about 20 characters of its font, cut
-// with "…" past it, and said whole in the tooltip, which pops, only when it's cut.
+// with "…" past it, and said whole in the tooltip, which sits on it and pops, only when it's cut.
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "./fixtures.ts";
 import { restOn } from "./pointer.ts";
@@ -47,9 +47,25 @@ export async function expectWhole(name: Locator): Promise<void> {
 /** The tooltip showing now (a hidden one isn't in the accessibility tree). */
 export const tipOf = (page: Page): Locator => page.getByRole("tooltip");
 
-/** Resting the pointer on `target` pops the tooltip with the whole name, alone. */
+/**
+ * Resting the pointer on `target` pops the tooltip with the whole name, alone, sat on the cut name like a
+ * speech balloon: centred on it, just above it, its arrow pointing at it.
+ */
 export async function expectTipOnRest(page: Page, target: Locator, name = LONG_NAME): Promise<void> {
   await restOn(page, target, HOVER_REST_MS);
   await expect.soft(tipOf(page)).toHaveText(name);
   await expect.soft(tipOf(page)).toHaveAttribute("data-pop", /.+/);
+  await expect.soft(tipOf(page)).toHaveAttribute("data-at", "above");
+  const on = await target.evaluate((el) => {
+    const texts = [el, ...el.querySelectorAll("*")];
+    const cut = texts.findLast((e) => e.scrollWidth - e.clientWidth > 1);
+    const tip = document.querySelector('[role="tooltip"][data-shown]');
+    if (!cut || !tip) return null;
+    const [c, t] = [cut.getBoundingClientRect(), tip.getBoundingClientRect()];
+    return { off: Math.abs(t.left + t.width / 2 - (c.left + c.width / 2)), gap: c.top - t.bottom };
+  });
+  expect.soft(on?.off).toBeLessThan(1.5);
+  // 8 px above the letters, a little more from the name's box: close, never a row away.
+  expect.soft(on?.gap).toBeGreaterThan(0);
+  expect.soft(on?.gap).toBeLessThan(14);
 }

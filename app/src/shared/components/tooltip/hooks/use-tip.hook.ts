@@ -44,7 +44,7 @@ export function useTip({ tip, anchor, quiet, text, side, cutOnly = false }: TipO
   if (quiet && shown) setShown(false);
 
   // By its control on every frame while shown: a control that moves (into fullscreen, a row
-  // re-centring) takes its tooltip with it. A cut name's sits close on the name, pointing at it.
+  // re-centring) takes its tooltip with it. A cut name's sits close above the name, pointing at it.
   useLayoutEffect(() => {
     if (!shown) return;
     let frame = 0;
@@ -52,7 +52,8 @@ export function useTip({ tip, anchor, quiet, text, side, cutOnly = false }: TipO
       const el = tip.current;
       const control = anchor.current;
       if (!el || !control) return;
-      const name = cut.current?.isConnected ? cut.current : null;
+      // Beside a list, it keeps clear of the whole option, its arrow still level with the name.
+      const name = side !== "beside" && cut.current?.isConnected ? cut.current : null;
       const at = placeTip(
         name ? textBox(name) : control.getBoundingClientRect(),
         { width: el.offsetWidth, height: el.offsetHeight },
