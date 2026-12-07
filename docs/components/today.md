@@ -381,6 +381,8 @@ On mine, each piece edits where it is; nothing editable shows at rest. Pointing 
 
 ### The image editors
 
+<img src="../images/design/profile-image-popup.png" width="480" alt="The picture's editor: the photo with its circle, the zoom, Recent and the answer row"> <img src="../images/design/banner-editor-image.png" width="240" alt="The banner editor on Image: the cover, the preview, the zoom and the answer row">
+
 The picture's editor and the banner's Image tab (#298), one pattern: the photo on the card's cover, drawn whole past what's kept (dimmed), dragged, moved by the arrow keys and zoomed there (the zoom row, the wheel anywhere on the editor); "Drag to move" until it moves; the title on the photo. Then Recent (+ for a new file, the photos used before, the one in the editor ringed, × to forget one), and the answer: Change and a red trash on the left, Cancel and a white Save on the right. A kept photo opens where it was saved, and Save keeps only a new crop of it. Remove asks in front of the editor, acts at once, and the editor stays, empty. A photo from before the originals opens at 100%.
 
 | Today | Goes to | What happens |
