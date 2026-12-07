@@ -1,4 +1,4 @@
-import { VOICE_LISTEN_MS, VOICE_SETTLE_MS, spend } from "../support/timing.ts";
+import { HOVER_REST_MS, VOICE_LISTEN_MS, VOICE_SETTLE_MS, spend } from "../support/timing.ts";
 import { cueAgainstSound, recordCue, recordCueLooks, ringColours } from "../support/cue.ts";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
@@ -7,11 +7,11 @@ import { observe } from "../support/observe.ts";
 import { boxOf } from "../support/geometry.ts";
 import { everyoneStops, togglesStream, voiceOn } from "../support/harness.ts";
 import { openScene, wakeStage } from "../support/open.ts";
-import { pointAt, pointAway } from "../support/pointer.ts";
+import { pointAt, pointAway, restOn } from "../support/pointer.ts";
 import { pictureOf, stageOf } from "../support/stage.ts";
 import { iShareMyScreen } from "../header/header.ts";
 import { stageUpFor } from "./below.ts";
-import { expectCut, expectTipOnRest, FITTING_NAME, LONG_NAME, nameIn } from "../support/names.ts";
+import { expectCut, expectTipOnRest, FITTING_NAME, LONG_NAME, nameIn, tipOf } from "../support/names.ts";
 
 const previewsOf = (page: Page) =>
   page.getByRole("list", { name: "Other streams" }).getByRole("button", { name: /^Watch / });
@@ -297,4 +297,9 @@ test("F-also-live.11 a preview's label is the name alone, its kind in the corner
   // The label stays inside its picture.
   const l = await boxOf(label);
   expect.soft(l.x + l.width).toBeLessThanOrEqual(pic.x + pic.width + 0.5);
+  // A name that fits has nothing to say whole: no tooltip (its label's words for screen readers don't count).
+  await page.mouse.move(0, 0);
+  await expect.soft(tipOf(page)).toHaveCount(0);
+  await restOn(page, page.getByRole("button", { name: "Ana's profile" }), HOVER_REST_MS);
+  await expect.soft(tipOf(page)).toHaveCount(0);
 });

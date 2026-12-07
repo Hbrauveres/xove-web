@@ -25,6 +25,12 @@ it("is the innermost text when a box and the text in it are both cut: the name i
   expect(cutText(chip)).toBe(name);
 });
 
+it("skips a text kept only for screen readers, squeezed to a pixel: it isn't shown, so it isn't cut", () => {
+  const chip = box(160, 160);
+  chip.append(box(1, 86));
+  expect(cutText(chip)).toBeNull();
+});
+
 it("isn't cut by a pixel's rounding: a text sized to itself reads a pixel wider than its box", () => {
   expect(cutText(box(87, 88))).toBeNull();
   const cut = box(87, 89);
