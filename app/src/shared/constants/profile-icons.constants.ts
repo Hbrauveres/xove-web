@@ -9,6 +9,19 @@ const FINE = {
   strokeWidth: 1.7,
 } as const;
 
+/** The small icons' lines, on a 20 × 20 grid (the comments'), set on each shape. */
+const SMALL = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  strokeWidth: 1.8,
+} as const;
+const BUBBLE = "M4 4h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z";
+/** The bubble, broken where the line crossing it goes through. */
+const BUBBLE_CROSSED =
+  "M7 4h9a1 1 0 0 1 1 1v8a1 1 0 0 1-.3.7M12.5 14H9l-4 3v-3H4a1 1 0 0 1-1-1V5a1 1 0 0 1 .4-.8M2.5 2.5l15 15";
+
 /** The icons of profiles and search, part of the app's one set (`ICONS`). */
 export const PROFILE_ICONS = {
   /** My profile: a person. */
@@ -118,4 +131,8 @@ export const PROFILE_ICONS = {
       ["path", { d: "m16 16 4.5 4.5M8 11h6M11 8v6" }],
     ],
   },
+  /** A comment: a speech bubble. */
+  comment: { parts: [["path", { d: BUBBLE, ...SMALL }]] },
+  /** Comments turned off: the speech bubble, crossed, broken where the line goes through it. */
+  "comment-off": { parts: [["path", { d: BUBBLE_CROSSED, ...SMALL }]] },
 } as const satisfies Record<string, IconDrawing>;
