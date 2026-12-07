@@ -53,7 +53,7 @@ What happened in the room (someone joined, went live) and on my profile (a comme
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-bell/` (its seen marks a hook, the comments on my profile `use-comment-notices` merged in by time, the latest event and the count in its `utils/`), `header-activity-list/`; the words in `features/room/utils/activity-text.util.ts`, how long ago in `shared/utils/time-ago.util.ts` | Here | Done (#189); the bell replaced the pill `header-activity-pill/` and its moving line `header-activity-ticker/`, both removed (#278) |
+| `features/room/components/header/header-bell/` (its seen marks a hook, the comments on my profile `use-comment-notices` merged in by time, the latest event and the count in its `utils/`), `header-activity-list/` and its row, `header-activity-row/` (a button carrying its name's tooltip when it does something, #286); the words in `features/room/utils/activity-text.util.ts`, how long ago in `shared/utils/time-ago.util.ts` | Here | Done (#189); the bell replaced the pill `header-activity-pill/` and its moving line `header-activity-ticker/`, both removed (#278) |
 
 ### Search
 
