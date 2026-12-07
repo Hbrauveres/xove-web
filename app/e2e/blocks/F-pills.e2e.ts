@@ -52,7 +52,8 @@ test("F-pills.3 a label pill names a preview: 22 px of glass, a face, then its w
   await watching(page);
   const preview = page.getByRole("button", { name: "Watch Rafa · screen" });
   // Its own button over the picture: it opens Rafa's profile.
-  const pill = page.getByRole("button", { name: "Rafa's profile" }).getByText("Rafa · screen", { exact: true });
+  const pill = page.getByRole("button", { name: "Rafa's profile" }).locator(":scope > :not([data-said])");
+  await expect.soft(pill).toHaveText("Rafa");
   await observe(page, info, { preview, pill }, async () => {
     await pointAway(page);
   });

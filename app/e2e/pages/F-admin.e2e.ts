@@ -2,7 +2,9 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { computed, LOOK } from "../support/looks.ts";
 import { openScene } from "../support/open.ts";
+import { boxOf } from "../support/geometry.ts";
 import { observe } from "../support/observe.ts";
+import { expectCut, expectTipOnRest, expectWhole, FITTING_NAME, LONG_NAME, nameIn } from "../support/names.ts";
 
 const requests = (page: Page) => page.getByRole("region", { name: /^Waiting for access/ });
 const members = (page: Page) => page.getByRole("region", { name: /^Members/ });
@@ -71,26 +73,27 @@ test("F-admin.3 Decline takes the request off the list too", async ({ page }, in
   await expect.soft(page.getByRole("alert")).toHaveCount(0);
 });
 
-test("F-admin.4 Remove asks first, with Remove Rafa and Cancel, and Cancel takes it back", async ({ page }, info) => {
+test("F-admin.4 Remove asks first, with Remove and Cancel, and Cancel takes it back", async ({ page }, info) => {
   await openScene(page, "page=admin");
   const row = members(page).getByRole("listitem");
   const remove = row.getByRole("button", { name: "Remove", exact: true });
   await observe(page, info, { remove }, async () => {
     await remove.click();
   });
-  await expect.soft(row.getByRole("button", { name: "Remove Rafa" })).toBeVisible();
-  await expect.soft(row.getByRole("button", { name: "Cancel" })).toBeVisible();
+  // The act, not the person: the row already says who.
+  await expect.soft(row.getByRole("button")).toHaveText(["Rafa Lima", "Remove", "Cancel"]);
   await expect.soft(row).toContainText("Rafa Lima");
   await row.getByRole("button", { name: "Cancel" }).click();
   await expect.soft(row.getByRole("button", { name: "Remove", exact: true })).toBeVisible();
-  await expect.soft(row.getByRole("button", { name: "Remove Rafa" })).toHaveCount(0);
+  await expect.soft(row.getByRole("button", { name: "Cancel" })).toHaveCount(0);
 });
 
-test("F-admin.5 confirming Remove Rafa takes him off the members", async ({ page }, info) => {
+test("F-admin.5 confirming Remove takes him off the members", async ({ page }, info) => {
   await openScene(page, "page=admin");
   const row = members(page).getByRole("listitem");
   await row.getByRole("button", { name: "Remove", exact: true }).click();
-  const confirm = row.getByRole("button", { name: "Remove Rafa" });
+  await row.getByRole("button", { name: "Cancel" }).waitFor();
+  const confirm = row.getByRole("button", { name: "Remove", exact: true });
   await observe(page, info, { confirm }, async () => {
     await confirm.click();
   });
@@ -125,4 +128,19 @@ test("F-admin.7 an admin among the members says Admin in a solid red pill, and c
   await expect.soft(badge).toHaveCSS("color", await computed(page, "color", LOOK.accentInk));
   await expect.soft(row.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
   await expect.soft(countOf(members(page), 2)).toBeVisible();
+});
+
+test("F-admin.8 a long name on the admin page is cut, whole in its tooltip", async ({ page }, info) => {
+  await openScene(page, "page=admin&long=1");
+  const name = nameIn(page.getByRole("main"), LONG_NAME);
+  await observe(page, info, { name }, () => expectTipOnRest(page, name));
+  await expectCut(name);
+  await expectWhole(page.getByText("marina@example.com", { exact: true }));
+  await expect.soft(page.getByText("“Hi, it's Marina from the Friday games.”")).toBeVisible();
+  const rafa = members(page).getByRole("listitem");
+  await expectWhole(rafa.getByRole("button", { name: `Open ${FITTING_NAME}'s profile` }));
+  // Remove at the row's end.
+  const remove = await boxOf(rafa.getByRole("button", { name: "Remove", exact: true }));
+  const row = await boxOf(rafa);
+  expect.soft(row.x + row.width - (remove.x + remove.width)).toBeLessThan(40);
 });

@@ -179,3 +179,11 @@ test("F-my-menu.10 a member's menu has no Admin view", async ({ page }, info) =>
   await expect.soft(myMenu(page).getByRole("switch", { name: "Ambilight" })).toBeVisible();
   await expect.soft(myMenu(page).getByRole("switch", { name: "Admin view" })).toHaveCount(0);
 });
+
+test("F-my-menu.11 my menu says my whole name at its top", async ({ page }, info) => {
+  await openScene(page, "s=live&long=1");
+  const menu = myMenu(page);
+  await observe(page, info, { menu }, () => openFrom(headerOf(page).me, menu));
+  await expect.soft(menu.getByText("Henrique Brauveres", { exact: true })).toBeVisible();
+  await expect.soft(menu.getByText("Henrique", { exact: true })).toHaveCount(0);
+});

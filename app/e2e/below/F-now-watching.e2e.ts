@@ -10,6 +10,7 @@ import { recordCueLooks, ringColours } from "../support/cue.ts";
 import { spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
 import { myButtons, myStream, openSettings, panelOf, tabOf } from "../settings/settings.ts";
 import { stageUpFor, watch } from "./below.ts";
+import { expectCut, expectTipOnRest, LONG_NAME, nameIn } from "../support/names.ts";
 
 /** How far the clock moves on while the duration is watched (ms): from 1:12:40 to 1:13:45. */
 const LATER_MS = 65_000;
@@ -61,7 +62,9 @@ test("F-now-watching.3 who's watching opens as a list over the row, me first", a
     await list.waitFor();
     await untilStill(list);
   });
-  await expect.soft(list).toContainText("Watching Marina · 3");
+  // Who and how many, apart: no dot beside the name.
+  await expect.soft(list).toContainText("Watching Marina3");
+  await expect.soft(list).not.toContainText("·");
   await expect
     .soft(list.getByRole("listitem"))
     .toHaveText([/^Your profile:\s*Henrique\s*\(you\)$/, /^Rafa's profile:\s*Rafa$/, /^Ana's profile:\s*Ana$/]);
@@ -210,4 +213,23 @@ test("F-now-watching.10 the face and the name open the popup in one place, above
   // Above the details' row, never over the face or the name.
   expect.soft(fromName.y + fromName.height).toBeLessThanOrEqual((await boxOf(name)).y + 1);
   await expect.soft(popup).toBeInViewport({ ratio: 1 });
+});
+
+test("F-now-watching.11 the stage's long name is cut, whole in its tooltip; the watchers' title too", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&long=1");
+  const button = page.getByRole("heading", { level: 2, name: LONG_NAME }).getByRole("button");
+  await observe(page, info, { button }, () => expectTipOnRest(page, button));
+  await expectCut(nameIn(button, LONG_NAME));
+  // LIVE, what and how long stay on their line, under the name.
+  await expect.soft(metaOf(page)).toHaveText("LIVEScreen1:12:403 watching");
+  await page.mouse.move(1, 1);
+  const list = page.getByRole("dialog", { name: `Watching ${LONG_NAME}` });
+  await page.getByRole("button", { name: "3 watching" }).click();
+  await list.waitFor();
+  await untilStill(list);
+  await expectCut(nameIn(list, LONG_NAME));
+  await expect.soft(list.getByRole("paragraph").first()).toHaveText(`Watching ${LONG_NAME}3`);
+  await expect.soft(list).not.toContainText("·");
 });

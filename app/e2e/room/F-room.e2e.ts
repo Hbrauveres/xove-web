@@ -135,8 +135,8 @@ test("F-room.8 a rename and a new picture reach the room at once: the stage and 
   await openScene(page, "s=live");
   const { stage } = roomOf(page);
   // Marina's screen is on the stage: the longest sharing.
-  // The room says first names: "Nina".
-  const heading = stage.getByRole("heading", { name: "Nina", level: 2 });
+  // The room says whole names: "Nina Souza".
+  const heading = stage.getByRole("heading", { name: "Nina Souza", exact: true, level: 2 });
   await observe(page, info, { stage }, async () => {
     await marinaChanges(page, "Nina Souza", MARINA_PICTURE);
     await expect(heading).toBeVisible(AFTER_EVENT);
@@ -145,7 +145,7 @@ test("F-room.8 a rename and a new picture reach the room at once: the stage and 
   await expect.soft(stage.locator(`img[src="${MARINA_PICTURE}"]`).first()).toBeVisible();
   await page.getByRole("button", { name: /people here/ }).click();
   const here = page.getByRole("dialog", { name: "Here now" });
-  await expect.soft(here.getByRole("button", { name: /^Nina's profile/ })).toBeVisible();
+  await expect.soft(here.getByRole("button", { name: /^Nina Souza's profile/ })).toBeVisible();
   await expect.soft(here.locator(`img[src="${MARINA_PICTURE}"]`)).toHaveCount(1);
 });
 
@@ -157,6 +157,6 @@ test("F-room.9 my own rename reaches my room at once: Here now and my menu", asy
     await page.getByRole("button", { name: /people here/ }).click();
   });
   const here = page.getByRole("dialog", { name: "Here now" });
-  await expect.soft(here.getByRole("button", { name: /^Your profile: Nina \(you\)/ })).toBeVisible(AFTER_EVENT);
+  await expect.soft(here.getByRole("button", { name: /^Your profile: Nina Souza \(you\)/ })).toBeVisible(AFTER_EVENT);
   await expect.soft(here.getByText("Henrique", { exact: false })).toHaveCount(0);
 });

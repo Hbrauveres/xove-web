@@ -3,6 +3,7 @@
 // the harness can be clicked through without the query string. Hidden with ?panel=0 (screenshots).
 import { codeOf, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
 import type { Room as FakeRoom } from "@testing/fakes/livekit.fake";
+import { harnessName } from "./query";
 
 type Server = {
   streams: ReturnType<typeof someoneSharing>[];
@@ -13,8 +14,8 @@ type Server = {
 };
 type Kind = "screen" | "camera";
 const PEOPLE: Record<number, { name: string; screen: string; camera: string }> = {
-  2: { name: "Marina", screen: "game", camera: "faceCam" },
-  3: { name: "Rafa", screen: "code", camera: "faceCam" },
+  2: { name: harnessName("Marina"), screen: "game", camera: "faceCam" },
+  3: { name: harnessName("Rafa"), screen: "code", camera: "faceCam" },
   4: { name: "Ana", screen: "code", camera: "faceCam" },
   5: { name: "Bruno", screen: "game", camera: "faceCam" },
 };
@@ -224,7 +225,7 @@ export function installRoomPanel(server: Server, room: FakeRoom, picture: (track
       set(2, "camera", true);
       voice(2, true);
       mine("screen", true);
-      later(() => watch("Marina"));
+      later(() => watch(PEOPLE[2]?.name ?? "Marina"));
     },
     "Nobody live": () => {
       mine("screen", false);
