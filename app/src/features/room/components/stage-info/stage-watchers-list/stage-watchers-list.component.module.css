@@ -14,7 +14,7 @@
 }
 
 .count {
-  color: var(--text-disabled);
+  color: var(--text-muted);
 }
 
 /* About 8 rows, then it scrolls. */
