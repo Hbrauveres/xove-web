@@ -1,0 +1,42 @@
+/* "Seats" over its line: a thin track, the taken part glowing green, and "7/20" at its end. */
+.seats {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: var(--space-0-75);
+  border-radius: var(--radius-pill);
+  background: var(--white-10);
+}
+
+.track::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--taken) * 100%);
+  border-radius: inherit;
+  background: var(--green-lighter);
+  box-shadow:
+    0 0 var(--space-1-5) var(--space-0-25) var(--green-60),
+    0 0 var(--space-3-5) var(--space-0-5) var(--green-25);
+}
+
+.count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.count b {
+  color: var(--text);
+  font-weight: 500;
+}
