@@ -4,6 +4,9 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { aRoomSession } from "../../../../../testing/factories/room-session.factory";
 import { RoomSessionContext } from "../../../stores/room-session";
 import { Header } from "./header.component";
+import { createRef } from "react";
+
+const aDrawer = () => ({ open: false, onToggle: () => {}, buttonRef: createRef<HTMLButtonElement>() });
 import { aUser, installFakeApi } from "../../../../../testing/fakes/api.fake";
 import { clockUser, onFakeClock } from "../../../../../testing/factories/clock.factory";
 import { loadAmbilight } from "@services/preferences-service";
@@ -13,7 +16,7 @@ describe("the room's header", () => {
     render(
       <MemoryRouter initialEntries={["/room"]}>
         <RoomSessionContext.Provider value={aRoomSession()}>
-          <Header />
+          <Header drawer={aDrawer()} />
         </RoomSessionContext.Provider>
       </MemoryRouter>,
     );
@@ -37,7 +40,7 @@ const member = () => aUser({ name: "Henrique Brauveres", status: "MEMBER" });
 const connected = () => screen.findByRole("button", { name: /: account, connected$/ });
 
 /** The header over the real room session, on the fake API and LiveKit. */
-const renderRoom = () => renderInRoom(<Header />);
+const renderRoom = () => renderInRoom(<Header drawer={aDrawer()} />);
 
 describe("room: my menu", () => {
   beforeEach(() => {

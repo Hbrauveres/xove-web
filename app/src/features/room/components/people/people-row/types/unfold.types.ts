@@ -2,7 +2,7 @@
 export type Shape = "row" | "card";
 
 /** Where a change of shape is: fading out, blank, gliding to the new height, fading in, or still. */
-export type UnfoldPhase = "out" | "blank" | "glide" | "in" | "idle";
+type UnfoldPhase = "out" | "blank" | "glide" | "in" | "idle";
 
 /** What's on screen: which shape, and the step it's at. */
 export interface Unfold {

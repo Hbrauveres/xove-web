@@ -2,7 +2,6 @@ import type { ComponentProps, ReactNode } from "react";
 import type { DeviceList } from "@services/media-devices-service";
 import type { HeaderBell } from "../../../components/header/header-bell";
 import type { HeaderMyPictureButton } from "../../../components/header/header-my-picture-button";
-import type { HeaderPeopleButton } from "../../../components/header/header-people-button";
 import type { AmbilightPrefs } from "@services/preferences-service";
 import type { StreamKind } from "@services/xove-api-service";
 import type { Friend, Sharer } from "../../../types/room-view.types";
@@ -47,7 +46,6 @@ export type Light = { value: AmbilightPrefs; change: (prefs: AmbilightPrefs) => 
 /** The header's pieces: the activity in the middle, people and my account at the right. */
 export type HeaderSession = {
   activity: ComponentProps<typeof HeaderBell>;
-  people: ComponentProps<typeof HeaderPeopleButton>;
   me: ComponentProps<typeof HeaderMyPictureButton>;
 };
 
@@ -59,7 +57,7 @@ export type PeopleSession = PeopleFacts & {
 };
 
 /** What each person shares, by their id. */
-export type SharingOf = HeaderSession["people"]["sharing"];
+export type SharingOf = Record<string, { screen: boolean; camera: boolean }>;
 
 /** The stage: who's live, who's on it, its light, who watches it, and my buttons on it. */
 export type StageSession = {

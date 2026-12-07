@@ -43,7 +43,7 @@ export function Stage() {
         watchers={watchers}
         here={others}
         meTalking={controls.speaking}
-        meId={session.header.people.meId}
+        meId={session.people.meId}
       />
     </section>
   );

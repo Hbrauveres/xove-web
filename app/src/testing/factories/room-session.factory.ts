@@ -31,7 +31,6 @@ export function aRoomSession(over: { [K in keyof RoomSession]?: Partial<RoomSess
         watching: null,
         onWatch: vi.fn(),
       },
-      people: { people: [ME], meId: ME.id, sharing: {}, watchingOf: {}, seats: null },
       me: {
         me: ME,
         isAdmin: false,

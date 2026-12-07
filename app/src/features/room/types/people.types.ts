@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import type { StreamKind } from "@services/xove-api-service";
 import type { Friend, Sharer } from "./room-view.types";
 import type { PersonId } from "./room.types";
@@ -21,7 +22,7 @@ export interface PeopleFacts {
 }
 
 /** Someone in Watching: who, whether it's me, and the line under their name. */
-export interface WatchingPerson {
+interface WatchingPerson {
   person: Friend;
   mine: boolean;
   line: PersonNote;
@@ -31,4 +32,11 @@ export interface WatchingPerson {
 export interface PeopleSections {
   onScreen: Sharer[];
   watching: WatchingPerson[];
+}
+
+/** The people button's hold on the drawer: whether it's open, the toggle, the button itself. */
+export interface PeopleToggle {
+  open: boolean;
+  onToggle: () => void;
+  buttonRef: RefObject<HTMLButtonElement | null>;
 }

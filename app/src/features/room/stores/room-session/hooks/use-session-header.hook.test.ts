@@ -25,16 +25,14 @@ function setup() {
 }
 
 describe("the header's part of the session", () => {
-  it("says who shares what, and what's on my stage, for the activity and the people", () => {
+  it("says who shares what, and what's on my stage, for the activity", () => {
     const { bruno, core, account, light } = setup();
     const stage = aRoomSession({ stage: { stage: aStagePick({ big: bruno, mainKind: "screen" }) } }).stage;
     const { result } = renderHook(() => useSessionHeader(core, stage, account, light));
-    const { activity, people } = result.current;
+    const { activity } = result.current;
     expect(activity.isLive("bruno", "screen")).toBe(true);
     expect(activity.isLive("bruno", "camera")).toBe(false);
     expect(activity.watching).toEqual({ personId: "bruno", kind: "screen" });
-    expect(people.sharing).toEqual({ bruno: { screen: true, camera: false } });
-    expect(people.meTalking).toBe(true);
   });
 
   it("gives my account its menu: admin, the connection, the light and signing out", () => {

@@ -11,11 +11,11 @@ beforeEach(() => {
 
 /** Shows what an area reads, and opens the settings from my buttons as the cog does. */
 function Reader() {
-  const { header, stage, settings } = useRoomSession();
+  const { people, stage, settings } = useRoomSession();
   return (
     <>
       <p>{`on stage: ${stage.stage.big?.person.name ?? "nobody"}`}</p>
-      <p>{`people: ${header.people.people.length}`}</p>
+      <p>{`people: ${people.people.length}`}</p>
       <p>{`settings: ${settings.open ? "open" : "closed"}`}</p>
       <button type="button" onClick={stage.controls.onSettings}>
         Cog
