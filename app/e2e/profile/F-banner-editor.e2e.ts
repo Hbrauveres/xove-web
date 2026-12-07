@@ -4,6 +4,7 @@ import { headerOf, openFrom, openMine, peoplePanel } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { untilStill } from "../support/timing.ts";
+import { paintOf } from "./banner-paint.ts";
 
 /** A small opaque PNG, for the banner's picture: 64 × 64 pixels of one colour. */
 const PNG = Buffer.from(
@@ -21,8 +22,6 @@ async function openEditor(page: Page): Promise<Locator> {
   return editor;
 }
 
-/** What a banner is painted with, as its style gives it. */
-const paintOf = (banner: Locator) => banner.evaluate((el: HTMLElement) => el.style.background);
 const pageBanner = (page: Page) => page.getByRole("article").locator("[data-banner]").first();
 const coverOf = (editor: Locator) => editor.locator("[data-cover]");
 const swatch = (editor: Locator, n: number) => editor.getByRole("button", { name: `Colour ${n}`, exact: true });
@@ -103,31 +102,36 @@ test("F-banner-editor.3 the Palette greys the colours past its count; one colour
   await expect.soft(swatch(editor, 2)).toBeDisabled();
   await expect.soft(swatch(editor, 3)).toBeDisabled();
   await expect.soft(editor.getByRole("slider", { name: "Colour 1's strength" })).toBeDisabled();
-  for (const type of await editor.getByRole("radiogroup", { name: "Type" }).getByRole("radio").all())
-    await expect.soft(type).toBeDisabled();
+  await expect.soft(editor.getByRole("radiogroup", { name: "Type" })).toHaveCount(0);
   await expect.soft(dot(editor, 1)).toHaveCount(0);
   await palette.getByText("3", { exact: true }).click();
   await expect.soft(swatch(editor, 3)).toBeEnabled();
   await expect.soft(dot(editor, 3)).toBeVisible();
 });
 
-test("F-banner-editor.4 a dot moves its colour; in Bars the ends mirror each other; a dot stays wholly on the cover", async ({
+test("F-banner-editor.4 a dot moves its colour, ends included, and the others stay; a dot stays wholly on the cover", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
   const editor = await openEditor(page);
-  await editor.getByRole("radiogroup", { name: "Palette" }).getByText("2", { exact: true }).click();
-  await dragDot(page, editor, 1, { x: 40, y: 30 });
-  const spot = await dotAt(editor, 1);
-  expect.soft(Math.abs(spot.x - 40)).toBeLessThan(3);
-  await editor.getByRole("radiogroup", { name: "Type" }).getByText("Bars", { exact: true }).click();
-  expect.soft(await paintOf(coverOf(editor))).toContain("linear-gradient");
+  await editor.getByRole("radiogroup", { name: "Palette" }).getByText("3", { exact: true }).click();
+  await expect.soft(editor.getByRole("radiogroup", { name: "Type" })).toHaveCount(0);
+  const before = [await dotAt(editor, 1), await dotAt(editor, 2)];
+  const painted = await paintOf(coverOf(editor));
+  // The far bottom corner, away from the other two dots, so the drag can't reach them.
+  const to = { x: before[0]!.width - 30, y: before[0]!.height - 20 };
   await observe(page, info, { cover: coverOf(editor) }, async () => {
-    await dragDot(page, editor, 1, { x: 60, y: 20 });
+    await dragDot(page, editor, 3, to);
   });
-  const [a, b] = [await dotAt(editor, 1), await dotAt(editor, 2)];
-  expect.soft(Math.abs(a.x + b.x - a.width)).toBeLessThan(3);
-  expect.soft(Math.abs(a.y + b.y - a.height)).toBeLessThan(3);
+  // The last dot goes where it's put; the others stay where they were.
+  const last = await dotAt(editor, 3);
+  expect.soft(Math.abs(last.x - to.x)).toBeLessThan(3);
+  expect.soft(Math.abs(last.y - to.y)).toBeLessThan(3);
+  for (const [i, was] of before.entries()) {
+    const now = await dotAt(editor, i + 1);
+    expect.soft(Math.abs(now.x - was.x) + Math.abs(now.y - was.y)).toBeLessThan(2);
+  }
+  expect.soft(await paintOf(coverOf(editor))).not.toBe(painted);
   await dragDot(page, editor, 1, { x: -200, y: -200 });
   // Wholly on the cover, half a dot in, so it can be grabbed again under the card's rounded corner.
   const edge = await dotAt(editor, 1);
@@ -253,4 +257,23 @@ test("F-banner-editor.9 a Save in the room shows in my popup at once", async ({ 
   const popup = page.getByRole("dialog", { name: "Your profile" });
   await popup.waitFor();
   expect.soft(await paintOf(popup.locator("[data-banner]"))).toBe(drawn);
+});
+
+test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, never on another dot", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile");
+  const editor = await openEditor(page);
+  const palette = editor.getByRole("radiogroup", { name: "Palette" });
+  await palette.getByText("2", { exact: true }).click();
+  // Two dots side by side, where the third used to land on the second.
+  await dragDot(page, editor, 1, { x: 120, y: 60 });
+  await dragDot(page, editor, 2, { x: 200, y: 90 });
+  await observe(page, info, { cover: coverOf(editor) }, async () => {
+    await palette.getByText("3", { exact: true }).click();
+  });
+  await expect.soft(dot(editor, 3)).toBeVisible();
+  const [a, b, c] = [await dotAt(editor, 1), await dotAt(editor, 2), await dotAt(editor, 3)];
+  for (const other of [a, b])
+    expect.soft(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(c.width / 4 - 2);
 });
