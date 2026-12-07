@@ -3,22 +3,21 @@ import { Tooltip } from "@shared/components/tooltip";
 import { LiveBadge } from "@shared/components/live-badge";
 import { Face } from "@shared/components/face";
 import { useElapsed } from "../../../hooks/use-elapsed.hook";
-import { MAX_AVATARS } from "../../../constants/avatars.constants";
+import { MAX_AVATARS } from "./constants/avatars.constants";
 import styles from "./stage-now-watching.component.module.css";
 import type { StageNowWatchingProps } from "./types/stage-now-watching.types";
 import { whatOf } from "../../../utils/what-of.util";
 import { whoIsHere } from "./utils/who-is-here.util";
 import type { MouseEvent } from "react";
-import { StageWatchersPill } from "../stage-watchers-pill";
 
 /**
  * The left of the info row: who is on the stage, LIVE, what they share,
- * for how long and who's watching, like YouTube's title row. Or, with nobody live, an
+ * and for how long, like YouTube's title row. Or, with nobody live, an
  * invitation with who's here: an empty circle where the live person's photo goes. The face is the
  * name's twin for the pointer; the keyboard and screen readers use the name.
  */
 export function StageNowWatching(props: StageNowWatchingProps) {
-  const { sharer, watchers = [], others = [], talking, meId, onProfile, onWatcherProfile } = props;
+  const { sharer, others = [], talking, onProfile } = props;
   const elapsed = useElapsed(sharer?.since ?? null);
   if (!sharer) {
     return (
@@ -69,9 +68,6 @@ export function StageNowWatching(props: StageNowWatchingProps) {
           <LiveBadge variant="stage" />
           <span>{whatOf(sharer)}</span>
           <span className={styles.elapsed}>{elapsed}</span>
-          {watchers.length > 0 && (
-            <StageWatchersPill watchers={watchers} sharerName={name} meId={meId} onProfile={onWatcherProfile} />
-          )}
         </p>
       </div>
     </div>

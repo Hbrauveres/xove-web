@@ -1,10 +1,10 @@
 import type { PersonCode } from "@services/xove-api-service";
 
 /**
- * Where a profile popup goes: beside what opened it (a row in a panel), under it (a chip under the
- * stage), or over it (the stage's info row, its left edge lined up).
+ * Where a profile popup goes: under what opened it (a chip under the stage), or over it (the stage's
+ * info row, its left edge lined up).
  */
-export type PopupSide = "beside" | "below" | "above";
+export type PopupSide = "below" | "above";
 
 /**
  * A profile popup, open: whose, what opened it (focus goes back there) and, when it's placed by

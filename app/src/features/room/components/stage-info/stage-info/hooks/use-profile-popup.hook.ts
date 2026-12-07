@@ -1,6 +1,6 @@
 import { type RefObject, useCallback, useMemo, useState } from "react";
 import type { PersonCode } from "@services/xove-api-service";
-import type { OpenedProfile, PopupSide } from "../types/profile-popup.types";
+import type { OpenedProfile, PopupSide } from "../../../../types/profile-popup.types";
 
 /**
  * One opener's profile popup: which profile is open, and from where. With `lineUp`, it's placed by

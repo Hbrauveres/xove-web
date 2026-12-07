@@ -29,7 +29,6 @@ function Room({ sharers }: { sharers: Sharer[] }) {
       sharers,
       stage,
       ambilight: { on: true, brightness: 0.9 },
-      watchers: [],
       others: [],
       controls: {
         mine: { screen: false, camera: false },

@@ -64,8 +64,6 @@ export type StageSession = {
   sharers: Sharer[];
   stage: StagePick;
   ambilight: AmbilightPrefs;
-  /** Who has the person on the stage on theirs, me included, never that person. */
-  watchers: Friend[];
   /** The others in the room, for the empty stage's row. */
   others: Friend[];
   controls: StreamControls;

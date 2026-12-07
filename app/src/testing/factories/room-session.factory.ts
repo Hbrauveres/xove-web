@@ -56,7 +56,6 @@ export function aRoomSession(over: { [K in keyof RoomSession]?: Partial<RoomSess
       sharers: [],
       stage: aStagePick(),
       ambilight: { on: true, brightness: 0.9 },
-      watchers: [],
       others: [],
       controls: aStreamControls(),
       ...over.stage,

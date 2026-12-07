@@ -31,13 +31,7 @@ export function useSessionStage(
     report: store.reportWatching,
     onStage,
   });
-  const bigId = stage.big?.person.id;
-  const { people, watchingOf, me } = core;
-  // Who has the person on the stage on theirs (me included, never that person).
-  const watchers = useMemo(
-    () => (bigId ? people.filter((p) => p.id !== bigId && watchingOf[p.id]?.sharerId === bigId) : []),
-    [people, watchingOf, bigId],
-  );
+  const { people, me } = core;
   const others = useMemo(() => people.filter((p) => p.id !== me.id), [people, me.id]);
   const controls = useMemo(
     () => ({
@@ -65,7 +59,7 @@ export function useSessionStage(
     [core, video, settings],
   );
   return useMemo(
-    () => ({ sharers: core.sharers, stage, ambilight, watchers, others, controls }),
-    [core.sharers, stage, ambilight, watchers, others, controls],
+    () => ({ sharers: core.sharers, stage, ambilight, others, controls }),
+    [core.sharers, stage, ambilight, others, controls],
   );
 }

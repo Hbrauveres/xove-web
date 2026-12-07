@@ -7,11 +7,10 @@ import { aMe, aSharer } from "../../../../../testing/factories/sharer.factory";
 import { useHearing } from "../../../hooks/use-hearing.hook";
 import { useStage } from "../../../hooks/use-stage.hook";
 import { StageInfo } from "./stage-info.component";
-import { installFakeApi, someoneSharing } from "../../../../../testing/fakes/api.fake";
+import { installFakeApi } from "../../../../../testing/fakes/api.fake";
 import { lastRoom } from "../../../../../testing/fakes/livekit.fake";
 import { onFakeClock } from "../../../../../testing/factories/clock.factory";
-import { REPORT_STILL_MS } from "../../../stores/room-session/constants/watch-report.constants";
-import { member, pass, connected, renderStage } from "../../../../../testing/factories/stage-steps.factory";
+import { member, connected, renderStage } from "../../../../../testing/factories/stage-steps.factory";
 describe("the row under the stage", () => {
   it("says who's on the stage, and holds the other streams", () => {
     const sharers = [aSharer(), aSharer({ id: "P0000003", name: "Ana", kinds: ["camera"] })];
@@ -85,32 +84,6 @@ describe("the row under the stage", () => {
 describe("room: under the stage", () => {
   beforeEach(() => {
     onFakeClock();
-  });
-
-  it("shows who's watching the stage: me included, never the sharer", async () => {
-    const server = installFakeApi({ me: member() });
-    server.streams = [someoneSharing("Bruno", 7)];
-    // Ana watches Bruno; Bruno's own stage shows himself, which doesn't count.
-    server.watching = [
-      { code: "P0000003", sharerCode: "P0000007", kind: "screen", mine: false },
-      { code: "P0000007", sharerCode: "P0000007", kind: "screen", mine: false },
-    ];
-    renderStage();
-    await connected();
-    act(() => {
-      lastRoom().join("P0000003", "Ana");
-      lastRoom().join("P0000007", "Bruno");
-      lastRoom().publishScreen("P0000007");
-    });
-
-    expect(
-      await screen.findByText((_, el) => el?.textContent?.endsWith("1 watching") === true && el.children.length === 3),
-    ).toBeInTheDocument();
-    // Once my stage is reported (after a second of stillness), I count too.
-    await pass(REPORT_STILL_MS);
-    expect(
-      await screen.findByText((_, el) => el?.textContent?.endsWith("2 watching") === true && el.children.length === 3),
-    ).toBeInTheDocument();
   });
 
   it("invites someone to go live on an empty stage, naming who's here", async () => {
