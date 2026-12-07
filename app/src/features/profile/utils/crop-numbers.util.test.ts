@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CROP_SIZE } from "../constants/crop.constants";
 import { cropRect } from "./crop-rect.util";
-import { cropOfView, viewOfCrop, zoomWithin } from "./crop-numbers.util";
+import { aRecentImage } from "../../../testing/factories/recent-image.factory";
+import { cropOfView, openedAt, viewOfCrop, zoomWithin } from "./crop-numbers.util";
 
 const photo = { width: 3000, height: 2000 };
 
@@ -50,4 +51,14 @@ describe("the crop the API gets", () => {
     expect(cropOfView(small, "picture", { zoom: zoomWithin(small, "picture", 4), x: 0, y: 0 }).h).toBe(64);
     expect(zoomWithin(photo, "picture", 9)).toBe(4);
   });
+});
+
+it("holds an original as an editor opens it: at its last crop", () => {
+  const original = aRecentImage({ crop: { x: 900, y: 300, w: 1200, h: 400 } });
+  const image = { width: 3000, height: 2000 } as ImageBitmap;
+
+  const held = openedAt(image, "banner", original);
+
+  expect(held.from).toEqual({ original });
+  expect(cropOfView(image, "banner", held.start)).toEqual(original.crop);
 });

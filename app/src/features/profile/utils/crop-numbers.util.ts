@@ -1,8 +1,9 @@
-import type { ImageCrop, ImageKind } from "@services/xove-api-service";
+import type { ImageCrop, ImageKind, RecentImage } from "@services/xove-api-service";
 import type { PixelSize } from "@services/image-service";
 import { HALF } from "@shared/constants/math.constants";
 import { CROP_SIZE, MIN_CROP_SIDE, ZOOM_MAX, ZOOM_MIN } from "../constants/crop.constants";
 import type { CropView } from "../types/crop.types";
+import type { EditorPhoto } from "../types/image-editor.types";
 import { cropRect } from "./crop-rect.util";
 
 /** The kind's shape: how many times wider than tall. */
@@ -40,3 +41,10 @@ export function viewOfCrop(image: PixelSize, kind: ImageKind, crop: ImageCrop): 
     y: ((image.height - crop.h) * HALF - crop.y) * scale,
   };
 }
+
+/** One of my originals, loaded, as an editor holds it: at its last crop. */
+export const openedAt = (image: ImageBitmap, kind: ImageKind, original: RecentImage): EditorPhoto => ({
+  image,
+  start: viewOfCrop(image, kind, original.crop),
+  from: { original },
+});
