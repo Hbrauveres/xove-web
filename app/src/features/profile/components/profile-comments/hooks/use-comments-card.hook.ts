@@ -1,11 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 import type { ProfileComment } from "@services/xove-api-service";
+import { toastStore } from "@shared/stores/toast-store";
 import { useCommentBoxes } from "./use-comment-boxes.hook";
 import { useProfileComments } from "./use-profile-comments.hook";
 
 /**
  * The Comments card's moments: its two boxes (writing, answering), asking to delete one, turning
- * them off or on, and what went wrong last.
+ * them off or on, and what went wrong last. Turning shows the state asked for at once, while the API saves it; a
+ * refusal brings back the API's and says why in a toast.
  */
 export function useCommentsCard(code: string) {
   const { state, add, remove, turn: turnTo } = useProfileComments(code);
@@ -13,7 +15,9 @@ export function useCommentsCard(code: string) {
   const { closeBoth } = boxes;
   const [deleting, setDeleting] = useState<ProfileComment | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const on = state.status === "ready" && state.comments.on;
+  // The state asked for, while the API saves it.
+  const [asked, setAsked] = useState<boolean | null>(null);
+  const on = asked ?? (state.status === "ready" && state.comments.on);
   // The comments to show: none while they're off, loading or unreachable.
   const shown = on && state.status === "ready" ? state.comments : null;
 
@@ -23,8 +27,11 @@ export function useCommentsCard(code: string) {
     if (deleting) setError(await remove(deleting.code));
   }, [deleting, remove]);
   const turn = useCallback(async () => {
-    setError(await turnTo(!on));
+    setAsked(!on);
     closeBoth();
+    const refused = await turnTo(!on);
+    setAsked(null);
+    if (refused) toastStore.show(refused);
   }, [on, turnTo, closeBoth]);
 
   return useMemo(
