@@ -24,12 +24,22 @@ describe("authAfter", () => {
     expect(authAfter(me, { type: "person.changed", data: { code: "OTHER001", name: "Bia", picture: null } })).toBe(me);
   });
 
+  it("keeps Is this you? as /api/me said: the event stream doesn't know it", () => {
+    const asked: AuthState = { status: "signedIn", me: aUser({ confirm: true }) };
+    const next = authAfter(asked, {
+      type: "snapshot",
+      data: { me: aUser({ name: "Ana B", confirm: false }), seat: null, room: null, admin: null },
+    });
+
+    expect(next).toMatchObject({ status: "signedIn", me: { name: "Ana B", confirm: true } });
+  });
+
   it("takes who I am whole from a snapshot", () => {
     const fresh = aUser({ status: "MEMBER", name: "Ana B" });
 
     expect(
       authAfter(signedIn(), { type: "snapshot", data: { me: fresh, seat: null, room: null, admin: null } }),
-    ).toEqual({ status: "signedIn", me: fresh });
+    ).toEqual({ status: "signedIn", me: { ...fresh, confirm: false } });
   });
 
   it("changes nothing when no one is signed in, or for an event about something else", () => {

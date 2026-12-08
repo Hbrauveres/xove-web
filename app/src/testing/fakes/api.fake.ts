@@ -117,6 +117,11 @@ export function installFakeApi(
       server.me = null;
       return { status: 204 };
     }
+    if (key === "POST /api/me/confirm") {
+      if (!server.me) return { status: 401 };
+      server.me = { ...server.me, confirm: false };
+      return { status: 204 };
+    }
     if (key === "POST /api/access-requests") {
       if (server.me) server.me = { ...server.me, status: "PENDING" };
       void body;

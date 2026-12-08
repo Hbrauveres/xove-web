@@ -1,3 +1,4 @@
+import type { BannerColours, BannerShows } from "./profile.types";
 /** Shapes returned by the Java API. Keep in sync with the records in api/. */
 
 type UserStatus = "NONE" | "PENDING" | "MEMBER" | "DECLINED";
@@ -15,6 +16,12 @@ export type Me = {
   picture: PictureUrl;
   status: UserStatus;
   admin: boolean;
+  /** My banner, as a profile sends it; absent from an older API. */
+  banner?: string | null;
+  bannerColours?: BannerColours | null;
+  bannerShows?: BannerShows | null;
+  /** "Is this you?" comes before going in; absent from an older API: never asked. */
+  confirm?: boolean;
 };
 
 export type AccessRequestView = {
