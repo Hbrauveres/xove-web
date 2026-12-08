@@ -1,13 +1,26 @@
-/* The mark beside "only on", lit: a soft white glow and a blurred copy behind it, flickering on its own beat. */
 .mark {
   position: relative;
   display: inline-block;
+}
+
+/* On top of a card. */
+.plain svg {
+  display: block;
+  height: var(--entry-card-mark);
+}
+
+.plain .line {
+  stroke: var(--entry-mark-plain);
+}
+
+/* Beside "only on": a soft white glow and a blurred copy behind it, flickering on its own beat. */
+.lit {
   margin-left: var(--entry-mark-gap);
   filter: var(--entry-mark-drop);
   animation: flick var(--entry-mark-flicker) var(--entry-mark-flicker-delay) infinite step-end;
 }
 
-.mark svg {
+.lit svg {
   height: var(--entry-mark-size);
   vertical-align: 0;
 }
@@ -24,7 +37,7 @@
   display: block;
 }
 
-.lit {
+.lit .line {
   stroke: var(--entry-mark-lit);
 }
 
@@ -67,7 +80,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark {
+  .lit {
     animation: none;
   }
 }

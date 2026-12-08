@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { EntryShell } from "@shared/components/entry-shell";
 import { Icon } from "@shared/components/icon";
-import { HomeMark } from "../home-mark";
+import { EntryMark } from "@shared/components/entry-mark";
 import { HomePreview } from "../home-preview";
 import { HOME_JOIN, HOME_LINKS } from "./constants/home.constants";
 import styles from "./home.page.module.css";
@@ -29,7 +29,7 @@ export function HomePage() {
               </span>
               ,<br />
               only on
-              <HomeMark />
+              <EntryMark lit />
             </h1>
             <p className={styles.line}>Got an invite? Start streaming now!</p>
             <Link to={HOME_JOIN.to} className={styles.join}>

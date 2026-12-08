@@ -7,17 +7,16 @@ import { aProfile } from "../../testing/factories/profile.factory";
 import { renderApp } from "../../testing/factories/app-render.factory";
 
 describe("who sees which screen", () => {
-  it("shows the Google sign-in to signed-out visitors", async () => {
+  it("shows signed-out visitors the landing page, which leads to Sign in", async () => {
     installFakeApi({ me: null });
     renderApp("/");
 
-    const link = await screen.findByRole("link", { name: /continue with google/i });
-    expect(link).toHaveAttribute("href", "/api/oauth2/authorization/google");
+    expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
   });
 
   it("explains a failed sign-in", async () => {
     installFakeApi({ me: null });
-    renderApp("/?error=login-failed");
+    renderApp("/sign-in?error=login-failed");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/didn't complete/i);
   });
@@ -26,7 +25,7 @@ describe("who sees which screen", () => {
     installFakeApi({ me: null });
     renderApp("/room");
 
-    expect(await screen.findByRole("link", { name: /continue with google/i })).toBeInTheDocument();
+    expect(await screen.findByText("Got an invite? Start streaming now!")).toBeInTheDocument();
   });
 
   it("sends signed-in non-members to request access", async () => {

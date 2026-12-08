@@ -163,7 +163,7 @@
   position: absolute;
   bottom: var(--entry-foot-bottom);
   color: var(--entry-text-muted);
-  font-size: var(--entry-small);
+  font-size: var(--entry-foot);
   zoom: var(--entry-zoom);
 }
 

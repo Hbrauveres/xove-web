@@ -39,13 +39,13 @@ describe("the request access page", () => {
     expect(server.calls.filter((c) => c.path === "/api/me")).toHaveLength(asked);
   });
 
-  it("uses another account: signs out and goes to the sign-in page", async () => {
+  it("uses another account: signs out and goes to the landing page", async () => {
     installFakeApi({ me: aUser({ email: "bruno@example.com" }) });
     renderApp("/request-access");
 
     await userEvent.setup().click(await screen.findByRole("button", { name: "Use another account" }));
 
-    expect(await screen.findByRole("link", { name: "Continue with Google" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.queryByText("bruno@example.com")).not.toBeInTheDocument();
   });
 });

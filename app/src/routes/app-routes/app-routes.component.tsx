@@ -4,6 +4,7 @@ import { HomePage } from "@features/home";
 import { ProfileScreen } from "@features/profile";
 import { RequestAccessPage } from "@features/request-access";
 import { RoomPage } from "@features/room";
+import { SignedInPage, SignInPage } from "@features/sign-in";
 import { underneathOf } from "@shared/utils/underneath.util";
 import { RouteGuard } from "../route-guard";
 import { LayerRoutes } from "../layer-routes";
@@ -11,7 +12,10 @@ import { MyProfileAddress } from "../my-profile-address";
 import { ScreenAlone } from "../screen-alone";
 
 /**
- *  /                 home + Google sign-in (signed-in people are sent on)
+ *  /                 the landing page (signed-in people are sent on)
+ *  /sign-in          Sign in, through Google's window (signed-out)
+ *  /create-account   Create your account, the same way (signed-out)
+ *  /signed-in        where Google's sign-in comes back to: in its window, tells the page and closes
  *  /request-access   signed in, not a member yet
  *  /room             members
  *  /u/:code          members: a profile, mine editable (`/profile` opens mine)
@@ -35,6 +39,23 @@ export function AppRoutes() {
             </RouteGuard>
           }
         />
+        <Route
+          path="/sign-in"
+          element={
+            <RouteGuard rule="signed-out">
+              <SignInPage kind="sign-in" />
+            </RouteGuard>
+          }
+        />
+        <Route
+          path="/create-account"
+          element={
+            <RouteGuard rule="signed-out">
+              <SignInPage kind="create-account" />
+            </RouteGuard>
+          }
+        />
+        <Route path="/signed-in" element={<SignedInPage />} />
         <Route
           path="/request-access"
           element={
