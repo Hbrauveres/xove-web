@@ -28,15 +28,18 @@ interface WindowProps extends Shared {
   onWheel?: WheelEventHandler<HTMLDialogElement> | undefined;
   /** sm: a short question or a narrow card (the seat offer, the banner editor); md: a small form (the profile's). */
   size?: "sm" | "md" | undefined;
+  barTitle?: never;
   ref?: never;
 }
 
 /**
- * layer: a whole screen over the room, the room dimmed behind it; a bar floating at
- * its top with the back arrow, the screen's name and Esc. No buttons at its foot.
+ * layer: a whole screen over the room, the room dimmed behind it; a bar at its top with the back arrow
+ * and the screen's title. No buttons at its foot.
  */
 interface LayerProps extends Shared {
   size: "layer";
+  /** What its bar shows instead of the title, until the page's name scrolls under it ("User profile"). */
+  barTitle?: string | undefined;
   actions?: never;
   describedBy?: never;
   keepOpen?: never;

@@ -26,6 +26,4 @@ export interface TabsProps<K extends string> {
    * pill: words in a rounded track, the chosen one filled (a drawer's header).
    */
   look?: "icons" | "words" | "pill" | undefined;
-  /** The panels scroll with the app's slim scrollbar. */
-  slimScroll?: boolean | undefined;
 }

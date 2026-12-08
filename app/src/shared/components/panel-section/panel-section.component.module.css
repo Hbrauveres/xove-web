@@ -9,7 +9,7 @@
   border-top: var(--hairline) solid var(--panel-line);
 }
 
-/* A long list scrolls inside its section, with the app's slim scrollbar. */
+/* A long list scrolls inside its section. */
 .scroll {
   max-height: min(var(--vh-56), var(--card-width));
   overflow-y: auto;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef } from "react";
-import { LayerBar } from "@shared/components/layer-bar";
+import { LayerScroll } from "@shared/components/layer-scroll";
 import styles from "./modal.component.module.css";
 import type { ModalProps } from "./types/modal.types";
 import { dialogAnswers } from "./utils/dialog-answers.util";
@@ -13,13 +13,14 @@ import { keepTabInside } from "./utils/keep-tab-inside.util";
  * Tab goes round its controls; Escape asks its holder (`onCancel`), only the top window's: one
  * opened inside another (a window over a layer) closes alone. Its heading names it, its
  * buttons sit at its foot. As a layer, it's a whole screen over the room, the room
- * dimmed behind it with no blur (a blur over a playing video costs work on every frame); its
- * heading sits in a bar floating at its top, after the back arrow. A window may have a cover, edge to edge at its
- * top, above its heading or with its heading on it, and close on a click outside.
+ * dimmed behind it with no blur (a blur over a playing video costs work on every frame); it scrolls
+ * inside its rounded box, under a bar at its top with the back arrow and the screen's title. A window
+ * may have a cover, edge to edge at its top, above its heading or with its heading on it, and close on
+ * a click outside.
  */
 export function Modal(props: ModalProps) {
   const { title, children, onCancel, actions, describedBy, keepOpen, cover, titleOnCover, closeOutside } = props;
-  const { size = "md", ref, onWheel, centred } = props;
+  const { size = "md", ref, onWheel, centred, barTitle } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const layer = size === "layer";
@@ -47,7 +48,6 @@ export function Modal(props: ModalProps) {
     <dialog
       ref={setDialog}
       className={`${styles.window} ${styles[size]}${cover ? ` ${styles.covered}` : ""}`}
-      data-scroll={layer ? "slim" : undefined}
       aria-modal="true"
       aria-labelledby={heading}
       aria-describedby={describedBy}
@@ -57,10 +57,9 @@ export function Modal(props: ModalProps) {
       onWheel={onWheel}
     >
       {layer ? (
-        <>
-          <LayerBar headingId={heading} title={title} onBack={onCancel} />
+        <LayerScroll headingId={heading} title={title} barTitle={barTitle} onBack={onCancel}>
           {children}
-        </>
+        </LayerScroll>
       ) : (
         <>
           {cover && (

@@ -1,59 +1,94 @@
-/* The bar floats at the layer's top, over what's under it (a profile's banner): glass, with a small
-   blur over that still picture only, never over the video. It stays when the screen scrolls. */
-.bar {
+/* A holder of no height, sticky at the layer's top: the bar's change of shape never moves the page under it.
+   Above everything the page raises (its buttons, its banner's button), so nothing shows through the strip. */
+.hold {
   position: sticky;
+  top: 0;
+  z-index: var(--layer-bars);
+  height: 0;
+}
+
+/* At the top: a floating bar, in from the edges, frosted glass with a small blur over the still picture
+   under it (never over the video). Scrolled, it glides in 280 ms into a slim strip joined to the layer's top:
+   only its place, size, corners and colour move, nothing is laid out again. */
+.bar {
+  position: absolute;
   top: var(--space-4);
-  z-index: var(--layer-raised);
+  right: var(--space-4);
+  left: var(--space-4);
   display: flex;
   align-items: center;
   gap: var(--space-3);
   height: var(--screen-layer-bar-height);
-  margin: var(--space-4) var(--space-4) calc(-1 * (var(--screen-layer-bar-height) + var(--space-4)));
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2-75);
   background: var(--screen-layer-bar);
   border: var(--hairline) solid var(--white-06);
   border-radius: var(--radius-3-5);
   backdrop-filter: blur(var(--screen-layer-bar-blur));
+  transition:
+    top var(--duration-280) var(--ease-glide),
+    right var(--duration-280) var(--ease-glide),
+    left var(--duration-280) var(--ease-glide),
+    height var(--duration-280) var(--ease-glide),
+    padding var(--duration-280) var(--ease-glide),
+    border-radius var(--duration-280) var(--ease-glide),
+    background-color var(--duration-280) ease-out,
+    border-color var(--duration-280) ease-out;
 }
 
-.back {
-  display: grid;
-  place-items: center;
-  width: var(--control-lg);
-  height: var(--control-lg);
-  padding: 0;
-  color: var(--text);
-  background: var(--surface-raised);
-  border: var(--hairline) solid var(--line);
-  border-radius: 50%;
-  cursor: pointer;
+.bar[data-scrolled] {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--screen-layer-bar-slim-height);
+  padding: 0 var(--space-3-75);
+  background: var(--screen-layer-bar-solid);
+  border-color: transparent transparent var(--white-08);
+  border-radius: 0;
+  box-shadow: var(--screen-layer-bar-shadow);
 }
 
-.back:hover {
-  background: var(--white-10);
-}
-
-.back:focus-visible {
-  outline: var(--border-0-5) solid var(--accent);
-  outline-offset: var(--border-0-5);
-}
-
+/* The title: the bar's own and the person's name share one place. Crossing, the one leaving slides up 8 px
+   and fades while the other comes up from 8 px below, in 220 ms; the other way on the way back. */
 .where {
+  display: grid;
+  flex: 1;
   margin: 0;
   overflow: hidden;
+  font-family: var(--font-body);
   font-size: var(--text-md);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-/* Esc does the same as the arrow: said quietly at the bar's end. */
-.key {
-  margin-left: auto;
-  padding: var(--space-0-5) var(--space-1-75);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  border: var(--hairline) solid var(--line);
-  border-radius: var(--radius-1-25);
+.screen,
+.name {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    opacity var(--duration-220) ease-out,
+    transform var(--duration-220) var(--ease-glide);
+}
+
+.name {
+  opacity: 0;
+  transform: translateY(var(--space-2));
+}
+
+.where[data-named] .screen {
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--space-2)));
+}
+
+.where[data-named] .name {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .screen,
+  .name {
+    transition: none;
+  }
 }

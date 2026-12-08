@@ -158,6 +158,7 @@
   --white-04: rgba(255, 255, 255, 0.04);
   --white-05: rgba(255, 255, 255, 0.05);
   --white-06: rgba(255, 255, 255, 0.06);
+  --white-08: rgba(255, 255, 255, 0.08);
   --white-10: rgba(255, 255, 255, 0.1);
   --white-18: rgba(255, 255, 255, 0.18);
   --white-22: rgba(255, 255, 255, 0.22);
@@ -210,6 +211,7 @@
   --space-2-75: 0.6875rem;
   --space-3: 0.75rem;
   --space-3-5: 0.875rem;
+  --space-3-75: 0.9375rem;
   --space-4: 1rem;
   --space-4-25: 1.0625rem;
   --space-4-5: 1.125rem;
@@ -293,6 +295,10 @@
   --screen-layer-bar: rgb(12 12 14 / 0.55);
   --screen-layer-bar-blur: 0.625rem;
   --screen-layer-bar-height: 3.5rem;
+  /* Scrolled, the bar is a slim strip at the layer's top: lower, darker, a line and a soft shadow under it. */
+  --screen-layer-bar-slim-height: 3rem;
+  --screen-layer-bar-solid: rgb(12 12 14 / 0.86);
+  --screen-layer-bar-shadow: 0 var(--space-1-5) var(--space-4-5) var(--black-35);
   /* The room's header over a screen alone: a fade from the ground, so its words read over a banner. */
   --header-alone-fade: linear-gradient(180deg, rgb(10 10 11 / 0.5), rgb(10 10 11 / 0));
   /* The banner fades out under the name, so whatever lies behind shows through: no seam, no corners.
@@ -468,6 +474,8 @@
   /* Easings. */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  /* A layer's bar gliding between its two shapes, and its titles crossing. */
+  --ease-glide: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Layers, back to front: what sits over what. */
   --layer-behind: -1;
@@ -478,6 +486,8 @@
   --layer-menu: 8;
   --layer-overlay: 10;
   --layer-bars: 20;
+  /* Xovê's scrollbar, over everything in its box or page, the floating header included. */
+  --layer-thumb: 21;
   --layer-error: 25;
   --layer-dropdown: 30;
   --layer-tray: 40;

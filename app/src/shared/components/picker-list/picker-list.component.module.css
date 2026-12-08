@@ -23,8 +23,8 @@
   transition: clip-path var(--duration-220) var(--ease-out);
 }
 
-/* A long list scrolls with the app's slim scrollbar, its track clear of the list's rounded corners. */
-.list::-webkit-scrollbar-track {
+/* A long list's scrollbar track stays clear of the list's rounded corners. */
+.list::-webkit-scrollbar-track:vertical {
   margin-block: var(--space-1-5);
 }
 

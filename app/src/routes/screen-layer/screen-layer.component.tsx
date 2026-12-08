@@ -13,7 +13,7 @@ import { GROW_MS, growFrames } from "./utils/grow.util";
  * popup, it grows from the popup's box. A stage in fullscreen leaves it first: a layer can't show
  * inside it. Whatever floated over the room (a menu, a popup) closes first.
  */
-export function ScreenLayer({ title, children }: ScreenLayerProps) {
+export function ScreenLayer({ title, barTitle, children }: ScreenLayerProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const layer = useRef<HTMLDialogElement>(null);
@@ -37,7 +37,7 @@ export function ScreenLayer({ title, children }: ScreenLayerProps) {
   }, []);
 
   return (
-    <Modal ref={layer} size="layer" title={title} onCancel={() => void navigate(-1)}>
+    <Modal ref={layer} size="layer" title={title} barTitle={barTitle} onCancel={() => void navigate(-1)}>
       {children}
     </Modal>
   );

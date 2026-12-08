@@ -6,9 +6,9 @@ import { AuthProvider } from "../../shared/stores/auth-store";
 import { aUser, installFakeApi } from "../../testing/fakes/api.fake";
 import { ScreenAlone } from "./screen-alone.component";
 
-it("puts the room's header over the screen, and signing out goes home", async () => {
+it("puts the room's header over the screen and Xovê's scrollbar over the page; signing out goes home", async () => {
   installFakeApi({ me: aUser({ status: "MEMBER", name: "Henrique" }) });
-  render(
+  const { container } = render(
     <MemoryRouter initialEntries={["/admin"]}>
       <AuthProvider>
         <Routes>
@@ -29,6 +29,7 @@ it("puts the room's header over the screen, and signing out goes home", async ()
 
   expect(await screen.findByRole("link", { name: "Enter room" })).toBeInTheDocument();
   expect(screen.getByText("the screen")).toBeInTheDocument();
+  expect(container.querySelector('[data-scroll-thumb="page"]')).not.toBeNull();
   await user.click(screen.getByRole("button", { name: "Henrique: account" }));
   await user.click(screen.getByRole("button", { name: "Sign out" }));
 
