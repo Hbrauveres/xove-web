@@ -327,7 +327,9 @@ test("F-people.14 the stage's light glows behind the drawer's glass, never over 
   expect.soft(lit.equals(unlit), "the face looks the same with the stage's light on and off").toBe(true);
 });
 
-test("F-people.15 the drawer is lighter glass than a popup, its quiet words lighter to match", async ({ page }, info) => {
+test("F-people.15 the drawer is lighter glass than a popup, its quiet words lighter to match", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
   const drawer = await openDrawer(page);
   const chat = drawer.getByRole("tab", { name: "Chat" });
