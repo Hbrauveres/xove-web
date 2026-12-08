@@ -24,6 +24,8 @@ const palette = (change: Record<string, string> = {}) => {
     "text-muted": "#9a9a9f",
     "text-muted-glass": "#cfcfd4",
     "warn-glass": "#ebce84",
+    "text-muted-drawer": "#e4e4e8",
+    "warn-drawer": "#f4e4bb",
     accent: "#ef4b4b",
     "accent-ink": "#3a0808",
     ...change,
@@ -152,6 +154,15 @@ describe("readable text", () => {
     expect(onGlass({ "text-muted-glass": "#77777b" })).toEqual([expect.stringContaining("--text-muted-glass")]);
     expect(onGlass({ text: "#77777b" })).toEqual([expect.stringContaining("--text on")]);
     expect(onGlass({ "warn-glass": "#e0b341" })).toEqual([expect.stringContaining("--warn-glass")]);
+  });
+
+  it("asks the drawer's words, quiet grey and amber for 4 : 1 on its glass over the stage's light at its brightest", () => {
+    const onDrawer = (change: Record<string, string>) =>
+      contrastProblems(tokens(palette(change))).filter((p) => p.includes("drawer-over-light"));
+    expect(onDrawer({})).toEqual([]);
+    expect(onDrawer({ "text-muted-drawer": "#cfcfd4" })).toEqual([expect.stringContaining("--text-muted-drawer")]);
+    expect(onDrawer({ "warn-drawer": "#ebce84" })).toEqual([expect.stringContaining("--warn-drawer")]);
+    expect(onDrawer({ text: "#cfcfd4" })).toEqual([expect.stringContaining("--text on")]);
   });
 
   it("leaves the page's quiet grey off the glass, where the glass's own grey stands in for it", () => {

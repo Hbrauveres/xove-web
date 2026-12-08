@@ -51,6 +51,12 @@
      behind the see-through glass. Every piece of panel glass sets --text-muted and --warn to them inside. */
   --text-muted-glass: #cfcfd4;
   --warn-glass: #ebce84;
+  /* A drawer beside the stage sits only over the stage's light, never over a picture: its glass is
+     lighter still, and its quiet grey and amber lighter to match. The drawer sets them in place of
+     the panel's. */
+  --panel-drawer: rgba(18, 18, 20, 0.45);
+  --text-muted-drawer: #e4e4e8;
+  --warn-drawer: #f4e4bb;
   --sel-bg: var(--surface-raised);
   --sel-shadow: 0 var(--space-0-25) var(--space-0-5) var(--black-40);
   --sel-hover: #26262a;

@@ -14,6 +14,9 @@ export const LOOK = {
   muted: "var(--text-muted)",
   /** The quiet grey on panel glass, lighter than the page's. */
   mutedOnGlass: "var(--text-muted-glass)",
+  /** A drawer's lighter glass beside the stage, and its quiet grey, lighter still. */
+  panelDrawer: "var(--panel-drawer)",
+  mutedOnDrawer: "var(--text-muted-drawer)",
   glass: "var(--glass)",
   glassLit: "var(--grey-40-85)",
   live: "var(--live)",
