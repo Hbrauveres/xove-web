@@ -6,6 +6,7 @@ export const INVITE_COPY = {
   line: "Xovê has profiles now. Yours is still empty.",
   setUp: "Edit my profile",
   notNow: "Not now",
+  tilesLabel: "What a profile holds",
   tiles: [
     { name: "Picture", now: "Just your initial" },
     { name: "Banner", now: "Drawn from your code" },

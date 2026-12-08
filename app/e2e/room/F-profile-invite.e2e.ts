@@ -15,10 +15,17 @@ async function invited(page: Page) {
   await untilStill(cardOf(page));
 }
 
-/** The next visit, asking for the invite again: answered here, it stays answered. */
+/**
+ * The next visit, asking for the invite again: answered here, it stays answered, and my profile
+ * isn't even asked for (what the invite would wait on).
+ */
 async function nextVisit(page: Page) {
   await openScene(page, INVITED);
-  await untilStill(page);
+  const askedForMine = await page.evaluate(() => {
+    const server = (window as unknown as { __server: { calls: { path: string }[] } }).__server;
+    return server.calls.some((call) => /^\/api\/people\/[^/?]+$/.test(call.path));
+  });
+  expect.soft(askedForMine).toBe(false);
   await expect.soft(cardOf(page)).toHaveCount(0);
 }
 
@@ -38,7 +45,12 @@ test("F-profile-invite.1 a member from before profiles is invited over the dimme
   expect.soft(Math.abs(centreX(box) - centreX(win))).toBeLessThan(1);
   expect.soft(Math.abs(centreY(box) - centreY(win))).toBeLessThan(1);
   // A click on the room behind does nothing: the people button there opens no drawer.
-  await page.mouse.click(win.width - 80, 30);
+  const people = await page.evaluate(() => {
+    const b = document.querySelector('[aria-label$=" here"]')?.getBoundingClientRect();
+    return b ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : null;
+  });
+  expect(people).not.toBeNull();
+  await page.mouse.click(people?.x ?? 0, people?.y ?? 0);
   await expect.soft(card).toBeVisible();
   await expect.soft(page.getByRole("complementary", { name: /people/i })).toHaveCount(0);
 });

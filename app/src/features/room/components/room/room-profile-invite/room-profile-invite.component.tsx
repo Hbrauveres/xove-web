@@ -54,7 +54,7 @@ export function RoomProfileInvite({ code }: RoomProfileInviteProps) {
       <p id={line} className={styles.line}>
         {INVITE_COPY.line}
       </p>
-      <ul className={styles.tiles} aria-label="What a profile holds">
+      <ul className={styles.tiles} aria-label={INVITE_COPY.tilesLabel}>
         {INVITE_COPY.tiles.map((tile) => (
           <li key={tile.name} className={styles.tile}>
             <span className={styles.tileName}>{tile.name}</span>

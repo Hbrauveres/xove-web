@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { PersonCode } from "@services/xove-api-service";
 import { loadInviteAnswered, saveInviteAnswered } from "@services/preferences-service";
 import { useOpenScreen } from "@shared/hooks/use-open-screen.hook";
@@ -19,17 +19,14 @@ export function useProfileInvite(code: PersonCode): ProfileInvite {
   useEffect(() => {
     if (!answered) void profileCacheStore.load(code);
   }, [code, answered]);
-  const answer = () => {
+  const notNow = useCallback(() => {
     saveInviteAnswered();
     setAnswered(true);
-  };
-  const due = entry.status === "ready" && inviteDue(entry.profile, answered, PROFILES_DAY);
-  return {
-    profile: due ? entry.profile : null,
-    setUp: () => {
-      answer();
-      openScreen(`/u/${code}`);
-    },
-    notNow: answer,
-  };
+  }, []);
+  const setUp = useCallback(() => {
+    notNow();
+    openScreen(`/u/${code}`);
+  }, [notNow, openScreen, code]);
+  const profile = entry.status === "ready" && inviteDue(entry.profile, answered, PROFILES_DAY) ? entry.profile : null;
+  return useMemo(() => ({ profile, setUp, notNow }), [profile, setUp, notNow]);
 }

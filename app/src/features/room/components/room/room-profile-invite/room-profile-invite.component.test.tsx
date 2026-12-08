@@ -32,7 +32,7 @@ it("invites me by name and code, with what a profile holds and how it is now", a
 
   expect(card).toHaveAccessibleDescription(INVITE_COPY.line);
   expect(card).toHaveTextContent("HenriqueK7Q4-M2XP");
-  const tiles = within(screen.getByRole("list", { name: "What a profile holds" })).getAllByRole("listitem");
+  const tiles = within(screen.getByRole("list", { name: INVITE_COPY.tilesLabel })).getAllByRole("listitem");
   expect(tiles.map((t) => t.textContent)).toEqual(INVITE_COPY.tiles.map((t) => `${t.name}${t.now}`));
 });
 

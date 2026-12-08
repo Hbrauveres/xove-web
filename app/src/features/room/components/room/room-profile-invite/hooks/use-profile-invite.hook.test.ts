@@ -3,6 +3,7 @@ import { createElement, type ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { expect, it } from "vitest";
 import { saveInviteAnswered } from "@services/preferences-service";
+import { profileCacheStore } from "@shared/stores/profile-cache-store";
 import { aProfile } from "@testing/factories/profile.factory";
 import { installFakeApi, MY_CODE } from "@testing/fakes/api.fake";
 import { useProfileInvite } from "./use-profile-invite.hook";
@@ -23,11 +24,20 @@ it("asks for my profile and gives it when the invite is due", async () => {
 });
 
 it("gives nothing once my profile has something of my own", async () => {
-  const server = installFakeApi();
-  server.profiles = [aProfile({ code: MY_CODE, joined: "2024-01-15", about: "Hi" })];
+  installFakeApi().profiles = [aProfile({ code: MY_CODE, joined: "2024-01-15", about: "Hi" })];
   const { result } = renderHook(() => useProfileInvite(MY_CODE), { wrapper: inRoom });
-  await waitFor(() => expect(server.calls.length).toBeGreaterThan(0));
+  // My profile has arrived, and still nothing.
+  await waitFor(() => expect(profileCacheStore.entry(MY_CODE).status).toBe("ready"));
   expect(result.current.profile).toBeNull();
+});
+
+it("keeps its answers the same from render to render", async () => {
+  oldAndEmpty();
+  const { result, rerender } = renderHook(() => useProfileInvite(MY_CODE), { wrapper: inRoom });
+  await waitFor(() => expect(result.current.profile).not.toBeNull());
+  const first = result.current;
+  rerender();
+  expect(result.current).toBe(first);
 });
 
 it("asks the API nothing once this browser answered", () => {
