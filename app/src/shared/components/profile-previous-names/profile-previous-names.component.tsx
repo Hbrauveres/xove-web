@@ -1,13 +1,23 @@
+import { useRef } from "react";
 import { ControlLabel } from "@shared/components/control-label";
 import { Icon } from "@shared/components/icon";
 import { ProfileRemoveAll } from "@shared/components/profile-remove-all";
+import { useHangPast } from "./hooks/use-hang-past.hook";
 import styles from "./profile-previous-names.component.module.css";
 import type { ProfilePreviousNamesProps } from "./types/profile-previous-names.types";
 
 /** Someone's previous names, newest first; on my own, each with an × and "Remove all", which asks first. */
-export function ProfilePreviousNames({ previousNames, hiddenNames, onRemove, onRemoveAll }: ProfilePreviousNamesProps) {
+export function ProfilePreviousNames({
+  from,
+  previousNames,
+  hiddenNames,
+  onRemove,
+  onRemoveAll,
+}: ProfilePreviousNamesProps) {
+  const panel = useRef<HTMLElement>(null);
+  useHangPast(panel, from);
   return (
-    <section className={styles.list} aria-label="Previous names">
+    <section ref={panel} className={styles.list} aria-label="Previous names">
       <ControlLabel className={styles.label}>Previous names</ControlLabel>
       <ul>
         {previousNames.map((previous) => (

@@ -1,0 +1,37 @@
+/* The drawer: the app's panel as a column at the room's right, its switch at the top-left, the up arrow at the
+   top-right, the people filling the rest. No lines inside: spacing separates its parts. */
+.drawer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--drawer-width);
+  height: 100%;
+  padding: var(--space-4);
+}
+
+.fold {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.tabs {
+  align-self: flex-start;
+  margin-bottom: var(--space-4);
+}
+
+.panels {
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  height: 100%;
+  min-height: 0;
+}
+
+.chat {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

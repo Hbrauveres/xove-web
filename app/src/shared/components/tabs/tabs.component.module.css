@@ -62,13 +62,6 @@
   border-radius: var(--radius-2);
 }
 
-/* What's live: the dot by its tab's icon. */
-.dot {
-  position: absolute;
-  top: var(--space-1-5);
-  left: calc(50% + var(--space-2-25));
-}
-
 /* Every panel in one cell: the box takes the tallest one's height, the hidden ones invisible. */
 .panels {
   display: grid;
@@ -135,4 +128,37 @@
   .each > .panel {
     transition: none;
   }
+}
+
+/* Words in a rounded track, as wide as they are, the chosen one filled; no marker, no hairline (a drawer's header). */
+.pill {
+  display: inline-flex;
+  gap: var(--space-0-5);
+  padding: var(--space-0-75);
+  border: var(--hairline) solid var(--panel-line);
+  border-radius: var(--radius-pill);
+  background: var(--grey-12);
+}
+
+.pill .marker {
+  display: none;
+}
+
+.pill .tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: var(--space-1) var(--space-3-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+}
+
+.pill .tab[aria-selected="true"] {
+  background: var(--surface-raised);
+}
+
+.pill .tab:focus-visible {
+  border-radius: var(--radius-pill);
 }

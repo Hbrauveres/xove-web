@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
-import { soundStarts } from "../support/harness.ts";
+import { myWatchReported, soundStarts } from "../support/harness.ts";
 import { openScene, wakeStage } from "../support/open.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { untilStill } from "../support/timing.ts";
@@ -36,12 +36,10 @@ test("F-hearing.1 the person on the stage is heard", async ({ page }, info) => {
   expect.soft(await playing(page)).toEqual([{ volume: 1, muted: false }]);
 });
 
-/** Rafa's screen on the stage, settled: my watching reported and back as the room's count beside his name. */
+/** Rafa's screen on the stage, settled: my watching reported to the room. */
 async function watchRafa(page: Page) {
   await watch(page, "Rafa · screen");
-  await expect(page.getByRole("paragraph").filter({ hasText: "LIVE" })).toContainText("1 watching", {
-    timeout: AFTER_EVENT.timeout + REPORT_STILL_MS,
-  });
+  await myWatchReported(page, AFTER_EVENT.timeout + REPORT_STILL_MS);
 }
 
 test("F-hearing.2 a small preview isn't heard until I turn it on", async ({ page }, info) => {

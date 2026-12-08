@@ -66,26 +66,6 @@ test("F-pills.3 a label pill names a preview: 22 px of glass, a face, then its w
   expect.soft(inside(await boxOf(pill), await boxOf(preview))).toBe(true);
 });
 
-test("F-pills.4 the stat pill counts who's watching: faces, then the number, 'watching' said, not shown", async ({
-  page,
-}, info) => {
-  await watching(page);
-  const count = page.getByText("3", { exact: true }).filter({ has: page.locator(":scope:is(b)") });
-  const unit = page.getByText("watching", { exact: true });
-  await observe(page, info, { count, unit }, async () => {
-    await pointAway(page);
-  });
-  await expect.soft(count).toBeVisible();
-  await expect.soft(count).toHaveCSS("font-weight", WEIGHT.semibold);
-  const pill = count.locator("xpath=..");
-  await expect.soft(pill).toHaveCSS("background-color", await computed(page, "background-color", LOOK.glass));
-  expect.soft((await boxOf(pill)).height).toBe(await pxOf(page, SIZE.statPill));
-  await expect.soft(pill.locator("[data-initial]")).toHaveCount(3);
-  // Said to screen readers, unseen: a 1 px box clipped away.
-  await expect.soft(unit).toHaveCSS("clip-path", await computed(page, "clip-path", LOOK.unseen));
-  await expect.soft(unit).toHaveCSS("position", "absolute");
-});
-
 test("F-pills.5 LIVE beside who's on the stage: a red tag in the mono face, its dot pulsing", async ({
   page,
 }, info) => {

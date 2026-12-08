@@ -43,11 +43,10 @@ function setup() {
 }
 
 describe("the stage's part of the session", () => {
-  it("puts the longest sharer on the stage, with who watches them and the others in the room", () => {
+  it("puts the longest sharer on the stage, with the others in the room", () => {
     const { room, core, settings, light } = setup();
     const { result } = renderHook(() => useSessionStage(room, core, settings, light));
     expect(result.current.stage.big?.person.id).toBe("bruno");
-    expect(result.current.watchers.map((p) => p.id)).toEqual(["me", "ana"]);
     expect(result.current.others.map((p) => p.id)).toEqual(["bruno", "ana", "rafa"]);
   });
 

@@ -1,4 +1,8 @@
+import type { RefObject } from "react";
+
 export interface ProfilePreviousNamesProps {
+  /** The control it hangs from (the arrow's place): the panel opens under it, over everything. */
+  from: RefObject<HTMLElement | null>;
   /** Newest first. */
   previousNames: string[];
   /** Only for admins: the names their owner hid, shown marked. */

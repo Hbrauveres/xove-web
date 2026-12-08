@@ -55,6 +55,24 @@ function Words() {
   );
 }
 
+function Pill() {
+  const [chosen, setChosen] = useState<"people" | "chat">("people");
+  return (
+    <div style={{ width: 320, padding: "var(--space-2-5)", background: "var(--surface)", color: "var(--text)" }}>
+      <Tabs
+        tabs={[
+          { key: "people", label: "People", count: 7 },
+          { key: "chat", label: "Chat" },
+        ]}
+        chosen={chosen}
+        onChoose={setChosen}
+        look="pill"
+        panel={(k) => <p style={{ margin: "var(--space-3) 0", fontSize: "var(--text-xs)" }}>{k}</p>}
+      />
+    </div>
+  );
+}
+
 const meta = {
   title: "Shared/Tabs",
   component: Example,
@@ -71,3 +89,6 @@ export const Live: Story = { args: { live: ["screen", "voice"] } };
 export const Unavailable: Story = { args: { screenUsable: false } };
 /** Words alone, underlined; each panel its own height, switched in four steps. */
 export const WordsEachFits: Story = { render: () => <Words /> };
+
+/** A drawer's header: words in a pill, a count after People. */
+export const PillWithCount: Story = { render: () => <Pill /> };

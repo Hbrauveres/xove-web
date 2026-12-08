@@ -89,3 +89,13 @@ it("shows the names they hid only with the admin view on, marked hidden", async 
   expect(screen.getByText("Nina")).toBeInTheDocument();
   expect(screen.getByText("hidden")).toBeInTheDocument();
 });
+
+it("rings the picture of someone live, green while my voice is sent, and nobody else's", () => {
+  const { container, rerender } = render(<ProfileCard profile={aProfile({ name: "Marina" })} mine={false} />);
+  expect(container.querySelector("[data-ring]")).toBeNull();
+  rerender(<ProfileCard profile={aProfile({ name: "Marina" })} mine={false} live />);
+  expect(container.querySelector("[data-ring]")).not.toBeNull();
+  expect(container.querySelector("[data-talking]")).toBeNull();
+  rerender(<ProfileCard profile={aProfile({ name: "Marina" })} mine live talking />);
+  expect(container.querySelector("[data-talking]")).not.toBeNull();
+});

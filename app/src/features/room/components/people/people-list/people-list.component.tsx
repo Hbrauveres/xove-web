@@ -1,0 +1,67 @@
+import { useCallback, useRef, useState } from "react";
+import { LiveBadge } from "@shared/components/live-badge";
+import { SearchField } from "@shared/components/search-field";
+import { FIND_A_NAME, FIND_A_NAME_PAST } from "./constants/find-a-name.constants";
+import { nameHolds } from "./utils/name-filter.util";
+import { PeopleLiveLine } from "../people-live-line";
+import { PeopleSection } from "../people-section";
+import { PeopleSeats } from "../people-seats";
+import { PeopleWatchLine } from "../people-watch-line";
+import { useScrollMore } from "./hooks/use-scroll-more.hook";
+import { cardFolded, cardPressed } from "./utils/one-card.util";
+import { peopleSections } from "./utils/people-sections.util";
+import { queueLine } from "./utils/queue-line.util";
+import styles from "./people-list.component.module.css";
+import type { OneCard, PeopleListProps } from "./types/people-list.types";
+
+/**
+ * The drawer's people: the seats, Find a name past 8, On screen and Watching (a section left empty
+ * hides), and the waiting line pinned at the bottom; only the people between scroll. A press on a
+ * row unfolds their card, one at a time.
+ */
+export function PeopleList({ facts }: PeopleListProps) {
+  const [find, setFind] = useState("");
+  const [card, setCard] = useState<OneCard>({ open: null, next: null });
+  const scroller = useRef<HTMLElement>(null);
+  const { onScreen, watching } = peopleSections(facts);
+  const live = onScreen.filter((s) => nameHolds(s.person.name, find));
+  const rest = watching.filter((w) => nameHolds(w.person.name, find));
+  const more = useScrollMore(scroller, live.length + rest.length);
+  const press = (id: string) => setCard((c) => cardPressed(c, id));
+  const folded = useCallback(() => setCard(cardFolded), []);
+  const rowOf = (id: string) => ({ id, open: card.open === id, onToggle: () => press(id), onFolded: folded });
+  const onScreenRows = live.map((s) => ({
+    ...rowOf(s.person.id),
+    person: s.person,
+    mine: s.person.id === facts.meId,
+    live: true,
+    talking: s.person.id === facts.meId && facts.meTalking,
+    line: <PeopleLiveLine sharer={s} />,
+    end: <LiveBadge variant="preview" />,
+  }));
+  const watchingRows = rest.map((w) => ({
+    ...rowOf(w.person.id),
+    person: w.person,
+    mine: w.mine,
+    live: false,
+    line: <PeopleWatchLine note={w.line} />,
+  }));
+
+  return (
+    <div className={styles.list}>
+      {facts.seats && <PeopleSeats seats={facts.seats} />}
+      {facts.people.length > FIND_A_NAME_PAST && (
+        <SearchField value={find} onChange={setFind} placeholder={FIND_A_NAME} variant="panel" />
+      )}
+      <section ref={scroller} className={styles.scroll} data-scroll="slim" aria-label="People here" data-more={more}>
+        <PeopleSection label="On screen" rows={onScreenRows} />
+        <PeopleSection label="Watching" rows={watchingRows} />
+      </section>
+      {facts.seats && (
+        <p className={styles.waiting} data-waiting={facts.seats.waiting > 0 || undefined}>
+          {queueLine(facts.seats.waiting)}
+        </p>
+      )}
+    </div>
+  );
+}

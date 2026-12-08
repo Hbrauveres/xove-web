@@ -5,9 +5,9 @@ import { ProfileCard } from "@shared/components/profile-card";
 import { useOpenScreen } from "@shared/hooks/use-open-screen.hook";
 import { useFloating } from "@shared/stores/floating-store";
 import { useProfile } from "@shared/stores/profile-cache-store";
-import { PROFILE_MISSING } from "./constants/room-profile-popup.constants";
+import { PROFILE_MISSING } from "../../../constants/profile-popup.constants";
 import { usePopupPlace } from "./hooks/use-popup-place.hook";
-import { popupLabel } from "./utils/popup-label.util";
+import { popupLabel } from "../../../utils/popup-label.util";
 import styles from "./room-profile-popup.component.module.css";
 import type { RoomProfilePopupProps } from "./types/room-profile-popup.types";
 

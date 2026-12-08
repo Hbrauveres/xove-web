@@ -33,11 +33,7 @@ it("shows the profile of the person whose row was pressed; its name opens the fu
   server.profiles = [aProfile({ code: codeOf(7), name: "Marina", about: "Hi" })];
   const onClose = vi.fn();
   render(
-    <RoomProfilePopup
-      opened={{ code: codeOf(7), anchor: opener(), side: "beside" }}
-      meId={MY_CODE}
-      onClose={onClose}
-    />,
+    <RoomProfilePopup opened={{ code: codeOf(7), anchor: opener(), side: "below" }} meId={MY_CODE} onClose={onClose} />,
   );
 
   expect(await screen.findByRole("dialog", { name: "Marina's profile" })).toHaveTextContent("Hi");

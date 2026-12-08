@@ -21,8 +21,11 @@ export interface TabsProps<K extends string> {
    * under it; each: each panel its own height, switched in four steps (out, swap, the height glides, in).
    */
   fit?: "same" | "each" | undefined;
-  /** icons (the default): icons over words in equal columns, a red marker; words: words alone, underlined in white. */
-  look?: "icons" | "words" | undefined;
+  /**
+   * icons (the default): icons over words in equal columns, a red marker; words: words alone, underlined in white;
+   * pill: words in a rounded track, the chosen one filled (a drawer's header).
+   */
+  look?: "icons" | "words" | "pill" | undefined;
   /** The panels scroll with the app's slim scrollbar. */
   slimScroll?: boolean | undefined;
 }

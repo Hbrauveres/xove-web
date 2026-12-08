@@ -4,7 +4,7 @@ import { knownKeyOf, shouldReport, targetOf, wantedKeyOf } from "../utils/watch-
 import type { WatchReportInputs } from "../../../types/watch-report.types";
 
 /**
- * Tells the API what's on my stage, so the people panel can say who watches whom: after a second
+ * Tells the API what's on my stage, so the people drawer can say who watches whom: after a second
  * of stillness (quick clicks send one report), again a moment after a failure, and again when the
  * API lost it (a restart).
  */

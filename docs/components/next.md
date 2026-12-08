@@ -58,7 +58,7 @@ Small pieces used in many places. Each is built once and reused everywhere.
 
 ### Count badge
 
-*Building block* · by space (ADR-0094): `shared/components/count-chip/` in a heading, `stat-pill/` over a stream; a number on a control belongs to the control
+*Building block* · by space (ADR-0094): `shared/components/count-chip/` in a heading (the stat pill over a stream went with #287); a number on a control belongs to the control
 
 <table><tr>
 <td><img src="img/next/count-badge.webp" width="18" alt="On the bell"><br><sub>On the bell</sub></td>

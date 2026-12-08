@@ -164,6 +164,8 @@ export const ICONS = {
   close: { svg: BUTTON, parts: [["path", { d: "M5 5l10 10M15 5L5 15" }]] },
   /** Back one step: an arrow to the left (a layer's bar). */
   back: { svg: BUTTON, parts: [["path", { d: "M12.5 4.5 7 10l5.5 5.5" }]] },
+  /** Folds a drawer back up into the button that opened it: two arrows up. */
+  "fold-up": { svg: BUTTON, parts: [["path", { d: "M6 9.5l4-4 4 4M6 15l4-4 4 4" }]] },
   /** Send what was written: an arrow up. */
   send: { svg: BUTTON, parts: [["path", { d: "M10 16V4.5M5 9.5l5-5 5 5" }]] },
   /** A screen, small: what someone shares, in a list. */

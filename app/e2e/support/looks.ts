@@ -115,9 +115,8 @@ export const SIZE = {
   rowEnd: "var(--space-3)",
   /** A video frame's corners. */
   frameCorner: "var(--radius-2)",
-  /** A label pill (a preview's name), a stat pill (who's watching), a count chip. */
+  /** A label pill (a preview's name), a count chip. */
   labelPill: "var(--size-5-5)",
-  statPill: "var(--size-6-5)",
   chip: "var(--size-5)",
   /** A drop-up's row over the video. */
   dropUpRow: "var(--control-md)",
@@ -126,8 +125,7 @@ export const SIZE = {
   /** A header button (search, bell, people): its side; the activity list's widest is a card's width. */
   headerButton: "var(--control-xl)",
   card: "var(--card-width)",
-  /** A dropdown: its width (people), how far under its button it opens, its outer corners. */
-  dropdown: "var(--dropdown-width)",
+  /** A dropdown: how far under its button it opens, its outer corners. */
   dropdownGap: "var(--space-2)",
   panelCorner: "var(--radius-4)",
   /** A switch's target, and how far its knob travels. */

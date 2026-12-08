@@ -45,6 +45,7 @@ export function useSessionCore(room: RoomStoreValue, devices: DeviceList, camera
       places: model.places,
       free: model.free,
       seats: model.seats,
+      arrivedAt: model.arrivedAt,
       cameras: devices.cameras,
       mics: devices.mics,
       cameraId,

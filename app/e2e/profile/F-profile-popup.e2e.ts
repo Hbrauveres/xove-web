@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
-import { headerOf, openFrom, peoplePanel, switchAdminView } from "../header/header.ts";
+import { headerOf, openFrom, peopleDrawer, switchAdminView } from "../header/header.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
@@ -8,11 +8,9 @@ import { colourAt, colourGap, paintOf } from "./banner-paint.ts";
 import { untilStill } from "../support/timing.ts";
 import { expectCut, expectTipOnRest, LONG_NAME, nameIn } from "../support/names.ts";
 
-/** Someone's popup, opened from their row in the people panel. */
-async function popupOf(page: Page, row: string, name: string) {
-  const panel = peoplePanel(page);
-  await openFrom(headerOf(page).people, panel);
-  await panel.getByRole("button", { name: row }).click();
+/** Someone's popup, opened from their name under the stage (they're on it). */
+async function popupOf(page: Page, who: string, name: string) {
+  await page.getByRole("heading", { level: 2, name: who, exact: true }).first().getByRole("button").click();
   const popup = page.getByRole("dialog", { name });
   await popup.waitFor();
   await untilStill(popup);
@@ -54,7 +52,7 @@ test("F-profile-popup.1 someone's popup shows their profile, its name a way to t
   await openScene(page, "s=live");
   const people = headerOf(page).people;
   await observe(page, info, { people }, async () => {
-    await popupOf(page, "Marina's profile", "Marina's profile");
+    await popupOf(page, "Marina", "Marina's profile");
   });
   const popup = page.getByRole("dialog", { name: "Marina's profile" });
   await expect.soft(popup.getByRole("heading", { level: 2, name: "Marina" })).toBeVisible();
@@ -72,7 +70,7 @@ test("F-profile-popup.1 someone's popup shows their profile, its name a way to t
 
 test("F-profile-popup.3 the arrow after the name shows the names they had", async ({ page }, info) => {
   await openScene(page, "s=live");
-  const popup = await popupOf(page, "Marina's profile", "Marina's profile");
+  const popup = await popupOf(page, "Marina", "Marina's profile");
   const arrow = popup.getByRole("button", { name: "Previous names" });
   await observe(page, info, { arrow }, async () => {
     await arrow.click();
@@ -84,7 +82,7 @@ test("F-profile-popup.3 the arrow after the name shows the names they had", asyn
 
 test("F-profile-popup.5 the name grows the popup into the full profile, over the room", async ({ page }, info) => {
   await openScene(page, "s=live");
-  const popup = await popupOf(page, "Marina's profile", "Marina's profile");
+  const popup = await popupOf(page, "Marina", "Marina's profile");
   const start = await boxOf(popup);
   const name = popup.getByRole("button", { name: "Open Marina's profile" });
   let widths: number[] = [];
@@ -102,13 +100,16 @@ test("F-profile-popup.5 the name grows the popup into the full profile, over the
   await expect.soft(page.getByRole("region", { name: "Shared screen" })).toBeAttached();
 });
 
-test("F-profile-popup.4 my own popup has no pencil; my name opens my profile", async ({ page }, info) => {
+test("F-profile-popup.4 my own card has no pencil; my name opens my profile", async ({ page }, info) => {
   await openScene(page, "s=live");
-  const people = headerOf(page).people;
-  await observe(page, info, { people }, async () => {
-    await popupOf(page, "Your profile", "Your profile");
+  const drawer = peopleDrawer(page);
+  await openFrom(headerOf(page).people, drawer);
+  const popup = drawer.getByRole("article", { name: "Your profile" });
+  await observe(page, info, { drawer }, async () => {
+    await drawer.getByRole("button", { name: /^Your profile/ }).click();
+    await popup.waitFor();
+    await untilStill(popup);
   });
-  const popup = page.getByRole("dialog", { name: "Your profile" });
   await expect.soft(popup.getByRole("link", { name: "Edit your profile" })).toHaveCount(0);
   await expect.soft(popup.getByRole("button", { name: "Copy profile code" })).toHaveCount(0);
   await popup.getByRole("button", { name: "Open your profile" }).click();
@@ -123,7 +124,7 @@ test("F-profile-popup.6 the popup's banner is drawn from the colours saved, else
   await openScene(page, "s=live&banners=1");
   const people = headerOf(page).people;
   await observe(page, info, { people }, async () => {
-    await popupOf(page, "Marina's profile", "Marina's profile");
+    await popupOf(page, "Marina", "Marina's profile");
   });
   const banner = (name: string) => page.getByRole("dialog", { name }).locator("[data-banner]");
   // Her saved Bars, drawn as the blend: each colour at its own dot.
@@ -146,7 +147,7 @@ test("F-profile-popup.7 an admin sees the name Marina hid only with the Admin vi
   page,
 }, info) => {
   await openScene(page, "s=live&admin=1");
-  let popup = await popupOf(page, "Marina's profile", "Marina's profile");
+  let popup = await popupOf(page, "Marina", "Marina's profile");
   await popup.getByRole("button", { name: "Previous names" }).click();
   const names = () =>
     page.getByRole("dialog", { name: "Marina's profile" }).getByRole("region", { name: "Previous names" });
@@ -157,7 +158,7 @@ test("F-profile-popup.7 an admin sees the name Marina hid only with the Admin vi
   // The scene again, its popup closed, and the Admin view switched on from my menu.
   await openScene(page, "s=live&admin=1");
   await switchAdminView(page);
-  popup = await popupOf(page, "Marina's profile", "Marina's profile");
+  popup = await popupOf(page, "Marina", "Marina's profile");
   const arrow = popup.getByRole("button", { name: "Previous names" });
   await observe(page, info, { arrow }, async () => {
     await arrow.click();
@@ -175,7 +176,7 @@ test("F-profile-popup.7 an admin sees the name Marina hid only with the Admin vi
 
 test("F-profile-popup.8 a long name in the popup is cut, whole in its tooltip", async ({ page }, info) => {
   await openScene(page, "s=live&long=1");
-  const popup = await popupOf(page, `${LONG_NAME}'s profile`, `${LONG_NAME}'s profile`);
+  const popup = await popupOf(page, LONG_NAME, `${LONG_NAME}'s profile`);
   const name = popup.getByRole("button", { name: `Open ${LONG_NAME}'s profile` });
   await observe(page, info, { popup }, () => expectTipOnRest(page, name));
   await expectCut(nameIn(popup, LONG_NAME));

@@ -57,10 +57,12 @@ describe("room: joining the video room", () => {
     act(() => {
       lastRoom().join("P0000007", "Bruno");
     });
-    // The people button counts them; its panel names them.
+    // The people button counts them; its drawer names them.
     const user = clockUser();
     await user.click(screen.getByRole("button", { name: "2 people here" }));
-    expect(within(screen.getByRole("dialog", { name: "Here now" })).getByText("Bruno")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("complementary", { name: "People in this room" })).getByText("Bruno"),
+    ).toBeInTheDocument();
     // The activity pill shows the latest event.
     expect(screen.getByRole("button", { name: /^Activity: Bruno joined/ })).toBeInTheDocument();
 
@@ -183,7 +185,6 @@ describe("room: theater mode", () => {
     expect(within(header).getByRole("button", { name: /: account, connected$/ })).toBeInTheDocument();
     expect(screen.queryByText("xove.app")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: /here now/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
 
     const footer = screen.getByRole("contentinfo");
@@ -221,7 +222,25 @@ describe("room: theater mode", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Activity" })).not.toBeInTheDocument());
   });
 
-  it("shows who watches what in the people panel", async () => {
+  it("keeps the people drawer folded until the people button opens it; its up arrow folds it back", async () => {
+    installFakeApi({ me: member() });
+    renderRoom();
+    await connected();
+    const user = clockUser();
+    const button = screen.getByRole("button", { name: "1 person here" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("complementary", { name: "People in this room" })).toBeNull();
+
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("complementary", { name: "People in this room" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Fold the people" }));
+    expect(screen.queryByRole("complementary", { name: "People in this room" })).toBeNull();
+    expect(button).toHaveFocus();
+  });
+
+  it("shows who watches what in the people drawer", async () => {
     const server = installFakeApi({ me: member() });
     server.streams = [someoneSharing("Bruno", 7)];
     server.watching = [{ code: "P0000003", sharerCode: "P0000007", kind: "screen", mine: false }];
@@ -236,8 +255,8 @@ describe("room: theater mode", () => {
 
     await user.click(screen.getByRole("button", { name: /people here/ }));
 
-    const panel = screen.getByRole("dialog", { name: "Here now" });
-    await waitFor(() => expect(within(panel).getAllByRole("listitem").at(-1)).toHaveTextContent(/Watching Bruno$/));
+    const drawer = screen.getByRole("complementary", { name: "People in this room" });
+    await waitFor(() => expect(within(drawer).getAllByRole("listitem").at(-1)).toHaveTextContent(/Watching Bruno$/));
   });
 });
 

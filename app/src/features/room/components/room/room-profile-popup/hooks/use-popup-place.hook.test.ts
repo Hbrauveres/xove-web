@@ -14,9 +14,9 @@ it("places the popup from what opened it, once drawn", () => {
   anchor.getBoundingClientRect = () => box(900, 120, 340, 40);
 
   const ref = { current: panel };
-  const opened = { code: "K7Q4M2XP", anchor, side: "beside" as const };
+  const opened = { code: "K7Q4M2XP", anchor, side: "below" as const };
 
   const { result } = renderHook(() => usePopupPlace(ref, opened));
 
-  expect(result.current).toEqual({ left: 552, top: 120 });
+  expect(result.current).toEqual({ left: 900, top: 168 });
 });

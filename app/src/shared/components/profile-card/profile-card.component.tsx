@@ -12,7 +12,7 @@ import type { ProfileCardProps } from "./types/profile-card.types";
  * A profile in a popup: the banner fading out at the top, the picture and the name beside it on its
  * foot, About, and the first accounts. No icons: the name is the way into the full profile.
  */
-export function ProfileCard({ profile, mine, onOpen }: ProfileCardProps) {
+export function ProfileCard({ profile, mine, onOpen, live, talking }: ProfileCardProps) {
   const hue = hueOf(profile.code);
   const hiddenNames = useHiddenNamesAsSeen(profile.hiddenNames);
   const owner = mine ? "your" : profile.name;
@@ -28,7 +28,14 @@ export function ProfileCard({ profile, mine, onOpen }: ProfileCardProps) {
       />
       <div className={styles.who}>
         <span className={styles.face}>
-          <Face name={profile.name} hue={hue} photo={profile.picture} size={POPUP_FACE} />
+          <Face
+            name={profile.name}
+            hue={hue}
+            photo={profile.picture}
+            size={POPUP_FACE}
+            onAir={live}
+            talking={talking}
+          />
         </span>
         <div className={styles.name}>
           <ProfileName

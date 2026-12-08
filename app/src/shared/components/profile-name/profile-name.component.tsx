@@ -59,6 +59,7 @@ export function ProfileName({
           {open && (
             <div ref={area}>
               <ProfilePreviousNames
+                from={anchor}
                 previousNames={previousNames}
                 hiddenNames={hiddenNames}
                 onRemove={onRemove}

@@ -12,15 +12,45 @@
   font-size: var(--text-14);
 }
 
-/* The middle: as big as the window leaves, and a size container for the column. */
+/* The middle: as big as the window leaves; the stage's side, then the drawer's. */
 .middle {
   position: relative;
   flex: 1;
   min-height: 0;
+  display: flex;
+  padding: 0 var(--room-edge);
+}
+
+/* What the drawer leaves: a size container for the column, which centres in it. */
+.stageSide {
+  flex: 1;
+  min-width: 0;
   container-type: size;
   display: flex;
   justify-content: center;
-  padding: 0 var(--room-edge);
+}
+
+/* The drawer's column: nothing while folded; opening it widens to the drawer, moving the stage. A layer over
+   the stage's: the stage's light, which spreads past its frame, glows behind the drawer's glass, never over its
+   faces and words. */
+.drawerSide {
+  position: relative;
+  z-index: var(--layer-panel);
+  display: flex;
+  justify-content: flex-end;
+  width: 0;
+  overflow: hidden;
+  transition: width var(--duration-220) var(--ease-standard);
+}
+
+.drawerSide[data-open] {
+  width: calc(var(--drawer-width) + var(--space-4));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawerSide {
+    transition: none;
+  }
 }
 
 /* As wide as the stage can be at 16:9, once the info row has its height. */

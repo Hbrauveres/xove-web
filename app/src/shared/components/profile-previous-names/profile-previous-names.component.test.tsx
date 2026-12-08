@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { ProfilePreviousNames } from "./profile-previous-names.component";
 
 it("lists the names newest first, with nothing to remove on someone else's", () => {
-  render(<ProfilePreviousNames previousNames={["Rafinha", "rafa_gg"]} hiddenNames={[]} />);
+  render(<ProfilePreviousNames from={{ current: null }} previousNames={["Rafinha", "rafa_gg"]} hiddenNames={[]} />);
 
   expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Rafinha", "rafa_gg"]);
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
@@ -15,6 +15,7 @@ it("lets me remove one of mine at once, or all after saying what it does", async
   const onRemoveAll = vi.fn();
   render(
     <ProfilePreviousNames
+      from={{ current: null }}
       previousNames={["Vee", "H"]}
       hiddenNames={[]}
       onRemove={onRemove}
@@ -33,7 +34,7 @@ it("lets me remove one of mine at once, or all after saying what it does", async
 });
 
 it("shows an admin the names their owner hid, marked", () => {
-  render(<ProfilePreviousNames previousNames={[]} hiddenNames={["Ana"]} />);
+  render(<ProfilePreviousNames from={{ current: null }} previousNames={[]} hiddenNames={["Ana"]} />);
 
   expect(screen.getByRole("listitem")).toHaveTextContent("Anahidden");
 });
