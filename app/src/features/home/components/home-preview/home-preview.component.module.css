@@ -1,0 +1,186 @@
+/* The room, drawn small and still: from where the page places it down to the window's bottom edge and past it. */
+.preview {
+  position: absolute;
+  top: var(--entry-preview-at);
+  left: 50%;
+  box-sizing: content-box;
+  width: var(--entry-preview-width);
+  height: max(
+    calc(var(--entry-preview-width) * 0.42),
+    calc(100vh - var(--entry-preview-at) + var(--entry-preview-overhang))
+  );
+  border: 1px solid var(--entry-line);
+  border-bottom: 0;
+  border-radius: var(--entry-preview-radius) var(--entry-preview-radius) 0 0;
+  background: var(--entry-preview-ground);
+  transform: translateX(-50%);
+}
+
+.inside {
+  display: flex;
+  box-sizing: border-box;
+  gap: var(--entry-preview-gap);
+  height: 100%;
+  padding: var(--entry-preview-pad);
+}
+
+/* Their widths are their insides, as the design measures them: padding and edge come on top. */
+.rail,
+.people,
+.chat {
+  box-sizing: content-box;
+  border: 1px solid var(--entry-line);
+  border-radius: var(--entry-preview-box-radius);
+  background: var(--entry-surface);
+}
+
+.rail {
+  width: var(--entry-preview-rail);
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--entry-preview-gap);
+  width: var(--entry-preview-people);
+  min-width: 0;
+  padding: var(--entry-preview-pad);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--entry-pill-gap);
+  min-width: 0;
+}
+
+.face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--entry-preview-face);
+  height: var(--entry-preview-face);
+  border-radius: 50%;
+  background: var(--entry-face);
+  color: var(--entry-text);
+  font: 600 var(--entry-preview-face-text) var(--font-body);
+}
+
+.talking {
+  box-shadow: var(--entry-preview-talking);
+}
+
+.bar {
+  flex: 1;
+  height: var(--entry-preview-bar);
+  border-radius: var(--entry-preview-bar-radius);
+  background: var(--entry-surface-3);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--entry-chip-gap);
+  padding: var(--entry-chip-y) var(--entry-chip-x);
+  border-radius: var(--radius-pill);
+  background: var(--entry-live);
+  color: var(--entry-on-live);
+  font: 500 var(--entry-chip-text) var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.small {
+  padding: 0 var(--entry-chip-small-x);
+  font-size: var(--entry-chip-small-text);
+}
+
+.middle {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--entry-preview-gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--entry-preview-row-gap);
+  min-width: 0;
+  height: var(--entry-preview-toolbar);
+  padding: 0 var(--entry-preview-row-gap);
+}
+
+.title {
+  width: var(--entry-preview-title);
+  height: var(--entry-preview-title-height);
+  border-radius: var(--entry-preview-title-radius);
+  background: var(--entry-surface-3);
+}
+
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.dot {
+  width: var(--entry-preview-dot);
+  height: var(--entry-preview-dot);
+  border-radius: 50%;
+  background: var(--entry-surface-3);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--entry-preview-box-radius);
+  background: var(--entry-preview-stripes);
+  box-shadow: var(--entry-preview-stage-glow);
+  color: var(--entry-text-muted);
+  font: 500 var(--entry-preview-stage-text) var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.onStage {
+  position: absolute;
+  top: var(--entry-chip-at);
+  left: var(--entry-chip-at);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--entry-preview-gap);
+  width: var(--entry-preview-chat);
+  min-width: 0;
+  padding: var(--entry-preview-pad);
+}
+
+.message {
+  font-size: var(--entry-small);
+}
+
+.said {
+  color: var(--entry-text-mid);
+}
+
+.name1 {
+  color: var(--entry-name-1);
+}
+
+.name2 {
+  color: var(--entry-name-2);
+}
+
+.name4 {
+  color: var(--entry-name-4);
+}

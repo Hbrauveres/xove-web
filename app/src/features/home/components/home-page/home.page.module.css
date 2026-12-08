@@ -1,27 +1,224 @@
-.brand {
-  display: flex;
-  margin: 0;
-  color: var(--text);
-}
+/* The landing page, as its design draws it. The room preview and the glow under its top edge are
+   placed from three measures of the window: the preview's width, how far everything moves down on a
+   tall window, and where the preview's top sits. */
+.page {
+  --entry-preview-down: calc((100vh - var(--entry-preview-base) * var(--entry-zoom)) * 0.3);
+  --entry-preview-at: calc(
+    var(--entry-preview-top) + var(--entry-preview-rise) * var(--entry-zoom) + var(--entry-preview-down)
+  );
 
-.title {
-  font-size: clamp(var(--text-32), var(--vw-8), var(--text-44));
-  line-height: 1.05;
-}
-
-/* The pitch's line, no wider than a comfortable read. */
-.pitch {
-  max-width: var(--measure-36);
-}
-
-/* Under the words, at its own width. */
-.google {
-  align-self: flex-start;
-  margin-top: var(--space-2);
-}
-
-/* The mark and headline, then what to read and do, in one column. */
-.lead,
-.act {
   display: contents;
+}
+
+.main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: calc(var(--entry-main-top) * var(--entry-zoom) + var(--entry-preview-down));
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--entry-stack-gap);
+  zoom: var(--entry-zoom);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--entry-pill-gap);
+  padding: var(--entry-pill-y) var(--entry-pill-x);
+  border: 1px solid var(--entry-line);
+  border-radius: var(--radius-pill);
+  color: var(--entry-text);
+  font: 500 var(--entry-pill-text) var(--font-body);
+  white-space: nowrap;
+}
+
+.headline {
+  margin: 0;
+  font: 200 var(--entry-headline) / 1.1 var(--entry-font-title);
+  letter-spacing: var(--entry-headline-tracking);
+  text-align: center;
+}
+
+/* LIVE hangs like a sign: two thin wires above it. */
+.sign {
+  position: relative;
+  display: inline-block;
+  margin: var(--entry-sign-margin);
+}
+
+.sign::before,
+.sign::after {
+  position: absolute;
+  bottom: 86%;
+  width: 1px;
+  height: var(--entry-sign-wire-height);
+  content: "";
+  background: var(--entry-sign-wire);
+}
+
+.sign::before {
+  left: 22%;
+}
+
+.sign::after {
+  right: 22%;
+}
+
+/* The neon LIVE: lit red, flickering now and then. */
+.neon {
+  display: inline;
+  color: var(--entry-mark-lit);
+  font: 400 var(--entry-neon-size) / 1 var(--entry-font-neon);
+  letter-spacing: var(--entry-neon-tracking);
+  text-transform: uppercase;
+  text-shadow: var(--entry-neon-glow);
+  filter: var(--entry-neon-drop);
+  animation: flick var(--entry-neon-flicker) infinite step-end;
+}
+
+@keyframes flick {
+  0% {
+    opacity: 1;
+  }
+
+  41% {
+    opacity: 0.35;
+  }
+
+  42% {
+    opacity: 1;
+  }
+
+  44% {
+    opacity: 0.55;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  79% {
+    opacity: 0.4;
+  }
+
+  80% {
+    opacity: 1;
+  }
+}
+
+.line {
+  max-width: var(--entry-line-width);
+  margin: var(--entry-line-margin);
+  color: var(--entry-text-mid);
+  font-size: var(--entry-line-text);
+  text-align: center;
+}
+
+.join {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: var(--entry-button-gap);
+  height: var(--entry-join-height);
+  padding: 0 var(--entry-join-x);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--entry-go);
+  box-shadow: var(--entry-join-glow);
+  color: var(--entry-on-go);
+  font: 600 var(--entry-join-text) var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The glow under the preview's top edge: three blurred layers drifting and breathing, each at its own pace. */
+.glow {
+  position: absolute;
+  top: calc(var(--entry-preview-at) - var(--entry-glow-rise));
+  left: calc(50% - var(--entry-preview-width) * 0.266);
+  width: calc(var(--entry-preview-width) * 0.546);
+  height: var(--entry-glow-height);
+  border-radius: var(--entry-glow-radius);
+  filter: var(--entry-glow-blur);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.glow1 {
+  background: var(--entry-glow-1);
+  animation: glow-a var(--entry-glow-1-pace) ease-in-out infinite alternate;
+}
+
+.glow2 {
+  background: var(--entry-glow-2);
+  animation: glow-b var(--entry-glow-2-pace) ease-in-out infinite alternate;
+}
+
+.glow3 {
+  background: var(--entry-glow-3);
+  animation: glow-c var(--entry-glow-3-pace) ease-in-out infinite alternate;
+}
+
+@keyframes glow-a {
+  0% {
+    transform: translate(-3%, 0) scale(1, 1);
+  }
+
+  50% {
+    transform: translate(2%, -3%) scale(1.04, 0.96);
+  }
+
+  100% {
+    transform: translate(3%, 1%) scale(0.98, 1.03);
+  }
+}
+
+@keyframes glow-b {
+  0% {
+    opacity: 0.7;
+    transform: translate(4%, 2%) scale(1.03, 0.97);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translate(-2%, -2%) scale(0.97, 1.05);
+  }
+
+  100% {
+    opacity: 0.8;
+    transform: translate(-4%, 1%) scale(1.04, 1);
+  }
+}
+
+@keyframes glow-c {
+  0% {
+    opacity: 0.5;
+    transform: translate(0, 3%) scale(0.96, 1);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translate(-2%, -2%) scale(1.06, 0.96);
+  }
+
+  100% {
+    opacity: 0.6;
+    transform: translate(3%, -3%) scale(1, 1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon,
+  .glow1,
+  .glow2,
+  .glow3 {
+    animation: none;
+  }
 }

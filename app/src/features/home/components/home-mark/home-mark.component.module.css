@@ -1,0 +1,73 @@
+/* The mark beside "only on", lit: a soft white glow and a blurred copy behind it, flickering on its own beat. */
+.mark {
+  position: relative;
+  display: inline-block;
+  margin-left: var(--entry-mark-gap);
+  filter: var(--entry-mark-drop);
+  animation: flick var(--entry-mark-flicker) var(--entry-mark-flicker-delay) infinite step-end;
+}
+
+.mark svg {
+  height: var(--entry-mark-size);
+  vertical-align: 0;
+}
+
+.halo {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  filter: var(--entry-mark-halo);
+  pointer-events: none;
+}
+
+.halo svg {
+  display: block;
+}
+
+.lit {
+  stroke: var(--entry-mark-lit);
+}
+
+.red {
+  stroke: var(--entry-mark-red);
+}
+
+.dot {
+  fill: var(--entry-mark-red);
+}
+
+@keyframes flick {
+  0% {
+    opacity: 1;
+  }
+
+  41% {
+    opacity: 0.35;
+  }
+
+  42% {
+    opacity: 1;
+  }
+
+  44% {
+    opacity: 0.55;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  79% {
+    opacity: 0.4;
+  }
+
+  80% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation: none;
+  }
+}
