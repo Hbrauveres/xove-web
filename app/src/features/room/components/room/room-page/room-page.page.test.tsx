@@ -185,7 +185,6 @@ describe("room: theater mode", () => {
     expect(within(header).getByRole("button", { name: /: account, connected$/ })).toBeInTheDocument();
     expect(screen.queryByText("xove.app")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: /here now/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
 
     const footer = screen.getByRole("contentinfo");

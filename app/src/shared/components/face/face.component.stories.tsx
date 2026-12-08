@@ -12,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 
 /** In the room: the person's colour and initial. */
 export const InTheRoom: Story = {};
-/** Live, with the ring around the face (the people panel). */
+/** Live, with the ring around the face (the people drawer). */
 export const Live: Story = { args: { size: 30, onAir: true } };
 /** Live, the ring inside the edge (who's on the stage). */
 export const LiveInside: Story = { args: { size: 52, onAir: true, ring: "inside" } };

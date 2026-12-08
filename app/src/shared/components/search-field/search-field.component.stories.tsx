@@ -14,7 +14,7 @@ type Story = StoryObj<typeof meta>;
 export const Header: Story = {};
 /** The header's, with a name typed. */
 export const Typed: Story = { args: { value: "mar" } };
-/** In a panel: the watchers list, the people panel. */
+/** In a panel: the people drawer's Find a name. */
 export const Panel: Story = {
   args: { variant: "panel", placeholder: "Find a name" },
   decorators: [
