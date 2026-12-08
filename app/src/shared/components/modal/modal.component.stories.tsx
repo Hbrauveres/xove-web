@@ -54,7 +54,7 @@ export const Centred: Story = {
   },
 };
 
-/** A whole screen over the room: the bar floating at its top, the back arrow, Esc. */
+/** A whole screen over the room: the bar at its top, the back arrow and the screen's title. */
 export const Layer: Story = {
   args: {
     size: "layer",

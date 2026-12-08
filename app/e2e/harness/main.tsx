@@ -6,7 +6,7 @@
 // &page=admin&withAdmin=1 adds an admin to the members.
 // &page=profile (mine, at /profile, which opens /u/<my code>); &page=person&code=P0000002 (someone's).
 // &comments=1: comments on Marina's profile (Rafa's, with Marina's reply) and on mine (Rafa's);
-// &comments=off: mine are turned off.
+// &comments=off: mine are turned off; &comments=many: twelve on Marina's and on mine, so the profiles scroll.
 // &router=browser: the app on the browser's own history, as in production, so its back button works
 // (the address becomes the page's; the scene's query stays after it).
 // &admin=1: in the room as an admin (my menu shows Admin; the API sends the name Marina hid)
@@ -344,6 +344,19 @@ if (params.get("comments") === "1")
       at: ago(30),
     },
   ];
+// &comments=many: Rafa and Ana left twelve words on Marina's profile and on mine: both profiles outgrow the window.
+const SAID = ["Nice stream yesterday.", "Friday again?", "That last round was unreal.", "Coffee next week?"];
+if (params.get("comments") === "many")
+  server.comments = [MY_CODE, "P0000002"].flatMap((owner, o) =>
+    Array.from({ length: 12 }, (_, i) => ({
+      code: `C${String(o * 100 + i + 1).padStart(7, "0")}`,
+      owner,
+      author: i % 2 === 0 ? "P0000003" : "P0000004",
+      replyTo: null,
+      text: SAID[i % SAID.length]!,
+      at: ago(30 + i * 60),
+    })),
+  );
 // &comments=off: I turned mine off (the comments stay, hidden).
 if (params.get("comments") === "off") server.commentsOff.add(MY_CODE);
 // &renames=0: my three name changes in 30 minutes used; the next in 22 minutes.

@@ -1,0 +1,12 @@
+/* The layer's scrolling box: it fills the layer, which clips it to its rounded corners. The browser's
+   scrollbar is hidden here; Xovê's own is drawn over the content. */
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}

@@ -6,7 +6,7 @@ import { aProfile } from "../../testing/factories/profile.factory";
 import { aUser, codeOf, installFakeApi } from "../../testing/fakes/api.fake";
 import { ProfileLayer } from "./profile-layer.component";
 
-it("names whose profile it is in the layer's bar", async () => {
+it("is named by whose profile it is; its bar says User profile", async () => {
   const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
   server.profiles = [aProfile({ code: codeOf(7), name: "Marina" })];
   render(
@@ -21,4 +21,5 @@ it("names whose profile it is in the layer's bar", async () => {
 
   const layer = await screen.findByRole("dialog", { name: "Marina" });
   expect(await within(layer).findByRole("heading", { level: 1, name: "Marina" })).toBeInTheDocument();
+  expect(within(layer).getByRole("heading", { level: 2, name: "Marina" })).toHaveTextContent("User profile");
 });

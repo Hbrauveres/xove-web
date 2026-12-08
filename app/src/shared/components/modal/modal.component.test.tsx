@@ -57,7 +57,6 @@ it("as a layer, names its screen in a bar whose back arrow and Escape both go ba
   const layer = screen.getByRole("dialog", { name: "Marina" });
 
   expect(layer).toHaveTextContent("her profile");
-  expect(layer).toHaveTextContent("Esc");
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
   fireEvent(layer, new Event("cancel", { cancelable: true }));
   expect(onCancel).toHaveBeenCalledTimes(2);
