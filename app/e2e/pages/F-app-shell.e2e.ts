@@ -23,7 +23,7 @@ test("F-app-shell.1 a member lands in the room, with its header", async ({ page 
   await expect.soft(page.getByText("Loading…", { exact: true })).toHaveCount(0);
 });
 
-test("F-app-shell.2 signing out in the room lands on the sign-in page", async ({ page }, info) => {
+test("F-app-shell.2 signing out in the room lands on the landing page", async ({ page }, info) => {
   await openScene(page, "s=live");
   await openMine(page);
   const signOut = page.getByRole("button", { name: "Sign out" });

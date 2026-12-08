@@ -39,6 +39,22 @@ const holdEndless = (page: Page) =>
     }
   });
 
+/** How long a hold waits for the page to paint it, at most (ms): a held page clock paints no frame. */
+const PAINT_WAIT_MS = 100;
+
+/**
+ * Waits until the held animations are on screen: an animation run off the main thread can still draw
+ * a frame of its own after it's held, so two painted frames; with the page's clock held there are no
+ * frames, and the wait ends on the runner's clock.
+ */
+const painted = (page: Page) =>
+  Promise.race([
+    page
+      .evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
+      .catch(() => undefined),
+    page.waitForTimeout(PAINT_WAIT_MS),
+  ]);
+
 const release = async (page: Page) => {
   if (page.isClosed()) return; // the take closed it: nothing left to give back
   await page.evaluate(() => {
@@ -170,6 +186,7 @@ async function untilQuiet(page: Page): Promise<void> {
 /** Takes `take` with the endless animations held at their start, then lets them run on. */
 async function heldStill<T>(page: Page, take: () => Promise<T>): Promise<T> {
   await holdEndless(page);
+  await painted(page);
   try {
     return await take();
   } finally {

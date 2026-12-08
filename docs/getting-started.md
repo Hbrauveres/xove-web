@@ -25,7 +25,7 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Vite forwards every `/api` request to `http://localhost:8080`, so the web app talks to a local API without any CORS setup. It keeps the browser's address, so the API's redirects, Google's sign-in callback included, come back to `http://localhost:5173`. Without the API running, you'll see the home page and a failed sign-in.
+Vite forwards every `/api` request to `http://localhost:8080`, so the web app talks to a local API without any CORS setup. It keeps the browser's address, so the API's redirects, Google's sign-in callback included, come back to `http://localhost:5173`. Without the API running, you'll see the landing page, and Sign in's Google window fails. The fonts come from Google Fonts (`index.html`); the harness serves its own from `@fontsource` packages, so the tests never wait on the internet.
 
 Storybook, every component alone in each of its states: `npm run storybook` (http://localhost:6006); its stories' checks run in a real browser, so the first time, `npx playwright install chromium` ([Testing](testing.md#storybook)).
 
@@ -33,7 +33,7 @@ The tests, the style check and running every test alone: [Testing](testing.md#ru
 
 ## Run the API next to it
 
-The API lives in [`xove-api`](https://github.com/Hbrauveres/xove-api). Its [Getting started](https://github.com/Hbrauveres/xove-api/blob/main/docs/getting-started.md) runs it on `http://localhost:8080` with a database (and, for video, a LiveKit server in development mode). Then open http://localhost:5173, sign in with Google, and you land in the room.
+The API lives in [`xove-api`](https://github.com/Hbrauveres/xove-api). Its [Getting started](https://github.com/Hbrauveres/xove-api/blob/main/docs/getting-started.md) runs it on `http://localhost:8080` with a database (and, for video, a LiveKit server in development mode). Then open http://localhost:5173, Sign in with Google in its window, and you land in the room.
 
 ## Run the image in Docker
 

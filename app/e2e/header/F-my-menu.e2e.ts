@@ -88,7 +88,7 @@ test("F-my-menu.4 the ambilight's switch turns it off and greys its brightness",
   await expect.soft(slider).toBeEnabled();
 });
 
-test("F-my-menu.5 Sign out leaves the room for the sign-in page", async ({ page }, info) => {
+test("F-my-menu.5 Sign out leaves the room for the landing page", async ({ page }, info) => {
   await openScene(page, "s=live");
   const { me } = headerOf(page);
   const menu = myMenu(page);

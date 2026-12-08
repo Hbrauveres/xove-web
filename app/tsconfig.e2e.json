@@ -21,5 +21,11 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["e2e"],
-  "exclude": ["e2e/harness/main.tsx", "e2e/harness/room.ts", "e2e/harness/vi.ts", "e2e/harness/livekit-client.ts", "e2e/harness/google-window.ts"]
+  "exclude": [
+    "e2e/harness/main.tsx",
+    "e2e/harness/room.ts",
+    "e2e/harness/vi.ts",
+    "e2e/harness/livekit-client.ts",
+    "e2e/harness/google-window.ts"
+  ]
 }

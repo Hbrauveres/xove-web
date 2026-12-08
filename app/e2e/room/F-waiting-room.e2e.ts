@@ -78,7 +78,7 @@ test("F-waiting-room.4 after leaving the queue, one button joins it again", asyn
   await expect.soft(left).toHaveCount(0);
 });
 
-test("F-waiting-room.5 Sign out, under the card, takes me to the sign-in page", async ({ page }, info) => {
+test("F-waiting-room.5 Sign out, under the card, takes me to the landing page", async ({ page }, info) => {
   await openScene(page, QUEUE);
   const signOut = page.getByRole("button", { name: "Sign out" });
   const card = page.getByRole("status").filter({ has: page.getByRole("heading", { name: "The room is full" }) });

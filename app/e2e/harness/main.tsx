@@ -2,7 +2,7 @@
 // Query: ?s=live|portrait|facecam|empty (who is live),
 // &mycam=portrait or #mycam (my own camera held upright),
 // &page=home|sign-in|create-account|is-this-you|request|pending|admin|waiting|offered (the other pages, the room's queue, a seat
-// offered); &page=sign-in&error=<code> shows the sign-in page's error; &page=request&fail=request makes the API refuse the request;
+// offered); &page=sign-in&error=<code> shows a sign-in's error on Sign in; &page=request&fail=request makes the API refuse the request;
 // &page=admin&withAdmin=1 adds an admin to the members. &google=blocked: the browser blocks Google's window
 // (`google-window.ts`).
 // &page=profile (mine, at /profile, which opens /u/<my code>); &page=person&code=P0000002 (someone's).
