@@ -10,6 +10,8 @@ describe("the phone and tablet screen", () => {
       "Open xove.app on your laptop or desktop to watch and share with your friends.",
     );
     expect(screen.getByLabelText("Xovê")).toBeInTheDocument();
+    // The drawn computer is decoration: screen readers skip it, the words say it all.
+    expect(document.querySelector("main svg[aria-hidden='true']")).not.toBeNull();
   });
 
   it("F-phone-notice.3 offers nothing to press: the address is to type on the computer", () => {

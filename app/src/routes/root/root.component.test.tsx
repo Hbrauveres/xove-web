@@ -22,6 +22,7 @@ describe("the page's root", () => {
     const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
     render(<Root />);
     expect(screen.getByRole("heading", { name: "See you on the big screen." })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /continue with google/i })).toBeNull();
     expect(server.calls).toEqual([]);
   });
 
