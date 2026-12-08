@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, TestInfo } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { openScene } from "../support/open.ts";
@@ -33,6 +33,18 @@ async function openDrawer(page: Page): Promise<Locator> {
   const drawer = peopleDrawer(page);
   await openFrom(headerOf(page).people, drawer);
   return drawer;
+}
+
+/** The drawer opened on its Chat tab, recorded as it switches. */
+async function openChat(page: Page, info: TestInfo): Promise<{ drawer: Locator; chat: Locator }> {
+  await openScene(page, "s=live");
+  const drawer = await openDrawer(page);
+  const chat = drawer.getByRole("tab", { name: "Chat" });
+  await observe(page, info, { drawer }, async () => {
+    await chat.click();
+    await untilStill(drawer);
+  });
+  return { drawer, chat };
 }
 
 /** A section's rows, as a screen reader reads them. */
@@ -241,13 +253,7 @@ test("F-people.10 past 8 people Find a name filters the list; the waiting line s
 });
 
 test("F-people.11 the Chat tab says the chat isn't available yet", async ({ page }, info) => {
-  await openScene(page, "s=live");
-  const drawer = await openDrawer(page);
-  const chat = drawer.getByRole("tab", { name: "Chat" });
-  await observe(page, info, { drawer }, async () => {
-    await chat.click();
-    await untilStill(drawer);
-  });
+  const { drawer, chat } = await openChat(page, info);
   await expect.soft(chat).toHaveAttribute("aria-selected", "true");
   await expect.soft(drawer.getByText("The room's chat isn't available yet.")).toBeVisible();
 });
@@ -330,13 +336,7 @@ test("F-people.14 the stage's light glows behind the drawer's glass, never over 
 test("F-people.15 the drawer is lighter glass than a popup, its quiet words lighter to match", async ({
   page,
 }, info) => {
-  await openScene(page, "s=live");
-  const drawer = await openDrawer(page);
-  const chat = drawer.getByRole("tab", { name: "Chat" });
-  await observe(page, info, { drawer }, async () => {
-    await chat.click();
-    await untilStill(drawer);
-  });
+  const { drawer } = await openChat(page, info);
   await expect.soft(drawer).toHaveCSS("background-color", await computed(page, "background-color", LOOK.panelDrawer));
   await expect
     .soft(drawer.getByText("The room's chat isn't available yet."))
