@@ -55,8 +55,8 @@ The pictures are shot from the real app (`design-sheet.mjs`, see [Keeping this p
 
 ![The favicon at 16, 32 and 64 px](images/design/icons.png)
 
-| File | What | Notes |
-| --- | --- | --- |
+| File                     | What                                       | Notes                                                                                                                            |
+| ------------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | `app/public/favicon.svg` | The tiny symbol, for the tab and bookmarks | Its white parts turn soft black when the browser is in light mode (a `prefers-color-scheme` rule inside the file); the red stays |
 
 **No home-screen app** while Xovê is desktop only: the page links no manifest and has no home-screen icons or app tags, so no browser offers to install it; Safari's "Add to Home Screen" only adds a bookmark. It comes back with the phones.
@@ -71,33 +71,33 @@ The pictures are shot from the real app (`design-sheet.mjs`, see [Keeping this p
 
 Dark only: Xovê is a room for watching screens, so the chrome stays out of the way of whatever is on the stage.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--ground` | `#0c0c0d` | The page: soft black |
-| `--surface` | `#161617` | Panels |
-| `--surface-raised` | `#1b1b1d` | Raised surfaces, hovers on ghost buttons |
-| `--line` | `#2c2c2f` | Borders and dividers |
-| `--text` | `#ebebec` | Text, white strokes, the mark |
-| `--text-muted` | `#9a9a9f` | Secondary text |
-| `--text-disabled` | `#66666b` | **Only a disabled control's words**, never readable text: muted is the dimmest text anywhere |
-| `--accent` | `#ef4b4b` | **The one accent**, red, the record light: live pills, on-air rings, the unseen count, focus rings, the switch when on, primary buttons |
-| `--accent-ink` | `#3a0808` | Text and icons on a red fill (4.7:1) |
-| `--accent-soft` | `rgba(239, 75, 75, 0.14)` | Soft red glows and tints |
-| `--live` | `#ef4b4b` | LIVE, the live dot, danger buttons |
-| `--ok` | `#3fbf7f` | Connected, the seats bar, the mic level when it's sent |
-| `--warn` | `#e0b341` | Reconnecting |
-| `--glass` | `rgba(10, 10, 11, 0.72)` | The round buttons and pickers over the video (with an 8 px blur); the drop-ups are panel glass (`--panel`) |
-| `--panel` | `rgba(18, 18, 20, 0.7)` | The [Panel](#the-panel)'s glass and the stage's drop-ups, with `--panel-filter`: its colour does the dimming, light enough to see the room through it |
-| `--panel-filter` | blur 32 px (`--blur-8`), nothing else | The Panel's backdrop. Glass only blurs; its colour does the dimming (#249). Write `backdrop-filter` only: the build adds `-webkit-backdrop-filter`, and a hand-written one makes it drop the unprefixed line, so Chrome gets no blur. The style check refuses both |
-| `--panel-line` | `rgba(255, 255, 255, 0.08)` | The panel's border and its tabs' line |
-| `--text-muted-glass` | `#cfcfd4` | The quiet grey on panel glass: every piece of it sets `--text-muted` to it inside, so quiet text reads 4.5:1 over a white picture behind the glass |
-| `--warn-glass` | `#ebce84` | The amber on panel glass: every piece of it sets `--warn` to it inside, for the same 4.5:1 |
-| `--panel-drawer` | `rgba(18, 18, 20, 0.45)` | A drawer's glass beside the stage (the people drawer): lighter than a popup's, as it sits only over the stage's light. The drawer sets `--panel` to it |
-| `--text-muted-drawer` | `#e4e4e8` | The quiet grey on a drawer's glass, in place of `--text-muted-glass`: 4 : 1 over the stage's light at its brightest (a white page on the stage) |
-| `--warn-drawer` | `#f4e4bb` | The amber on a drawer's glass (the waiting line), in place of `--warn-glass`, for the same 4 : 1 |
-| `--sel-bg` | `var(--surface-raised)` | The dark pill of a chosen option, and buttons in a row (Change) |
-| `--sel-shadow` | `0 1px 2px rgba(0, 0, 0, 0.4)` | Its shadow |
-| `--sel-hover` | `#26262a` | A button in a row, pointed at |
+| Token                 | Value                                 | Use                                                                                                                                                                                                                                                                |
+| --------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--ground`            | `#0c0c0d`                             | The page: soft black                                                                                                                                                                                                                                               |
+| `--surface`           | `#161617`                             | Panels                                                                                                                                                                                                                                                             |
+| `--surface-raised`    | `#1b1b1d`                             | Raised surfaces, hovers on ghost buttons                                                                                                                                                                                                                           |
+| `--line`              | `#2c2c2f`                             | Borders and dividers                                                                                                                                                                                                                                               |
+| `--text`              | `#ebebec`                             | Text, white strokes, the mark                                                                                                                                                                                                                                      |
+| `--text-muted`        | `#9a9a9f`                             | Secondary text                                                                                                                                                                                                                                                     |
+| `--text-disabled`     | `#66666b`                             | **Only a disabled control's words**, never readable text: muted is the dimmest text anywhere                                                                                                                                                                       |
+| `--accent`            | `#ef4b4b`                             | **The one accent**, red, the record light: live pills, on-air rings, the unseen count, focus rings, the switch when on, primary buttons                                                                                                                            |
+| `--accent-ink`        | `#3a0808`                             | Text and icons on a red fill (4.7:1)                                                                                                                                                                                                                               |
+| `--accent-soft`       | `rgba(239, 75, 75, 0.14)`             | Soft red glows and tints                                                                                                                                                                                                                                           |
+| `--live`              | `#ef4b4b`                             | LIVE, the live dot, danger buttons                                                                                                                                                                                                                                 |
+| `--ok`                | `#3fbf7f`                             | Connected, the seats bar, the mic level when it's sent                                                                                                                                                                                                             |
+| `--warn`              | `#e0b341`                             | Reconnecting                                                                                                                                                                                                                                                       |
+| `--glass`             | `rgba(10, 10, 11, 0.72)`              | The round buttons and pickers over the video (with an 8 px blur); the drop-ups are panel glass (`--panel`)                                                                                                                                                         |
+| `--panel`             | `rgba(18, 18, 20, 0.7)`               | The [Panel](#the-panel)'s glass and the stage's drop-ups, with `--panel-filter`: its colour does the dimming, light enough to see the room through it                                                                                                              |
+| `--panel-filter`      | blur 32 px (`--blur-8`), nothing else | The Panel's backdrop. Glass only blurs; its colour does the dimming (#249). Write `backdrop-filter` only: the build adds `-webkit-backdrop-filter`, and a hand-written one makes it drop the unprefixed line, so Chrome gets no blur. The style check refuses both |
+| `--panel-line`        | `rgba(255, 255, 255, 0.08)`           | The panel's border and its tabs' line                                                                                                                                                                                                                              |
+| `--text-muted-glass`  | `#cfcfd4`                             | The quiet grey on panel glass: every piece of it sets `--text-muted` to it inside, so quiet text reads 4.5:1 over a white picture behind the glass                                                                                                                 |
+| `--warn-glass`        | `#ebce84`                             | The amber on panel glass: every piece of it sets `--warn` to it inside, for the same 4.5:1                                                                                                                                                                         |
+| `--panel-drawer`      | `rgba(18, 18, 20, 0.45)`              | A drawer's glass beside the stage (the people drawer): lighter than a popup's, as it sits only over the stage's light. The drawer sets `--panel` to it                                                                                                             |
+| `--text-muted-drawer` | `#e4e4e8`                             | The quiet grey on a drawer's glass, in place of `--text-muted-glass`: 4 : 1 over the stage's light at its brightest (a white page on the stage)                                                                                                                    |
+| `--warn-drawer`       | `#f4e4bb`                             | The amber on a drawer's glass (the waiting line), in place of `--warn-glass`, for the same 4 : 1                                                                                                                                                                   |
+| `--sel-bg`            | `var(--surface-raised)`               | The dark pill of a chosen option, and buttons in a row (Change)                                                                                                                                                                                                    |
+| `--sel-shadow`        | `0 1px 2px rgba(0, 0, 0, 0.4)`        | Its shadow                                                                                                                                                                                                                                                         |
+| `--sel-hover`         | `#26262a`                             | A button in a row, pointed at                                                                                                                                                                                                                                      |
 
 - **Pure black `#000` only behind the video:** the stage, the previews, the small view and the camera's preview in the settings, as the picture's own frame. Nowhere else. A picture that fills the stage (its shape within 1% of the stage's) has nothing black behind it, so no sliver shows at an edge.
 - **The speaking greens**, only for "this person is speaking": the tube `#2bcd68` at 85% (`--green-light-85`), the icon `#45e087` (`--green-lighter`), the glow `#16a34a` (`--green-*`). Nothing else is green but "connected" and a mic level that's sent.
@@ -111,31 +111,31 @@ Dark only: Xovê is a room for watching screens, so the chrome stays out of the 
 
 ![The type scale](images/design/type.png)
 
-| Font | Token | Use |
-| --- | --- | --- |
+| Font                                    | Token            | Use                                                                  |
+| --------------------------------------- | ---------------- | -------------------------------------------------------------------- |
 | **Bricolage Grotesque** 500 / 700 / 800 | `--font-display` | Headings, the name of who's on the stage, big statements ("Go LIVE") |
-| **IBM Plex Sans** 400 / 500 / 600 | `--font-body` | Everything else: body, buttons, names in lists |
-| **IBM Plex Mono** 400 / 500 | `--font-mono` | Counters and times: LIVE, `1:12:41`, section labels like "LIVE NOW" |
+| **IBM Plex Sans** 400 / 500 / 600       | `--font-body`    | Everything else: body, buttons, names in lists                       |
+| **IBM Plex Mono** 400 / 500             | `--font-mono`    | Counters and times: LIVE, `1:12:41`, section labels like "LIVE NOW"  |
 
-| Size token | rem | px | Typical use |
-| --- | --- | --- | --- |
-| `--text-xs` | 0.75 | 12 | Secondary lines, timestamps |
-| `--text-sm` | 0.8125 | 13 | Names in rows, small buttons, captions |
-| `--text-md` | 0.9375 | 15 | Body (the default), buttons |
-| `--text-lg` | 1.125 | 18 | Stage messages, dialog titles |
-| `--text-2xl` | 2.25 | 36 | The largest headings |
+| Size token   | rem    | px  | Typical use                            |
+| ------------ | ------ | --- | -------------------------------------- |
+| `--text-xs`  | 0.75   | 12  | Secondary lines, timestamps            |
+| `--text-sm`  | 0.8125 | 13  | Names in rows, small buttons, captions |
+| `--text-md`  | 0.9375 | 15  | Body (the default), buttons            |
+| `--text-lg`  | 1.125  | 18  | Stage messages, dialog titles          |
+| `--text-2xl` | 2.25   | 36  | The largest headings                   |
 
 Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fonts load from Google Fonts with `display=swap`; fallbacks are Segoe UI and the system sans.
 
 ## Shape and spacing
 
-| Token or value | Use |
-| --- | --- |
-| `--radius-1-5` 6 px | Buttons, the small view, small boxes |
-| `--radius-2-5` 10 px | Cards, dialogs (the seat offer) |
-| `--radius-4` 16 px | Dropdown panels |
+| Token or value         | Use                                                     |
+| ---------------------- | ------------------------------------------------------- |
+| `--radius-1-5` 6 px    | Buttons, the small view, small boxes                    |
+| `--radius-2-5` 10 px   | Cards, dialogs (the seat offer)                         |
+| `--radius-4` 16 px     | Dropdown panels                                         |
 | `--radius-pill` 999 px | Round buttons, the header's buttons, badges, dots, bars |
-| `--gutter` 16 px | The page's side margin |
+| `--gutter` 16 px       | The page's side margin                                  |
 
 - **Frosted glass** for things floating over the stage or the page: dark (72% for the round buttons, 70% for panels, 45% for a drawer beside the stage) with a plain blur (8 px for the round buttons, 32 px for panels), never a filter chain. Written as `backdrop-filter` only: the build adds the `-webkit-` line, and a hand-written one makes it drop the plain one (the style check refuses it).
 - **Glass fades itself, never its parent.** A blur only sees what's drawn in its own group: a parent with opacity below 1, a filter, a clip-path, a mask or `will-change` gives its glass an empty layer to blur, and the stream shows sharp through it. So no glass sits under such a parent, not even for the moment of a fade or an unroll: a group that fades sets `--chrome-fade` to 0 and each glass in it fades by its own opacity (the round buttons, the action pills, the sounds' sliders); a drop-up slides as a group and fades its rows; a preview's row clips and fades the glass row itself, not its holder. Glass on glass is fine (a button on a row blurs the row's own panel). The e2e check `glassUnderBreakingParents` holds every menu, drop-up, row and fade to it.
@@ -145,42 +145,42 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 
 ## Motion
 
-| What | Duration | Easing |
-| --- | --- | --- |
-| Button hover and press | 120 ms (press moves 1 px down, 80 ms) | ease |
-| The round buttons' row back to the centre, once the pointer leaves | 220 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| Slider knob growing | 120 ms | — |
-| Switch knob | 180 ms | ease |
-| Stage dots | 180 ms | ease |
-| Dropdown unroll and roll back | 260 ms, by its height | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The header's search unrolling from the magnifier and rolling back | 260 ms, by its width, its right end fixed | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The settings panel coming in and going out (over the cog: a fade and a 6 px rise) | 140 ms fade, 180 ms rise | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The toast coming in and going out (a fade and a 6 px drop), and how long it stays | 160 ms fade, 200 ms drop; stays 3 s | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The settings' tab marker; a segmented control's pill | 200 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| A drop-up: the pause before it unrolls | 120 ms resting on the button | — |
-| …its fade and 6 px slide up | 140 ms and 180 ms; a slip outside shorter than 300 ms doesn't close it | ease, `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| A sound's slider unrolling over its button: resting the mouse on it | after 120 ms at rest; closes after 4 s untouched | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The talking cue lighting and going out (a voice, my mic, a preview's ring) | at once, out 0.25 s after the sound stops (no fade) | — |
-| A small preview's row unrolling from its preview and rolling back into it; moving to another preview, one rolls back as the next unrolls | 260 ms (`--unroll`), fading in 200 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The row's slider unrolling after its buttons, and rolling back | 300 ms; 240 ms back | `cubic-bezier(0.2, 0.8, 0.2, 1)`; `cubic-bezier(0.4, 0, 0.2, 1)` back |
-| Switching the row's slider to the other sound: the old bar shrinks to the left, the new one grows from it, the icons crossfading | 220 ms shrink; 260 ms grow, 120 ms later | `cubic-bezier(0.4, 0, 0.2, 1)`; `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| A stacked preview's swap: the picture behind comes forward | 360 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The buttons rising above the open streams row, and settling back | 280 ms, with the row | ease |
-| A picker's chevron turning | 200 ms | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The cue: a control pointed at (a sharp red border pulsing in place, with a slight glow) | two 1 s pulses, then lit until the next press; still with reduced motion | ease-in-out |
-| A list unrolling from its pill, its options fading in by their distance (40 ms apart), and rolling back | 220 ms; 150 ms back | `cubic-bezier(0.2, 0.8, 0.2, 1)`; ease-in back |
-| The soft light behind an option pointed at | 160 ms | ease |
-| The empty stage's grid sliding toward us, one cell at a time, without end | one cell every 3.2 s, transform only; still with reduced motion | linear |
-| The empty stage's neon corner flickering: a double blink, a single drop, a long stutter, each straight back on | an 11 s rhythm, each change tens of ms, opacity only; lit and still with reduced motion | `cubic-bezier(0.4, 0, 0.2, 1)` |
-| Go live's halo breathing on the empty stage | 3 s, opacity only; still with reduced motion | `cubic-bezier(0.4, 0, 0.2, 1)` |
-| The empty stage's scene shifting a few px away from the pointer | 900 ms, transform only; none with reduced motion | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The small view's buttons fading | 250 ms | ease |
-| The small view folding into its corner button (its box onto the button) | 220 ms, transform only; none with reduced motion | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
-| The controls gliding with the picture when its shape changes (their layer's width and height, with the view's) | 350 ms; none with reduced motion | ease |
-| The stage resizing to a new picture | 350 ms | ease |
-| Controls over a playing stream | fade after about 2.5 s without a touch or mouse move; back on any mouse move or press on the stage; a heard voice stays | 250 ms fade |
-| The ambilight following the picture | 120 ms time constant, with the screen's refresh (at most 60 a second) | — |
-| The mark's hover animation | about 3 s, once | — |
+| What                                                                                                                                     | Duration                                                                                                                | Easing                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Button hover and press                                                                                                                   | 120 ms (press moves 1 px down, 80 ms)                                                                                   | ease                                                                  |
+| The round buttons' row back to the centre, once the pointer leaves                                                                       | 220 ms                                                                                                                  | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| Slider knob growing                                                                                                                      | 120 ms                                                                                                                  | —                                                                     |
+| Switch knob                                                                                                                              | 180 ms                                                                                                                  | ease                                                                  |
+| Stage dots                                                                                                                               | 180 ms                                                                                                                  | ease                                                                  |
+| Dropdown unroll and roll back                                                                                                            | 260 ms, by its height                                                                                                   | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The header's search unrolling from the magnifier and rolling back                                                                        | 260 ms, by its width, its right end fixed                                                                               | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The settings panel coming in and going out (over the cog: a fade and a 6 px rise)                                                        | 140 ms fade, 180 ms rise                                                                                                | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The toast coming in and going out (a fade and a 6 px drop), and how long it stays                                                        | 160 ms fade, 200 ms drop; stays 3 s                                                                                     | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The settings' tab marker; a segmented control's pill                                                                                     | 200 ms                                                                                                                  | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| A drop-up: the pause before it unrolls                                                                                                   | 120 ms resting on the button                                                                                            | —                                                                     |
+| …its fade and 6 px slide up                                                                                                              | 140 ms and 180 ms; a slip outside shorter than 300 ms doesn't close it                                                  | ease, `cubic-bezier(0.2, 0.8, 0.2, 1)`                                |
+| A sound's slider unrolling over its button: resting the mouse on it                                                                      | after 120 ms at rest; closes after 4 s untouched                                                                        | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The talking cue lighting and going out (a voice, my mic, a preview's ring)                                                               | at once, out 0.25 s after the sound stops (no fade)                                                                     | —                                                                     |
+| A small preview's row unrolling from its preview and rolling back into it; moving to another preview, one rolls back as the next unrolls | 260 ms (`--unroll`), fading in 200 ms                                                                                   | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The row's slider unrolling after its buttons, and rolling back                                                                           | 300 ms; 240 ms back                                                                                                     | `cubic-bezier(0.2, 0.8, 0.2, 1)`; `cubic-bezier(0.4, 0, 0.2, 1)` back |
+| Switching the row's slider to the other sound: the old bar shrinks to the left, the new one grows from it, the icons crossfading         | 220 ms shrink; 260 ms grow, 120 ms later                                                                                | `cubic-bezier(0.4, 0, 0.2, 1)`; `cubic-bezier(0.2, 0.8, 0.2, 1)`      |
+| A stacked preview's swap: the picture behind comes forward                                                                               | 360 ms                                                                                                                  | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The buttons rising above the open streams row, and settling back                                                                         | 280 ms, with the row                                                                                                    | ease                                                                  |
+| A picker's chevron turning                                                                                                               | 200 ms                                                                                                                  | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The cue: a control pointed at (a sharp red border pulsing in place, with a slight glow)                                                  | two 1 s pulses, then lit until the next press; still with reduced motion                                                | ease-in-out                                                           |
+| A list unrolling from its pill, its options fading in by their distance (40 ms apart), and rolling back                                  | 220 ms; 150 ms back                                                                                                     | `cubic-bezier(0.2, 0.8, 0.2, 1)`; ease-in back                        |
+| The soft light behind an option pointed at                                                                                               | 160 ms                                                                                                                  | ease                                                                  |
+| The empty stage's grid sliding toward us, one cell at a time, without end                                                                | one cell every 3.2 s, transform only; still with reduced motion                                                         | linear                                                                |
+| The empty stage's neon corner flickering: a double blink, a single drop, a long stutter, each straight back on                           | an 11 s rhythm, each change tens of ms, opacity only; lit and still with reduced motion                                 | `cubic-bezier(0.4, 0, 0.2, 1)`                                        |
+| Go live's halo breathing on the empty stage                                                                                              | 3 s, opacity only; still with reduced motion                                                                            | `cubic-bezier(0.4, 0, 0.2, 1)`                                        |
+| The empty stage's scene shifting a few px away from the pointer                                                                          | 900 ms, transform only; none with reduced motion                                                                        | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The small view's buttons fading                                                                                                          | 250 ms                                                                                                                  | ease                                                                  |
+| The small view folding into its corner button (its box onto the button)                                                                  | 220 ms, transform only; none with reduced motion                                                                        | `cubic-bezier(0.2, 0.8, 0.2, 1)`                                      |
+| The controls gliding with the picture when its shape changes (their layer's width and height, with the view's)                           | 350 ms; none with reduced motion                                                                                        | ease                                                                  |
+| The stage resizing to a new picture                                                                                                      | 350 ms                                                                                                                  | ease                                                                  |
+| Controls over a playing stream                                                                                                           | fade after about 2.5 s without a touch or mouse move; back on any mouse move or press on the stage; a heard voice stays | 250 ms fade                                                           |
+| The ambilight following the picture                                                                                                      | 120 ms time constant, with the screen's refresh (at most 60 a second)                                                   | —                                                                     |
+| The mark's hover animation                                                                                                               | about 3 s, once                                                                                                         | —                                                                     |
 
 - **Panels never clip, fade or filter** while they move: that would stop their blur. They unroll by their height.
 - **What you can click has its place; nothing is ever held** (ADR-0103): the UI moves as it needs to: a change of its container (the window, the picture's shape, fullscreen) and the intended movement of your own action (opening, closing, expanding, swapping) move things freely. What a click acts on never moves by accident, and that's done by layout, never by freezing a group under the pointer: a slot that's always there (my row's four buttons), a line with a fixed height (the info row's meta line), growing away from the pointer (a drop-up up, a slider away from its button), anchoring to a stable slot (a preview's row follows its preview's slot, not the picture a swap bounces), entering at the far end (a new preview arrives away from the seats). Prefer not to move; never freeze.
@@ -220,42 +220,42 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Things with a role.**
 
-| Token | rem | px |
-| --- | --- | --- |
-| `--admin-width` | 62.5rem | 1000 px |
-| `--also-live-width` | 17.5rem | 280 px |
-| `--art-width` | 9.375rem | 150 px |
-| `--avatar-big` | 3.25rem | 52 px |
-| `--card-width` | 27.5rem | 440 px |
-| `--control-2xl` | 2.75rem | 44 px |
-| `--control-3xl` | 3rem | 48 px |
-| `--control-lg` | 2.375rem | 38 px |
-| `--control-md` | 2.25rem | 36 px |
-| `--control-sm` | 2.125rem | 34 px |
-| `--control-xl` | 2.5rem | 40 px |
-| `--dropdown-width` | 21.25rem | 340 px |
-| `--dropup-width` | 14.25rem | 228 px |
-| `--error-width` | 32.5rem | 520 px |
-| `--glow-length` | 7.5rem | 120 px |
-| `--glow-length-long` | 13.75rem | 220 px |
-| `--header-height` | 3.75rem | 60 px |
-| `--home-card-width` | 26.25rem | 420 px |
-| `--info-row` | 6.5rem | 104 px |
-| `--info-row-tall` | 10.5rem | 168 px |
-| `--mic-hear-width` | 4rem | 64 px |
-| `--name-width` | 20ch | about 20 characters of the name's own font: a name's cap |
-| `--preview-width` | 12.5rem | 200 px |
-| `--seat-offer-width` | 25rem | 400 px |
-| `--settings-min-height` | 15rem | 240 px |
-| `--settings-width` | 17.5rem | 280 px |
-| `--settings-width-wide` | 20rem | 320 px |
-| `--strip-item` | 8rem | 128 px |
-| `--textarea-height` | 5.25rem | 84 px |
-| `--toast-width` | 22.5rem | 360 px |
-| `--tooltip-width` | 16.25rem | 260 px |
-| `--viewer-menu-width` | 13.75rem | 220 px |
-| `--volume-height` | 7.5rem | 120 px |
-| `--volume-width` | 5.75rem | 92 px |
+| Token                   | rem      | px                                                       |
+| ----------------------- | -------- | -------------------------------------------------------- |
+| `--admin-width`         | 62.5rem  | 1000 px                                                  |
+| `--also-live-width`     | 17.5rem  | 280 px                                                   |
+| `--art-width`           | 9.375rem | 150 px                                                   |
+| `--avatar-big`          | 3.25rem  | 52 px                                                    |
+| `--card-width`          | 27.5rem  | 440 px                                                   |
+| `--control-2xl`         | 2.75rem  | 44 px                                                    |
+| `--control-3xl`         | 3rem     | 48 px                                                    |
+| `--control-lg`          | 2.375rem | 38 px                                                    |
+| `--control-md`          | 2.25rem  | 36 px                                                    |
+| `--control-sm`          | 2.125rem | 34 px                                                    |
+| `--control-xl`          | 2.5rem   | 40 px                                                    |
+| `--dropdown-width`      | 21.25rem | 340 px                                                   |
+| `--dropup-width`        | 14.25rem | 228 px                                                   |
+| `--error-width`         | 32.5rem  | 520 px                                                   |
+| `--glow-length`         | 7.5rem   | 120 px                                                   |
+| `--glow-length-long`    | 13.75rem | 220 px                                                   |
+| `--header-height`       | 3.75rem  | 60 px                                                    |
+| `--home-card-width`     | 26.25rem | 420 px                                                   |
+| `--info-row`            | 6.5rem   | 104 px                                                   |
+| `--info-row-tall`       | 10.5rem  | 168 px                                                   |
+| `--mic-hear-width`      | 4rem     | 64 px                                                    |
+| `--name-width`          | 20ch     | about 20 characters of the name's own font: a name's cap |
+| `--preview-width`       | 12.5rem  | 200 px                                                   |
+| `--seat-offer-width`    | 25rem    | 400 px                                                   |
+| `--settings-min-height` | 15rem    | 240 px                                                   |
+| `--settings-width`      | 17.5rem  | 280 px                                                   |
+| `--settings-width-wide` | 20rem    | 320 px                                                   |
+| `--strip-item`          | 8rem     | 128 px                                                   |
+| `--textarea-height`     | 5.25rem  | 84 px                                                    |
+| `--toast-width`         | 22.5rem  | 360 px                                                   |
+| `--tooltip-width`       | 16.25rem | 260 px                                                   |
+| `--viewer-menu-width`   | 13.75rem | 220 px                                                   |
+| `--volume-height`       | 7.5rem   | 120 px                                                   |
+| `--volume-width`        | 5.75rem  | 92 px                                                    |
 
 **Corners, numbered as px ÷ 4, and the pill.**
 
@@ -279,11 +279,11 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Easings.**
 
-`--ease-out` cubic-bezier(0.2, 0.8, 0.2, 1) · `--ease-out-expo` cubic-bezier(0.16, 1, 0.3, 1) · `--ease-out-quint` cubic-bezier(0.22, 1, 0.36, 1) · `--ease-standard` cubic-bezier(0.4, 0, 0.2, 1)
+`--ease-out` cubic-bezier(0.2, 0.8, 0.2, 1) · `--ease-out-expo` cubic-bezier(0.16, 1, 0.3, 1) · `--ease-out-quint` cubic-bezier(0.22, 1, 0.36, 1) · `--ease-standard` cubic-bezier(0.4, 0, 0.2, 1) · `--ease-glide` cubic-bezier(0.2, 0.7, 0.2, 1) (a layer's bar gliding between its shapes, its titles crossing)
 
 **Layers, back to front: what sits over what.**
 
-`--layer-behind` -1 · `--layer-raised` 1 · `--layer-over` 2 · `--layer-popup` 5 · `--layer-panel` 6 · `--layer-menu` 8 · `--layer-overlay` 10 · `--layer-bars` 20 · `--layer-error` 25 · `--layer-dropdown` 30 · `--layer-tray` 40 · `--layer-tooltip` 60
+`--layer-behind` -1 · `--layer-raised` 1 · `--layer-over` 2 · `--layer-popup` 5 · `--layer-panel` 6 · `--layer-menu` 8 · `--layer-overlay` 10 · `--layer-bars` 20 · `--layer-thumb` 21 · `--layer-error` 25 · `--layer-dropdown` 30 · `--layer-tray` 40 · `--layer-tooltip` 60
 
 **Window and box sizes**, named with `@custom-media` and used as `@media (--narrow)` or `@container (--tiny)`:
 
@@ -367,6 +367,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 - **It unrolls** from its pill (upward from a drop-up's) in 220 ms, each option fading in as the edge reaches it, the nearest first, and **rolls back** in 150 ms; with reduced motion it just appears and goes.
 
 ![The camera list open in the settings, floating, the controls under it fading back in](images/design/picker-open.png)
+
 - The arrow keys move through it; Escape or a click outside closes it.
 - **Cued** (from a live button, with the settings open), [the cue](#rules-for-new-work) goes round the pill and its open list together, over the list.
 
@@ -404,19 +405,20 @@ The settings for what you send, from the cog on my own stream or, with nobody li
 - **Voice:** the **Microphone** picker; **Mic level**, one row: the sensitivity, a [threshold slider](#sliders) (sound under its line isn't sent) with my live level drawn in its track (faint under the line, green over it, when it's sent), and **Test**, the dark pill (XS) that plays my voice back to me for 5 s ("Stop · 5", counting down); the level and Test work once my voice is on (the mic is asked for only then), Test greyed until it is; then **Voice processing**, four [settings rows](#switch): echo cancellation, noise suppression and automatic volume (on), voice isolation (off, greyed where the browser can't). Applied at once, remembered.
 
 ![The Voice tab](images/design/voice-tab.png)
+
 - **No field descriptions**, except where a setting needs a line to make sense. The body scrolls with the app's slim scrollbar, without arrows.
 - **Panels open over the button that opened them** (a rule for the whole app): the settings over the cog, the volume over its button, the drop-ups over their live buttons. Nothing slides in from a side.
 
 ### Buttons
 
-| Variant | Look | Use |
-| --- | --- | --- |
-| Primary | Red fill, deep-red text; lighter red (`#f36a6a`) on hover | The one main action on a page ("Get Xovê", "Request access") |
-| Ghost | Transparent, muted text, a `--line` border; raised surface on hover | Secondary actions |
-| Danger | Transparent, red text and a red border at 55% | Removing a member, stopping |
-| Soft | A rounded square (10 px corners) of white at 8% (13% when pointed at), 34 px high, 13 px semibold words, an icon after or before them | Acts on a banner, a card or the header: + Add an account, Enter room, Leave a comment, a section's "…"; an image's Change |
-| Quiet | Muted words alone, 13 px, no box and no press; white and underlined when pointed at | A quiet way out or back ("Use another account") |
-| White | White fill, dark words, a soft red ring (the accent at 14%, 3 px) when pointed at | Google's sign-in only, its "G" in Google's own colours: the one place outside the tokens |
+| Variant | Look                                                                                                                                  | Use                                                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Primary | Red fill, deep-red text; lighter red (`#f36a6a`) on hover                                                                             | The one main action on a page ("Get Xovê", "Request access")                                                              |
+| Ghost   | Transparent, muted text, a `--line` border; raised surface on hover                                                                   | Secondary actions                                                                                                         |
+| Danger  | Transparent, red text and a red border at 55%                                                                                         | Removing a member, stopping                                                                                               |
+| Soft    | A rounded square (10 px corners) of white at 8% (13% when pointed at), 34 px high, 13 px semibold words, an icon after or before them | Acts on a banner, a card or the header: + Add an account, Enter room, Leave a comment, a section's "…"; an image's Change |
+| Quiet   | Muted words alone, 13 px, no box and no press; white and underlined when pointed at                                                   | A quiet way out or back ("Use another account")                                                                           |
+| White   | White fill, dark words, a soft red ring (the accent at 14%, 3 px) when pointed at                                                     | Google's sign-in only, its "G" in Google's own colours: the one place outside the tokens                                  |
 
 Two sizes: **md** (10 × 18 px padding, 15 px text) and **sm** (6 × 12 px, 13 px). Weight 600, `--radius-1-5`, 45% opacity when disabled. **Buttons are rounded squares** (#298): no new pill buttons; `pill` (round ends) stays only where a screen already has one. **A button that goes somewhere is a link with its look** (`to` in the app, `href` out of it): screen readers hear a link, the eye sees the button.
 
@@ -519,6 +521,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 - **My face while my voice is sent:** my own ring turns the speaking green at the same width (`--green-light-85`, its glow outwards, `--green-45`), on my big face under the stage while my stream is on it and on my row and card in the people drawer; red again in my silences and under my sensitivity line. On or off with my voice, never faded. My picture at the header's corner never has a ring. **Only mine:** someone else's talking is their voice button and their preview's ring, never their face; my mic button carries no speaking cue.
 
 ![My face lit while my voice is sent, beside my face live and silent](images/design/my-face-talking.png)
+
 - **LIVE badge** (the `LiveBadge` block): "LIVE" in mono with a deep-red dot on red. Beside who's on the stage it's a small tag whose dot pulses; over my preview in the settings, a pill with a still dot.
 - **The live dot** (the `LiveDot` block): one red dot with a soft red glow (`--accent-70`, 8 px), or grey with no glow (quiet: "Reconnecting"), in two sizes: **M 8 px** first on a pill (Go live) and **S 6 px** on a tab (the settings' tab of what you're sending). Still for something live; **beating** for something you wait for ("Waiting for approval"): down to 30% and back every 1.6 s, as LIVE's dot, still with reduced motion. Screen readers don't hear it: the words around it say it.
 - **A person in a row** (the `PersonRow` block): their face at the place's size, the name (13 px semibold) and a quiet line under it (12 px, muted: an email, a role, what they're doing), then what ends the row (a time, a button, a badge, icons). My menu, the people drawer, request access's "Signed in as" (a quiet word above the name) and admin's requests and members. **Every list of people uses it.**
@@ -537,10 +540,12 @@ A number that changes takes the look of **its space**, and each space's look is 
 - **Even spacing:** 10 px between previews, and between the last one and the seats, with a peek counted in.
 
 ![A preview's row, its voice slider open](images/design/preview-row.png) ![A heard preview lit while Marina speaks](images/design/preview-ring.png)
+
 - **The small view belongs to the picture:** it stays on the screen it's shown over, sized and placed from it, not from the stage's box, and never past its edge. The camera as a small window over the screen, **a quarter of the picture's width; on a narrower picture, 200 px (`--small-view-floor`), and on a picture 200 px wide or narrower, the picture's whole width**, so it stays big enough to watch; dragged or moved with the arrow keys, it moves **from where it shows** (a place made on a bigger picture is kept inside this one first, so no move is spent on room it can't use); only on a picture too narrow for its Swap and Hide (under 84 px) does it **fold by itself** into its corner button, without taking the focus (opened from there, it stays open for that picture). `--radius-1-5`, with two [M round buttons](#round-buttons), **Swap** and **Hide**, that fade with the controls. It **starts at the top right** (just under the top bar where one lies over the player), clear of the round buttons and the fullscreen button. It can be dragged, or moved with the arrow keys. Swapping also works on your own preview; the swap and the hide last for the visit only.
 - **Hide folds it into a corner button:** one move (its box shrinking onto the button, 220 ms, `--ease-out`, transform only) into an M round button in the **picture's top-right corner**, with the picture-in-picture icon (both frames outlined). The button shows only while the small view is folded; nothing else moves. It opens the small view again where it was. The keyboard's focus follows: to the corner button on Hide, back to Hide on show. With reduced motion it folds at once. Its spoken name is "small view".
 
 ![The small view folded into its corner button](components/img/today/small-view-folded.webp)
+
 - **The fullscreen button has one place:** the **bottom right** of the picture (its controls' layer, whatever the picture's shape), its centre level with the round buttons, to enter and to leave, over a stream and over the empty stage, so stopping the only stream in fullscreen never strands you there.
 
 ![The empty stage with its fullscreen button at the bottom right](images/design/stage-empty-fullscreen.png)
@@ -556,6 +561,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 - **The invite to set up a profile** (`room/room-profile-invite`): once, in the room, to a member who joined before profiles and has nothing of their own on theirs. A small window (the shared `Modal`, up to 400 px) shaped like a profile card: **the person's banner as friends see it now across its top**, fading into the card, **their picture centred on its foot**, their name and, **on its own line under it, their code** (mono, muted); then the heading, centred ("Set up your profile"), one line, and **what a profile holds as four dashed tiles, two by two**, each saying what's there now ("Just your initial", "Drawn from your code", "Empty"), dashed as a profile's empty sections are. **The answers share the card's width, the way in first and focused** ("Edit my profile", as the seat offer's Enter room); **Esc is "Not now"**, and a click on the dimmed room does nothing. Either answer is kept in the browser: it never comes back there.
 
   ![The invite to set up a profile, over the room](images/design/profile-invite.png)
+
 - **Tooltips** (`shared/components/tooltip`, the app's only one; never the browser's own) say what a control does or why it can't be used, or a cut name or option whole (then sitting on that text with an arrow, and popping: [Rules](#rules-for-new-work)), with a mouse after a **120 ms** rest (then at once along a row, for 400 ms after one hides) or on the keyboard's focus; they go the moment the pointer leaves or presses. A finger on a touch screen gets none (a tap leaves a button "hovered"); a greyed-out control says why in the toast instead. The round buttons' look: near-black `#070708`, 12 px text, 6 px corners, at most 260 px wide, **floating on its own layer** 10 px above its control (below it where there's no room), never clipped, and **it follows its control** while shown (a button moving into fullscreen takes its tooltip with it). **One floating thing at a time:** a tooltip showing closes any other tooltip and whatever opened on a mouse rest, never what you opened; one on a drop-up's own controls belongs to it. Told to keep quiet (a live button, whose drop-up takes its place), it still describes its control for screen readers.
 - **The toast** (`shared/components/toast`, shown with `toastStore.show`): a short message to the user, the app's one way to announce something briefly. The round buttons' glass (frosted, 8 px blur, their shadow), a pill up to 360 px wide and two lines, 13 px text, with the icon of what it's about (the control you touched, crossed out) and no alert sign. At the top centre of the player, **drawn over everything** (a profile popup or a panel over the player doesn't hide it). It fades in and drops 6 px, stays **3 s** and fades out by itself; one at a time, the newest replacing it; screen readers hear it once. Today it says why a greyed-out control can't be used when a finger or a pen touches it ("This browser can't share a screen", the full room), and that a profile code was copied. On a page outside the room (`Toast page`) it's fixed at the window's top centre.
 
@@ -574,7 +580,8 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 - **Header** (see-through, full width): the wordmark on the left; **the search in the true middle**, always open (a field: "Find someone by name or code"; its results under it, under the heading "People", each with their code; a click, or Enter for the first, opens the full profile with no popup in between; Escape hides them, keeping the words); **the buttons on the right**, in order: the bell, the people (a pill with the count, lit while the people drawer is open) and my picture. The header's buttons are one glass, 40 px, the round buttons'.
 
   ![Find someone: a name's part and its results under "People"](images/design/header-search.png) ![Someone's profile from the stage's name, above its details](images/design/profile-popup.png)
- **Footer:** plain muted text, "Made by Hbrauveres", and white "Buy me a coffee" among muted links.
+  **Footer:** plain muted text, "Made by Hbrauveres", and white "Buy me a coffee" among muted links.
+
 - **The stage is three layers**: its **box**, the column's full width, takes the moves and presses and holds the settings sheet, the menus and the messages; a **view** inside it holds the picture, in its own shape, as big as the box allows, centred, with no black bars and its light around it; and the **picture's layer**, the view's size and place, holds **every control over the stream: they sit on the picture, never on the dark around it**, in fullscreen too. A wider picture makes the box shorter; a taller one keeps it as tall as the room allows, the picture narrower in it, its controls with it. When the picture's shape changes (the sharer resizes their window) the controls glide with its edges, at its speed (0.35 s; at once with reduced motion): the one time they move. A move or a press anywhere on the box, the dark sides included, shows them. On a window taller than 16:9 (a vertical monitor), the box may take all the height above the info row, so portrait pictures fill it. Empty and loading stages are 16:9.
 - **The ambilight** glows around the stage from the picture's edges, soft and slow.
 - **The info row** under the stage is exactly as wide as the 16:9 box.
@@ -602,9 +609,10 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 
 A profile and Admin never take you out of the room: opened from it, they are a **layer over it**, the room dimmed behind (a plain dim, no blur over a playing video), its sound and pictures going on and the call never dropped.
 
-![My profile over the room](images/design/profile-layer.png) ![Admin over the room](images/design/admin-layer.png)
+![My profile over the room](images/design/profile-layer.png) ![Admin over the room](images/design/admin-layer.png) ![My profile scrolled: the slim bar, the name in it, Xovê's scrollbar](images/design/profile-layer-scrolled.png)
 
-- **The layer** fills the window but a margin, **at most 1200 px wide**, centred, so its words keep their proportions on a big screen; it scrolls with the app's slim scrollbar. A screen opened alone keeps its words in the same column, its banner from edge to edge. The layer has its own ground, rounded corners and a shadow. At its top left a **back arrow beside the screen's name**, in a bar of glass (a small blur over the still banner only); the arrow, Esc and the browser's back each close **one step** (a profile opened from Admin goes back to Admin, then the room). **Esc in a window over it** (a popup, a dialog, a question) closes only that window, or takes it back one step; the next Esc is the layer's (#297). Opening it closes what floats and leaves fullscreen.
+- **The layer** fills the window but a margin, **at most 1200 px wide**, centred, so its words keep their proportions on a big screen. It scrolls inside its rounded corners, under **Xovê's own scrollbar drawn over the content** (below), so the banner runs to the layer's edge. A screen opened alone keeps its words in the same column, its banner from edge to edge, the page under the same scrollbar. The layer has its own ground, rounded corners and a shadow.
+- **Its bar** (#299): at the top of the page it **floats**, 16 px in from the layer's edges, 56 px tall, 14 px corners, glass (`rgb(12 12 14 / .55)`, a 1 px edge of white at 6%, a 10 px blur over the still banner only). **Scrolled at all, it glides into a slim strip** joined to the layer's top: full width, 48 px, square, darker (`rgb(12 12 14 / .86)`), a line of white at 8% and a soft shadow under it; back at the top it floats again. The glide takes **280 ms** (place, size and corners on `--ease-glide`, colour `ease-out`), and **the page under it never moves** (the bar sits in a holder of no height). On its left the **back arrow, the app's [M round button](#round-buttons)** with the same room above, below and beside it, then the bar's title. **No Esc is written on it.** A profile's bar says **"User profile"**, as the page already shows the name big; once the name has scrolled under the bar, **the name takes its place**: the one leaving slides up 8 px and fades while the other comes up from 8 px below (220 ms), the other way on the way back. Admin's says "Admin". Screen readers hear the screen's own name. With reduced motion nothing glides. The arrow, Esc and the browser's back each close **one step** (a profile opened from Admin goes back to Admin, then the room). **Esc in a window over it** (a popup, a dialog, a question) closes only that window, or takes it back one step; the next Esc is the layer's (#297). Opening it closes what floats and leaves fullscreen.
 - **It grows from where it was opened:** from a popup's box to the layer in about 250 ms, moving and scaling only; from elsewhere it simply appears.
 - **Opened alone** (a link, a new tab), the same screen shows on its own **under the room's header**: the wordmark, the search, a soft **Enter room** button before the bell, the bell and my picture; no people button, no line under the header and no back arrow. On a profile the banner starts at the window's very top, the header floating over it.
 
@@ -615,8 +623,9 @@ A profile and Admin never take you out of the room: opened from it, they are a *
 ![The sign-in page on a desktop](images/design/sign-in.png)
 
 Sign-in, request access (and request sent) and the room's queue, each in the **Page shell** (`home`, `form`, `waiting`, `message`, `wide`); the queue's card is the [Panel](#the-panel). A centred page has the mark (40 px) above its heading, the heading a `Headline`, the line under it a `PageText` lead (muted, the body's size); an error is the `ErrorNotice` box; a quiet note is small and muted.
+
 - **Sign-in:** "Go **LIVE** with your friends." and its line (see [Name and voice](#name-and-voice)), then "Continue with Google" (the white button, a link) and who can join.
-![Request access](images/design/request-access.png) ![Request sent, waiting for approval](images/design/request-sent.png)
+  ![Request access](images/design/request-access.png) ![Request sent, waiting for approval](images/design/request-sent.png)
 
 - **Can't reach Xovê** (`CantReachPage`), on the request-sent page's layout, when the app can't tell who's signed in:
   - **out of reach** (no answer, a timeout, or the proxy's 502–504): "Can't reach Xovê", "Trying again in N s." counting down, and "Reconnecting" in the quiet label pill with its grey dot beating; nothing to press. It tries again after 2, 4, 8, 16, 30 and 30 s;
@@ -650,7 +659,8 @@ Sign-in, request access (and request sent) and the room's queue, each in the **P
   - **Colours:** Palette (1, 2 or 3) and the dice; then the three colours' rows, each a swatch with its [picker and lock](#the-colour-picker-and-the-locks) and a strength slider with its lock, the rows past the Palette's count greyed. The cover is the [blend from dot to dot](#a-banner-of-colours-is-a-gradient-from-dot-to-dot). A colour's dot is dragged anywhere on the cover (or moved by the arrow keys), the others staying where they are, with its place lock behind it; a colour that comes into play (going to 2 or 3) gets the emptiest spot, as far as can be from the dots in use. With 1 colour the banner is plain: the strength greyed, no dots.
 
 ![The banner editor's Colours: three colours blended from dot to dot](images/design/banner-editor.png)
-  - **Image:** the image editor (above) on the cover: the photo on the cover itself, the preview, the zoom and Recent under the tabs; no image yet: stripes on the cover ("No image yet") and Save greyed. Each tab shows its own: a photo placed on Image waits there while Colours shows the colours and their dots (#313).
+
+- **Image:** the image editor (above) on the cover: the photo on the cover itself, the preview, the zoom and Recent under the tabs; no image yet: stripes on the cover ("No image yet") and Save greyed. Each tab shows its own: a photo placed on Image waits there while Colours shows the colours and their dots (#313).
 
 ![The banner editor's Image: a photo placed on the cover, its preview and the zoom](images/design/banner-editor-image.png)
 
@@ -659,6 +669,7 @@ Sign-in, request access (and request sent) and the room's queue, each in the **P
 ![The screen on a phone](images/design/phone-notice.png) ![The screen on a tablet](images/design/phone-notice-tablet.png)
 
 What a phone or a tablet sees, on every page: nothing else of the app, and no call to the server. Centred on the page's ground, top to bottom:
+
 - **The mark** (36 px).
 - **A computer drawn from the mark:** its four viewfinder corners (the top right one red) round a screen, the red dot on it, a stand under it.
 - **The headline** "See you on the **BIG SCREEN**." (the shared `Headline`: "big screen" in the accent and in capitals, as "LIVE" on sign-in).
@@ -682,7 +693,8 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **The cue** (`shared/components/cue`) is how the app points at a control: a sharp 1.5 px red border pulsing in place (never a spreading ring), with a slight glow around it like the stage's ambilight (14 px, the red at 35%); two slow 1 s pulses, then lit and still until the next press anywhere else (or the panel closing). With reduced motion, lit and still from the start. It's a ring of its own over the control, drawn anew for each request, so the control keeps its shadow and focus; round a picker, it takes the open list in too.
 
   ![The cue on Change](images/design/cue.png)
-- **A button that opens a panel never also changes a setting** (the cog only opens the settings). A button that *is* a sound mutes it with a click, and opens its own slider on a rest.
+
+- **A button that opens a panel never also changes a setting** (the cog only opens the settings). A button that _is_ a sound mutes it with a click, and opens its own slider on a rest.
 - **Controls by owner:** what I hear on the left of someone's stream, me on the right; my stream's controls only on my stream. A mic icon means my mic.
 - **One switch per sound, following the person:** a person's sound and voice are on or off wherever they are, big or small, once I touch them.
 - **Small pictures show their buttons only when asked** (a point): outside the picture, in a row. A row is its picture's width and centred on it, and nothing in it moves under the pointer.
@@ -692,11 +704,13 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **Say each thing once:** on one screen, a fact (who's here, the seats, that nobody's sharing) appears in one place only.
 - **A panel's places are fixed.** A set of controls (the sounds I hear, and any like it) keeps every place it will ever have; one that can't be used yet is greyed in place, never left out, and never counts for a summary.
 - **Unavailable, not hidden.** An option that can't be used here stays in its place, greyed out at **45% opacity**, every control alike (a round button, a pill, a tab in `--text-disabled`, a segment, a switch, a slider, a sound I can't hear), with its reason in its tooltip, so a panel looks the same on every device.
-- **One slim scrollbar** for every box that scrolls (`data-scroll="slim"`, written once in `global.css`): 4 px, no arrows, white at 22%, 40% while the box is pointed at; the page's own scrollbar is left alone.
+- **Every scrollbar is Xovê's** (#299), wherever something doesn't fit, at any window size or zoom, in every browser, the page's own included: **4 px, no arrows, white at 22%, 40% while its box is pointed at.** Written once in `global.css` for every box: Chromium and Safari get only the `::-webkit-scrollbar` style (given the standard `scrollbar-width` too, Chrome prefers it, arrows included), Firefox its thin one.
+- **A scrollbar respects its box and never cuts the content** (#299): its track stops short of a rounded box's corners; where a picture runs to the edge (a layer, a screen opened alone), the browser's scrollbar is hidden and **Xovê draws its own over the content** (`ScrollThumb`): 3 px from the edge, 16 px clear of the layer's corners (3 px from the window's ends), at least 32 px long, brighter while pointed at or dragged, draggable through a 12 px grip; the wheel, keys and touch scroll as before.
+- **A bar over a scrolling page floats at the top and becomes a slim strip once scrolled** (#299), the glide moving only its place, size, corners and colour; **a bar repeats nothing the page shows big** (a profile's says "User profile" until the name scrolls away); **a bar never shrinks to make room**; **a back button is the app's round one**, with even room around it, and **a key is never written on a bar** (Esc works without saying so).
 - **A video in a frame is one frame** (`StageVideoFrame`): 16:9, black, **8 px corners**, the picture letterboxed inside under a hairline: Also live's cards and the camera's preview.
 - **Draft first:** a visual change starts as a draft approved before the work starts: a change to screens that exist, as a prototype in the app itself; a brand-new screen may start as a clickable HTML draft with these tokens and fonts. The approved draft is the reference the code must match.
 - **Check every size:** a 2K monitor both ways (2560 × 1440 and 1440 × 2560), 1920 × 1080, a narrow window, the empty room, and the phone and tablet screen.
-- **Reuse the components:** the shared blocks in `shared/components/`, each shown in Storybook: `Icon`, `IconButton` (the round button, L and M, and its other purposes), `ActionPill` (and its `LiveDot`), `LabelPill`, `PersonRow`, `PersonName` (a person's name, capped and whole in the tooltip), `PageText`, `Tabs`, `DropUpRow`, `Face`, `Switch`, `LiveBadge`, `Headline`, `ErrorNotice`, `Button`, `Slider`, `Segmented`, `Toast`, `Wordmark`, `Panel` and `PanelSection`, `PageShell`, `Field`, `CountChip`, `ControlLabel`, `MenuRow`, `Dropdown`, `Picker`, `DropUp`, `Tooltip`, `Modal` (a window over everything; its `layer` size a screen over the room, with `LayerBar`), `NameButton` (a name that opens a profile), `SoftCard` (a borderless card, its title with a count and a quiet line), `SearchField`, `BrandTile`, and the profile's pieces (`ProfileCard`, `ProfileName`, `ProfileAccounts`, `ProfileBanner`); and `StageNotice`. **One block per purpose** (ADR-0094): what does the same job is one block, even where today's values differ; what does a different job is its own block, however alike it looks, so changing one never changes another. A new control follows their sizes, motion and focus ring. A choice from a list is a `Picker` (one box, floating, with the slim scrollbar when long), a few options a `Segmented`, and a quick action over a live button a `DropUp`, everywhere in the app.
+- **Reuse the components:** the shared blocks in `shared/components/`, each shown in Storybook: `Icon`, `IconButton` (the round button, L and M, and its other purposes), `ActionPill` (and its `LiveDot`), `LabelPill`, `PersonRow`, `PersonName` (a person's name, capped and whole in the tooltip), `PageText`, `Tabs`, `DropUpRow`, `Face`, `Switch`, `LiveBadge`, `Headline`, `ErrorNotice`, `Button`, `Slider`, `Segmented`, `Toast`, `Wordmark`, `Panel` and `PanelSection`, `PageShell`, `Field`, `CountChip`, `ControlLabel`, `MenuRow`, `Dropdown`, `Picker`, `DropUp`, `Tooltip`, `Modal` (a window over everything; its `layer` size a screen over the room, scrolling in `LayerScroll` under `LayerBar`), `ScrollThumb` (Xovê's scrollbar over the content), `NameButton` (a name that opens a profile), `SoftCard` (a borderless card, its title with a count and a quiet line), `SearchField`, `BrandTile`, and the profile's pieces (`ProfileCard`, `ProfileName`, `ProfileAccounts`, `ProfileBanner`); and `StageNotice`. **One block per purpose** (ADR-0094): what does the same job is one block, even where today's values differ; what does a different job is its own block, however alike it looks, so changing one never changes another. A new control follows their sizes, motion and focus ring. A choice from a list is a `Picker` (one box, floating, with the slim scrollbar when long), a few options a `Segmented`, and a quick action over a live button a `DropUp`, everywhere in the app.
 - **Panels open over the button that opened them,** never from a side. **Panels are frosted, never opaque**; nothing over the video hides the round buttons.
 - **Say what effects cost:** blur, canvases and animations run on every frame; keep them to what's here.
 - **A screen says only what matters.** No readouts that imitate real equipment (clocks, meters, rulers, format tags, made-up numbers), and no frame inside another frame.
@@ -719,6 +733,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A cut name says itself whole in the app's tooltip**, above it, after the tooltips' rest, or at once on the keyboard's focus where the name is in a control (a row, a name button, a tile's label; plain text isn't made a tab stop). The tooltip holds the name alone, and **only a cut text gets one**; a screen reader hears the whole name from the page, never twice.
 
   ![A cut name, whole in the tooltip](images/design/name-cut.png)
+
 - **A tooltip saying a cut text whole sits on that text, like a speech balloon:** centred on the cut text itself (not on the row, chip or button holding it), **8 px above its letters**, the same for a big name as a small one, with a **7 px arrow** pointing at it (from below it where there's no room above, from the side for a list's option). The round buttons' labels keep their look: no arrow, 10 px from the control.
 - **It pops out of its arrow:** from 90% size, slightly towards the text and faint, to 104%, then settled, in 160 ms (transform and opacity only, a negligible cost); with reduced motion it just appears. The picker's long options pop the same way.
 - **No "·" beside a name:** a name and what follows it are two pieces of text, two elements, apart ("Watching Marina", then the count). On a preview, the kind ("Screen", "Camera") is a label pill of its own in the picture's top-left corner, the name alone on its label at the bottom.
@@ -760,6 +775,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **What only admins see is marked** (a rule for the whole app, #307): an admin's extra (a name its owner hid) shows after the others, muted, with a small "hidden" note; and only with the Admin view on, so an admin sees what members see until they choose otherwise.
 
   ![A name Marina hid, marked, in her popup](images/design/hidden-name.png)
+
 - **Editing happens where the thing is** (a rule for the whole app, #285, replacing #278's edit mode): no page-wide edit mode and no Edit button; each piece edits and saves on its own, in place; a sub-task (adding an account) is a dialog (the shared `Modal`), never inline.
 - **Nothing editable is marked at rest** (a rule for the whole app, #285): what can be edited shows only when pointed at or focused (a pencil, a grip, an image's button), fading in with opacity only.
 - **A pencil beside a piece** says it can be edited (a rule for the whole app, #285): a small round soft button right after it, when pointed at; a click anywhere on the piece opens it.
