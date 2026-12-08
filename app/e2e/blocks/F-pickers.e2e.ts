@@ -187,7 +187,7 @@ test("F-pickers.9 an option pointed at gets a soft sideways light and white word
   const group = panel.getByRole("radiogroup", { name: "Screen mode" });
   const sharp = group.locator("label").filter({ hasText: "Sharp" });
   const smooth = group.locator("label").filter({ hasText: "Smooth" });
-  await expect.soft(sharp).toHaveCSS("color", await computed(page, "color", LOOK.muted));
+  await expect.soft(sharp).toHaveCSS("color", await computed(page, "color", LOOK.mutedOnGlass));
   await observe(page, info, { sharp, smooth }, async () => {
     await pointAt(page, sharp);
   });

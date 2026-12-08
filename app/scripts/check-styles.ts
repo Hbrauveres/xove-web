@@ -17,7 +17,17 @@ const TEXTS: [string, number][] = [
  * The Panel's glass over the brightest stream, white, as it renders (measured in the browser):
  * its text is checked there too. Change it with `--panel` or `--panel-filter`.
  */
-export const GLASS_OVER_WHITE = "#313133";
+export const GLASS_OVER_WHITE = "#59595a";
+/**
+ * The drawer's glass over the stage's light at its brightest, a white page on the stage, where the
+ * drawer's words sit (measured in the browser at 1920 × 1080). Change it with `--panel-drawer`.
+ */
+export const DRAWER_OVER_LIGHT = "#6c6c6d";
+/**
+ * The drawer's text there needs 4 : 1, not 4.5: a stage is rarely a whole white page, and the drawer
+ * stays see-through (the design sheet, "A drawer is lighter glass than a popup").
+ */
+const DRAWER_WORST_CASE = 4;
 /** The smallest text, in rem (11 px). */
 const SMALLEST_TEXT_REM = 0.6875;
 /** How deep tokens may point at tokens before resolving stops. */
@@ -57,7 +67,11 @@ export function contrastProblems(tokens: Map<string, string>) {
   };
   for (const bg of SURFACES) for (const [fg, min] of TEXTS) check(fg, bg, min);
   tokens.set("glass-over-white", GLASS_OVER_WHITE);
-  for (const fg of ["text", "text-muted"]) check(fg, "glass-over-white", 4.5);
+  // On glass the quiet grey and the amber are the glass's own (set by every piece of panel glass).
+  for (const fg of ["text", "text-muted-glass", "warn-glass"]) check(fg, "glass-over-white", 4.5);
+  tokens.set("drawer-over-light", DRAWER_OVER_LIGHT);
+  // The drawer sets its own quiet grey and amber in place of the panel's.
+  for (const fg of ["text", "text-muted-drawer", "warn-drawer"]) check(fg, "drawer-over-light", DRAWER_WORST_CASE);
   check("accent-ink", "accent", 4.5);
   return problems;
 }

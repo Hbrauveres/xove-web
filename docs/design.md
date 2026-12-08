@@ -86,10 +86,15 @@ Dark only: Xovê is a room for watching screens, so the chrome stays out of the 
 | `--live` | `#ef4b4b` | LIVE, the live dot, danger buttons |
 | `--ok` | `#3fbf7f` | Connected, the seats bar, the mic level when it's sent |
 | `--warn` | `#e0b341` | Reconnecting |
-| `--glass` | `rgba(10, 10, 11, 0.72)` | The round buttons, drop-ups and pickers over the video (with an 8 px blur) |
-| `--panel` | `rgba(18, 18, 20, 0.87)` | The [Panel](#the-panel)'s glass, with `--panel-filter`: its colour does the dimming |
-| `--panel-filter` | blur 22 px, nothing else | The Panel's backdrop. Glass only blurs; its colour does the dimming (#249). Write `backdrop-filter` only: the build adds `-webkit-backdrop-filter`, and a hand-written one makes it drop the unprefixed line, so Chrome gets no blur. The style check refuses both |
+| `--glass` | `rgba(10, 10, 11, 0.72)` | The round buttons and pickers over the video (with an 8 px blur); the drop-ups are panel glass (`--panel`) |
+| `--panel` | `rgba(18, 18, 20, 0.7)` | The [Panel](#the-panel)'s glass and the stage's drop-ups, with `--panel-filter`: its colour does the dimming, light enough to see the room through it |
+| `--panel-filter` | blur 32 px (`--blur-8`), nothing else | The Panel's backdrop. Glass only blurs; its colour does the dimming (#249). Write `backdrop-filter` only: the build adds `-webkit-backdrop-filter`, and a hand-written one makes it drop the unprefixed line, so Chrome gets no blur. The style check refuses both |
 | `--panel-line` | `rgba(255, 255, 255, 0.08)` | The panel's border and its tabs' line |
+| `--text-muted-glass` | `#cfcfd4` | The quiet grey on panel glass: every piece of it sets `--text-muted` to it inside, so quiet text reads 4.5:1 over a white picture behind the glass |
+| `--warn-glass` | `#ebce84` | The amber on panel glass: every piece of it sets `--warn` to it inside, for the same 4.5:1 |
+| `--panel-drawer` | `rgba(18, 18, 20, 0.45)` | A drawer's glass beside the stage (the people drawer): lighter than a popup's, as it sits only over the stage's light. The drawer sets `--panel` to it |
+| `--text-muted-drawer` | `#e4e4e8` | The quiet grey on a drawer's glass, in place of `--text-muted-glass`: 4 : 1 over the stage's light at its brightest (a white page on the stage) |
+| `--warn-drawer` | `#f4e4bb` | The amber on a drawer's glass (the waiting line), in place of `--warn-glass`, for the same 4 : 1 |
 | `--sel-bg` | `var(--surface-raised)` | The dark pill of a chosen option, and buttons in a row (Change) |
 | `--sel-shadow` | `0 1px 2px rgba(0, 0, 0, 0.4)` | Its shadow |
 | `--sel-hover` | `#26262a` | A button in a row, pointed at |
@@ -132,7 +137,7 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 | `--radius-pill` 999 px | Round buttons, the header's buttons, badges, dots, bars |
 | `--gutter` 16 px | The page's side margin |
 
-- **Frosted glass** for things floating over the stage or the page: dark (72% for the round buttons, 87% for panels) with a plain blur (8 px for the round buttons, 22 px for panels), never a filter chain. Written as `backdrop-filter` only: the build adds the `-webkit-` line, and a hand-written one makes it drop the plain one (the style check refuses it).
+- **Frosted glass** for things floating over the stage or the page: dark (72% for the round buttons, 70% for panels, 45% for a drawer beside the stage) with a plain blur (8 px for the round buttons, 32 px for panels), never a filter chain. Written as `backdrop-filter` only: the build adds the `-webkit-` line, and a hand-written one makes it drop the plain one (the style check refuses it).
 - **Glass fades itself, never its parent.** A blur only sees what's drawn in its own group: a parent with opacity below 1, a filter, a clip-path, a mask or `will-change` gives its glass an empty layer to blur, and the stream shows sharp through it. So no glass sits under such a parent, not even for the moment of a fade or an unroll: a group that fades sets `--chrome-fade` to 0 and each glass in it fades by its own opacity (the round buttons, the action pills, the sounds' sliders); a drop-up slides as a group and fades its rows; a preview's row clips and fades the glass row itself, not its holder. Glass on glass is fine (a button on a row blurs the row's own panel). The e2e check `glassUnderBreakingParents` holds every menu, drop-up, row and fade to it.
 - **What I'm on keeps the controls up:** while the pointer rests on a control in the player, or a control has its menu open (Go live's, "…"'s, a drop-up), nothing fades; they fade 2.5 s after the pointer moves off them onto the picture.
 - **Every panel is one piece of glass:** its sections sit on it, parted by a hairline (`--hairline` in `--panel-line`), never cut into separate pieces of glass.
@@ -262,7 +267,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Blurs, numbered as px ÷ 4.**
 
-`--blur-0-375` 1.5 px · `--blur-0-5` 2 px · `--blur-0-75` 3 px · `--blur-1` 4 px · `--blur-2` 8 px · `--blur-2-5` 10 px · `--blur-3` 12 px · `--blur-5-5` 22 px · `--blur-6` 24 px · `--blur-9` 36 px · `--blur-10` 40 px · `--blur-16` 64 px · `--blur-18` 72 px
+`--blur-0-375` 1.5 px · `--blur-0-5` 2 px · `--blur-0-75` 3 px · `--blur-1` 4 px · `--blur-2` 8 px · `--blur-2-5` 10 px · `--blur-3` 12 px · `--blur-5-5` 22 px · `--blur-6` 24 px · `--blur-8` 32 px · `--blur-9` 36 px · `--blur-10` 40 px · `--blur-16` 64 px · `--blur-18` 72 px
 
 **Text sizes beyond the scale above, named by their px; letter spacing in hundredths of an em.**
 
@@ -477,7 +482,8 @@ The sliders' rules stay one browser per rule, checked by `npm run check:styles` 
 
 `shared/components/panel` (`Panel`, and `PanelSection` for its sections): **the one surface** that holds content, for the settings, the menus and the waiting room's card. A rule for the whole app: a new panel is this one.
 
-- **Glass, 16 px corners:** the panel colour (`--panel`), a 1 px white border at 8%, and a backdrop **blurred 22 px** (`--panel-filter`, only a blur), and the colour at 87% does the dimming, so its text stays readable over the brightest stream. Over a white stream its muted text measures 4.6 : 1, its main text 10.9 : 1; the style check holds the glass to that.
+- **Glass, 16 px corners:** the panel colour (`--panel`), a 1 px white border at 8%, and a backdrop **blurred 32 px** (`--panel-filter`, only a blur), and the colour at 70% does the dimming, light enough to see the room through it. Its quiet text is the glass's own grey (`--text-muted-glass`), so over a white stream it still measures 4.5 : 1, its main text 5.9 : 1; the style check holds the glass to that (the glass over white measured in the browser, `#59595a`).
+- **A drawer is lighter:** the people drawer sits beside the stage, only over its light, never over a picture, so its glass is 45% (`--panel-drawer`), with its own quiet grey and amber (`--text-muted-drawer`, `--warn-drawer`). With a white page on the stage, the light behind it at its brightest, its words measure 4.4 : 1 and its quiet text 4.1 : 1; the style check holds it to 4 : 1 there (`#6c6c6d`, measured in the browser at 1920 × 1080). Over a normal stream it reads 10 : 1 and more.
 - **One piece:** a menu's sections (`PanelSection`) sit on the one glass, a hairline before each but the first; they draw no glass of their own. A menu unrolls by its holder's height, which clips nothing the glass needs.
 - **On a plain page it's the same panel,** nearly solid there, with nothing behind it to blur.
 - What uses it places and moves it; the panel only draws itself.
@@ -502,9 +508,9 @@ A number that changes takes the look of **its space**, and each space's look is 
 
 ### Readable text
 
-- **Muted (`--text-muted`) is the dimmest text, anywhere,** on the page and on glass: 6.9 : 1 on the ground, 4.6 : 1 on the glass over white. The dim grey is `--text-disabled`, only for a disabled control.
+- **Muted is the dimmest text, anywhere:** `--text-muted` on the page (6.9 : 1 on the ground), `--text-muted-glass` on panel glass (4.5 : 1 on the glass over white), `--text-muted-drawer` on a drawer (4 : 1 over the stage's light at its brightest). The dim grey is `--text-disabled`, only for a disabled control.
 - **11 px is the smallest text.** An avatar's initial is part of its picture, not text.
-- **The style check holds both:** 4.5 : 1 for the text colours (`--text`, `--text-muted`, `--accent`) on every surface and on the glass over white, no `font-size` under 11 px in any rule, and `--text-disabled` only in a disabled rule. Text uses those colours; a new text colour joins the check.
+- **The style check holds both:** 4.5 : 1 for the text colours (`--text`, `--text-muted`, `--accent`) on every surface, and for `--text`, `--text-muted-glass` and `--warn-glass` on the glass over white; 4 : 1 for `--text`, `--text-muted-drawer` and `--warn-drawer` on a drawer over the stage's light; no `font-size` under 11 px in any rule, and `--text-disabled` only in a disabled rule. Text uses those colours; a new text colour joins the check.
 
 ### Avatars and LIVE
 
@@ -819,6 +825,10 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A search field sits under a panel's summary, past 8 entries** (a rule for the whole app, #287); a section the search leaves empty hides.
 - **What sums up a list is pinned** (a rule for the whole app, #287): only the list scrolls, fading at the edge with more.
 - **The stage's light stays behind a panel beside it** (a rule for the whole app, #287): a side panel is a layer over the stage's, so the light glows through its frosted glass, blurred and dimmed, and never over its faces and words, which keep their own colours.
+- **A panel is see-through glass** (a rule for the whole app, #316): about 70% dark with a 32 px blur, so the room shows through it, softened; every panel and drop-up uses the one panel glass (`--panel`, `--panel-filter`), never its own blur.
+- **A drawer is lighter glass than a popup** (a rule for the whole app, #316): what opens beside the stage (the people drawer) sits only over its light, so it's 45% dark (`--panel-drawer`), with its own lighter quiet grey and amber; what appears over the stage (menus, settings, drop-ups, cards) keeps the 70% glass, readable over any picture. Its words are held to 4 : 1 with a white page on the stage, a rare worst case, so the drawer stays see-through. A new drawer beside the stage takes the drawer's glass.
+- **Text on a panel has its own quiet grey and amber** (a rule for the whole app, #316): `--text-muted-glass` and `--warn-glass`, lighter than the page's, so they read over any picture behind the glass; off glass the page's colours stay. A new text colour on a panel gets its glass version and joins the style check's glass list.
+- **The round buttons' glass is apart from the panels'** (a rule for the whole app, #316): `--glass` stays darker and lighter-blurred; a change to the panels leaves it alone.
 
 ## Keeping this page current
 

@@ -7,6 +7,10 @@
   width: var(--drawer-width);
   height: 100%;
   padding: var(--space-4);
+  /* Beside the stage, over its light only: the drawer's lighter glass and its colours. */
+  --panel: var(--panel-drawer);
+  --text-muted-glass: var(--text-muted-drawer);
+  --warn-glass: var(--warn-drawer);
 }
 
 .fold {

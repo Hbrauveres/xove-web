@@ -43,7 +43,7 @@
 .time {
   font-family: var(--font-mono);
   font-size: var(--text-11);
-  color: var(--grey-164);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 

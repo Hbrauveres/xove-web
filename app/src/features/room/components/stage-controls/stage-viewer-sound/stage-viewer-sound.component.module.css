@@ -15,7 +15,10 @@
   border: var(--hairline) solid var(--panel-line);
   border-radius: var(--radius-pill);
   background: var(--panel);
-  backdrop-filter: blur(var(--blur-5-5));
+  backdrop-filter: var(--panel-filter);
+  /* On glass the quiet grey and the amber are the glass's own: they read over any picture behind it. */
+  --text-muted: var(--text-muted-glass);
+  --warn: var(--warn-glass);
   box-shadow: 0 var(--space-2) var(--space-7) var(--black-45);
   clip-path: inset(100% 0 0 0 round var(--radius-pill));
   /* Glass fades itself, never its parent: a group that fades sets --chrome-fade to 0. */
