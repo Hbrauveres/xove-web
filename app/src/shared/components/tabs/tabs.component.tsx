@@ -59,7 +59,6 @@ export function Tabs<K extends string>(props: TabsProps<K>) {
       <div
         ref={holder}
         className={[styles.panels, each && styles.each, props.panelsClassName].filter(Boolean).join(" ")}
-        data-scroll={props.slimScroll ? "slim" : undefined}
         data-phase={each ? phase : undefined}
       >
         {drawn.map((key) => (

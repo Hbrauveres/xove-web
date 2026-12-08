@@ -49,7 +49,6 @@ export function SettingsTabs({ settings: s, usable, chosen, onChoose, cue }: Set
       className={styles.tabs}
       panelsClassName={styles.panes}
       panelClassName={styles.body}
-      slimScroll
       panel={(key) => panels[key]}
     />
   );

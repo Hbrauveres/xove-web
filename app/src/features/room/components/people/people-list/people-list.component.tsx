@@ -53,7 +53,7 @@ export function PeopleList({ facts }: PeopleListProps) {
       {facts.people.length > FIND_A_NAME_PAST && (
         <SearchField value={find} onChange={setFind} placeholder={FIND_A_NAME} variant="panel" />
       )}
-      <section ref={scroller} className={styles.scroll} data-scroll="slim" aria-label="People here" data-more={more}>
+      <section ref={scroller} className={styles.scroll} aria-label="People here" data-more={more}>
         <PeopleSection label="On screen" rows={onScreenRows} />
         <PeopleSection label="Watching" rows={watchingRows} />
       </section>

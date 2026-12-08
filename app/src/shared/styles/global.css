@@ -53,37 +53,54 @@ button {
   outline-offset: var(--border-0-5);
 }
 
-/* The app's one slim scrollbar, for any box marked data-scroll="slim": 4 px, no arrows, white at
-   22%, 40% while the box is pointed at. The page's own scrollbar is left alone. */
-[data-scroll="slim"]::-webkit-scrollbar {
+/* Every scrollbar in the app is Xovê's slim one, wherever something doesn't fit (any window, any zoom): 4 px,
+   no arrows, white at 22%, 40% while its box is pointed at; its track stops 8 px short of the box's ends, clear
+   of a rounded corner. Chromium and Safari get only this: given the standard scrollbar-width too, Chrome would
+   prefer that one, arrows included. Where a picture runs to the edge (a layer, a screen opened alone), Xovê
+   draws its own over the content instead (ScrollThumb), and the browser's is hidden. */
+::-webkit-scrollbar {
   width: var(--size-1);
   height: var(--size-1);
 }
 
-[data-scroll="slim"]::-webkit-scrollbar-button {
+::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0;
 }
 
-[data-scroll="slim"]::-webkit-scrollbar-track {
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
   background: transparent;
 }
 
-[data-scroll="slim"]::-webkit-scrollbar-thumb {
+::-webkit-scrollbar-track {
+  margin-block: var(--space-2);
+}
+
+::-webkit-scrollbar-thumb {
   border-radius: var(--radius-pill);
   background: var(--white-22);
 }
 
-[data-scroll="slim"]:hover::-webkit-scrollbar-thumb {
+:hover::-webkit-scrollbar-thumb {
   background: var(--white-40);
 }
 
 @supports not selector(::-webkit-scrollbar) {
-  [data-scroll="slim"] {
+  * {
     scrollbar-width: thin;
     scrollbar-color: var(--white-22) transparent;
   }
+}
+
+/* The page's own, while Xovê draws its own over it. */
+html:has([data-scroll-thumb="page"]) {
+  scrollbar-width: none;
+}
+
+html:has([data-scroll-thumb="page"])::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
