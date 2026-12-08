@@ -112,6 +112,8 @@ export async function shapeSteps(holder: Locator, act: () => Promise<void>): Pro
     }).observe(el, { attributes: true, attributeFilter: ["data-phase"] });
   });
   await act();
+  // The steps end at rest: read them once the place is idle, not when nothing seems to move.
+  await holder.and(holder.page().locator('[data-phase="idle"]')).waitFor();
   return holder.evaluate((el) => (el as unknown as { __steps: string[] }).__steps);
 }
 
