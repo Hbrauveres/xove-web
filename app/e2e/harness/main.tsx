@@ -24,6 +24,7 @@ import "@shared/styles/global.css";
 import { AuthProvider } from "@shared/stores/auth-store";
 import { AppRoutes } from "@routes/app-routes";
 import { isHandheld } from "@services/media-devices-service";
+import { PROFILE_INVITE_KEY } from "@services/preferences-service";
 import { PhoneNoticePage } from "@features/phone-notice";
 import { aUser, codeOf, installFakeApi, MY_CODE, someoneSharing } from "@testing/fakes/api.fake";
 import { aProfile } from "@testing/factories/profile.factory";
@@ -184,6 +185,9 @@ if (navigator.mediaDevices) {
       ) as MediaDeviceInfo[];
 }
 const params = new URLSearchParams(harnessQuery());
+// "Me" joined before profiles with nothing of my own, so the room would invite me to set mine up:
+// answered already, unless the page asks to see the invite (&invite=1).
+if (params.get("invite") !== "1") localStorage.setItem(PROFILE_INVITE_KEY, "true");
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 const scenario = params.get("s") ?? "empty";
 
