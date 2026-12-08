@@ -17,11 +17,12 @@ const onDevice = (handheld: boolean) =>
   );
 
 describe("the page's root", () => {
-  it("shows a phone or tablet only the big-screen notice, and asks the API nothing", () => {
+  it("F-phone-notice.1 a phone or tablet gets only the notice, on any page, and asks the API nothing", () => {
     onDevice(true);
     const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
     render(<Root />);
     expect(screen.getByRole("heading", { name: "See you on the big screen." })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /continue with google/i })).toBeNull();
     expect(server.calls).toEqual([]);
   });
 

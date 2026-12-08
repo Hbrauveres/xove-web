@@ -1,9 +1,9 @@
-// The end-to-end tests: one per feature case, at every size. The built harness (the app on its test
+// The end-to-end tests: one per feature case, at its size. The built harness (the app on its test
 // fakes, npm run harness:build) serves the app; E2E_DEV=1 runs them on the development server instead,
 // E2E_BASE_URL on another copy (a reference version, run beside), and E2E_OUT says where each case's
 // records go (docs/testing.md).
 import { defineConfig } from "@playwright/test";
-import { PHONE, SIZES } from "./support/sizes.ts";
+import { SIZES } from "./support/sizes.ts";
 
 const base = process.env.E2E_BASE_URL;
 const dev = Boolean(process.env.E2E_DEV);
@@ -34,10 +34,7 @@ export default defineConfig({
     use: {
       viewport: { width: s.width, height: s.height },
       deviceScaleFactor: s.scale,
-      isMobile: s.phone,
-      hasTouch: s.phone,
     },
-    ...(s.phone ? { grep: PHONE } : { grepInvert: PHONE }),
   })),
   ...(base
     ? {}
