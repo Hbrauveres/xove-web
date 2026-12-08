@@ -86,7 +86,7 @@ Dark only: Xovê is a room for watching screens, so the chrome stays out of the 
 | `--live` | `#ef4b4b` | LIVE, the live dot, danger buttons |
 | `--ok` | `#3fbf7f` | Connected, the seats bar, the mic level when it's sent |
 | `--warn` | `#e0b341` | Reconnecting |
-| `--glass` | `rgba(10, 10, 11, 0.72)` | The round buttons, drop-ups and pickers over the video (with an 8 px blur) |
+| `--glass` | `rgba(10, 10, 11, 0.72)` | The round buttons and pickers over the video (with an 8 px blur); the drop-ups are panel glass (`--panel`) |
 | `--panel` | `rgba(18, 18, 20, 0.7)` | The [Panel](#the-panel)'s glass and the stage's drop-ups, with `--panel-filter`: its colour does the dimming, light enough to see the room through it |
 | `--panel-filter` | blur 32 px (`--blur-8`), nothing else | The Panel's backdrop. Glass only blurs; its colour does the dimming (#249). Write `backdrop-filter` only: the build adds `-webkit-backdrop-filter`, and a hand-written one makes it drop the unprefixed line, so Chrome gets no blur. The style check refuses both |
 | `--panel-line` | `rgba(255, 255, 255, 0.08)` | The panel's border and its tabs' line |
