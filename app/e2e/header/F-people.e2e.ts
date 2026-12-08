@@ -307,3 +307,21 @@ async function restOnFitting(page: Page, drawer: Locator) {
   await spend(page, HOVER_REST_MS);
   await expect.soft(tipOf(page)).toHaveCount(0);
 }
+
+test("F-people.14 the stage's light glows behind the drawer's glass, never over its faces", async ({ page }, info) => {
+  await openScene(page, "s=live&crowd=1");
+  const drawer = await openDrawer(page);
+  await page.locator('canvas[class*="_light_"]').waitFor();
+  // Someone else's face, beside the stage: mine moves with my voice.
+  const face = rowsOf(drawer, "Watching").filter({ hasText: "Veres" }).locator('[aria-hidden="true"]').first();
+  await observe(page, info, { drawer }, async () => {
+    await untilStill(drawer);
+  });
+  // The middle of the face, once the drawer has slid in, clear of its round edge: only the face shows there.
+  const box = await boxOf(face);
+  const middle = { x: box.x + box.width / 2 - 4, y: box.y + box.height / 2 - 4, width: 8, height: 8 };
+  const lit = await page.screenshot({ clip: middle });
+  await page.addStyleTag({ content: 'canvas[class*="_light_"] { visibility: hidden !important; }' });
+  const unlit = await page.screenshot({ clip: middle });
+  expect.soft(lit.equals(unlit), "the face looks the same with the stage's light on and off").toBe(true);
+});

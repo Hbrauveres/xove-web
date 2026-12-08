@@ -818,6 +818,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **Faces sit 6 px in from the content's edge** (a rule for the whole app, #287), so a ring's glow stays inside the panel.
 - **A search field sits under a panel's summary, past 8 entries** (a rule for the whole app, #287); a section the search leaves empty hides.
 - **What sums up a list is pinned** (a rule for the whole app, #287): only the list scrolls, fading at the edge with more.
+- **The stage's light stays behind a panel beside it** (a rule for the whole app, #287): a side panel is a layer over the stage's, so the light glows through its frosted glass, blurred and dimmed, and never over its faces and words, which keep their own colours.
 
 ## Keeping this page current
 

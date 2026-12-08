@@ -30,8 +30,12 @@
   justify-content: center;
 }
 
-/* The drawer's column: nothing while folded; opening it widens to the drawer, moving the stage. */
+/* The drawer's column: nothing while folded; opening it widens to the drawer, moving the stage. A layer over
+   the stage's: the stage's light, which spreads past its frame, glows behind the drawer's glass, never over its
+   faces and words. */
 .drawerSide {
+  position: relative;
+  z-index: var(--layer-panel);
   display: flex;
   justify-content: flex-end;
   width: 0;
