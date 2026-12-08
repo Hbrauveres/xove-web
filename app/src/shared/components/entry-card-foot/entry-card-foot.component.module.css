@@ -1,0 +1,30 @@
+.sep {
+  height: var(--hairline);
+  margin: var(--entry-sep-margin);
+  background: var(--entry-line);
+}
+
+.foot {
+  margin: 0;
+  color: var(--entry-text-mid);
+  font-size: var(--entry-foot);
+}
+
+.centred {
+  text-align: center;
+}
+
+.link {
+  color: var(--entry-text);
+  text-decoration: underline;
+  text-decoration-color: var(--entry-link-line);
+  text-underline-offset: var(--entry-link-under);
+}
+
+.button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}

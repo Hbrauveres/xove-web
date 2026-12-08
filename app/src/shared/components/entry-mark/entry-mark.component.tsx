@@ -3,8 +3,8 @@ import type { EntryMarkProps } from "./types/entry-mark.types";
 import styles from "./entry-mark.component.module.css";
 
 /**
- * The mark as the pages before the room draw it: the record button in its corners. Lit, it glows
- * and flickers on its own beat, with a blurred copy behind it.
+ * The mark as the pages before the room draw it: the record button in its corners. Lit, it glows,
+ * with a blurred copy behind it.
  */
 export function EntryMark({ lit = false }: EntryMarkProps) {
   const drawing = (
@@ -33,7 +33,7 @@ export function EntryMark({ lit = false }: EntryMarkProps) {
           </svg>
         </span>
       )}
-      <svg viewBox={MARK_VIEW_BOX} role="img" aria-label="Xovê">
+      <svg viewBox={MARK_VIEW_BOX} aria-label="Xovê">
         {drawing}
       </svg>
     </span>

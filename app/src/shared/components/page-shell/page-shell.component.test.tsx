@@ -4,12 +4,12 @@ import { PageShell } from "./page-shell.component";
 
 it("is the page's main region, its column named by its heading", () => {
   render(
-    <PageShell variant="home" labelledBy="title">
-      <h1 id="title">Go live with your friends.</h1>
+    <PageShell variant="form" labelledBy="title">
+      <h1 id="title">You need access</h1>
     </PageShell>,
   );
   expect(screen.getByRole("main")).toBeInTheDocument();
-  expect(screen.getByRole("region", { name: "Go live with your friends." })).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "You need access" })).toBeInTheDocument();
 });
 
 it("holds a message without a column, passing its own props on", () => {

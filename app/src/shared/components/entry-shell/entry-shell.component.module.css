@@ -6,8 +6,8 @@
   display: flex;
   box-sizing: border-box;
   gap: var(--space-2-5);
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: var(--window-height);
   overflow: hidden;
   background: var(--entry-ground);
   color: var(--entry-text);
@@ -150,7 +150,7 @@
   gap: var(--entry-button-gap);
   height: var(--entry-head-button);
   padding: 0 var(--entry-head-button-x);
-  border: 1px solid transparent;
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-pill);
   background: var(--entry-go);
   color: var(--entry-on-go);

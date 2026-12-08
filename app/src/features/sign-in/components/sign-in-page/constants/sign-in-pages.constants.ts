@@ -1,4 +1,4 @@
-import type { EntryLink } from "@shared/components/entry-shell";
+import type { EntryLink } from "@shared/types/entry-link.types";
 import type { SignInKind, SignInWords } from "../types/sign-in-page.types";
 
 /** Each card's words: Sign in leads to Create your account, and back. */

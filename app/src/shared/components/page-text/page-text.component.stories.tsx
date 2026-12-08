@@ -10,7 +10,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div style={{ width: "var(--home-card-width)", padding: "var(--space-6)" }}>
+      <div style={{ width: "var(--card-width)", padding: "var(--space-6)" }}>
         <Story />
       </div>
     ),

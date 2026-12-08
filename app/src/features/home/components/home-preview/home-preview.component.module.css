@@ -7,9 +7,9 @@
   width: var(--entry-preview-width);
   height: max(
     calc(var(--entry-preview-width) * 0.42),
-    calc(100vh - var(--entry-preview-at) + var(--entry-preview-overhang))
+    calc(var(--window-height) - var(--entry-preview-at) + var(--entry-preview-overhang))
   );
-  border: 1px solid var(--entry-line);
+  border: var(--hairline) solid var(--entry-line);
   border-bottom: 0;
   border-radius: var(--entry-preview-radius) var(--entry-preview-radius) 0 0;
   background: var(--entry-preview-ground);
@@ -29,7 +29,7 @@
 .people,
 .chat {
   box-sizing: content-box;
-  border: 1px solid var(--entry-line);
+  border: var(--hairline) solid var(--entry-line);
   border-radius: var(--entry-preview-box-radius);
   background: var(--entry-surface);
 }
@@ -86,7 +86,7 @@
   background: var(--entry-live);
   color: var(--entry-on-live);
   font: 500 var(--entry-chip-text) var(--font-mono);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--entry-chip-tracking);
   text-transform: uppercase;
 }
 
@@ -145,7 +145,7 @@
   box-shadow: var(--entry-preview-stage-glow);
   color: var(--entry-text-muted);
   font: 500 var(--entry-preview-stage-text) var(--font-mono);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--entry-stage-tracking);
   text-transform: uppercase;
 }
 

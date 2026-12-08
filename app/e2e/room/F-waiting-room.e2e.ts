@@ -90,6 +90,6 @@ test("F-waiting-room.5 Sign out, under the card, takes me to the sign-in page", 
     await pointAt(page, signOut);
     await signOut.click();
   });
-  await expect.soft(page.getByRole("link", { name: "Continue with Google" })).toBeVisible(AFTER_EVENT);
+  await expect.soft(page.getByText("Got an invite? Start streaming now!")).toBeVisible(AFTER_EVENT);
   await expect.soft(page.getByRole("heading", { name: "The room is full" })).toHaveCount(0);
 });

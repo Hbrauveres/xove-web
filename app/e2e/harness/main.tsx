@@ -3,7 +3,8 @@
 // &mycam=portrait or #mycam (my own camera held upright),
 // &page=home|sign-in|create-account|is-this-you|request|pending|admin|waiting|offered (the other pages, the room's queue, a seat
 // offered); &page=sign-in&error=<code> shows the sign-in page's error; &page=request&fail=request makes the API refuse the request;
-// &page=admin&withAdmin=1 adds an admin to the members.
+// &page=admin&withAdmin=1 adds an admin to the members. &google=blocked: the browser blocks Google's window
+// (`google-window.ts`).
 // &page=profile (mine, at /profile, which opens /u/<my code>); &page=person&code=P0000002 (someone's).
 // &comments=1: comments on Marina's profile (Rafa's, with Marina's reply) and on mine (Rafa's);
 // &comments=off: mine are turned off; &comments=many: twelve on Marina's and on mine, so the profiles scroll.
@@ -33,6 +34,7 @@ import { FakeEventSource } from "@testing/fakes/event-source.fake";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
 import { harnessName, harnessQuery } from "./query";
 import { installRoomPanel } from "./room";
+import { installGoogleWindow } from "./google-window";
 
 type Scene = { w: number; h: number; draw: (c: CanvasRenderingContext2D, t: number) => void };
 const scenes: Record<string, Scene> = {
@@ -239,6 +241,9 @@ const server = installFakeApi({
 // API's events would, and a test changes the fake through `__server`, then `tell()`s it.
 (globalThis as Record<string, unknown>).EventSource = FakeEventSource;
 (window as unknown as { __server: typeof server }).__server = server;
+installGoogleWindow(params.get("google") === "blocked", (me) => {
+  server.me = aUser({ name: "Bruno Lima", email: "bruno@example.com", status: "NONE", ...me });
+});
 const meAnswer = params.get("me");
 if (meAnswer === "down") server.unreachable.add("GET /api/me");
 if (meAnswer === "fail") server.failures.set("GET /api/me", { status: 500 });

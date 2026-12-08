@@ -1,0 +1,32 @@
+.who {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--entry-who-gap);
+  margin-top: var(--entry-who-pull);
+  text-align: center;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: var(--entry-face-size);
+  height: var(--entry-face-size);
+  object-fit: cover;
+  border-radius: var(--entry-face-radius);
+  background: var(--entry-face);
+  box-shadow: var(--entry-face-ring);
+  color: var(--entry-text);
+  font: 600 var(--entry-face-text) var(--font-body);
+}
+
+.name {
+  margin-top: var(--entry-name-top);
+  font-size: var(--entry-name);
+}
+
+.code {
+  color: var(--entry-text-muted);
+  font: 500 var(--entry-code) / 1.4 var(--font-mono);
+}

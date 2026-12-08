@@ -6,7 +6,6 @@ interface PageShellBase extends HTMLAttributes<HTMLElement> {
 
 /**
  * Each page's frame:
- * - home: the sign-in page, its column wider, a red glow at the top
  * - form: a page with a form in its column (Request access)
  * - waiting: the waiting room, its card and what's under it centred
  * - message: one short line while something loads
@@ -14,7 +13,7 @@ interface PageShellBase extends HTMLAttributes<HTMLElement> {
  */
 export type PageShellProps =
   | (PageShellBase & {
-      variant: "home" | "form";
+      variant: "form";
       /** The column's heading, by id. */
       labelledBy?: string | undefined;
       bar?: never;

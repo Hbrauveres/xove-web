@@ -2,7 +2,7 @@
    placed from three measures of the window: the preview's width, how far everything moves down on a
    tall window, and where the preview's top sits. */
 .page {
-  --entry-preview-down: calc((100vh - var(--entry-preview-base) * var(--entry-zoom)) * 0.3);
+  --entry-preview-down: calc((var(--window-height) - var(--entry-preview-base) * var(--entry-zoom)) * 0.3);
   --entry-preview-at: calc(
     var(--entry-preview-top) + var(--entry-preview-rise) * var(--entry-zoom) + var(--entry-preview-down)
   );
@@ -31,7 +31,7 @@
   align-items: center;
   gap: var(--entry-pill-gap);
   padding: var(--entry-pill-y) var(--entry-pill-x);
-  border: 1px solid var(--entry-line);
+  border: var(--hairline) solid var(--entry-line);
   border-radius: var(--radius-pill);
   color: var(--entry-text);
   font: 500 var(--entry-pill-text) var(--font-body);
@@ -56,7 +56,7 @@
 .sign::after {
   position: absolute;
   bottom: 86%;
-  width: 1px;
+  width: var(--hairline);
   height: var(--entry-sign-wire-height);
   content: "";
   background: var(--entry-sign-wire);
@@ -70,7 +70,7 @@
   right: 22%;
 }
 
-/* The neon LIVE: lit red, flickering now and then. */
+/* The neon LIVE: lit red (its flicker is `EntryLit`'s). */
 .neon {
   display: inline;
   color: var(--entry-mark-lit);
@@ -79,37 +79,6 @@
   text-transform: uppercase;
   text-shadow: var(--entry-neon-glow);
   filter: var(--entry-neon-drop);
-  animation: flick var(--entry-neon-flicker) infinite step-end;
-}
-
-@keyframes flick {
-  0% {
-    opacity: 1;
-  }
-
-  41% {
-    opacity: 0.35;
-  }
-
-  42% {
-    opacity: 1;
-  }
-
-  44% {
-    opacity: 0.55;
-  }
-
-  45% {
-    opacity: 1;
-  }
-
-  79% {
-    opacity: 0.4;
-  }
-
-  80% {
-    opacity: 1;
-  }
 }
 
 .line {
@@ -128,7 +97,7 @@
   gap: var(--entry-button-gap);
   height: var(--entry-join-height);
   padding: 0 var(--entry-join-x);
-  border: 1px solid transparent;
+  border: var(--hairline) solid transparent;
   border-radius: var(--radius-pill);
   background: var(--entry-go);
   box-shadow: var(--entry-join-glow);
@@ -215,7 +184,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .neon,
   .glow1,
   .glow2,
   .glow3 {

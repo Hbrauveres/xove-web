@@ -1,7 +1,6 @@
 export {
   DEFAULT_ERROR_MESSAGE,
   GOOGLE_CHOOSER_URL,
-  GOOGLE_LOGIN_URL,
   GOOGLE_WINDOW_URL,
   SIGNED_OUT_STATUS,
 } from "./constants/api.constants";

@@ -1,9 +1,9 @@
 import styles from "./page-shell.component.module.css";
 import type { PageShellProps } from "./types/page-shell.types";
 
-/** A page on its own: a centred column (home, form), a line (message), or a column from the top (wide). */
+/** A page on its own: a centred column (form), a line (message), or a column from the top (wide). */
 export function PageShell({ variant, labelledBy, bar, children, ...rest }: PageShellProps) {
-  const column = variant === "home" || variant === "form";
+  const column = variant === "form";
   // A wide page's bar is the page's banner: above its main region, not inside it.
   if (variant === "wide")
     return (

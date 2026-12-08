@@ -23,7 +23,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Form: Story = {};
-export const Home: Story = { args: { variant: "home" } };
 export const Message: Story = { args: { variant: "message", children: "Loading…" } };
 export const Wide: Story = {
   args: {

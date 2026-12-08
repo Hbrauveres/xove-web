@@ -7,10 +7,10 @@ import { RequestAccessPage } from "@features/request-access";
 import { RoomPage } from "@features/room";
 import { SignedInPage, SignInPage } from "@features/sign-in";
 import { underneathOf } from "@shared/utils/underneath.util";
-import { RouteGuard } from "../route-guard";
 import { LayerRoutes } from "../layer-routes";
 import { MyProfileAddress } from "../my-profile-address";
 import { ScreenAlone } from "../screen-alone";
+import { guarded } from "./utils/guarded.util";
 
 /**
  *  /                 the landing page (signed-in people are sent on)
@@ -33,63 +33,14 @@ export function AppRoutes() {
   return (
     <>
       <Routes location={underneath ?? location}>
-        <Route
-          path="/"
-          element={
-            <RouteGuard rule="signed-out">
-              <HomePage />
-            </RouteGuard>
-          }
-        />
-        <Route
-          path="/sign-in"
-          element={
-            <RouteGuard rule="signed-out">
-              <SignInPage kind="sign-in" />
-            </RouteGuard>
-          }
-        />
-        <Route
-          path="/create-account"
-          element={
-            <RouteGuard rule="signed-out">
-              <SignInPage kind="create-account" />
-            </RouteGuard>
-          }
-        />
+        <Route path="/" element={guarded("signed-out", <HomePage />)} />
+        <Route path="/sign-in" element={guarded("signed-out", <SignInPage kind="sign-in" />)} />
+        <Route path="/create-account" element={guarded("signed-out", <SignInPage kind="create-account" />)} />
         <Route path="/signed-in" element={<SignedInPage />} />
-        <Route
-          path="/is-this-you"
-          element={
-            <RouteGuard rule="confirm">
-              <IsThisYouPage />
-            </RouteGuard>
-          }
-        />
-        <Route
-          path="/request-access"
-          element={
-            <RouteGuard rule="non-member">
-              <RequestAccessPage />
-            </RouteGuard>
-          }
-        />
-        <Route
-          path="/room"
-          element={
-            <RouteGuard rule="member">
-              <RoomPage />
-            </RouteGuard>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <RouteGuard rule="member">
-              <MyProfileAddress />
-            </RouteGuard>
-          }
-        />
+        <Route path="/is-this-you" element={guarded("confirm", <IsThisYouPage />)} />
+        <Route path="/request-access" element={guarded("non-member", <RequestAccessPage />)} />
+        <Route path="/room" element={guarded("member", <RoomPage />)} />
+        <Route path="/profile" element={guarded("member", <MyProfileAddress />)} />
         <Route
           path="/u/:code"
           element={

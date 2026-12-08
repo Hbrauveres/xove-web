@@ -1,5 +1,5 @@
 /** Where the browser goes to start Google login. A full page navigation, not a fetch. */
-export const GOOGLE_LOGIN_URL = "/api/oauth2/authorization/google";
+const GOOGLE_LOGIN_URL = "/api/oauth2/authorization/google";
 
 /** Google's sign-in, in its window: it comes back to `/signed-in`. */
 export const GOOGLE_WINDOW_URL = `${GOOGLE_LOGIN_URL}?next=signed-in`;

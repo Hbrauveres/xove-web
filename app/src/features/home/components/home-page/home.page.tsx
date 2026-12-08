@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { EntryShell } from "@shared/components/entry-shell";
 import { Icon } from "@shared/components/icon";
+import { EntryLit } from "@shared/components/entry-lit";
 import { EntryMark } from "@shared/components/entry-mark";
 import { HomePreview } from "../home-preview";
 import { HOME_JOIN, HOME_LINKS } from "./constants/home.constants";
@@ -23,13 +24,17 @@ export function HomePage() {
             <h1 className={styles.headline}>
               An easy{" "}
               <span className={styles.sign}>
-                <span className={styles.neon} data-effect="neon">
-                  live
-                </span>
+                <EntryLit beat="live">
+                  <span className={styles.neon} data-effect="neon">
+                    live
+                  </span>
+                </EntryLit>
               </span>
               ,<br />
               only on
-              <EntryMark lit />
+              <EntryLit beat="mark">
+                <EntryMark lit />
+              </EntryLit>
             </h1>
             <p className={styles.line}>Got an invite? Start streaming now!</p>
             <Link to={HOME_JOIN.to} className={styles.join}>

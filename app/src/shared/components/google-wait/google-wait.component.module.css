@@ -15,8 +15,13 @@
   pointer-events: none;
 }
 
+/* An open dialog, not modal: the page under it stays as it is, dimmed. */
 .card {
   position: relative;
+  inset: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
@@ -63,7 +68,7 @@
   justify-content: center;
   height: var(--entry-wait-button);
   padding: 0 var(--entry-wait-button-x);
-  border: 1px solid var(--entry-line);
+  border: var(--hairline) solid var(--entry-line);
   border-radius: var(--entry-provider-radius);
   background: var(--entry-surface-2);
   color: var(--entry-text);

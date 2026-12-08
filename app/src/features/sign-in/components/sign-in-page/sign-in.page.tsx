@@ -1,6 +1,7 @@
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { GOOGLE_WINDOW_URL } from "@services/xove-api-service";
 import { EntryCard } from "@shared/components/entry-card";
+import { EntryCardFoot } from "@shared/components/entry-card-foot";
 import { EntryMark } from "@shared/components/entry-mark";
 import { EntryShell } from "@shared/components/entry-shell";
 import { ErrorNotice } from "@shared/components/error-notice";
@@ -44,13 +45,7 @@ export function SignInPage({ kind }: SignInPageProps) {
           <GoogleMark size={18} />
           <span>{waiting ? "Waiting for Google…" : "Google"}</span>
         </button>
-        <div className={styles.sep} />
-        <p className={styles.foot}>
-          {words.other.question}{" "}
-          <Link to={words.other.to} className={styles.link}>
-            {words.other.link}
-          </Link>
-        </p>
+        <EntryCardFoot question={words.other.question} action={{ label: words.other.link, to: words.other.to }} />
       </EntryCard>
       {waiting && <GoogleWait onShow={google.show} onCancel={google.cancel} />}
     </EntryShell>

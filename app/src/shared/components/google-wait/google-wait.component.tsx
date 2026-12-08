@@ -8,7 +8,7 @@ export function GoogleWait({ onShow, onCancel }: GoogleWaitProps) {
     <>
       <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.place}>
-        <section className={styles.card} role="dialog" aria-label="Waiting for Google">
+        <dialog open className={styles.card} aria-label="Waiting for Google">
           <span className={styles.ring}>
             <GoogleMark size={22} />
           </span>
@@ -20,7 +20,7 @@ export function GoogleWait({ onShow, onCancel }: GoogleWaitProps) {
           <button type="button" className={styles.cancel} onClick={onCancel}>
             Cancel
           </button>
-        </section>
+        </dialog>
       </div>
     </>
   );
