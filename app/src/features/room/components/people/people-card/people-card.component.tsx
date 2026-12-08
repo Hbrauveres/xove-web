@@ -15,7 +15,7 @@ import type { PeopleCardProps } from "./types/people-card.types";
  * the card, the keyboard on its name. Its ✕, Escape or a press on its top folds it back; its name
  * opens the full profile, grown from the card.
  */
-export function PeopleCard({ code, mine, onFold }: PeopleCardProps) {
+export function PeopleCard({ code, mine, live, talking, onFold }: PeopleCardProps) {
   const card = useRef<HTMLDivElement>(null);
   const entry = useProfile(code);
   const openScreen = useOpenScreen();
@@ -42,7 +42,7 @@ export function PeopleCard({ code, mine, onFold }: PeopleCardProps) {
       <IconButton variant="close" className={styles.fold} aria-label={`Fold ${label}`} onClick={onFold}>
         <Icon name="close" size={FOLD_ICON_SIZE} />
       </IconButton>
-      {ready && <ProfileCard profile={entry.profile} mine={mine} onOpen={openProfile} />}
+      {ready && <ProfileCard profile={entry.profile} mine={mine} onOpen={openProfile} live={live} talking={talking} />}
       {entry.status === "loading" && (
         <div className={styles.shapes} role="status" aria-label="Loading the profile">
           <span className={styles.banner} />

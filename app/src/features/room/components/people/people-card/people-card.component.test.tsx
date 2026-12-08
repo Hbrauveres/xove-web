@@ -6,13 +6,13 @@ import { aProfile } from "../../../../../testing/factories/profile.factory";
 import { codeOf, installFakeApi } from "../../../../../testing/fakes/api.fake";
 import { PeopleCard } from "./people-card.component";
 
-function setup() {
+function setup(live = false) {
   const server = installFakeApi();
   server.profiles = [aProfile({ code: codeOf(7), name: "Marina", about: "Hi" })];
   const onFold = vi.fn();
   render(
     <MemoryRouter>
-      <PeopleCard code={codeOf(7)} mine={false} onFold={onFold} />
+      <PeopleCard code={codeOf(7)} mine={false} live={live} onFold={onFold} />
     </MemoryRouter>,
   );
   return { onFold };
@@ -33,5 +33,11 @@ describe("a person's card, unfolded in the drawer", () => {
     await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByTestId("people-card-top"));
     expect(onFold).toHaveBeenCalledTimes(3);
+  });
+
+  it("rings the picture when they're live, as their row does", async () => {
+    setup(true);
+    const card = await screen.findByRole("article", { name: "Marina's profile" });
+    expect(card.querySelector("[data-ring]")).not.toBeNull();
   });
 });

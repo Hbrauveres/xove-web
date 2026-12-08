@@ -23,7 +23,7 @@ export function PeopleRow({ person, mine, live, talking, line, end, open, onTogg
   return (
     <div ref={holder} className={styles.holder} data-phase={phase} data-shown={shown}>
       {shown === "card" ? (
-        <PeopleCard code={person.id} mine={mine} onFold={onToggle} />
+        <PeopleCard code={person.id} mine={mine} live={live} talking={talking} onFold={onToggle} />
       ) : (
         <PersonRow
           className={styles.row}
