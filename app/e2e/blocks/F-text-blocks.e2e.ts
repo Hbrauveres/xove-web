@@ -79,7 +79,7 @@ test("F-text-blocks.4 a face without a photo shows an initial that's drawn, not 
   expect.soft((await marina.innerText()).startsWith("Marina Costa")).toBe(true);
 });
 
-test("F-text-blocks.5 the face of who's live on the stage wears a red ring, apart from it by the ground", async ({
+test("F-text-blocks.5 the face of who's live wears a slim red ring, apart from it by the ground, glowing outwards", async ({
   page,
 }, info) => {
   await openScene(page, "s=live");
@@ -93,6 +93,11 @@ test("F-text-blocks.5 the face of who's live on the stage wears a red ring, apar
   );
   expect.soft(ring).toContain(await computed(page, "color", LOOK.accent));
   expect.soft(ring).toContain(await computed(page, "color", LOOK.ground));
+  // Slim, inside the face's edge: 1.5 px of red, then the ground to 3 px, apart from the picture.
+  expect.soft(ring).toMatch(/0px 0px 0px 1\.5px inset/);
+  expect.soft(ring).toMatch(/0px 0px 0px 3px inset/);
+  // The glow goes outwards: the face's own shadow has nothing inset.
+  expect.soft(await face.evaluate((e) => getComputedStyle(e).boxShadow)).not.toContain("inset");
 });
 
 test("F-text-blocks.6 with the settings open, resting on a live button cues its control: a red ring pulsing twice, then lit", async ({

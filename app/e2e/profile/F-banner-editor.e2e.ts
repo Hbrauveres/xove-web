@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
-import { headerOf, openFrom, openMine, peoplePanel } from "../header/header.ts";
+import { headerOf, openFrom, openMine, peopleDrawer } from "../header/header.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { untilStill } from "../support/timing.ts";
@@ -232,7 +232,7 @@ test("F-banner-editor.8 the photo and the colours are both kept; the tab saved o
   expect.soft(await picture.getAttribute("src")).toBe(address);
 });
 
-test("F-banner-editor.9 a Save in the room shows in my popup at once", async ({ page }, info) => {
+test("F-banner-editor.9 a Save in the room shows in my card at once", async ({ page }, info) => {
   await openScene(page, "s=live");
   await openMine(page);
   await page.getByRole("button", { name: "Your profile" }).click();
@@ -245,12 +245,12 @@ test("F-banner-editor.9 a Save in the room shows in my popup at once", async ({ 
   await expect(editor).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  const panel = peoplePanel(page);
+  const drawer = peopleDrawer(page);
   await observe(page, info, { people: headerOf(page).people }, async () => {
-    await openFrom(headerOf(page).people, panel);
-    await panel.getByRole("button", { name: "Your profile" }).click();
+    await openFrom(headerOf(page).people, drawer);
+    await drawer.getByRole("button", { name: /^Your profile/ }).click();
   });
-  const popup = page.getByRole("dialog", { name: "Your profile" });
+  const popup = drawer.getByRole("article", { name: "Your profile" });
   await popup.waitFor();
   expect.soft(await paintOf(popup.locator("[data-banner]"))).toBe(drawn);
 });

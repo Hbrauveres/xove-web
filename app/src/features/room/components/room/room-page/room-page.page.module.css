@@ -36,12 +36,11 @@
   justify-content: flex-end;
   width: 0;
   overflow: hidden;
-  padding-bottom: var(--info-h);
   transition: width var(--duration-220) var(--ease-standard);
 }
 
 .drawerSide[data-open] {
-  width: calc(var(--drawer-width) + var(--room-edge));
+  width: calc(var(--drawer-width) + var(--space-4));
 }
 
 @media (prefers-reduced-motion: reduce) {

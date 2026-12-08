@@ -20,9 +20,9 @@ export function headerOf(page: Page) {
   };
 }
 
-/** The three panels, by their names. */
+/** The header's panels, by their names; the people drawer beside the stage, gone while it's folded. */
 export const activityList = (page: Page) => page.getByRole("dialog", { name: "Activity" });
-export const peoplePanel = (page: Page) => page.getByRole("dialog", { name: "Here now" });
+export const peopleDrawer = (page: Page) => page.getByRole("complementary", { name: "People in this room" });
 export const myMenu = (page: Page) => page.getByRole("dialog", { name: "Account" });
 
 /** A panel opened from its button, its unroll over. */
@@ -97,3 +97,24 @@ export async function switchAdminView(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
   await rolledUp(myMenu(page));
 }
+
+/**
+ * The steps a person's place in the drawer goes through while `act` runs, in order, each said once:
+ * out, blank, glide, in, idle (opening or folding), twice for a switch.
+ */
+export async function shapeSteps(holder: Locator, act: () => Promise<void>): Promise<string[]> {
+  await holder.evaluate((el) => {
+    const seen: string[] = [];
+    (el as unknown as { __steps: string[] }).__steps = seen;
+    new MutationObserver(() => {
+      const phase = el.getAttribute("data-phase") ?? "";
+      if (seen.at(-1) !== phase) seen.push(phase);
+    }).observe(el, { attributes: true, attributeFilter: ["data-phase"] });
+  });
+  await act();
+  return holder.evaluate((el) => (el as unknown as { __steps: string[] }).__steps);
+}
+
+/** A person's place in the drawer (their row, or their card), by their name. */
+export const placeOf = (drawer: Locator, name: string) =>
+  drawer.locator("[data-phase]").filter({ has: drawer.page().getByText(name, { exact: true }) });

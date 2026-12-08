@@ -1,7 +1,7 @@
 // The harness's own knobs: what the fake room does while a case runs (people starting and stopping,
 // the room's sound asked to start), a stream of another shape, and a voice turned on from the
 // harness's room panel. Actions on the fakes, never readings of the app.
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { boxOf } from "./geometry.ts";
 import { pictureOf, stageOf } from "./stage.ts";
 import { untilStill } from "./timing.ts";
@@ -48,6 +48,13 @@ export async function iRename(page: Page, name: string): Promise<void> {
 export async function requestsSoFar(page: Page): Promise<string[]> {
   await hooksReady(page);
   return page.evaluate(() => (window as unknown as { __xove: Hooks }).__xove.requests());
+}
+
+/** My watching reported to the API (after its second of stillness): the room knows what's on my stage. */
+export async function myWatchReported(page: Page, timeout: number): Promise<void> {
+  await expect
+    .poll(async () => (await requestsSoFar(page)).includes("PUT /api/streams/watching"), { timeout })
+    .toBe(true);
 }
 
 /** Marina starts sharing her screen. */

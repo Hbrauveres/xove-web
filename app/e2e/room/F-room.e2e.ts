@@ -79,19 +79,22 @@ test("F-room.4 everyone stopping empties the stage by itself, the page around it
   }
 });
 
-test("F-room.5 what I watch is told to the room: my face joins its watchers", async ({ page }, info) => {
+test("F-room.5 what I watch is told to the room: the people drawer says whom I watch", async ({ page }, info) => {
   await openScene(page, "s=live");
   const { stage } = roomOf(page);
   const watch = page.getByRole("button", { name: "Watch Rafa · screen" });
-  const row = stage.getByRole("paragraph").filter({ hasText: "LIVE" });
-  await observe(page, info, { watch, row }, async () => {
+  await observe(page, info, { watch }, async () => {
     await watch.click();
     await expect(stage.getByLabel("Rafa's shared screen")).toBeVisible();
-    // Reported after a second of stillness, then back as the room's event: I'm Rafa's one watcher.
-    await expect(row).toContainText("1 watching", { timeout: AFTER_EVENT.timeout + REPORT_STILL_MS });
   });
   await expect.soft(stage.getByRole("heading", { name: "Rafa", level: 2 })).toBeVisible();
-  await expect.soft(row.getByText("3 watching")).toHaveCount(0);
+  // Reported after a second of stillness, then back as the room's event: my line says Rafa.
+  await page.getByRole("button", { name: /people here/ }).click();
+  const mine = page
+    .getByRole("complementary", { name: "People in this room" })
+    .getByRole("listitem")
+    .filter({ hasText: "(you)" });
+  await expect.soft(mine).toContainText("Watching Rafa", { timeout: AFTER_EVENT.timeout + REPORT_STILL_MS });
 });
 
 test("F-room.6 my own screen goes live and is counted by the room, and stops the same way", async ({ page }, info) => {
@@ -131,7 +134,9 @@ test("F-room.7 nothing is asked of the API without an action: the room only list
   expect.soft((await requestsSoFar(page)).slice(before.length)).toEqual([]);
 });
 
-test("F-room.8 a rename and a new picture reach the room at once: the stage and Here now", async ({ page }, info) => {
+test("F-room.8 a rename and a new picture reach the room at once: the stage and the people drawer", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
   const { stage } = roomOf(page);
   // Marina's screen is on the stage: the longest sharing.
@@ -144,19 +149,19 @@ test("F-room.8 a rename and a new picture reach the room at once: the stage and 
   await expect.soft(heading).toBeVisible();
   await expect.soft(stage.locator(`img[src="${MARINA_PICTURE}"]`).first()).toBeVisible();
   await page.getByRole("button", { name: /people here/ }).click();
-  const here = page.getByRole("dialog", { name: "Here now" });
+  const here = page.getByRole("complementary", { name: "People in this room" });
   await expect.soft(here.getByRole("button", { name: /^Nina Souza's profile/ })).toBeVisible();
   await expect.soft(here.locator(`img[src="${MARINA_PICTURE}"]`)).toHaveCount(1);
 });
 
-test("F-room.9 my own rename reaches my room at once: Here now and my menu", async ({ page }, info) => {
+test("F-room.9 my own rename reaches my room at once: the people drawer and my menu", async ({ page }, info) => {
   await openScene(page, "s=live");
   const { header } = roomOf(page);
   await observe(page, info, { header }, async () => {
     await iRename(page, "Nina Souza");
     await page.getByRole("button", { name: /people here/ }).click();
   });
-  const here = page.getByRole("dialog", { name: "Here now" });
+  const here = page.getByRole("complementary", { name: "People in this room" });
   await expect.soft(here.getByRole("button", { name: /^Your profile: Nina Souza \(you\)/ })).toBeVisible(AFTER_EVENT);
   await expect.soft(here.getByText("Henrique", { exact: false })).toHaveCount(0);
 });

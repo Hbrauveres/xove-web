@@ -4,23 +4,39 @@ import { blinks, drift } from "../support/frames.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { boxOf } from "../support/geometry.ts";
-import { pxOf, SIZE } from "../support/looks.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { HOVER_REST_MS, spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
 import { recordCueLooks, ringColours } from "../support/cue.ts";
 import { myButtons } from "../settings/settings.ts";
 import { wakeStage } from "../support/open.ts";
+import { stageOf } from "../support/stage.ts";
 import {
   everyoneStops,
   headerOf,
   iShareMyScreen,
   openAsGlass,
   openFrom,
-  peoplePanel,
+  peopleDrawer,
+  placeOf,
   rolledUp,
+  shapeSteps,
   styleOf,
 } from "./header.ts";
 import { expectCut, expectTipOnRest, expectWhole, FITTING_NAME, LONG_NAME, nameIn, tipOf } from "../support/names.ts";
+
+/** One change of shape, step by step. */
+const ONE_CHANGE = ["out", "blank", "glide", "in", "idle"];
+
+/** The drawer opened from the people button, settled. */
+async function openDrawer(page: Page): Promise<Locator> {
+  const drawer = peopleDrawer(page);
+  await openFrom(headerOf(page).people, drawer);
+  return drawer;
+}
+
+/** A section's rows, as a screen reader reads them. */
+const rowsOf = (drawer: Locator, section: "On screen" | "Watching") =>
+  drawer.getByRole("list", { name: section }).getByRole("listitem");
 
 test("F-people.1 the button says how many are here, and lights when pointed at", async ({ page }, info) => {
   await openScene(page, "s=live");
@@ -33,126 +49,130 @@ test("F-people.1 the button says how many are here, and lights when pointed at",
   await expect.soft(people).toHaveText("4");
   await expect.soft(people).toHaveAttribute("aria-expanded", "false");
   expect.soft(await styleOf(people, "background-color")).not.toBe(rest);
-  await expect.soft(peoplePanel(page)).toHaveCount(0);
+  await expect.soft(peopleDrawer(page)).toHaveCount(0);
   expect.soft(drift(seen.frames, "people")).toBeLessThan(1);
   expect.soft(blinks(seen.frames, "people")).toEqual([]);
 });
 
-test("F-people.2 a click opens Here now: the seats, their bar and the queue", async ({ page }, info) => {
+test("F-people.2 a click opens the drawer beside the stage, with the seats", async ({ page }, info) => {
   await openScene(page, "s=live");
   const { people } = headerOf(page);
-  const panel = peoplePanel(page);
-  const seen = await observe(page, info, { people, panel }, async () => {
-    await openFrom(people, panel);
-  });
-  await expect.soft(panel).toBeVisible();
-  await expect.soft(panel.getByText("Seats", { exact: true })).toBeVisible();
-  await expect.soft(panel.getByText("4 of 20 · 16 free")).toBeVisible();
-  const bar = panel.getByRole("progressbar", { name: "Seats taken" });
-  await expect.soft(bar).toHaveAttribute("value", "4");
-  await expect.soft(bar).toHaveAttribute("max", "20");
-  await expect.soft(panel.getByText("Nobody is waiting for a seat.")).toBeVisible();
+  const stage = stageOf(page);
+  await untilStill(stage);
+  const before = await boxOf(stage);
+  const drawer = peopleDrawer(page);
+  const seen = await observe(page, info, { people, drawer }, () => openFrom(people, drawer));
+  await untilStill(stage);
   await expect.soft(people).toHaveAttribute("aria-expanded", "true");
-  // 340 px wide, its right edge on the button's.
-  const p = await boxOf(panel);
-  const b = await boxOf(people);
-  expect.soft(Math.round(p.width)).toBe(await pxOf(page, SIZE.dropdown));
-  expect.soft(Math.abs(p.x + p.width - (b.x + b.width))).toBeLessThan(1.5);
+  await expect.soft(drawer.getByRole("heading", { name: "Seats" })).toBeVisible();
+  const seats = drawer.getByRole("meter", { name: "Seats taken" });
+  await expect.soft(seats).toHaveAttribute("aria-valuetext", "4 of 20 seats taken");
+  await expect.soft(drawer.getByText("/20")).toHaveText("4/20");
+  await expect.soft(drawer.getByText("Nobody is waiting for a seat.")).toBeVisible();
+  // Beside the stage, at the room's right: the stage moves left, keeps its width (4 px at most), nothing covers it.
+  const after = await boxOf(stage);
+  const d = await boxOf(drawer);
+  expect.soft(after.width).toBeGreaterThanOrEqual(before.width - 4);
+  expect.soft(d.x).toBeGreaterThanOrEqual(after.x + after.width);
+  expect.soft(d.x + d.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect.soft(drift(seen.frames, "people")).toBeLessThan(1);
   expect.soft(blinks(seen.frames, "people")).toEqual([]);
 });
 
-test("F-people.3 who's here: the sharers first, then me, each with what they do", async ({ page }, info) => {
+test("F-people.3 On screen, the stage's first, then Watching, me first, each with their line", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
-  const { people } = headerOf(page);
-  const panel = peoplePanel(page);
-  await observe(page, info, { people, panel }, () => openFrom(people, panel));
+  const drawer = peopleDrawer(page);
+  await observe(page, info, { drawer }, () => openFrom(headerOf(page).people, drawer));
   await expect
-    .soft(panel.getByRole("listitem"))
+    .soft(rowsOf(drawer, "On screen"))
     .toHaveText([
-      /^Marina's profile:\s*Marina\s*Sharing their screen$/,
-      /^Rafa's profile:\s*Rafa\s*Sharing their screen$/,
-      /^Ana's profile:\s*Ana\s*Sharing their camera$/,
-      /^Your profile:\s*Henrique\s*\(you\)\s*Watching Marina$/,
+      /^Marina's profile:\s*Marina\s*Screen · [\d:]+\s*LIVE$/,
+      /^Rafa's profile:\s*Rafa\s*Screen · [\d:]+\s*LIVE$/,
+      /^Ana's profile:\s*Ana\s*Camera · [\d:]+\s*LIVE$/,
     ]);
+  await expect.soft(rowsOf(drawer, "Watching")).toHaveText([/^Your profile:\s*Henrique\s*\(you\)\s*Watching Marina$/]);
 });
 
-test("F-people.4 a person pointed at lights up, and a click opens their profile beside the list", async ({
+test("F-people.4 a person pointed at only lights; a click unfolds their card in place", async ({ page }, info) => {
+  await openScene(page, "s=live");
+  const drawer = await openDrawer(page);
+  const row = drawer.getByRole("button", { name: /^Marina's profile/ });
+  const rest = await styleOf(row, "background-color");
+  const card = drawer.getByRole("article", { name: "Marina's profile" });
+  const seen = await observe(page, info, { row }, async () => {
+    await pointAt(page, row);
+    await spend(page, HOVER_REST_MS);
+    expect.soft(await styleOf(row, "background-color")).not.toBe(rest);
+    expect.soft(await styleOf(row, "cursor")).toBe("pointer");
+    await expect.soft(card).toHaveCount(0);
+    await row.click();
+    await card.waitFor();
+    await untilStill(card);
+  });
+  // In the row's place, inside the drawer; no popup over the room.
+  const c = await boxOf(card);
+  const d = await boxOf(drawer);
+  expect.soft(c.x).toBeGreaterThanOrEqual(d.x);
+  expect.soft(c.x + c.width).toBeLessThanOrEqual(d.x + d.width);
+  await expect.soft(page.getByRole("dialog", { name: "Marina's profile" })).toHaveCount(0);
+  expect.soft(blinks(seen.frames, "row")).toEqual([]);
+});
+
+test("F-people.5 when everyone stops, everyone is hanging around", async ({ page }, info) => {
+  await openScene(page, "s=live");
+  await everyoneStops(page);
+  const drawer = peopleDrawer(page);
+  await observe(page, info, { drawer }, () => openFrom(headerOf(page).people, drawer));
+  await expect.soft(drawer.getByRole("heading", { name: /On screen/ })).toHaveCount(0);
+  await expect.soft(rowsOf(drawer, "Watching")).toHaveCount(4);
+  for (const row of await rowsOf(drawer, "Watching").all()) await expect.soft(row).toContainText("Hanging around");
+  await expect.soft(rowsOf(drawer, "Watching").first()).toContainText("Henrique (you)");
+});
+
+test("F-people.6 the up arrow, the button again or Escape inside folds it, the focus back on the button", async ({
   page,
 }, info) => {
   await openScene(page, "s=live");
   const { people } = headerOf(page);
-  const panel = peoplePanel(page);
-  await openFrom(people, panel);
-  const row = panel.getByRole("button", { name: "Marina's profile" });
-  const rest = await styleOf(row, "background-color");
-  const popup = page.getByRole("dialog", { name: "Marina's profile" });
-  const seen = await observe(page, info, { row }, async () => {
-    await pointAt(page, row);
-    expect.soft(await styleOf(row, "background-color")).not.toBe(rest);
-    expect.soft(await styleOf(row, "cursor")).toBe("pointer");
-    await row.click();
-    await popup.waitFor();
-    await untilStill(popup);
+  const drawer = await openDrawer(page);
+  // The up arrow.
+  await observe(page, info, { people }, async () => {
+    await drawer.getByRole("button", { name: "Fold the people" }).click();
+    await rolledUp(drawer);
   });
-  // Beside the list, which stays open.
-  await expect.soft(panel).toBeVisible();
-  const l = await boxOf(panel);
-  const pop = await boxOf(popup);
-  expect.soft(pop.x + pop.width <= l.x + 1 || pop.x >= l.x + l.width - 1).toBe(true);
-  expect.soft(blinks(seen.frames, "row")).toEqual([]);
-});
-
-test("F-people.5 when everyone stops, the lines say so", async ({ page }, info) => {
-  await openScene(page, "s=live");
-  const { people } = headerOf(page);
-  const panel = peoplePanel(page);
-  await everyoneStops(page);
-  await observe(page, info, { people, panel }, () => openFrom(people, panel));
-  await expect.soft(panel.getByText(/^Sharing /)).toHaveCount(0);
-  // Nobody is live, so nobody watches anyone: everyone is just in the room.
-  await expect.soft(panel.getByText(/^Watching /)).toHaveCount(0);
-  await expect.soft(panel.getByRole("listitem").filter({ hasText: "(you)" })).toBeVisible();
-  // My own row comes first once nobody shares.
-  await expect.soft(panel.getByRole("listitem").first()).toContainText("Henrique");
-});
-
-test("F-people.6 Escape closes it and the focus goes back to the button", async ({ page }, info) => {
-  await openScene(page, "s=live");
-  const { people } = headerOf(page);
-  await people.focus();
-  await page.keyboard.press("Enter");
-  await peoplePanel(page).waitFor();
-  await untilStill(peoplePanel(page));
-  const seen = await observe(page, info, { people }, async () => {
-    await page.keyboard.press("Escape");
-    await rolledUp(peoplePanel(page));
-  });
-  await expect.soft(peoplePanel(page)).toHaveCount(0);
   await expect.soft(people).toHaveAttribute("aria-expanded", "false");
   await expect.soft(people).toBeFocused();
+  // The button again.
+  await openFrom(people, drawer);
+  await people.click();
+  await rolledUp(drawer);
+  // Escape with the focus inside it.
+  await openFrom(people, drawer);
+  await drawer.getByRole("tab", { name: /^People/ }).focus();
+  await page.keyboard.press("Escape");
+  await rolledUp(drawer);
+  await expect.soft(people).toBeFocused();
   await expect.soft(people).toHaveAccessibleName("4 people here");
-  expect.soft(drift(seen.frames, "people")).toBeLessThan(1);
 });
 
-test("F-people.7 it's one piece of glass, blurring on every frame of its unroll", async ({ page }) => {
+test("F-people.7 it's one piece of glass, blurring on every frame of its opening", async ({ page }) => {
   await openScene(page, "s=live");
-  const { broken, pieces } = await openAsGlass(page, headerOf(page).people, peoplePanel(page));
+  const { broken, pieces } = await openAsGlass(page, headerOf(page).people, peopleDrawer(page));
   expect.soft(pieces).toBe(1);
   expect.soft(broken).toEqual([]);
 });
 
-test("F-people.8 while my voice is sent, my face in the list turns green, nobody else's", async ({ page }, info) => {
+test("F-people.8 while my voice is sent, my face in the drawer turns green, nobody else's", async ({ page }, info) => {
   await openScene(page, "s=live");
   await iShareMyScreen(page);
   await wakeStage(page);
   await myButtons(page).voice.click();
   await page.getByRole("button", { name: "Mute your voice" }).waitFor();
-  const { people } = headerOf(page);
-  const panel = peoplePanel(page);
-  await openFrom(people, panel);
-  const mine = panel.getByRole("listitem").filter({ hasText: "(you)" }).locator("[data-ring]");
-  const marina = panel.getByRole("listitem").filter({ hasText: "Marina" }).locator("[data-ring]");
+  const drawer = await openDrawer(page);
+  const mine = rowsOf(drawer, "On screen").filter({ hasText: "(you)" }).locator("[data-ring]");
+  const marina = rowsOf(drawer, "On screen").filter({ hasText: "Marina" }).locator("[data-ring]");
   const stop = await recordCueLooks(page, { mine, marina }, "");
   await observe(page, info, { mine, marina }, () => spend(page, VOICE_LISTEN_MS));
   const frames = await stop();
@@ -161,20 +181,18 @@ test("F-people.8 while my voice is sent, my face in the list turns green, nobody
   expect.soft(new Set(frames.map((f) => ringColour(f.looks.marina!)))).toEqual(new Set(["red"]));
 });
 
-test("F-people.9 a long name in Here now is cut, and says itself whole in its tooltip on a rest or on Tab", async ({
+test("F-people.9 a long name in the drawer is cut, and says itself whole in its tooltip on a rest or on Tab", async ({
   page,
 }, info) => {
   await openScene(page, "s=live&long=1");
-  const { people } = headerOf(page);
-  const panel = peoplePanel(page);
-  await openFrom(people, panel);
-  const row = panel.getByRole("button", { name: `${LONG_NAME}'s profile` });
+  const drawer = await openDrawer(page);
+  const row = drawer.getByRole("button", { name: `${LONG_NAME}'s profile` });
   const name = nameIn(row, LONG_NAME);
   await observe(page, info, { row }, () => expectTipOnRest(page, row));
   await expectCut(name);
-  await expectWhole(nameIn(panel, FITTING_NAME));
+  await expectWhole(nameIn(drawer, FITTING_NAME));
   // A name that fits has none.
-  await restOnFitting(page, panel);
+  await restOnFitting(page, drawer);
   // The keyboard's focus says it too.
   await pointAway(page);
   await page.keyboard.press("Shift");
@@ -182,9 +200,95 @@ test("F-people.9 a long name in Here now is cut, and says itself whole in its to
   await expect.soft(tipOf(page)).toHaveText(LONG_NAME);
 });
 
+test("F-people.10 past 8 people Find a name filters the list; the waiting line stays put while it scrolls", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&crowd=1");
+  const drawer = await openDrawer(page);
+  const list = drawer.getByRole("region", { name: "People here" });
+  const waiting = drawer.getByText("Nobody is waiting for a seat.");
+  // A card open, so the list is longer than the drawer at every size.
+  await drawer.getByRole("button", { name: /^Veres's profile/ }).click();
+  await drawer.getByRole("article", { name: "Veres's profile" }).waitFor();
+  await untilStill(list);
+  const at = await boxOf(waiting);
+  await observe(page, info, { list, waiting }, async () => {
+    await list.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+    await untilStill(list);
+  });
+  expect.soft(await list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect.soft(Math.abs((await boxOf(waiting)).y - at.y)).toBeLessThan(1);
+  await drawer.getByRole("button", { name: "Fold Veres's profile" }).click();
+  await drawer.getByRole("searchbox", { name: "Find a name" }).fill("ca");
+  await expect.soft(rowsOf(drawer, "Watching")).toHaveText([/Caio/]);
+  await expect.soft(drawer.getByRole("heading", { name: /On screen/ })).toHaveCount(0);
+});
+
+test("F-people.11 the Chat tab says the chat isn't available yet", async ({ page }, info) => {
+  await openScene(page, "s=live");
+  const drawer = await openDrawer(page);
+  const chat = drawer.getByRole("tab", { name: "Chat" });
+  await observe(page, info, { drawer }, async () => {
+    await chat.click();
+    await untilStill(drawer);
+  });
+  await expect.soft(chat).toHaveAttribute("aria-selected", "true");
+  await expect.soft(drawer.getByText("The room's chat isn't available yet.")).toBeVisible();
+});
+
+test("F-people.12 one card at a time: a switch folds the first, then unfolds the second, step by step", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&crowd=1");
+  const drawer = await openDrawer(page);
+  const veres = placeOf(drawer, "Veres");
+  const lu = placeOf(drawer, "Lu");
+  const opening = await shapeSteps(veres, async () => {
+    await drawer.getByRole("button", { name: /^Veres's profile/ }).click();
+    await drawer.getByRole("article", { name: "Veres's profile" }).waitFor();
+    await untilStill(veres);
+  });
+  expect.soft(opening).toEqual(ONE_CHANGE);
+  let folding: string[] = [];
+  const unfolding = await shapeSteps(lu, async () => {
+    folding = await shapeSteps(veres, async () => {
+      await observe(page, info, { drawer }, async () => {
+        await drawer.getByRole("button", { name: /^Lu's profile/ }).click();
+        await drawer.getByRole("article", { name: "Lu's profile" }).waitFor();
+        await untilStill(lu);
+      });
+    });
+  });
+  expect.soft(folding).toEqual(ONE_CHANGE);
+  expect.soft(unfolding).toEqual(ONE_CHANGE);
+  await expect.soft(drawer.getByRole("article")).toHaveCount(1);
+});
+
+test("F-people.13 Enter on a row puts the focus in its card; Escape folds it back to the row, then the drawer", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  const { people } = headerOf(page);
+  const drawer = await openDrawer(page);
+  const row = drawer.getByRole("button", { name: /^Rafa's profile/ });
+  await row.focus();
+  await observe(page, info, { drawer }, async () => {
+    await page.keyboard.press("Enter");
+    await drawer.getByRole("article", { name: "Rafa's profile" }).waitFor();
+    await untilStill(drawer);
+  });
+  await expect.soft(drawer.getByRole("button", { name: "Open Rafa's profile" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await drawer.getByRole("article").waitFor({ state: "detached" });
+  await expect.soft(drawer.getByRole("button", { name: /^Rafa's profile/ })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await rolledUp(drawer);
+  await expect.soft(people).toBeFocused();
+});
+
 /** Resting on a row whose name fits shows no tooltip. */
-async function restOnFitting(page: Page, panel: Locator) {
-  await pointAt(page, panel.getByRole("button", { name: `${FITTING_NAME}'s profile` }));
+async function restOnFitting(page: Page, drawer: Locator) {
+  await pointAt(page, drawer.getByRole("button", { name: `${FITTING_NAME}'s profile` }));
   await spend(page, HOVER_REST_MS);
   await expect.soft(tipOf(page)).toHaveCount(0);
 }

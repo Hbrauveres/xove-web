@@ -378,6 +378,17 @@ if (scenario === "facecam")
     someoneSharing(harnessName("Marina"), 2, "screen", undefined, new Date(Date.now() - 4_360_000)),
     someoneSharing(harnessName("Marina"), 2, "camera", undefined, new Date(Date.now() - 4_300_000)),
   ];
+// &crowd=1 (with s=live): twelve here, each arrived at their own time; Marina and Rafa live, Ana's
+// camera off. The people drawer's Find a name, its sections and its scrolling list.
+const CROWD = ["Veres", "Lu", "Bia", "João", "Caio", "Duda", "Tati", "Gabi"];
+const crowd = scenario === "live" && params.get("crowd") === "1";
+if (crowd) {
+  const more = CROWD.map((name, i) => ({ code: codeOf(11 + i), name, picture: null, since: ago(16 - i), mine: false }));
+  server.here = [...(server.here ?? []), ...more];
+  server.seatsInfo = { total: 20, taken: 12, waiting: 0 };
+  server.streams = server.streams.filter((st) => st.code !== "P0000004");
+  server.profiles = [...server.profiles, ...more.map((m) => aProfile({ code: m.code, name: m.name }))];
+}
 // The portrait scene's people are Matheus and Ana, in the room's list as on the stage.
 if (scenario === "portrait")
   server.here = (server.here ?? []).map((h) =>
@@ -404,7 +415,9 @@ void wait().then(() =>
       // &sound=1: Marina's screen comes with its sound (the volume mixer).
       pictureOf.set(room.publishScreen("P0000002", { withSound: params.get("sound") === "1" }), "game");
       pictureOf.set(room.publishScreen("P0000003"), "code");
-      pictureOf.set(room.publishCamera("P0000004"), "faceCam");
+      if (crowd) room.join("P0000004", "Ana");
+      else pictureOf.set(room.publishCamera("P0000004"), "faceCam");
+      if (crowd) CROWD.forEach((name, i) => room.join(codeOf(11 + i), name));
     }
     if (scenario === "facecam") {
       pictureOf.set(room.publishScreen("P0000002"), "game");

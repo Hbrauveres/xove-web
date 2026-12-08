@@ -14,7 +14,7 @@ import {
   marinaGoesLive,
   myMenu,
   openFrom,
-  peoplePanel,
+  peopleDrawer,
   rolledUp,
   styleOf,
 } from "./header.ts";
@@ -103,7 +103,6 @@ test("F-header.5 each panel opens 8 px under its button, inside the window, over
   const h = headerOf(page);
   for (const [button, panel] of [
     [h.bell, activityList(page)],
-    [h.people, peoplePanel(page)],
     [h.me, myMenu(page)],
   ] as const) {
     const seen = await observe(page, info, { button, panel }, () => openFrom(button, panel));
@@ -120,21 +119,22 @@ test("F-header.5 each panel opens 8 px under its button, inside the window, over
   }
 });
 
-test("F-header.6 one panel at a time: opening another closes the one open", async ({ page }, info) => {
+test("F-header.6 one panel at a time: opening another closes the one open; the people drawer stays", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
+  await openFrom(h.people, peopleDrawer(page));
   await openFrom(h.bell, activityList(page));
-  const seen = await observe(page, info, { bell: h.bell, people: h.people }, async () => {
-    await openFrom(h.people, peoplePanel(page));
+  const seen = await observe(page, info, { me: h.me }, async () => {
+    await openFrom(h.me, myMenu(page));
   });
-  await expect.soft(peoplePanel(page)).toBeVisible();
+  await expect.soft(myMenu(page)).toBeVisible();
   await expect.soft(activityList(page)).toHaveCount(0);
   await expect.soft(h.bell).toHaveAttribute("aria-expanded", "false");
-  await openFrom(h.me, myMenu(page));
-  await expect.soft(myMenu(page)).toBeVisible();
-  await expect.soft(peoplePanel(page)).toHaveCount(0);
   await expect.soft(page.getByRole("dialog")).toHaveCount(1);
-  expect.soft(drift(seen.frames, "people")).toBeLessThan(1);
+  await expect.soft(peopleDrawer(page)).toBeVisible();
+  expect.soft(drift(seen.frames, "me")).toBeLessThan(1);
 });
 
 test("F-header.7 Escape closes a panel and gives the focus back to its button; a press outside closes it", async ({
@@ -142,14 +142,13 @@ test("F-header.7 Escape closes a panel and gives the focus back to its button; a
 }, info) => {
   await openScene(page, "s=live");
   const h = headerOf(page);
-  await openFrom(h.people, peoplePanel(page));
-  await observe(page, info, { people: h.people, panel: peoplePanel(page) }, async () => {
+  await openFrom(h.bell, activityList(page));
+  await observe(page, info, { bell: h.bell, panel: activityList(page) }, async () => {
     await page.keyboard.press("Escape");
-    await rolledUp(peoplePanel(page));
+    await rolledUp(activityList(page));
   });
-  await expect.soft(peoplePanel(page)).toHaveCount(0);
-  await expect.soft(h.people).toBeFocused();
-  await expect.soft(h.people).toHaveAccessibleName("4 people here");
+  await expect.soft(activityList(page)).toHaveCount(0);
+  await expect.soft(h.bell).toBeFocused();
   await openFrom(h.me, myMenu(page));
   const stage = await boxOf(stageOf(page));
   await page.mouse.click(centreX(stage), centreY(stage));
