@@ -52,6 +52,11 @@
   list-style: none;
 }
 
+/* A long name is cut in its row; the row never grows past the list. */
+.rows > li {
+  min-width: 0;
+}
+
 .waiting {
   margin: 0;
   color: var(--text-muted);

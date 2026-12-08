@@ -2,13 +2,21 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { userEvent, within } from "storybook/test";
 import { ProfilePreviousNames } from "./profile-previous-names.component";
 
+/** What the panel hangs from in the stories: a mark where the arrow would be. */
+const arrow: { current: HTMLElement | null } = { current: null };
+
 const meta = {
   title: "Shared/Profile previous names",
   component: ProfilePreviousNames,
-  args: { previousNames: ["Rafinha", "rafa_gg"], hiddenNames: [] },
+  args: { from: arrow, previousNames: ["Rafinha", "rafa_gg"], hiddenNames: [] },
   decorators: [
     (Story) => (
       <div style={{ position: "relative", height: "var(--space-18)" }}>
+        <span
+          ref={(el) => {
+            arrow.current = el;
+          }}
+        />
         <Story />
       </div>
     ),

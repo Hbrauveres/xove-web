@@ -3,7 +3,7 @@ import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
-import { boxOf } from "../support/geometry.ts";
+import { boxOf, inside } from "../support/geometry.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { HOVER_REST_MS, spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
 import { recordCueLooks, ringColours } from "../support/cue.ts";
@@ -118,6 +118,18 @@ test("F-people.4 a person pointed at only lights; a click unfolds their card in 
   expect.soft(c.x + c.width).toBeLessThanOrEqual(d.x + d.width);
   await expect.soft(page.getByRole("dialog", { name: "Marina's profile" })).toHaveCount(0);
   expect.soft(blinks(seen.frames, "row")).toEqual([]);
+  // Her previous names hang past the card and the list: nothing clips them, the last one reached at its middle.
+  await card.getByRole("button", { name: "Previous names" }).click();
+  const last = card.getByRole("region", { name: "Previous names" }).getByRole("listitem").last();
+  await expect.soft(last).toBeVisible();
+  const reached = await last.evaluate((item) => {
+    const r = item.getBoundingClientRect();
+    return item.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  });
+  expect.soft(reached).toBe(true);
+  // And it stays inside the window, 8 px from its edge, though its arrow sits near it.
+  const panel = await boxOf(card.getByRole("region", { name: "Previous names" }));
+  expect.soft(panel.x + panel.width).toBeLessThanOrEqual(page.viewportSize()!.width - 8);
 });
 
 test("F-people.5 when everyone stops, everyone is hanging around", async ({ page }, info) => {
@@ -191,6 +203,9 @@ test("F-people.9 a long name in the drawer is cut, and says itself whole in its 
   await observe(page, info, { row }, () => expectTipOnRest(page, row));
   await expectCut(name);
   await expectWhole(nameIn(drawer, FITTING_NAME));
+  // Cut, the row stays inside the list: nothing at its end (LIVE) runs past the drawer.
+  const list = await boxOf(drawer.getByRole("region", { name: "People here" }));
+  for (const each of await drawer.getByRole("listitem").all()) expect.soft(inside(await boxOf(each), list)).toBe(true);
   // A name that fits has none.
   await restOnFitting(page, drawer);
   // The keyboard's focus says it too.

@@ -1,10 +1,14 @@
-/* The previous names: a small panel under the arrow. */
+/* The previous names: a small panel under the arrow, in the top layer, so whatever holds the arrow
+   (a card in a scrolling list, a popup) never clips it; its place set by its hook. */
 .list {
-  position: absolute;
-  top: calc(100% + var(--space-2));
-  left: 0;
-  z-index: var(--layer-dropdown);
+  position: fixed;
+  inset: auto;
+  top: calc(var(--from-bottom) + var(--space-2));
+  left: var(--from-left);
   width: var(--previous-names-width);
+  margin: 0;
+  overflow: visible;
+  color: var(--text);
   padding: var(--space-2);
   border: var(--hairline) solid var(--panel-line);
   border-radius: var(--radius-3);
