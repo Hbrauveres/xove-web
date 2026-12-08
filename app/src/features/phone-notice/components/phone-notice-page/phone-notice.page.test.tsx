@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { PhoneNoticePage } from "./phone-notice.page";
 
 describe("the phone and tablet screen", () => {
-  it("says to come back on the big screen, sorry, and where", () => {
+  it("F-phone-notice.2 the mark, the headline and one line: come back on the big screen, sorry, and where", () => {
     render(<PhoneNoticePage />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("See you on the big screen.");
     expect(screen.getByText(/^Sorry, Xovê doesn't work on phones or tablets yet\./)).toHaveTextContent(
@@ -12,7 +12,7 @@ describe("the phone and tablet screen", () => {
     expect(screen.getByLabelText("Xovê")).toBeInTheDocument();
   });
 
-  it("offers nothing to press: the address is to type on the computer", () => {
+  it("F-phone-notice.3 offers nothing to press: the address is to type on the computer", () => {
     render(<PhoneNoticePage />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
