@@ -70,11 +70,19 @@ Find someone by name or code, always open in the header's middle; what it finds 
 <td><img src="img/today/people-popup.webp" width="360" alt="Opened: the seats and who&#x27;s here"><br><sub>Opened: the seats and who&#x27;s here</sub></td>
 </tr></table>
 
-How many people are here; it opens the seats and the list of people ("Here now") with what each one shares or watches. A row opens that person's profile.
+How many people are here; it opens and folds the **people drawer** beside the stage (lit while open).
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-people-button/` (the order, the line under each name and the queue in its `utils/`; each person on `PersonRow`, their streams' icons `header-stream-icons/`, #194), each row `header-person-row/` (a button opening the profile, #278), the seats `header-seats/` | Here | Done (#189); the next version's people column replaces it |
+| `features/room/components/header/header-people-button/` (the count and the drawer's state, given by the room page) | Here | Done (#189); opens the people drawer (#287) |
+
+### People drawer
+
+A column at the right of the room, beside the stage (the stage keeps its width): People | Chat tabs, the seats as a glowing line and "12/20", past 8 people a field to find a name, then **On screen** (who's live, the stage's first) and **Watching** (me first, then by arrival), each person with a line ("Watching Rafa", "Watching you", "Hanging around"), and the waiting line pinned at the bottom. A row unfolds that person's card in place (one at a time; ✕, its top or Escape folds it). The up arrow, the people button or Escape folds the drawer. Chat says it isn't available yet.
+
+| Today | Goes to | What happens |
+| --- | --- | --- |
+| `features/room/components/people/` : the drawer `people-drawer/`, over the session `room-people/`, the list `people-list/` (sections, order and lines in its `utils/`), `people-heading/`, `people-seats/`, `people-row/` (the unfold's steps), `people-card/` (on the shared `profile-card/`), `people-live-line/` | Here | New (#287) |
 
 ### My picture button and my menu
 
@@ -211,11 +219,11 @@ When nobody shares: a red synthwave grid to a horizon, the eye of Xovê's mark a
 <td><img src="img/today/now-watching.webp" width="703" alt="Who&#x27;s on the stage, live for how long, and who watches"><br><sub>Who&#x27;s on the stage, live for how long, and who watches</sub></td>
 </tr></table>
 
-Under the stage: whose stream it is, what it is, how long it's been live and who's watching. The name opens their profile. Who's watching is a pill of faces and how many; it opens the list of everyone watching, me first, each row opening their profile; past 8, a field finds a name and the list scrolls.
+Under the stage: whose stream it is, what it is and how long it's been live. The name opens their profile. Who watches whom is in the people drawer (#287).
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/stage-info/stage-now-watching/`, who watches `stage-watchers-pill/` and `stage-watchers-list/` (#278) | Here | Done (#191); the profile and who watches (#278); the next version shows it in the people column |
+| `features/room/components/stage-info/stage-now-watching/` | Here | Done (#191); the profile (#278); who watches moved to the people drawer (#287) |
 
 ### Also live, preview tray and hear toggles
 
@@ -345,11 +353,11 @@ Someone's profile popup, and the full profile, one screen over the room or alone
 
 ### Profile popup
 
-Someone's profile without leaving the room: beside the row that opened it, or from the stage's face and name in one place above the stage's details. The banner fading under the name, the picture with the name beside it (a small arrow opens their previous names), About, and the first accounts as tiles. No icons: the name, with a subtle underline when pointed at, and "+N" grow it into the full profile. Escape or a press outside closes it, and the keyboard goes back to what opened it.
+Someone's profile without leaving the room, from the stage's face and name, in one place above the stage's details (in the people drawer, a row unfolds the same card in place). The banner fading under the name, the picture with the name beside it (a small arrow opens their previous names), About, and the first accounts as tiles. No icons: the name, with a subtle underline when pointed at, and "+N" grow it into the full profile. Escape or a press outside closes it, and the keyboard goes back to what opened it.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/room/room-profile-popup/` (its place a hook, lined up with `lineUp` when given), opened through `features/room/hooks/use-profile-popup.hook.ts`; on the shared `profile-card/`; profiles kept for the visit in `shared/stores/profile-cache-store/` | Here | New (#278); no icons, the name to the full profile, one place on the stage (#283) |
+| `features/room/components/room/room-profile-popup/` (its place a hook, lined up with `lineUp` when given), opened through `stage-info/stage-info/hooks/use-profile-popup.hook.ts`; on the shared `profile-card/`; profiles kept for the visit in `shared/stores/profile-cache-store/` | Here | New (#278); no icons, the name to the full profile, one place on the stage (#283) |
 
 ### The profile
 
@@ -430,13 +438,13 @@ The shared controls today, and the copies that become one component each.
 | Name button | `shared/components/name-button/`: a name that opens a full profile, with its subtle underline when pointed at; capped like every name, whole in the tooltip when cut (#286); the popup's name and Admin's members | Here | New (#283) |
 | Person name | `shared/components/person-name/`: a person's whole name, capped at `--name-width` (about 20 characters) and cut with "…", whole in the tooltip when cut; `tip={false}` where its control carries the tooltip; every name in the app (#286) | Here | New (#286) |
 | Soft card | `shared/components/soft-card/`: a borderless card set apart by a soft fill, its title with a count and a quiet line; the profile's and Admin's cards | Here | New (#283) |
-| Search field | `shared/components/search-field/`: a magnifier, the text, an × once something is typed; the header's search and the watchers' list | Here | New (#278) |
+| Search field | `shared/components/search-field/`: a magnifier, the text, an × once something is typed; the header's search and the people drawer's Find a name | Here | New (#278) |
 | Brand tile | `shared/components/brand-tile/`: a network's mark on a small tile in its brand colour, the only place brand colours appear | Here | New (#278) |
 | Profile card and its pieces | `shared/components/profile-card/` (the popup), `profile-banner/`, `profile-name/`, `profile-previous-names/` (on my own, each with an ×, and "Remove all", which asks first in place, `profile-remove-all/`: "They're gone for good, for everyone." with Remove all and Cancel), `profile-accounts/` (tiles in the popup, "+N" to the full profile; rows on the profile) | Here | New (#278); `profile-actions/` removed, the banner generated (#283); the banner drawn from its saved colours, the generated one by the same drawing (#291); hidden names only with the Admin view on, Remove all asks first (#307) |
 | Person row | `shared/components/person-row/`: a face, the name, a quiet line, something at the end; request access's account, admin's requests and members, my menu, the people list (each drew its own); a row that does something is a button, lit like a menu row, its `tip` the cut name's tooltip (#286) | Here | Done (#194, the button #278) |
 | Page text | `shared/components/page-text/`: a page's lead under its heading, and a quiet note (each page had its own rules) | Here | Done (#194) |
 | Panel | `shared/components/panel/`, `panel-section/`: the settings, the menus, the waiting room's card; one piece of glass, its sections parted by a hairline (#249); the dialog form hands its element to its holder (#278) | Here | Done (#188) |
-| Field, Stat pill, Count chip, Control label | `shared/components/field/` (one line or several, a note and a counter under it, #278), `stat-pill/`, `count-chip/`, `control-label/` (the section heading gone: a part of a page starts with a soft card's title, #283) | Here | Done (#188) |
+| Field, Count chip, Control label | `shared/components/field/` (one line or several, a note and a counter under it, #278), `count-chip/`, `control-label/` (the section heading gone: a part of a page starts with a soft card's title, #283) | Here | Done (#188) |
 | Menu row | `shared/components/menu-row/`: one action in a menu, a button with its icon and words; my menu's Your profile, Admin and Sign out, the Go live menu's three (they were two looks) | Here | Done (#189); always a button (#283) |
 | Error notice | `shared/components/error-notice/`: the red-tinted box a problem is told in, on every page and over the room (it was a copied `.error` rule in both pages; request access's was a red line until #194) | Already there | Merged |
 
