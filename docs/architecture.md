@@ -304,7 +304,7 @@ app/                  the web app: everything its image is built from
   config/             config.json, the settings the server fills in from its environment (`/config.json`)
   compose.yaml        runs the image (locally and in the checks)
   scripts/            the checks (guard, check-code, check-unused-styles, check-styles, check-size, lint-plugin: our oxlint rules; text-scan: strings and comments found without a regex), test-alone, brand-icons.mjs (the favicon from the mark's geometry)
-  e2e/                the end-to-end tests, one per feature case at every size, and their harness (harness/: the app on its fakes; support/: open, observe, frames) ([Testing](testing.md#end-to-end-every-feature-at-every-size))
+  e2e/                the end-to-end tests, one per feature case at 1920 × 1080, and their harness (harness/: the app on its fakes; support/: open, observe, frames) ([Testing](testing.md#end-to-end-every-feature-at-every-size))
   checks/             the guard's list of known findings (empty), the size budget
   .oxlintrc.json, .jscpd.json, knip.json, .prettierrc.json   the checks' settings
 docs/                 these pages, and the design sheet's pictures
