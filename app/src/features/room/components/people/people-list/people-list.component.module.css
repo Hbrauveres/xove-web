@@ -13,7 +13,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
   --fade: var(--space-6);
 }
 
@@ -44,12 +43,12 @@
   margin-top: var(--space-4);
 }
 
-/* Faces sit 6 px in from the content's edge, so a ring's glow stays inside. */
+/* The rows reach the content's edges; each row keeps its face 6 px in (people-row). */
 .rows {
   display: grid;
   gap: var(--space-0-5);
   margin: 0;
-  padding: 0 var(--space-1-5);
+  padding: 0;
   list-style: none;
 }
 

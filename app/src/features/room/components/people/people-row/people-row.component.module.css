@@ -31,8 +31,10 @@
   transition-duration: var(--duration-120);
 }
 
-/* The row's corners follow its holder's. */
-.row {
+/* The row's corners follow its holder's; its face sits 6 px in from the content's edge, so a ring's
+   glow stays inside. */
+.holder .row {
+  padding-inline: var(--space-1-5);
   border-radius: var(--radius-3);
 }
 

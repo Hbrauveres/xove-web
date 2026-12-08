@@ -4,6 +4,7 @@ import { PersonName } from "@shared/components/person-name";
 import { PersonRow } from "@shared/components/person-row";
 import { PeopleCard } from "../people-card";
 import { ROW_FACE } from "./constants/people-row.constants";
+import { useCardInView } from "./hooks/use-card-in-view.hook";
 import { useUnfold } from "./hooks/use-unfold.hook";
 import styles from "./people-row.component.module.css";
 import type { PeopleRowProps } from "./types/people-row.types";
@@ -19,6 +20,7 @@ export function PeopleRow({ person, mine, live, talking, line, end, open, onTogg
     onFolded();
   }, [onFolded]);
   const { shown, phase } = useUnfold(open, holder, folded);
+  useCardInView(holder, shown, phase);
 
   return (
     <div ref={holder} className={styles.holder} data-phase={phase} data-shown={shown}>
