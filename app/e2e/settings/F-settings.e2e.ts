@@ -60,7 +60,7 @@ test("F-settings.1 the cog opens the settings over itself, above my buttons", as
   expect.soft(blinks(seen.frames, "cogIcon")).toEqual([]);
 });
 
-test("F-settings.2 the glass hides the stream behind it, blurred and dimmed", async ({ page }, info) => {
+test("F-settings.2 the glass softens the stream behind it, blurred and dimmed", async ({ page }, info) => {
   await myStream(page);
   await openSettings(page);
   const panel = panelOf(page);
