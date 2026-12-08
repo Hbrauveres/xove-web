@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { chromium, type Locator, type Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { blinks } from "../support/frames.ts";
 import { boxOf, centreX, windowBox } from "../support/geometry.ts";
@@ -318,4 +318,169 @@ test("F-app-shell.15 a screen opened over the room, reloaded, shows alone", asyn
   await expect.soft(page.getByRole("dialog")).toHaveCount(0);
   await expect.soft(page.getByRole("link", { name: "Enter room" })).toBeVisible();
   await expect.soft(page.getByRole("region", { name: "Shared screen" })).toHaveCount(0);
+});
+
+/** A layer's pieces: the layer, its bar (what holds the title), the back button, the scrolling box. */
+function layerParts(page: Page, name: string) {
+  const layer = page.getByRole("dialog", { name });
+  const title = layer.getByRole("heading", { level: 2, name });
+  return {
+    layer,
+    title,
+    bar: title.locator(".."),
+    back: layer.getByRole("button", { name: "Back" }),
+    scroller: title.locator("../../.."),
+    thumb: layer.locator('[data-scroll-thumb="box"]'),
+  };
+}
+
+async function myProfileOver(page: Page, query: string) {
+  await openScene(page, query);
+  await openMine(page);
+  await page.getByRole("button", { name: "Your profile" }).click();
+  const parts = layerParts(page, "Henrique Brauveres");
+  await parts.layer.waitFor();
+  await barAt(parts.bar, 56);
+  return parts;
+}
+
+/** The bar has finished gliding into the shape `height` says: 56 px floating, 48 px slim. */
+async function barAt(bar: Locator, height: number) {
+  await expect.poll(async () => (await boxOf(bar)).height).toBe(height);
+}
+
+test("F-app-shell.16 over the room, a screen's bar floats: the round back arrow and the bar's title, no Esc", async ({
+  page,
+}, info) => {
+  const { layer, bar, back, title } = await myProfileOver(page, "s=live&admin=1&banners=1");
+  await observe(page, info, { bar }, async () => {
+    await page.mouse.move(1, 1);
+  });
+  const l = await boxOf(layer);
+  const b = await boxOf(bar);
+  const a = await boxOf(back);
+  // 16 px in from the layer's edges (its 1 px border inside them), 56 px tall, rounded and frosted.
+  expect.soft(Math.round(b.y - l.y)).toBe(17);
+  expect.soft(Math.round(b.x - l.x)).toBe(17);
+  expect.soft(Math.round(l.x + l.width - (b.x + b.width))).toBe(17);
+  expect.soft(b.height).toBe(56);
+  expect.soft(await cssOf(bar, "border-radius")).toBe("14px");
+  expect.soft(await cssOf(bar, "backdrop-filter")).toBe("blur(10px)");
+  // The app's round button, medium, with the same room above, below and to its left.
+  expect.soft([a.width, a.height]).toEqual([34, 34]);
+  const above = a.y - b.y;
+  expect.soft(Math.abs(above - (b.y + b.height - (a.y + a.height)))).toBeLessThan(1);
+  expect.soft(Math.abs(a.x - b.x - above)).toBeLessThanOrEqual(1);
+  await expect.soft(title).toHaveText(/^Henrique BrauveresUser profile/);
+  await expect.soft(bar).not.toContainText("Esc");
+  // Admin wears the same bar, its own title.
+  await page.keyboard.press("Escape");
+  await expect(layer).toHaveCount(0);
+  await openMine(page);
+  await page.getByRole("button", { name: "Admin" }).click();
+  const admin = layerParts(page, "Admin");
+  await admin.layer.waitFor();
+  expect.soft((await boxOf(admin.bar)).height).toBe(56);
+  expect.soft((await boxOf(admin.back)).width).toBe(34);
+  await expect.soft(admin.bar).not.toContainText("Esc");
+});
+
+test("F-app-shell.17 scrolled, the bar glides into a slim strip and shows the name once it's under the bar", async ({
+  page,
+}, info) => {
+  const { layer, bar, title, scroller } = await myProfileOver(page, "s=live&banners=1&comments=many");
+  const name = layer.getByRole("heading", { level: 1, name: "Henrique Brauveres" });
+  const placeOnPage = () =>
+    scroller.evaluate((box) => box.querySelector("h1")!.getBoundingClientRect().top + box.scrollTop);
+  const before = await placeOnPage();
+  await observe(page, info, { bar }, async () => {
+    await scroller.evaluate((box) => box.scrollBy(0, 40));
+    await expect(bar).toHaveAttribute("data-scrolled", "true");
+    await barAt(bar, 48);
+  });
+  const l = await boxOf(layer);
+  const b = await boxOf(bar);
+  // A slim strip joined to the layer's top, full width, square and darker; the page under it hasn't moved.
+  expect.soft([Math.round(b.y - l.y), Math.round(b.x - l.x), b.height]).toEqual([1, 1, 48]);
+  expect.soft(Math.round(b.width)).toBe(Math.round(l.width - 2));
+  expect.soft(await cssOf(bar, "border-radius")).toBe("0px");
+  expect.soft(await cssOf(bar, "background-color")).toBe("rgba(12, 12, 14, 0.86)");
+  expect.soft(await placeOnPage()).toBe(before);
+  await expect.soft(title).not.toHaveAttribute("data-named");
+  // Its name gone under the bar, the bar shows it; back at the top, the floating bar and "User profile".
+  await name.evaluate((h) => h.scrollIntoView({ block: "start" }));
+  await expect.soft(title).toHaveAttribute("data-named", "true");
+  await scroller.evaluate((box) => box.scrollTo(0, 0));
+  await expect.soft(bar).not.toHaveAttribute("data-scrolled");
+  await expect.soft(title).not.toHaveAttribute("data-named");
+  await barAt(bar, 56);
+  // 280 ms to glide, 220 ms for the titles; with reduced motion, nothing moves.
+  expect.soft(await cssOf(bar, "transition-duration")).toContain("0.28s");
+  expect.soft(await cssOf(title.locator("[aria-hidden]").first(), "transition-duration")).toContain("0.22s");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect.soft(parseFloat(await cssOf(bar, "transition-duration"))).toBeLessThan(0.001);
+});
+
+test("F-app-shell.18 Xovê's scrollbar over a layer and a screen alone, clear of the corners; the slim one elsewhere", async ({
+  page,
+  baseURL,
+}, info) => {
+  const { layer, thumb, scroller } = await myProfileOver(page, "s=live&banners=1&comments=many");
+  await observe(page, info, { thumb }, async () => {
+    await layer.hover();
+  });
+  // Drawn over the content, inside the layer's rounded corners, 3 px from its edge; the browser's hidden.
+  const l = await boxOf(layer);
+  const t = await boxOf(thumb);
+  expect.soft(t.width).toBe(4);
+  expect.soft(Math.round(l.x + l.width - 1 - (t.x + t.width))).toBe(3);
+  expect.soft(t.y).toBeGreaterThanOrEqual(l.y + 1 + 16);
+  expect.soft(await cssOf(scroller, "scrollbar-width")).toBe("none");
+  expect.soft(await cssOf(thumb, "background-color")).toBe("rgba(255, 255, 255, 0.4)");
+  // Dragged, it scrolls the page; at the end it stops 16 px clear of the bottom corner.
+  await page.mouse.move(t.x + 2, t.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(t.x + 2, l.y + l.height + 200, { steps: 4 });
+  await page.mouse.up();
+  const end = await scroller.evaluate((box) => box.scrollHeight - box.clientHeight - box.scrollTop);
+  expect.soft(end).toBeLessThan(1);
+  const last = await boxOf(thumb);
+  expect.soft(Math.round(l.y + l.height - 1 - (last.y + last.height))).toBe(16);
+  // A profile opened alone: the page scrolls under Xovê's own.
+  await openScene(page, "banners=1&comments=many&page=person");
+  await expect.soft(page.locator('[data-scroll-thumb="page"]')).toBeVisible();
+  expect.soft(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe("none");
+  // In a browser that draws scrollbars (this one's are hidden): no lane beside a layer or a screen alone,
+  // and every other box's lane is the slim 4 px one, at 1920 × 1080 and at 1280 × 720.
+  const shown = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  try {
+    for (const viewport of [
+      { width: 1920, height: 1080 },
+      { width: 1280, height: 720 },
+    ]) {
+      const other = await shown.newPage({ viewport, baseURL });
+      await other.goto("/?banners=1&comments=many&page=person&panel=0&still=1");
+      await other.locator('[data-scroll-thumb="page"]').waitFor();
+      expect.soft(await other.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBe(0);
+      await other.goto("/?s=empty&panel=0&still=1");
+      await other.getByRole("button", { name: "Settings" }).click();
+      const panel = other.getByRole("dialog", { name: "Settings" });
+      await panel.getByRole("tab", { name: "Camera" }).click();
+      await panel.getByRole("button", { name: /^Camera: / }).click();
+      const list = panel.getByRole("menu", { name: "Camera" });
+      expect
+        .soft(
+          await list.evaluate(
+            (e) =>
+              e.offsetWidth -
+              e.clientWidth -
+              (parseFloat(getComputedStyle(e).borderLeftWidth) + parseFloat(getComputedStyle(e).borderRightWidth)),
+          ),
+        )
+        .toBe(4);
+      await other.close();
+    }
+  } finally {
+    await shown.close();
+  }
 });
