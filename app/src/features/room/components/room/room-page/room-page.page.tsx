@@ -11,6 +11,7 @@ import { Header } from "../../header/header";
 import { RoomPeople } from "../../people/room-people";
 import { QueueWaitingRoom } from "../../queue/queue-waiting-room";
 import { RoomError } from "../room-error";
+import { RoomProfileInvite } from "../room-profile-invite";
 import { RoomFooter } from "../room-footer";
 import { Stage } from "../../stage/stage";
 import styles from "./room-page.page.module.css";
@@ -57,6 +58,7 @@ export function RoomPage() {
         </main>
         <RoomFooter />
       </div>
+      {me && <RoomProfileInvite code={me.code} />}
     </RoomSessionProvider>
   );
 }

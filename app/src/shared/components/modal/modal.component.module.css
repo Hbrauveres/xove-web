@@ -58,6 +58,10 @@
   font-size: var(--text-lg);
 }
 
+.title[data-centred] {
+  text-align: center;
+}
+
 /* Cancel, then the act, at the right. */
 .actions {
   display: flex;

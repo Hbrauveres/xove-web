@@ -3,6 +3,7 @@ import { LayerBar } from "@shared/components/layer-bar";
 import styles from "./modal.component.module.css";
 import type { ModalProps } from "./types/modal.types";
 import { dialogAnswers } from "./utils/dialog-answers.util";
+import { headingMarks } from "./utils/heading-marks.util";
 import { passRef } from "./utils/pass-ref.util";
 import { useCloseOutside } from "./hooks/use-close-outside.hook";
 import { keepTabInside } from "./utils/keep-tab-inside.util";
@@ -18,7 +19,7 @@ import { keepTabInside } from "./utils/keep-tab-inside.util";
  */
 export function Modal(props: ModalProps) {
   const { title, children, onCancel, actions, describedBy, keepOpen, cover, titleOnCover, closeOutside } = props;
-  const { size = "md", ref, onWheel } = props;
+  const { size = "md", ref, onWheel, centred } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const layer = size === "layer";
@@ -38,7 +39,7 @@ export function Modal(props: ModalProps) {
   useCloseOutside(dialog, !!closeOutside, onCancel);
   const onCover = cover ? titleOnCover : false;
   const named = (
-    <h2 id={heading} className={styles.title} data-on-cover={onCover || undefined}>
+    <h2 id={heading} className={styles.title} {...headingMarks(onCover, centred)}>
       {title}
     </h2>
   );

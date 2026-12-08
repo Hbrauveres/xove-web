@@ -13,3 +13,6 @@ export const INVITE_COPY = {
     { name: "Where to find you", now: "Empty" },
   ],
 } as const;
+
+/** The picture's size on the card, in px. */
+export const INVITE_FACE = 88;
