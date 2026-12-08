@@ -458,7 +458,7 @@ test("F-app-shell.18 Xovê's scrollbar over a layer and a screen alone, clear of
       { width: 1920, height: 1080 },
       { width: 1280, height: 720 },
     ]) {
-      const other = await shown.newPage({ viewport, baseURL });
+      const other = await shown.newPage({ viewport, ...(baseURL ? { baseURL } : {}) });
       await other.goto("/?banners=1&comments=many&page=person&panel=0&still=1");
       await other.locator('[data-scroll-thumb="page"]').waitFor();
       expect.soft(await other.evaluate(() => window.innerWidth - document.documentElement.clientWidth)).toBe(0);
@@ -471,7 +471,7 @@ test("F-app-shell.18 Xovê's scrollbar over a layer and a screen alone, clear of
       expect
         .soft(
           await list.evaluate(
-            (e) =>
+            (e: HTMLElement) =>
               e.offsetWidth -
               e.clientWidth -
               (parseFloat(getComputedStyle(e).borderLeftWidth) + parseFloat(getComputedStyle(e).borderRightWidth)),

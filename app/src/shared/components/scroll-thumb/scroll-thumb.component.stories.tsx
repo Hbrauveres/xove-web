@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useRef } from "react";
 import { ScrollThumb } from "./scroll-thumb.component";
 
-/** A rounded box taller inside than out, a picture running to its edge under the bar. */
+/** A rounded box taller inside than out, a picture running to its edge under the bar, then rows to press. */
 function LongBox() {
   const scroller = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -21,9 +21,21 @@ function LongBox() {
         <div ref={content}>
           <div style={{ height: "10rem", background: "linear-gradient(180deg, #3b2a55, #8f5a52)" }} />
           {Array.from({ length: 30 }, (_, i) => (
-            <p key={i} style={{ margin: 0, padding: "var(--space-2) var(--space-4)" }}>
+            <button
+              key={i}
+              type="button"
+              style={{
+                display: "block",
+                width: "100%",
+                padding: "var(--space-2) var(--space-4)",
+                textAlign: "start",
+                color: "var(--text)",
+                background: "transparent",
+                border: 0,
+              }}
+            >
               Line {i + 1}
-            </p>
+            </button>
           ))}
         </div>
       </div>
