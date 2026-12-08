@@ -7,8 +7,10 @@ import { DRAWER_MS } from "../constants/room-people.constants";
  */
 export function useDrawerPresence(open: boolean): boolean {
   const [folded, setFolded] = useState(!open);
+  // React's "adjust state when a prop changes": opened, it's back in the page at once.
+  if (open && folded) setFolded(false);
   useEffect(() => {
-    if (open) return setFolded(false);
+    if (open) return;
     const leave = window.setTimeout(() => setFolded(true), DRAWER_MS);
     return () => window.clearTimeout(leave);
   }, [open]);

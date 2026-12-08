@@ -11,11 +11,10 @@ import { PeopleList } from "./people-list.component";
 
 afterEach(() => vi.useRealTimers());
 
-const NAMES = ["Henrique", "Marina", "Rafa", "Veres", "Lu", "Ana", "Bia", "João", "Caio", "Duda", "Tati", "Gabi"];
-
 /** Twelve people, Marina and Rafa live, Marina on my stage; 20 seats, `waiting` in the queue. */
 function twelve(waiting = 0): PeopleSession {
-  const people = NAMES.map((name, i) => ({ id: codeOf(i + 1), name, hue: 10 * i, online: true }));
+  const names = ["Henrique", "Marina", "Rafa", "Veres", "Lu", "Ana", "Bia", "João", "Caio", "Duda", "Tati", "Gabi"];
+  const people = names.map((name, i) => ({ id: codeOf(i + 1), name, hue: 10 * i, online: true }));
   return aRoomSession({
     people: {
       people,
@@ -34,7 +33,7 @@ function twelve(waiting = 0): PeopleSession {
 
 function setup(facts = twelve()) {
   const server = installFakeApi();
-  server.profiles = NAMES.map((name, i) => aProfile({ code: codeOf(i + 1), name }));
+  server.profiles = facts.people.map((p) => aProfile({ code: p.id, name: p.name }));
   const user = onFakeClock();
   render(
     <MemoryRouter>

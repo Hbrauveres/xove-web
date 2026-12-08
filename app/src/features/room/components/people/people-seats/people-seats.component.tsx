@@ -11,16 +11,15 @@ export function PeopleSeats({ seats }: PeopleSeatsProps) {
     <div className={styles.seats}>
       <PeopleHeading>Seats</PeopleHeading>
       <div className={styles.line}>
-        <span
-          className={styles.track}
-          role="meter"
+        <meter
+          data-said
+          min={0}
+          max={total}
+          value={taken}
           aria-label="Seats taken"
-          aria-valuemin={0}
-          aria-valuemax={total}
-          aria-valuenow={taken}
           aria-valuetext={`${taken} of ${total} seats taken`}
-          style={fill}
         />
+        <span className={styles.track} aria-hidden="true" style={fill} />
         <span className={styles.count} aria-hidden="true">
           <b>{taken}</b>/{total}
         </span>

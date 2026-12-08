@@ -7,4 +7,5 @@ import type { UnfoldStep } from "../types/unfold.types";
 export const UNFOLD = { out: 100, blank: 80, grow: 220, shrink: 180, inCard: 120, inRow: 100 } as const;
 
 /** A row at rest, before any change of shape. */
-export const RESTING: UnfoldStep[] = [{ phase: "idle", shown: "row", ms: 0 }];
+export const RESTING_STEP: UnfoldStep = { phase: "idle", shown: "row", ms: 0 };
+export const RESTING: UnfoldStep[] = [RESTING_STEP];

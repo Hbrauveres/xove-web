@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Icon } from "@shared/components/icon";
 import { IconButton } from "@shared/components/icon-button";
 import { ProfileCard } from "@shared/components/profile-card";
@@ -7,6 +7,7 @@ import { useProfile } from "@shared/stores/profile-cache-store";
 import { PROFILE_MISSING } from "../../../constants/profile-popup.constants";
 import { popupLabel } from "../../../utils/popup-label.util";
 import { FOLD_ICON_SIZE } from "./constants/people-card.constants";
+import { useEscapeFolds } from "./hooks/use-escape-folds.hook";
 import styles from "./people-card.component.module.css";
 import type { PeopleCardProps } from "./types/people-card.types";
 
@@ -16,7 +17,7 @@ import type { PeopleCardProps } from "./types/people-card.types";
  * opens the full profile, grown from the card.
  */
 export function PeopleCard({ code, mine, live, talking, onFold }: PeopleCardProps) {
-  const card = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLElement>(null);
   const entry = useProfile(code);
   const openScreen = useOpenScreen();
   const label = popupLabel(entry, mine);
@@ -29,30 +30,25 @@ export function PeopleCard({ code, mine, live, talking, onFold }: PeopleCardProp
   useEffect(() => {
     if (ready) card.current?.querySelector<HTMLElement>("article button")?.focus();
   }, [ready]);
-  // Escape folds the card, not the drawer around it.
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key !== "Escape") return;
-    e.stopPropagation();
-    onFold();
-  };
+  useEscapeFolds(card, onFold);
 
   return (
-    <div ref={card} className={styles.card} onKeyDown={onKeyDown}>
+    <section ref={card} className={styles.card}>
       <div className={styles.top} data-testid="people-card-top" aria-hidden="true" onClick={onFold} />
       <IconButton variant="close" className={styles.fold} aria-label={`Fold ${label}`} onClick={onFold}>
         <Icon name="close" size={FOLD_ICON_SIZE} />
       </IconButton>
       {ready && <ProfileCard profile={entry.profile} mine={mine} onOpen={openProfile} live={live} talking={talking} />}
       {entry.status === "loading" && (
-        <div className={styles.shapes} role="status" aria-label="Loading the profile">
+        <output className={styles.shapes} aria-label="Loading the profile">
           <span className={styles.banner} />
           <span className={styles.face} />
           <span className={styles.lineLong} />
           <span className={styles.lineShort} />
-        </div>
+        </output>
       )}
       {entry.status === "missing" && <p className={styles.note}>{PROFILE_MISSING}</p>}
       {entry.status === "failed" && <p className={styles.note}>{entry.message}</p>}
-    </div>
+    </section>
   );
 }

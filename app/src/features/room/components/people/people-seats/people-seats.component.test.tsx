@@ -7,14 +7,15 @@ describe("the seats in the drawer", () => {
     render(<PeopleSeats seats={{ total: 20, taken: 7, waiting: 0 }} />);
     expect(screen.getByRole("heading", { name: "Seats" })).toBeInTheDocument();
     const meter = screen.getByRole("meter", { name: "Seats taken" });
-    expect(meter).toHaveAttribute("aria-valuenow", "7");
-    expect(meter).toHaveAttribute("aria-valuemax", "20");
+    expect(meter).toHaveValue(7);
+    expect(meter).toHaveAttribute("max", "20");
     expect(meter).toHaveAttribute("aria-valuetext", "7 of 20 seats taken");
     expect(screen.getByText("/20", { exact: false })).toHaveTextContent("7/20");
   });
 
   it("fills the line no further than full, however the numbers come", () => {
-    render(<PeopleSeats seats={{ total: 20, taken: 23, waiting: 3 }} />);
-    expect(screen.getByRole("meter", { name: "Seats taken" }).style.getPropertyValue("--taken")).toBe("1");
+    const { container } = render(<PeopleSeats seats={{ total: 20, taken: 23, waiting: 3 }} />);
+    const line = container.querySelector<HTMLElement>("[aria-hidden][style]");
+    expect(line?.style.getPropertyValue("--taken")).toBe("1");
   });
 });

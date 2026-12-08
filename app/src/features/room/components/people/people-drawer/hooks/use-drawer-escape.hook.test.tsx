@@ -10,13 +10,13 @@ afterEach(() => floatingStore.reset());
 function Drawer({ onFold, menu }: { onFold: () => void; menu: boolean }) {
   const onKeyDown = useDrawerEscape(onFold);
   return (
-    <div onKeyDown={onKeyDown}>
+    <dialog open aria-label="Drawer" onKeyDown={onKeyDown}>
       <button type="button">in the drawer</button>
-      <div onKeyDown={(e) => e.key === "Escape" && e.stopPropagation()}>
+      <dialog open aria-label="Card" onKeyDown={(e) => e.key === "Escape" && e.stopPropagation()}>
         <button type="button">in a card</button>
-      </div>
+      </dialog>
       {menu && <Menu />}
-    </div>
+    </dialog>
   );
 }
 

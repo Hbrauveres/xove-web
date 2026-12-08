@@ -5,18 +5,18 @@ import type { PeopleFacts } from "../../../../types/people.types";
 import { peopleSections } from "./people-sections.util";
 
 const friend = (id: string, name: string): Friend => ({ id, name, hue: 10, online: true });
-const [me, ana, bia, caio, marina, rafa] = [
-  friend("ME", "Henrique"),
-  friend("A", "Ana"),
-  friend("B", "Bia"),
-  friend("C", "Caio"),
-  friend("M", "Marina"),
-  friend("R", "Rafa"),
-];
 
+/** Six people, me among them; Rafa and Marina live, Marina on my stage, each arrived at their time. */
 function facts(extra: Partial<PeopleFacts> = {}): PeopleFacts {
   return {
-    people: [me, ana, bia, caio, marina, rafa],
+    people: [
+      friend("ME", "Henrique"),
+      friend("A", "Ana"),
+      friend("B", "Bia"),
+      friend("C", "Caio"),
+      friend("M", "Marina"),
+      friend("R", "Rafa"),
+    ],
     meId: "ME",
     sharers: [aSharer({ id: "R", name: "Rafa", since: 100 }), aSharer({ id: "M", name: "Marina", since: 200 })],
     stageId: "M",

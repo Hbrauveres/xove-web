@@ -1,6 +1,5 @@
 import { useId, useRef } from "react";
-import { Icon } from "@shared/components/icon";
-import { LiveDot } from "@shared/components/live-dot";
+import { TabLabel } from "@shared/components/tab-label";
 import { Tooltip } from "@shared/components/tooltip";
 import type { CssVars } from "@shared/types/css-vars.types";
 import { ICON_SIZE } from "./constants/tabs.constants";
@@ -52,15 +51,7 @@ export function Tabs<K extends string>(props: TabsProps<K>) {
               onPointerDown={onPointerDown}
               onClick={() => (t.unavailable ? sayWhy(t.unavailable.reason, t.unavailable.icon) : onChoose(t.key))}
             >
-              {t.icon && <Icon name={t.icon} size={ICON_SIZE} />}
-              {t.label}
-              {t.count !== undefined && (
-                <>
-                  {" "}
-                  <span className={styles.count}>{t.count}</span>
-                </>
-              )}
-              {t.live && <LiveDot size="s" className={styles.dot} />}
+              <TabLabel tab={t} iconSize={ICON_SIZE} />
             </button>
           </Tooltip>
         ))}

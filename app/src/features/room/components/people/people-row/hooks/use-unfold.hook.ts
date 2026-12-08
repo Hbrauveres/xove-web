@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { reducedMotion } from "@shared/utils/reduced-motion.util";
-import { RESTING } from "../constants/unfold.constants";
+import { RESTING, RESTING_STEP } from "../constants/unfold.constants";
 import type { Unfold } from "../types/unfold.types";
 import { unfoldSteps } from "../utils/unfold-steps.util";
 
@@ -13,7 +13,7 @@ export function useUnfold(open: boolean, holder: RefObject<HTMLElement | null>, 
   const [asked, setAsked] = useState(open);
   const [run, setRun] = useState({ steps: RESTING, at: 0 });
   const from = useRef<number | null>(null);
-  const step = run.steps[run.at] ?? RESTING[0]!;
+  const step = run.steps[run.at] ?? RESTING_STEP;
   // React's "adjust state when a prop changes": once per new input, guarded by the one last seen.
   if (open !== asked) {
     setAsked(open);

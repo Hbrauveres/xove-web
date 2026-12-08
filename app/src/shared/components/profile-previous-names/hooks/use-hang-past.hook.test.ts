@@ -23,7 +23,7 @@ it("puts the panel in the top layer, under the control it hangs from", () => {
   const { from, panel, shown } = aPanel({ left: 120, bottom: 300 });
   renderHook(() => useHangPast(panel, from));
   expect(shown).toHaveBeenCalledTimes(1);
-  expect(panel.current.popover).toBe("manual");
+  expect(panel.current.getAttribute("popover")).toBe("manual");
   expect(panel.current.style.getPropertyValue("--from-left")).toBe("120px");
   expect(panel.current.style.getPropertyValue("--from-bottom")).toBe("300px");
 });

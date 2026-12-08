@@ -20,7 +20,7 @@ export function useHangPast(panel: RefObject<HTMLElement | null>, from: RefObjec
     };
     // Where the browser has a top layer (every one the app supports): the panel goes there.
     if (el.showPopover) {
-      el.popover = "manual";
+      el.setAttribute("popover", "manual");
       el.showPopover();
     }
     place();

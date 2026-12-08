@@ -5,12 +5,14 @@ import { aRoomSession } from "../../../../../testing/factories/room-session.fact
 import { RoomSessionContext } from "../../../stores/room-session";
 import { Header } from "./header.component";
 import { createRef } from "react";
-
-const aDrawer = () => ({ open: false, onToggle: () => {}, buttonRef: createRef<HTMLButtonElement>() });
 import { aUser, installFakeApi } from "../../../../../testing/fakes/api.fake";
 import { clockUser, onFakeClock } from "../../../../../testing/factories/clock.factory";
 import { loadAmbilight } from "@services/preferences-service";
 import { renderInRoom } from "../../../../../testing/factories/room-render.factory";
+
+/** The drawer's state as the room page gives it to the header: folded. */
+const aDrawer = () => ({ open: false, onToggle: () => {}, buttonRef: createRef<HTMLButtonElement>() });
+
 describe("the room's header", () => {
   it("is a banner with the logo, the search open in the middle, then the bell, people and my account", () => {
     render(

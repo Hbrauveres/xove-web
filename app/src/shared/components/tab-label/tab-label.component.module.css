@@ -1,0 +1,15 @@
+/* A tab's label inside its button: the dot placed against the button, the count after the words. */
+/* What's live: the dot by its tab's icon. */
+.dot {
+  position: absolute;
+  top: var(--space-1-5);
+  left: calc(50% + var(--space-2-25));
+}
+
+/* A tab's count: quiet, in the numbers' type. */
+.count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-11);
+  font-weight: 500;
+}

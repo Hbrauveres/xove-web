@@ -34,29 +34,6 @@
   );
 }
 
-.section {
-  display: grid;
-  gap: var(--space-1-5);
-}
-
-.section + .section {
-  margin-top: var(--space-4);
-}
-
-/* The rows reach the content's edges; each row keeps its face 6 px in (people-row). */
-.rows {
-  display: grid;
-  gap: var(--space-0-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* A long name is cut in its row; the row never grows past the list. */
-.rows > li {
-  min-width: 0;
-}
-
 .waiting {
   margin: 0;
   color: var(--text-muted);

@@ -9,15 +9,13 @@ import { PeopleRow } from "./people-row.component";
 
 afterEach(() => vi.useRealTimers());
 
-const marina = { id: codeOf(7), name: "Marina", hue: 10, online: true };
-
 /** Marina's row, opened and folded by its own presses. */
 function Holder() {
   const [open, setOpen] = useState(false);
   return (
     <MemoryRouter>
       <PeopleRow
-        person={marina}
+        person={{ id: codeOf(7), name: "Marina", hue: 10, online: true }}
         mine={false}
         live={false}
         line="Hanging around"
