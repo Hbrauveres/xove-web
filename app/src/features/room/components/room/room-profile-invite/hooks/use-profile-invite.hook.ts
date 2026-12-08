@@ -9,7 +9,7 @@ import { inviteDue } from "../utils/invite-due.util";
 
 /**
  * The invite to set up my profile: my profile when it's due (asked for only until this browser
- * answers), and the two answers. Either one is kept, so it never shows again here; Set up then opens
+ * answers), and the two answers. Either one is kept, so it never shows again here; Edit then opens
  * my profile over the room.
  */
 export function useProfileInvite(code: PersonCode): ProfileInvite {

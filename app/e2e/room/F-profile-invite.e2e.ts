@@ -32,7 +32,7 @@ test("F-profile-invite.1 a member from before profiles is invited over the dimme
   await expect.soft(card).toContainText("Henrique Brauveres");
   for (const tile of ["Picture", "Banner", "About you", "Where to find you"])
     await expect.soft(card.getByRole("listitem").filter({ hasText: tile })).toBeVisible();
-  await expect.soft(card.getByRole("button", { name: "Set up my profile" })).toBeFocused();
+  await expect.soft(card.getByRole("button", { name: "Edit my profile" })).toBeFocused();
   const box = await boxOf(card);
   const win = windowBox(page);
   expect.soft(Math.abs(centreX(box) - centreX(win))).toBeLessThan(1);
@@ -43,12 +43,12 @@ test("F-profile-invite.1 a member from before profiles is invited over the dimme
   await expect.soft(page.getByRole("complementary", { name: /people/i })).toHaveCount(0);
 });
 
-test("F-profile-invite.2 Set up my profile opens mine over the room, and the invite doesn't come back", async ({
+test("F-profile-invite.2 Edit my profile opens mine over the room, and the invite doesn't come back", async ({
   page,
 }, info) => {
   await invited(page);
   const card = cardOf(page);
-  await observe(page, info, { card }, () => card.getByRole("button", { name: "Set up my profile" }).click());
+  await observe(page, info, { card }, () => card.getByRole("button", { name: "Edit my profile" }).click());
   await expect.soft(card).toHaveCount(0);
   // Mine, over the room, each piece ready to edit.
   const mine = page.getByRole("dialog", { name: "Henrique Brauveres" }).getByRole("article", { name: "Your profile" });

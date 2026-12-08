@@ -36,7 +36,7 @@ it("invites me by name and code, with what a profile holds and how it is now", a
   expect(tiles.map((t) => t.textContent)).toEqual(INVITE_COPY.tiles.map((t) => `${t.name}${t.now}`));
 });
 
-it("Set up my profile opens it over the room, and the invite is answered", async () => {
+it("Edit my profile opens it over the room, and the invite is answered", async () => {
   await invited();
 
   await userEvent.click(screen.getByRole("button", { name: INVITE_COPY.setUp }));

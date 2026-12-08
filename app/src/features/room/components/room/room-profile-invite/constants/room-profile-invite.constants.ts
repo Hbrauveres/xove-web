@@ -4,7 +4,7 @@ export const PROFILES_DAY = "2026-12-09";
 export const INVITE_COPY = {
   title: "Set up your profile",
   line: "Xovê has profiles now. Yours is still empty.",
-  setUp: "Set up my profile",
+  setUp: "Edit my profile",
   notNow: "Not now",
   tiles: [
     { name: "Picture", now: "Just your initial" },
