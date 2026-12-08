@@ -86,7 +86,7 @@ The page, the hooks, the client and the room's logic all run for real; only the 
 
 A test may read a stylesheet (ADR-0102), but in jsdom its text says little about what a person sees, and a literal value (`#ffffff`, `44px`) repeated in tests only blocks moving the look to tokens: look values are named. What the stylesheets must promise is checked by `npm run check:styles` (`scripts/check-styles.ts`), which parses them with PostCSS and runs in the commit checks after the tests:
 
-- **Contrast:** every text colour on every surface meets its ratio (4.5:1; faint labels 3:1), and the ink on red too.
+- **Contrast:** every text colour on every surface meets its ratio (4.5:1; faint labels 3:1), and the ink on red too; on the panel glass over a white stream (`GLASS_OVER_WHITE`, measured in the browser: measure it again when `--panel` or `--panel-filter` changes), the words and the glass's own quiet grey (`--text-muted-glass`) too.
 - **One browser per rule:** no rule mixes `::-webkit-` and `::-moz-` selectors, since a browser drops a whole rule with a selector it doesn't know.
 - **Glass:** a `backdrop-filter` is written once (no hand-written `-webkit-backdrop-filter`: the build adds it, and a hand-written one after a `var()` makes the minifier drop the plain line, so Chrome gets no blur), and only blurs (`blur()`, through tokens or not): the glass's colour darkens it.
 - **Reduced motion:** `global.css` keeps the rule that stops every animation and transition for anyone who asks.
