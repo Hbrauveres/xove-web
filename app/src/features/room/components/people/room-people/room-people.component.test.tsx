@@ -20,3 +20,15 @@ it("draws the drawer from the room's people", () => {
   expect(screen.getByRole("tab", { name: "People 2" })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Ana's profile/ })).toBeInTheDocument();
 });
+
+it("leaves nothing in the page while folded, not even hidden", () => {
+  installFakeApi();
+  render(
+    <MemoryRouter>
+      <RoomSessionContext.Provider value={aRoomSession()}>
+        <RoomPeople open={false} onFold={() => {}} />
+      </RoomSessionContext.Provider>
+    </MemoryRouter>,
+  );
+  expect(document.querySelector('[role="tab"]')).toBeNull();
+});
