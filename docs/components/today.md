@@ -67,7 +67,6 @@ Find someone by name or code, always open in the header's middle; what it finds 
 
 <table><tr>
 <td><img src="img/today/people-button.webp" width="74" alt="How many are here"><br><sub>How many are here</sub></td>
-<td><img src="img/today/people-popup.webp" width="360" alt="Opened: the seats and who&#x27;s here"><br><sub>Opened: the seats and who&#x27;s here</sub></td>
 </tr></table>
 
 How many people are here; it opens and folds the **people drawer** beside the stage (lit while open).
@@ -77,6 +76,10 @@ How many people are here; it opens and folds the **people drawer** beside the st
 | `features/room/components/header/header-people-button/` (the count and the drawer's state, given by the room page) | Here | Done (#189); opens the people drawer (#287) |
 
 ### People drawer
+
+<table><tr>
+<td><img src="img/today/people-drawer.webp" width="320" alt="The drawer beside the stage: the seats, On screen and Watching, the waiting line"><br><sub>The seats, On screen and Watching, the waiting line</sub></td>
+</tr></table>
 
 A column at the right of the room, beside the stage (the stage keeps its width): People | Chat tabs, the seats as a glowing line and "12/20", past 8 people a field to find a name, then **On screen** (who's live, the stage's first) and **Watching** (me first, then by arrival), each person with a line ("Watching Rafa", "Watching you", "Hanging around"), and the waiting line pinned at the bottom. A row unfolds that person's card in place (one at a time; ✕, its top or Escape folds it). The up arrow, the people button or Escape folds the drawer. Chat says it isn't available yet.
 
@@ -216,7 +219,7 @@ When nobody shares: a red synthwave grid to a horizon, the eye of Xovê's mark a
 ### Now watching
 
 <table><tr>
-<td><img src="img/today/now-watching.webp" width="703" alt="Who&#x27;s on the stage, live for how long, and who watches"><br><sub>Who&#x27;s on the stage, live for how long, and who watches</sub></td>
+<td><img src="img/today/now-watching.webp" width="703" alt="Who&#x27;s on the stage and live for how long"><br><sub>Who&#x27;s on the stage and live for how long</sub></td>
 </tr></table>
 
 Under the stage: whose stream it is, what it is and how long it's been live. The name opens their profile. Who watches whom is in the people drawer (#287).
