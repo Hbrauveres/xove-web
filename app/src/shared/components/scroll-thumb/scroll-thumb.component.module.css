@@ -1,0 +1,36 @@
+/* Xovê's scrollbar, over the content: 4 px, 3 px from the edge, rounded ends, white at 22%, 40% while lit. */
+.thumb {
+  top: 0;
+  right: var(--space-0-75);
+  z-index: var(--layer-thumb);
+  width: var(--size-1);
+  border-radius: var(--radius-pill);
+  background: var(--white-22);
+  transition: background-color var(--duration-120) ease;
+  touch-action: none;
+}
+
+.thumb[hidden] {
+  display: none;
+}
+
+.thumb[data-lit] {
+  background: var(--white-40);
+}
+
+/* A wider grip than it looks: 4 px more on each side. */
+.thumb::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--space-1));
+}
+
+/* Over a box: placed in the box's holder, which the box fills. */
+.box {
+  position: absolute;
+}
+
+/* Over the window: fixed at its side. */
+.page {
+  position: fixed;
+}
