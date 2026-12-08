@@ -1,0 +1,15 @@
+/** The day profiles reached everyone: members who joined before it are invited to set theirs up. */
+export const PROFILES_DAY = "2026-12-09";
+
+export const INVITE_COPY = {
+  title: "Set up your profile",
+  line: "Xovê has profiles now. Yours is still empty.",
+  setUp: "Set up my profile",
+  notNow: "Not now",
+  tiles: [
+    { name: "Picture", now: "Just your initial" },
+    { name: "Banner", now: "Drawn from your code" },
+    { name: "About you", now: "Empty" },
+    { name: "Where to find you", now: "Empty" },
+  ],
+} as const;

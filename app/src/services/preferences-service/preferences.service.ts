@@ -10,6 +10,7 @@ import {
   HEARING_KEYS,
   MIC_DEVICE_KEY,
   MIC_PROCESSING_KEY,
+  PROFILE_INVITE_KEY,
   STREAM_KEYS,
   STREAM_QUALITIES,
 } from "./constants/preferences.constants";
@@ -84,6 +85,15 @@ export function loadAdminView(): boolean {
 
 export function saveAdminView(on: boolean): void {
   writeStored(ADMIN_VIEW_KEY, String(on));
+}
+
+/** Whether this browser already answered the invite to set up a profile. */
+export function loadInviteAnswered(): boolean {
+  return readStored(PROFILE_INVITE_KEY) === "true";
+}
+
+export function saveInviteAnswered(): void {
+  writeStored(PROFILE_INVITE_KEY, "true");
 }
 
 export function loadVoicePrefs(): VoicePrefs {
