@@ -155,7 +155,7 @@ test("F-form-controls.9 a control's name over it in a panel: 11 px muted capital
   });
   await expect.soft(quality).toHaveCSS("text-transform", "uppercase");
   await expect.soft(quality).toHaveCSS("font-size", await computed(page, "font-size", SIZE.labelText));
-  await expect.soft(quality).toHaveCSS("color", await computed(page, "color", LOOK.muted));
+  await expect.soft(quality).toHaveCSS("color", await computed(page, "color", LOOK.mutedOnGlass));
   const q = await boxOf(quality);
   const g = await boxOf(panel.getByRole("radiogroup", { name: "Screen quality" }));
   expect.soft(q.y + q.height).toBeLessThanOrEqual(g.y);

@@ -17,7 +17,7 @@ test("F-menus.1 a menu row: its icon muted at rest, a faint white under it and i
   const row = page.getByRole("menuitem", { name: "Share your screen" });
   const icon = row.locator("svg");
   await expect.soft(row).toHaveCSS("background-color", await computed(page, "background-color", LOOK.clear));
-  await expect.soft(icon).toHaveCSS("color", await computed(page, "color", LOOK.muted));
+  await expect.soft(icon).toHaveCSS("color", await computed(page, "color", LOOK.mutedOnGlass));
   const seen = await observe(page, info, { row, icon }, async () => {
     await pointAt(page, row);
   });
