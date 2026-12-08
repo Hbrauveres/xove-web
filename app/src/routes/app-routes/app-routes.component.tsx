@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { AdminPage } from "@features/admin";
 import { HomePage } from "@features/home";
+import { IsThisYouPage } from "@features/is-this-you";
 import { ProfileScreen } from "@features/profile";
 import { RequestAccessPage } from "@features/request-access";
 import { RoomPage } from "@features/room";
@@ -16,6 +17,7 @@ import { ScreenAlone } from "../screen-alone";
  *  /sign-in          Sign in, through Google's window (signed-out)
  *  /create-account   Create your account, the same way (signed-out)
  *  /signed-in        where Google's sign-in comes back to: in its window, tells the page and closes
+ *  /is-this-you      signed in, asked "Is this you?" first (back after days away, or signed in again)
  *  /request-access   signed in, not a member yet
  *  /room             members
  *  /u/:code          members: a profile, mine editable (`/profile` opens mine)
@@ -56,6 +58,14 @@ export function AppRoutes() {
           }
         />
         <Route path="/signed-in" element={<SignedInPage />} />
+        <Route
+          path="/is-this-you"
+          element={
+            <RouteGuard rule="confirm">
+              <IsThisYouPage />
+            </RouteGuard>
+          }
+        />
         <Route
           path="/request-access"
           element={

@@ -1,7 +1,7 @@
 // The app's room with fake people and moving pictures, in a real browser.
 // Query: ?s=live|portrait|facecam|empty (who is live),
 // &mycam=portrait or #mycam (my own camera held upright),
-// &page=home|sign-in|create-account|request|pending|admin|waiting|offered (the other pages, the room's queue, a seat
+// &page=home|sign-in|create-account|is-this-you|request|pending|admin|waiting|offered (the other pages, the room's queue, a seat
 // offered); &page=sign-in&error=<code> shows the sign-in page's error; &page=request&fail=request makes the API refuse the request;
 // &page=admin&withAdmin=1 adds an admin to the members.
 // &page=profile (mine, at /profile, which opens /u/<my code>); &page=person&code=P0000002 (someone's).
@@ -202,6 +202,10 @@ const server = installFakeApi({
         // &as=none: someone not let in yet, on any page (the profile pages send them away).
         status: page === "request" || params.get("as") === "none" ? "NONE" : page === "pending" ? "PENDING" : "MEMBER",
         admin: page === "admin" || params.get("admin") === "1",
+        // &page=is-this-you: back after days away, asked "Is this you?" first.
+        ...(page === "is-this-you"
+          ? { email: "henrique@example.com", code: "P0000999", picture: null, confirm: true }
+          : {}),
       }),
   // Admin's lists, on its page or opened over the room by an admin (&admin=1).
   ...(page === "admin" || params.get("admin") === "1"
@@ -543,6 +547,7 @@ const startAt =
     home: "/",
     "sign-in": params.get("error") ? `/sign-in?error=${params.get("error")}` : "/sign-in",
     "create-account": "/create-account",
+    "is-this-you": "/is-this-you",
     request: "/request-access",
     pending: "/request-access",
     admin: "/admin",

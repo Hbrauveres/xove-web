@@ -2,6 +2,7 @@ import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { aUser, installFakeApi } from "../../../../testing/fakes/api.fake";
+import { installFakeWindows } from "../../../../testing/fakes/sign-in-window.fake";
 import { renderApp } from "../../../../testing/factories/app-render.factory";
 
 describe("the request access page", () => {
@@ -39,13 +40,14 @@ describe("the request access page", () => {
     expect(server.calls.filter((c) => c.path === "/api/me")).toHaveLength(asked);
   });
 
-  it("uses another account: signs out and goes to the landing page", async () => {
+  it("uses another account: opens Google's chooser in its window", async () => {
     installFakeApi({ me: aUser({ email: "bruno@example.com" }) });
+    const browser = installFakeWindows();
     renderApp("/request-access");
 
     await userEvent.setup().click(await screen.findByRole("button", { name: "Use another account" }));
 
-    expect(await screen.findByRole("link", { name: "Sign in" })).toBeInTheDocument();
-    expect(screen.queryByText("bruno@example.com")).not.toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Waiting for Google" })).toBeInTheDocument();
+    expect(browser.current?.url).toContain("choose=1");
   });
 });

@@ -1,0 +1,125 @@
+/* The banner's glow behind the card: the same banner, blurred and brighter, a little above it. */
+.glow {
+  position: absolute;
+  top: var(--entry-glow-top);
+  left: calc(50% - var(--entry-glow-width) / 2);
+  width: var(--entry-glow-width);
+  height: var(--entry-glow-tall);
+  overflow: hidden;
+  border-radius: var(--entry-glow-corner);
+  opacity: var(--entry-glow-strength);
+  filter: var(--entry-ambilight);
+  pointer-events: none;
+}
+
+/* The banner along the card's top edge, fading down into it. */
+.top {
+  position: relative;
+  height: var(--entry-banner-height);
+  margin: calc(-1 * var(--entry-card-pad-top)) calc(-1 * var(--entry-card-pad-x)) 0;
+  mask-image: var(--entry-banner-fade);
+}
+
+.who {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--entry-who-gap);
+  margin-top: var(--entry-who-pull);
+  text-align: center;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: var(--entry-face-size);
+  height: var(--entry-face-size);
+  object-fit: cover;
+  border-radius: var(--entry-face-radius);
+  background: var(--entry-face);
+  box-shadow: var(--entry-face-ring);
+  color: var(--entry-text);
+  font: 600 var(--entry-face-text) var(--font-body);
+}
+
+.name {
+  margin-top: var(--entry-name-top);
+  font-size: var(--entry-name);
+}
+
+.code {
+  color: var(--entry-text-muted);
+  font: 500 var(--entry-code) / 1.4 var(--font-mono);
+}
+
+.title {
+  margin: var(--entry-confirm-title-top) 0 0;
+  font: 500 var(--entry-confirm-title) / 1.2 var(--entry-font-title);
+  letter-spacing: var(--entry-title-tracking);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.email {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--entry-email-gap);
+  margin: var(--entry-lede-margin);
+  color: var(--entry-text-mid);
+  font-size: var(--entry-lede);
+  line-height: 1.5;
+}
+
+.address {
+  color: var(--entry-text);
+}
+
+.go {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: var(--entry-button-gap);
+  width: 100%;
+  height: var(--entry-go-height);
+  padding: 0 var(--entry-go-x);
+  border: 1px solid transparent;
+  border-radius: var(--entry-provider-radius);
+  background: var(--entry-go);
+  color: var(--entry-on-go);
+  font: 600 var(--entry-provider-text) var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.go:disabled {
+  opacity: var(--entry-busy);
+  cursor: default;
+}
+
+.sep {
+  height: 1px;
+  margin: var(--entry-sep-margin);
+  background: var(--entry-line);
+}
+
+.foot {
+  margin: 0;
+  color: var(--entry-text-mid);
+  font-size: var(--entry-foot);
+  text-align: center;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--entry-text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--entry-link-line);
+  text-underline-offset: var(--entry-link-under);
+  cursor: pointer;
+}

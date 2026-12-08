@@ -8,5 +8,5 @@ it("draws the app in the page's root once its settings are loaded", async () => 
 
   await import("./main");
 
-  expect(await screen.findByRole("link", { name: "Continue with Google" })).toBeInTheDocument();
+  expect(await screen.findByRole("link", { name: "Sign in" })).toBeInTheDocument();
 });

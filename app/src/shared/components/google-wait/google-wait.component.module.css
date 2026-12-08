@@ -1,16 +1,17 @@
+/* Over the whole window, whatever page is under it. */
 .scrim {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: var(--entry-scrim);
 }
 
 .place {
-  position: absolute;
+  position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  zoom: var(--entry-zoom);
+  zoom: var(--entry-zoom, 1);
   pointer-events: none;
 }
 

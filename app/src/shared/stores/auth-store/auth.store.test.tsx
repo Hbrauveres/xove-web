@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { signInWindow } from "@services/sign-in-window-service";
 import { aUser, installFakeApi } from "../../../testing/fakes/api.fake";
 import { openEventSources } from "../../../testing/fakes/event-source.fake";
 import { AuthProvider } from "./auth.store";
@@ -26,6 +27,17 @@ const renderProvider = () =>
   );
 
 describe("who is signed in", () => {
+  it("asks again once Google's window signed someone in, whatever the page", async () => {
+    const server = installFakeApi({ me: null });
+    renderProvider();
+    expect(await screen.findByText("signedOut")).toBeInTheDocument();
+
+    server.me = aUser({ email: "ana@example.com" });
+    act(() => signInWindow.tell({ kind: "done" }));
+
+    expect(await screen.findByText("signed in as ana@example.com")).toBeInTheDocument();
+  });
+
   it("is loading until the API answers, then signed in as the API's person", async () => {
     installFakeApi({ me: aUser({ email: "ana@example.com" }) });
     renderProvider();

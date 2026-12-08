@@ -15,6 +15,7 @@ const SIGNED_IN: Record<RouteRule, (me: Me) => RouteAccess> = {
   member: (me) => (me.status === "MEMBER" ? SHOW : goTo("/request-access")),
   admin: (me) => (me.admin ? SHOW : goTo(homeFor(me.status, false))),
   "non-member": (me) => (me.status === "MEMBER" ? goTo("/room") : SHOW),
+  confirm: (me) => (me.confirm ? SHOW : goTo(homeFor(me.status, me.admin))),
 };
 
 /**
@@ -26,5 +27,7 @@ export function routeAccess(rule: RouteRule, state: AuthState): RouteAccess {
   // Can't tell who's signed in: every page says so, whoever it's for.
   if (state.status === "unreachable" || state.status === "failed") return { kind: "cantReach", state };
   if (state.status === "signedOut") return rule === "signed-out" ? SHOW : goTo("/");
+  // Asked "Is this you?" (back after days away, or signed in again): that page first, whichever was opened.
+  if (state.me.confirm && rule !== "confirm") return goTo("/is-this-you");
   return SIGNED_IN[rule](state.me);
 }
