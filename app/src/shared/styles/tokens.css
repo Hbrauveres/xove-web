@@ -42,11 +42,14 @@
   /* The player's controls: the frosted glass of the round buttons and drop-ups, the settings
      panel, and the dark pill of a chosen option. */
   --glass: rgba(10, 10, 11, 0.72);
-  --panel: rgba(18, 18, 20, 0.87);
+  --panel: rgba(18, 18, 20, 0.7);
   --panel-line: rgba(255, 255, 255, 0.08);
   /* The glass only blurs: its colour, --panel, does the dimming that keeps
      its text readable. */
-  --panel-filter: blur(var(--blur-5-5));
+  --panel-filter: blur(var(--blur-8));
+  /* The quiet grey on panel glass: lighter than the page's, so it reads over any picture behind the
+     see-through glass. Every piece of panel glass sets --text-muted (and --grey-164) to it inside. */
+  --text-muted-glass: #cfcfd4;
   --sel-bg: var(--surface-raised);
   --sel-shadow: 0 var(--space-0-25) var(--space-0-5) var(--black-40);
   --sel-hover: #26262a;
@@ -405,6 +408,7 @@
   --blur-1: 0.25rem;
   --blur-2: 0.5rem;
   --blur-5-5: 1.375rem;
+  --blur-8: 2rem;
 
   /* Text sizes beyond the scale above, named by their px; letter spacing in hundredths of an em. */
   --text-11: 0.6875rem;

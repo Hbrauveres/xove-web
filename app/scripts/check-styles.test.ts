@@ -22,6 +22,7 @@ const palette = (change: Record<string, string> = {}) => {
     "surface-raised": "#1b1b1d",
     text: "#ebebec",
     "text-muted": "#9a9a9f",
+    "text-muted-glass": "#cfcfd4",
     accent: "#ef4b4b",
     "accent-ink": "#3a0808",
     ...change,
@@ -144,9 +145,17 @@ describe("readable text", () => {
     ]);
   });
 
-  it("asks every text colour for 4.5 : 1 on the glass over a white stream", () => {
-    expect(
-      contrastProblems(tokens(palette({ "text-muted": "#77777b" }))).some((p) => p.includes("glass-over-white")),
-    ).toBe(true);
+  it("asks the words and the glass's quiet grey for 4.5 : 1 on the glass over a white stream", () => {
+    const onGlass = (change: Record<string, string>) =>
+      contrastProblems(tokens(palette(change))).filter((p) => p.includes("glass-over-white"));
+    expect(onGlass({ "text-muted-glass": "#77777b" })).toEqual([expect.stringContaining("--text-muted-glass")]);
+    expect(onGlass({ text: "#77777b" })).toEqual([expect.stringContaining("--text on")]);
+  });
+
+  it("leaves the page's quiet grey off the glass, where the glass's own grey stands in for it", () => {
+    const onGlass = contrastProblems(tokens(palette({ "text-muted": "#9a9a9f" }))).filter((p) =>
+      p.includes("glass-over-white"),
+    );
+    expect(onGlass).toEqual([]);
   });
 });

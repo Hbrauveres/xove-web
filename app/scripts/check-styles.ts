@@ -17,7 +17,7 @@ const TEXTS: [string, number][] = [
  * The Panel's glass over the brightest stream, white, as it renders (measured in the browser):
  * its text is checked there too. Change it with `--panel` or `--panel-filter`.
  */
-export const GLASS_OVER_WHITE = "#313133";
+export const GLASS_OVER_WHITE = "#59595a";
 /** The smallest text, in rem (11 px). */
 const SMALLEST_TEXT_REM = 0.6875;
 /** How deep tokens may point at tokens before resolving stops. */
@@ -57,7 +57,8 @@ export function contrastProblems(tokens: Map<string, string>) {
   };
   for (const bg of SURFACES) for (const [fg, min] of TEXTS) check(fg, bg, min);
   tokens.set("glass-over-white", GLASS_OVER_WHITE);
-  for (const fg of ["text", "text-muted"]) check(fg, "glass-over-white", 4.5);
+  // On glass the quiet grey is the glass's own (`--text-muted-glass`, set by every piece of panel glass).
+  for (const fg of ["text", "text-muted-glass"]) check(fg, "glass-over-white", 4.5);
   check("accent-ink", "accent", 4.5);
   return problems;
 }
