@@ -12,7 +12,7 @@ export const LOOK = {
   accentInk: "var(--accent-ink)",
   text: "var(--text)",
   muted: "var(--text-muted)",
-  /** The quiet grey on panel glass, lighter than the page's (#316). */
+  /** The quiet grey on panel glass, lighter than the page's. */
   mutedOnGlass: "var(--text-muted-glass)",
   glass: "var(--glass)",
   glassLit: "var(--grey-40-85)",

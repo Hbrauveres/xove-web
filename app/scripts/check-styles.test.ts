@@ -23,6 +23,7 @@ const palette = (change: Record<string, string> = {}) => {
     text: "#ebebec",
     "text-muted": "#9a9a9f",
     "text-muted-glass": "#cfcfd4",
+    "warn-glass": "#ebce84",
     accent: "#ef4b4b",
     "accent-ink": "#3a0808",
     ...change,
@@ -150,12 +151,11 @@ describe("readable text", () => {
       contrastProblems(tokens(palette(change))).filter((p) => p.includes("glass-over-white"));
     expect(onGlass({ "text-muted-glass": "#77777b" })).toEqual([expect.stringContaining("--text-muted-glass")]);
     expect(onGlass({ text: "#77777b" })).toEqual([expect.stringContaining("--text on")]);
+    expect(onGlass({ "warn-glass": "#e0b341" })).toEqual([expect.stringContaining("--warn-glass")]);
   });
 
   it("leaves the page's quiet grey off the glass, where the glass's own grey stands in for it", () => {
-    const onGlass = contrastProblems(tokens(palette({ "text-muted": "#9a9a9f" }))).filter((p) =>
-      p.includes("glass-over-white"),
-    );
+    const onGlass = contrastProblems(tokens(palette())).filter((p) => p.includes("glass-over-white"));
     expect(onGlass).toEqual([]);
   });
 });

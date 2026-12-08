@@ -57,8 +57,8 @@ export function contrastProblems(tokens: Map<string, string>) {
   };
   for (const bg of SURFACES) for (const [fg, min] of TEXTS) check(fg, bg, min);
   tokens.set("glass-over-white", GLASS_OVER_WHITE);
-  // On glass the quiet grey is the glass's own (`--text-muted-glass`, set by every piece of panel glass).
-  for (const fg of ["text", "text-muted-glass"]) check(fg, "glass-over-white", 4.5);
+  // On glass the quiet grey and the amber are the glass's own (set by every piece of panel glass).
+  for (const fg of ["text", "text-muted-glass", "warn-glass"]) check(fg, "glass-over-white", 4.5);
   check("accent-ink", "accent", 4.5);
   return problems;
 }

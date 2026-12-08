@@ -90,7 +90,8 @@ Dark only: Xovê is a room for watching screens, so the chrome stays out of the 
 | `--panel` | `rgba(18, 18, 20, 0.7)` | The [Panel](#the-panel)'s glass and the stage's drop-ups, with `--panel-filter`: its colour does the dimming, light enough to see the room through it |
 | `--panel-filter` | blur 32 px (`--blur-8`), nothing else | The Panel's backdrop. Glass only blurs; its colour does the dimming (#249). Write `backdrop-filter` only: the build adds `-webkit-backdrop-filter`, and a hand-written one makes it drop the unprefixed line, so Chrome gets no blur. The style check refuses both |
 | `--panel-line` | `rgba(255, 255, 255, 0.08)` | The panel's border and its tabs' line |
-| `--text-muted-glass` | `#cfcfd4` | The quiet grey on panel glass: every piece of it sets `--text-muted` (and `--grey-164`) to it inside, so quiet text reads 4.5:1 over a white picture behind the glass |
+| `--text-muted-glass` | `#cfcfd4` | The quiet grey on panel glass: every piece of it sets `--text-muted` to it inside, so quiet text reads 4.5:1 over a white picture behind the glass |
+| `--warn-glass` | `#ebce84` | The amber on panel glass (the people drawer's waiting line): every piece of it sets `--warn` to it inside, for the same 4.5:1 |
 | `--sel-bg` | `var(--surface-raised)` | The dark pill of a chosen option, and buttons in a row (Change) |
 | `--sel-shadow` | `0 1px 2px rgba(0, 0, 0, 0.4)` | Its shadow |
 | `--sel-hover` | `#26262a` | A button in a row, pointed at |
@@ -503,9 +504,9 @@ A number that changes takes the look of **its space**, and each space's look is 
 
 ### Readable text
 
-- **Muted (`--text-muted`) is the dimmest text, anywhere,** on the page and on glass: 6.9 : 1 on the ground, 4.6 : 1 on the glass over white. The dim grey is `--text-disabled`, only for a disabled control.
+- **Muted is the dimmest text, anywhere:** `--text-muted` on the page (6.9 : 1 on the ground), `--text-muted-glass` on panel glass (4.5 : 1 on the glass over white). The dim grey is `--text-disabled`, only for a disabled control.
 - **11 px is the smallest text.** An avatar's initial is part of its picture, not text.
-- **The style check holds both:** 4.5 : 1 for the text colours (`--text`, `--text-muted`, `--accent`) on every surface and on the glass over white, no `font-size` under 11 px in any rule, and `--text-disabled` only in a disabled rule. Text uses those colours; a new text colour joins the check.
+- **The style check holds both:** 4.5 : 1 for the text colours (`--text`, `--text-muted`, `--accent`) on every surface, and for `--text`, `--text-muted-glass` and `--warn-glass` on the glass over white, no `font-size` under 11 px in any rule, and `--text-disabled` only in a disabled rule. Text uses those colours; a new text colour joins the check.
 
 ### Avatars and LIVE
 
@@ -821,7 +822,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **What sums up a list is pinned** (a rule for the whole app, #287): only the list scrolls, fading at the edge with more.
 - **The stage's light stays behind a panel beside it** (a rule for the whole app, #287): a side panel is a layer over the stage's, so the light glows through its frosted glass, blurred and dimmed, and never over its faces and words, which keep their own colours.
 - **A panel is see-through glass** (a rule for the whole app, #316): about 70% dark with a 32 px blur, so the room shows through it, softened; every panel and drop-up uses the one panel glass (`--panel`, `--panel-filter`), never its own blur.
-- **Text on a panel has its own quiet grey** (a rule for the whole app, #316): `--text-muted-glass`, lighter than the page's, so it reads over any picture behind the glass; off glass the page's grey stays.
+- **Text on a panel has its own quiet grey and amber** (a rule for the whole app, #316): `--text-muted-glass` and `--warn-glass`, lighter than the page's, so they read over any picture behind the glass; off glass the page's colours stay. A new text colour on a panel gets its glass version and joins the style check's glass list.
 - **The round buttons' glass is apart from the panels'** (a rule for the whole app, #316): `--glass` stays darker and lighter-blurred; a change to the panels leaves it alone.
 
 ## Keeping this page current

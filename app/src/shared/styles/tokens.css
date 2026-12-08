@@ -47,9 +47,10 @@
   /* The glass only blurs: its colour, --panel, does the dimming that keeps
      its text readable. */
   --panel-filter: blur(var(--blur-8));
-  /* The quiet grey on panel glass: lighter than the page's, so it reads over any picture behind the
-     see-through glass. Every piece of panel glass sets --text-muted (and --grey-164) to it inside. */
+  /* The quiet grey and the amber on panel glass: lighter than the page's, so they read over any picture
+     behind the see-through glass. Every piece of panel glass sets --text-muted and --warn to them inside. */
   --text-muted-glass: #cfcfd4;
+  --warn-glass: #ebce84;
   --sel-bg: var(--surface-raised);
   --sel-shadow: 0 var(--space-0-25) var(--space-0-5) var(--black-40);
   --sel-hover: #26262a;
@@ -96,7 +97,6 @@
   --grey-40-85: rgba(40, 40, 44, 0.85);
   --grey-58: #3a3a3d;
   --grey-90: #5a5a61;
-  --grey-164: #a4a4a9;
   --grey-189: #bdbdc0;
   --grey-202: #cacacd;
   --grey-208: #d0d0d3;

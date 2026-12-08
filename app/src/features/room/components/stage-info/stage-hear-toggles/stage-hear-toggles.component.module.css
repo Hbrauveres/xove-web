@@ -16,9 +16,9 @@
   border-radius: var(--radius-4);
   background: var(--panel);
   backdrop-filter: var(--panel-filter);
-  /* On glass the quiet greys are the glass's own: they read over any picture behind it. */
+  /* On glass the quiet grey and the amber are the glass's own: they read over any picture behind it. */
   --text-muted: var(--text-muted-glass);
-  --grey-164: var(--text-muted-glass);
+  --warn: var(--warn-glass);
   box-shadow: 0 var(--space-2) var(--space-7) var(--black-45);
 }
 
