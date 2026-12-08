@@ -1,8 +1,9 @@
-/* A holder of no height, sticky at the layer's top: the bar's change of shape never moves the page under it. */
+/* A holder of no height, sticky at the layer's top: the bar's change of shape never moves the page under it.
+   Above everything the page raises (its buttons, its banner's button), so nothing shows through the strip. */
 .hold {
   position: sticky;
   top: 0;
-  z-index: var(--layer-raised);
+  z-index: var(--layer-bars);
   height: 0;
 }
 

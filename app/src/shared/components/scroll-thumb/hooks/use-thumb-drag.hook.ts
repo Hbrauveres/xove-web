@@ -1,4 +1,4 @@
-import { type PointerEvent as ReactPointerEvent, type RefObject, useCallback, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, type RefObject, useCallback, useMemo, useState } from "react";
 import { THUMB_CLEAR_BOX, THUMB_CLEAR_PAGE } from "../constants/scroll-thumb.constants";
 import { boxOf, scrollingElement } from "../utils/scroll-source.util";
 import { scrollPerPixel } from "../utils/thumb-geometry.util";
@@ -32,5 +32,5 @@ export function useThumbDrag(scroller: RefObject<HTMLElement | null> | undefined
     },
     [scroller, page],
   );
-  return { dragging, onPointerDown };
+  return useMemo(() => ({ dragging, onPointerDown }), [dragging, onPointerDown]);
 }

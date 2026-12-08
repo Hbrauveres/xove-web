@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useMemo, useState } from "react";
 import { THUMB_CLEAR_BOX, THUMB_CLEAR_PAGE, THUMB_HIDDEN } from "../constants/scroll-thumb.constants";
 import type { Thumb } from "../types/scroll-thumb.types";
 import { boxOf, scrollingElement } from "../utils/scroll-source.util";
@@ -6,7 +6,8 @@ import { sameThumb, thumbOf } from "../utils/thumb-geometry.util";
 
 /**
  * The bar for a scrolling box (or the window): redrawn as it scrolls, as the window is resized and as what's
- * inside grows; lit while the pointer is over the box. Only a change in what's drawn sets state.
+ * inside grows; lit while the pointer is over the box's holder (the bar included). Only a change in what's drawn
+ * sets state.
  */
 export function useScrollThumb(
   scroller: RefObject<HTMLElement | null> | undefined,
@@ -24,7 +25,8 @@ export function useScrollThumb(
       setThumb((now) => (sameThumb(now, next) ? now : next));
     };
     const source: EventTarget = page ? window : element;
-    const pointed: EventTarget = page ? document.documentElement : element;
+    // The holder, not the box: the bar is the box's sibling, so it stays lit while the pointer reaches for it.
+    const pointed: EventTarget = page ? document.documentElement : (element.parentElement ?? element);
     const on = () => setLit(true);
     const off = () => setLit(false);
     update();
@@ -42,5 +44,5 @@ export function useScrollThumb(
       grows?.disconnect();
     };
   }, [scroller, content, page]);
-  return { thumb, lit };
+  return useMemo(() => ({ thumb, lit }), [thumb, lit]);
 }

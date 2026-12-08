@@ -24,7 +24,7 @@
 }
 
 /* A long list's scrollbar track stays clear of the list's rounded corners. */
-.list::-webkit-scrollbar-track {
+.list::-webkit-scrollbar-track:vertical {
   margin-block: var(--space-1-5);
 }
 

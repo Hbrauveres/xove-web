@@ -52,15 +52,16 @@ it("draws the bar clear of the box's corners and moves it as the box scrolls", (
   expect(thumb.style.transform).toBe("translateY(500px)");
 });
 
-it("lights up while the box is pointed at", () => {
+it("lights up while the box's holder is pointed at", () => {
   const { box, thumb } = scrolledBox(1000, 2000);
+  const holder = box.parentElement!;
   expect(thumb.dataset.lit).toBeUndefined();
   act(() => {
-    box.dispatchEvent(new Event("pointerenter"));
+    holder.dispatchEvent(new Event("pointerenter"));
   });
   expect(thumb.dataset.lit).toBe("true");
   act(() => {
-    box.dispatchEvent(new Event("pointerleave"));
+    holder.dispatchEvent(new Event("pointerleave"));
   });
   expect(thumb.dataset.lit).toBeUndefined();
 });

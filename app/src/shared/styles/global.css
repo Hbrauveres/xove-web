@@ -54,8 +54,8 @@ button {
 }
 
 /* Every scrollbar in the app is Xovê's slim one, wherever something doesn't fit (any window, any zoom): 4 px,
-   no arrows, white at 22%, 40% while its box is pointed at; its track stops 8 px short of the box's ends, clear
-   of a rounded corner. Chromium and Safari get only this: given the standard scrollbar-width too, Chrome would
+   no arrows, white at 22%, 40% while its box is pointed at; its track stops 16 px short of the box's ends (the
+   app's roundest box corner, a panel's), so it never enters a rounded corner; a picker's list sets its own. Chromium and Safari get only this: given the standard scrollbar-width too, Chrome would
    prefer that one, arrows included. Where a picture runs to the edge (a layer, a screen opened alone), Xovê
    draws its own over the content instead (ScrollThumb), and the browser's is hidden. */
 ::-webkit-scrollbar {
@@ -74,8 +74,12 @@ button {
   background: transparent;
 }
 
-::-webkit-scrollbar-track {
-  margin-block: var(--space-2);
+::-webkit-scrollbar-track:vertical {
+  margin-block: var(--radius-4);
+}
+
+::-webkit-scrollbar-track:horizontal {
+  margin-inline: var(--radius-4);
 }
 
 ::-webkit-scrollbar-thumb {

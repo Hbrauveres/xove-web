@@ -329,7 +329,7 @@ function layerParts(page: Page, name: string) {
     title,
     bar: title.locator(".."),
     back: layer.getByRole("button", { name: "Back" }),
-    scroller: title.locator("../../.."),
+    scroller: layer.locator(":scope > div").first(),
     thumb: layer.locator('[data-scroll-thumb="box"]'),
   };
 }
@@ -446,11 +446,18 @@ test("F-app-shell.18 Xovê's scrollbar over a layer and a screen alone, clear of
   expect.soft(end).toBeLessThan(1);
   const last = await boxOf(thumb);
   expect.soft(Math.round(l.y + l.height - 1 - (last.y + last.height))).toBe(16);
+  // The keys scroll the layer as before: Page Down from inside it.
+  await scroller.evaluate((box) => box.scrollTo(0, 0));
+  await layer.getByRole("button", { name: "Back" }).focus();
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => scroller.evaluate((box) => box.scrollTop)).toBeGreaterThan(0);
   // A profile opened alone: the page scrolls under Xovê's own.
   await openScene(page, "banners=1&comments=many&page=person");
   await expect.soft(page.locator('[data-scroll-thumb="page"]')).toBeVisible();
   expect.soft(await page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth)).toBe("none");
-  // In a browser that draws scrollbars (this one's are hidden): no lane beside a layer or a screen alone,
+  // A second browser, launched here: the project's browsers hide their scrollbars (Playwright's default for
+  // steady pictures), and a scrollbar's lane can only be measured where one is drawn.
+  // In a browser that draws scrollbars: no lane beside a layer or a screen alone,
   // and every other box's lane is the slim 4 px one, at 1920 × 1080 and at 1280 × 720.
   const shown = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
   try {

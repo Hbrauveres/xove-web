@@ -38,3 +38,11 @@ it("stops following the pointer once it's let go", () => {
   bar.dispatchEvent(Object.assign(new Event("pointermove"), { clientY: 200 }));
   expect(box.scrollTop).toBe(0);
 });
+
+it("keeps the same answer while nothing it holds changes", () => {
+  const scroller = { current: aBox() };
+  const { result, rerender } = renderHook(() => useThumbDrag(scroller, false));
+  const once = result.current;
+  rerender();
+  expect(result.current).toBe(once);
+});
