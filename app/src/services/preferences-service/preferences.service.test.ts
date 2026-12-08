@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_VOICE, MIC_PROCESSING_KEY } from "./constants/preferences.constants";
 import {
   loadAdminView,
+  loadInviteAnswered,
   loadAmbilight,
   loadCameraDevice,
   loadHearing,
@@ -9,6 +10,7 @@ import {
   loadStreamSettings,
   loadVoicePrefs,
   saveAdminView,
+  saveInviteAnswered,
   saveAmbilight,
   saveCameraDevice,
   saveHearing,
@@ -145,6 +147,14 @@ describe("the ambilight", () => {
   it("ignores a brightness out of range", () => {
     localStorage.setItem("xove.ambilight.brightness", "7");
     expect(loadAmbilight().brightness).toBe(0.9);
+  });
+});
+
+describe("the invite to set up a profile", () => {
+  it("is unanswered until answered, then remembered", () => {
+    expect(loadInviteAnswered()).toBe(false);
+    saveInviteAnswered();
+    expect(loadInviteAnswered()).toBe(true);
   });
 });
 

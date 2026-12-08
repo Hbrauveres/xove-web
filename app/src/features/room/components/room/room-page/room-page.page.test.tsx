@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "@shared/stores/auth-store";
-import { aUser, installFakeApi, someoneSharing } from "../../../../../testing/fakes/api.fake";
+import { aProfile } from "../../../../../testing/factories/profile.factory";
+import { aUser, installFakeApi, MY_CODE, someoneSharing } from "../../../../../testing/fakes/api.fake";
 import { lastRoom } from "../../../../../testing/fakes/livekit.fake";
 import { clockUser, onFakeClock } from "../../../../../testing/factories/clock.factory";
 import { startFrom } from "../../../../../testing/factories/stage-steps.factory";
@@ -332,5 +333,16 @@ describe("room: starting from fullscreen", () => {
     await pickScreen(user);
 
     expect(frame).toContainElement(await screen.findByRole("alert"));
+  });
+});
+
+describe("room: the invite to set up my profile", () => {
+  it("asks a member from before profiles, with nothing of their own, over the room once it's ready", async () => {
+    const server = installFakeApi({ me: member() });
+    server.profiles = [aProfile({ code: MY_CODE, name: "Henrique Brauveres", joined: "2024-01-15" })];
+    renderRoom();
+    await connected();
+
+    expect(await screen.findByRole("dialog", { name: "Set up your profile" })).toHaveTextContent("Henrique Brauveres");
   });
 });

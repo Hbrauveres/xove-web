@@ -44,6 +44,16 @@ export const TitleOnCover: Story = {
   },
 };
 
+/** Its heading centred under a cover that centres a person's picture: the invite to set up a profile. */
+export const Centred: Story = {
+  args: {
+    size: "sm",
+    title: "Set up your profile",
+    centred: true,
+    cover: <div style={{ aspectRatio: 3.5, background: "var(--accent)" }} />,
+  },
+};
+
 /** A whole screen over the room: the bar floating at its top, the back arrow, Esc. */
 export const Layer: Story = {
   args: {

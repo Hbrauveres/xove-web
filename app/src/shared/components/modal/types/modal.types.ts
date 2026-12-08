@@ -22,6 +22,8 @@ interface WindowProps extends Shared {
   cover?: ReactNode | undefined;
   /** The heading on the cover's bottom-left, over a short fade into the card (an image's editor). */
   titleOnCover?: boolean | undefined;
+  /** Its heading centred, under a cover that centres what's on it (a person's picture). */
+  centred?: boolean | undefined;
   /** The wheel anywhere on it, the card and its cover alike (an image's editor zooms with it). */
   onWheel?: WheelEventHandler<HTMLDialogElement> | undefined;
   /** sm: a short question or a narrow card (the seat offer, the banner editor); md: a small form (the profile's). */
@@ -40,6 +42,7 @@ interface LayerProps extends Shared {
   keepOpen?: never;
   cover?: never;
   titleOnCover?: never;
+  centred?: never;
   closeOutside?: never;
   onWheel?: never;
   /** Where the dialog's own element is, to move it (the grow from a popup). */

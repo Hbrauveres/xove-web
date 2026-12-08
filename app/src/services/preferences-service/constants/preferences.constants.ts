@@ -16,6 +16,8 @@ export const MIC_DEVICE_KEY = "xove.mic.device";
 /** An admin's choice to see what only admins see (hidden names, every comment's delete). */
 export const ADMIN_VIEW_KEY = "xove.admin.view";
 export const MIC_PROCESSING_KEY = "xove.mic.processing";
+/** Set once the invite to set up a profile was answered here, either way: it never shows again. */
+export const PROFILE_INVITE_KEY = "xove.profile.invite.answered";
 
 /** The qualities each kind of stream may be sent at, best first: a camera goes up to 720p. */
 export const STREAM_QUALITIES: Record<StreamKind, readonly StreamQuality[]> = {
