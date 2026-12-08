@@ -1,5 +1,6 @@
 import type { IconDrawing } from "../types/icon.types";
 import { EDITOR_ICONS } from "./editor-icons.constants";
+import { ENTRY_ICONS } from "./entry-icons.constants";
 import { LINE, ROUND_ENDS, SMALL } from "./icon-lines.constants";
 import { PROFILE_ICONS } from "./profile-icons.constants";
 
@@ -290,4 +291,5 @@ export const ICONS = {
   },
   ...EDITOR_ICONS,
   ...PROFILE_ICONS,
+  ...ENTRY_ICONS,
 } as const satisfies Record<string, IconDrawing>;
