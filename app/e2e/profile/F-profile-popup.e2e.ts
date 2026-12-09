@@ -9,6 +9,7 @@ import { spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
 import { recordCueLooks, ringColours } from "../support/cue.ts";
 import { voiceOn } from "../support/harness.ts";
 import { expectCut, expectTipOnRest, LONG_NAME, nameIn } from "../support/names.ts";
+import { ROW_AND_CARD_PX, typeOf, widthOf } from "../support/looks.ts";
 
 /** Someone's popup, opened from their name under the stage (they're on it). */
 async function popupOf(page: Page, who: string, name: string) {
@@ -201,4 +202,18 @@ test("F-profile-popup.9 a live person's photo in the popup wears the red ring, n
   const stop = await recordCueLooks(page, { face }, "");
   await observe(page, info, { popup }, () => spend(page, VOICE_LISTEN_MS));
   expect.soft(new Set((await stop()).map((f) => ringColour(f.looks.face!)))).toEqual(new Set(["red"]));
+});
+
+test("F-profile-popup.10 the card from the stage's face is the drawer's card: the same face and name", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  const popup = await popupOf(page, "Marina", "Marina's profile");
+  await observe(page, info, { popup }, () => page.mouse.move(1, 1));
+  expect.soft(await widthOf(popup.locator("[data-ring] img"))).toBe(ROW_AND_CARD_PX.cardFace);
+  expect.soft(await typeOf(nameIn(popup, "Marina"))).toEqual({
+    size: ROW_AND_CARD_PX.cardName,
+    family: "IBM Plex Sans",
+    weight: "700",
+  });
 });
