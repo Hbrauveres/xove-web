@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Button } from "@shared/components/button";
 import { ProfileEditorCard } from "./profile-editor-card.component";
 
 const meta = {
@@ -9,7 +10,7 @@ const meta = {
     place: "step",
     top: <div style={{ height: "7.75rem", background: "linear-gradient(90deg, #4b2bb0, #d1245a)" }} />,
     children: <p style={{ margin: 0 }}>The tools</p>,
-    actions: <button type="button">Save</button>,
+    actions: <Button variant="primary">Save</Button>,
     onCancel: () => {},
   },
 } satisfies Meta<typeof ProfileEditorCard>;
