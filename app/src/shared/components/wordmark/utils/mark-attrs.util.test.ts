@@ -22,7 +22,7 @@ it("sizes the drawing by its height, its width following its box", () => {
   const mark = wordMark();
   const attrs = boxAttrs(mark.viewBox, 26);
   expect(attrs.height).toBe(rem(26));
-  expect(parseFloat(attrs.width)).toBeCloseTo((26 * mark.viewBox.width) / mark.viewBox.height / PX_PER_REM);
+  expect(parseFloat(attrs.width ?? "")).toBeCloseTo((26 * mark.viewBox.width) / mark.viewBox.height / PX_PER_REM);
   expect(dotAttrs(mark.dot).fill).toBe("var(--accent)");
   expect(wipeAttrs(mark.frame).width).toBe(mark.frame.right - mark.frame.left);
 });
