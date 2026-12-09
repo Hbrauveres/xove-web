@@ -15,4 +15,8 @@ describe("placeRow", () => {
   it("keeps the side it chose", () => {
     expect(placeRow(picture(1000), 40, 1080, true).below).toBe(true);
   });
+
+  it("grows its gap with the room's scale: 6 px under the picture at 1×, 12 at 2×", () => {
+    expect(placeRow(picture(100), 40, 1080, null, 2)).toEqual({ below: true, left: 100, width: 128, top: 184 });
+  });
 });

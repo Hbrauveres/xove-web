@@ -1,4 +1,5 @@
 import type { CssVars } from "@shared/types/css-vars.types";
+import { rem } from "@shared/utils/rem.util";
 import { useDropUp } from "./hooks/use-drop-up.hook";
 import styles from "./drop-up.component.module.css";
 import type { DropUpProps } from "./types/drop-up.types";
@@ -12,7 +13,7 @@ import type { DropUpProps } from "./types/drop-up.types";
  */
 export function DropUp({ label, enabled, trigger, open: told, onOpenChange, width, redirect, children }: DropUpProps) {
   const { open, root, handlers } = useDropUp({ enabled, open: told, onOpenChange, redirect });
-  const style: CssVars | undefined = width ? { "--dropup-width": `${width}px` } : undefined;
+  const style: CssVars | undefined = width ? { "--dropup-width": rem(width) } : undefined;
 
   // Always the same wrapper around the button, so it keeps the keyboard's focus when its
   // stream starts or stops; only the drop-up and its handlers come and go.

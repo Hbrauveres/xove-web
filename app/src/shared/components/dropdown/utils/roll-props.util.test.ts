@@ -8,7 +8,7 @@ it("rolls a panel by its height, and one grown from its corner by its width too"
     "data-grow": "down",
   });
   expect(rollProps("corner", true, 400)).toEqual({
-    style: { gridTemplateRows: "1fr", gridTemplateColumns: "1fr", width: 400 },
+    style: { gridTemplateRows: "1fr", gridTemplateColumns: "1fr", width: "25rem" },
     "data-rolled": "out",
     "data-grow": "corner",
   });

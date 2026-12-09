@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import { rem } from "@shared/utils/rem.util";
 import { Panel } from "@shared/components/panel";
 import { useFloating } from "@shared/stores/floating-store";
 import styles from "./dropdown.component.module.css";
@@ -55,7 +56,7 @@ export function Dropdown({
       <Panel className={styles.glass}>
         {grow === "corner" ? (
           // Its whole width while the glass grows around it, so its rows never reflow.
-          <div className={styles.content} style={{ width }} data-content>
+          <div className={styles.content} style={{ width: width === undefined ? undefined : rem(width) }} data-content>
             {children}
           </div>
         ) : (

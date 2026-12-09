@@ -1,4 +1,5 @@
 import { HALF } from "../../../../constants/math.constants";
+import { rem } from "@shared/utils/rem.util";
 import { ROW_GAP } from "../constants/stage-player.constants";
 
 /**
@@ -12,6 +13,6 @@ export function settingsPlace(
 ): { "--cog-x": string; "--above-row": string } {
   return {
     "--cog-x": `${cog.left + cog.width * HALF - player.left}px`,
-    "--above-row": `${player.bottom - row.top + ROW_GAP}px`,
+    "--above-row": `calc(${player.bottom - row.top}px + ${rem(ROW_GAP)})`,
   };
 }

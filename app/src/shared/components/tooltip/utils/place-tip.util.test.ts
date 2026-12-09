@@ -45,3 +45,11 @@ it("beside: right of its control, centred on it, or left of it where the window 
     at: "left",
   });
 });
+
+it("grows its gaps with the room's scale: 10 px above at 1×, 20 at 2×", () => {
+  expect(placeTip(control(500, 500), { width: 100, height: 20 }, 1920, { scale: 2 })).toMatchObject({
+    top: 460,
+    at: "above",
+  });
+  expect(placeTip(control(0, 500), { width: 100, height: 20 }, 1920, { scale: 2 }).left).toBe(16);
+});

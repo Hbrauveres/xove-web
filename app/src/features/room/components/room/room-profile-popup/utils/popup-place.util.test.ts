@@ -28,3 +28,8 @@ it("goes over the stage's info row, its left edge lined up, or under it with no 
     top: 188,
   });
 });
+
+it("grows its gaps with the room's scale: 8 px under the name at 1×, 16 at 2×", () => {
+  const anchor = { left: 40, right: 140, top: 100, bottom: 130 };
+  expect(popupPlace({ anchor, side: "below", ...size, window, scale: 2 })).toEqual({ left: 40, top: 146 });
+});

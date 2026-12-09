@@ -172,13 +172,13 @@ describe("the settings over the player", () => {
   it("open over the cog in the corner with nobody live", () => {
     sizes();
     const { container } = render(<Player sharers={[]} controls={open} />);
-    expect(placed(container.firstElementChild as HTMLElement)).toEqual(["920px", "70px"]);
+    expect(placed(container.firstElementChild as HTMLElement)).toEqual(["920px", "calc(60px + 0.625rem)"]);
   });
 
   it("open over Go live over someone else's stream", () => {
     sizes();
     const { container } = render(<Player sharers={[aSharer()]} controls={open} />);
-    expect(placed(container.firstElementChild as HTMLElement)).toEqual(["920px", "70px"]);
+    expect(placed(container.firstElementChild as HTMLElement)).toEqual(["920px", "calc(60px + 0.625rem)"]);
   });
 
   it("open over my cog over my own stream", () => {
@@ -194,7 +194,7 @@ describe("the settings over the player", () => {
         controls={aStreamControls({ settingsOpen: true, mine: { screen: true, camera: false } })}
       />,
     );
-    expect(placed(container.firstElementChild as HTMLElement)).toEqual(["920px", "70px"]);
+    expect(placed(container.firstElementChild as HTMLElement)).toEqual(["920px", "calc(60px + 0.625rem)"]);
   });
 });
 
