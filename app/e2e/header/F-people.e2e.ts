@@ -430,11 +430,17 @@ async function unfoldMarina(drawer: Locator): Promise<void> {
   await cardSettled(drawer);
 }
 
-/** Marina's card unfolded, at rest. */
+/** Marina's card unfolded, at rest: its last step reached and its fades ended (a busy machine lags them). */
 async function cardSettled(drawer: Locator): Promise<void> {
   await drawer.getByRole("article", { name: "Marina's profile" }).waitFor();
-  await drawer.locator(PLACE.place).and(drawer.page().locator('[data-phase="idle"]')).waitFor();
+  const place = drawer.locator(PLACE.place);
+  await place.and(drawer.page().locator('[data-phase="idle"]')).waitFor();
+  await untilStill(place);
 }
+
+/** Marina's row blank, waiting for her profile. */
+const waiting = (drawer: Locator) =>
+  drawer.locator(PLACE.place).and(drawer.page().locator('[data-phase="wait"]')).waitFor();
 
 /** The shine's animations running in the page. */
 const shines = (page: Page) =>
@@ -497,7 +503,7 @@ test("F-people.19 a card waits for its whole profile at its row's height, then g
     .first()
     .click();
   // While it waits, a faint light sweeps across the blank row.
-  await spend(page, HOVER_REST_MS);
+  await waiting(drawer);
   expect.soft(await shines(page)).toBeGreaterThan(0);
   await cardSettled(drawer);
   const frames = await stop();
@@ -548,7 +554,7 @@ test("F-people.21 with reduced motion the drawer and a card reach each state at 
     .getByRole("button", { name: /^Marina's profile/ })
     .first()
     .click();
-  await spend(page, HOVER_REST_MS);
+  await waiting(drawer);
   expect.soft(await shines(page)).toBe(0);
   await cardSettled(drawer);
   frames = await stop();

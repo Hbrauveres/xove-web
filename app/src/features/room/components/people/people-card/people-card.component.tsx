@@ -3,7 +3,6 @@ import { Icon } from "@shared/components/icon";
 import { IconButton } from "@shared/components/icon-button";
 import { ProfileCard } from "@shared/components/profile-card";
 import { useOpenScreen } from "@shared/hooks/use-open-screen.hook";
-import { useProfile } from "@shared/stores/profile-cache-store";
 import { PROFILE_MISSING } from "../../../constants/profile-popup.constants";
 import { popupLabel } from "../../../utils/popup-label.util";
 import { FOLD_ICON_SIZE } from "./constants/people-card.constants";
@@ -16,9 +15,8 @@ import type { PeopleCardProps } from "./types/people-card.types";
  * before it grows into this, so it's drawn whole at once, the keyboard on its name. Its ✕, Escape or a
  * press on its top folds it back; its name opens the full profile, grown from the card.
  */
-export function PeopleCard({ code, mine, live, talking, onFold }: PeopleCardProps) {
+export function PeopleCard({ code, entry, mine, live, talking, onFold }: PeopleCardProps) {
   const card = useRef<HTMLElement>(null);
-  const entry = useProfile(code);
   const openScreen = useOpenScreen();
   const label = popupLabel(entry, mine);
   const ready = entry.status === "ready";

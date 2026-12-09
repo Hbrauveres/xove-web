@@ -23,13 +23,21 @@ it("is ready once the profile is there and its pictures decoded", async () => {
   );
   const { result } = renderHook(() => useCardReady("P0000002", true));
   await waitFor(() => expect(decoding).toHaveLength(1));
-  expect(result.current).toBe(false);
+  expect(result.current.ready).toBe(false);
   decoding[0]?.();
-  await waitFor(() => expect(result.current).toBe(true));
+  await waitFor(() => expect(result.current.ready).toBe(true));
 });
 
 it("is ready when there's no one with that code: the card says so", async () => {
   installFakeApi();
   const { result } = renderHook(() => useCardReady("P9999999", true));
-  await waitFor(() => expect(result.current).toBe(true));
+  await waitFor(() => expect(result.current.ready).toBe(true));
+});
+
+it("is ready when the profile failed, without asking again: the card says so", async () => {
+  const server = installFakeApi();
+  server.failures.set("GET /api/people/P0000002", { status: 500 });
+  const { result } = renderHook(() => useCardReady("P0000002", true));
+  await waitFor(() => expect(result.current).toMatchObject({ ready: true, entry: { status: "failed" } }));
+  expect(server.calls.filter((c) => c.path === "/api/people/P0000002")).toHaveLength(1);
 });

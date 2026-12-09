@@ -21,14 +21,14 @@ export function PeopleRow({ person, mine, live, talking, line, end, open, onTogg
     holder.current?.querySelector<HTMLElement>("button")?.focus();
     onFolded();
   }, [onFolded]);
-  const ready = useCardReady(person.id, open);
+  const { entry, ready } = useCardReady(person.id, open);
   const { shown, phase } = useUnfold(open, holder, folded, ready);
   useCardInView(holder, shown, phase);
 
   return (
     <div ref={holder} className={styles.holder} data-phase={phase} data-shown={shown}>
       {shown === "card" ? (
-        <PeopleCard code={person.id} mine={mine} live={live} talking={talking} onFold={onToggle} />
+        <PeopleCard code={person.id} entry={entry} mine={mine} live={live} talking={talking} onFold={onToggle} />
       ) : (
         <PersonRow
           className={styles.row}

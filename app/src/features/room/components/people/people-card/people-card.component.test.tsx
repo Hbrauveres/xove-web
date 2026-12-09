@@ -7,21 +7,20 @@ import { codeOf, installFakeApi } from "../../../../../testing/fakes/api.fake";
 import { PeopleCard } from "./people-card.component";
 
 function setup(live = false) {
-  const server = installFakeApi();
-  server.profiles = [aProfile({ code: codeOf(7), name: "Marina", about: "Hi" })];
+  installFakeApi();
+  const profile = aProfile({ code: codeOf(7), name: "Marina", about: "Hi" });
   const onFold = vi.fn();
   render(
     <MemoryRouter>
-      <PeopleCard code={codeOf(7)} mine={false} live={live} onFold={onFold} />
+      <PeopleCard code={codeOf(7)} entry={{ status: "ready", profile }} mine={false} live={live} onFold={onFold} />
     </MemoryRouter>,
   );
   return { onFold };
 }
 
 describe("a person's card, unfolded in the drawer", () => {
-  it("shows the profile, the focus on its name, and no stand-in while it comes", async () => {
+  it("shows the profile it's given, the focus on its name", async () => {
     setup();
-    expect(screen.queryByRole("status")).toBeNull();
     expect(await screen.findByRole("article", { name: "Marina's profile" })).toHaveTextContent("Hi");
     expect(screen.getByRole("button", { name: "Open Marina's profile" })).toHaveFocus();
   });

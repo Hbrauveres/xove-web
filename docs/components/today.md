@@ -81,11 +81,11 @@ How many people are here; it opens and folds the **people drawer** beside the st
 <td><img src="img/today/people-drawer.webp" width="320" alt="The drawer beside the stage: the seats, On screen and Watching, the waiting line"><br><sub>The seats, On screen and Watching, the waiting line</sub></td>
 </tr></table>
 
-A column at the right of the room, beside the stage (the stage keeps its width): People | Chat tabs, the seats as a glowing line and "12/20", past 8 people a field to find a name, then **On screen** (who's live, the stage's first) and **Watching** (me first, then by arrival), each person with a line ("Watching Rafa", "Watching you", "Hanging around"), and the waiting line pinned at the bottom. A row unfolds that person's card in place (one at a time; ✕, its top or Escape folds it). The up arrow, the people button or Escape folds the drawer. Chat says it isn't available yet.
+A column at the right of the room, beside the stage (the stage keeps its width): People | Chat tabs, the seats as a glowing line and "12/20", past 8 people a field to find a name, then **On screen** (who's live, the stage's first) and **Watching** (me first, then by arrival), each person with a line ("Watching Rafa", "Watching you", "Hanging around"), and the waiting line pinned at the bottom. Opening, the stage slides aside, then the drawer drops from the button and its content fades in; folding, the reverse, an open card folding first. A row unfolds that person's card in place (one at a time; ✕, its top or Escape folds it): the blank row waits for the whole profile, a faint light sweeping across it, then grows once into the card. The up arrow, the people button or Escape folds the drawer. Chat says it isn't available yet.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/people/` : the drawer `people-drawer/`, over the session `room-people/`, the list `people-list/` (sections, order and lines in its `utils/`), `people-heading/`, `people-seats/`, `people-row/` (the unfold's steps), `people-card/` (on the shared `profile-card/`), `people-live-line/` | Here | New (#287) |
+| `features/room/components/people/` : the drawer `people-drawer/`, over the session `room-people/`, the list `people-list/` (sections, order and lines in its `utils/`), `people-heading/`, `people-seats/`, `people-row/` (the unfold's steps, waiting for the card's profile and pictures), `people-card/` (on the shared `profile-card/`), `people-live-line/` | Here | New (#287); drops from its button, cards wait then grow once (#322) |
 
 ### My picture button and my menu
 

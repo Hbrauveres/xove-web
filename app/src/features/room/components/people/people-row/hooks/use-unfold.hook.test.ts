@@ -32,7 +32,19 @@ describe("unfolding a row", () => {
     wait(UNFOLD.blank * 20);
     expect(hook.result.current).toEqual({ shown: "row", phase: "wait" });
     hook.rerender({ open: true, ready: true });
+    act(() => vi.advanceTimersByTime(0));
     expect(hook.result.current).toEqual({ shown: "card", phase: "glide" });
+  });
+
+  it("says it's folded when asked back while it still waits as a row", () => {
+    const { hook, onFolded, settle } = setup(false);
+    hook.rerender({ open: true, ready: false });
+    act(() => vi.advanceTimersByTime(UNFOLD.out));
+    expect(hook.result.current.phase).toBe("wait");
+    hook.rerender({ open: false, ready: false });
+    settle();
+    expect(hook.result.current).toEqual({ shown: "row", phase: "idle" });
+    expect(onFolded).toHaveBeenCalledTimes(1);
   });
 
   it("waits at least a moment even when the card is ready at once", () => {

@@ -1,4 +1,6 @@
 import { expect, it, vi } from "vitest";
+import { onFakeClock } from "@testing/factories/clock.factory";
+import { PICTURE_WAIT_MS } from "../constants/people-row.constants";
 import { picturesReady } from "./pictures-ready.util";
 
 /** Pictures that decode when told to, by address: `done(address)` or `fail(address)`. */
@@ -37,4 +39,15 @@ it("counts a picture that fails as done", async () => {
 it("has nothing to wait for without addresses", async () => {
   fakePictures();
   await expect(picturesReady([null, undefined])).resolves.toBeUndefined();
+});
+
+it("stops waiting for a picture that never loads", async () => {
+  onFakeClock();
+  fakePictures();
+  let ready = false;
+  void picturesReady(["/stuck.webp"]).then(() => (ready = true));
+  await vi.advanceTimersByTimeAsync(PICTURE_WAIT_MS - 1);
+  expect(ready).toBe(false);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(ready).toBe(true);
 });
