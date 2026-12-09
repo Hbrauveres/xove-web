@@ -61,7 +61,8 @@ test("F-pills.3 a label pill names a preview: 22 px of glass, a face, then its w
   expect.soft((await boxOf(pill)).height).toBe(await pxOf(page, SIZE.labelPill));
   await expect.soft(pill).toHaveCSS("background-color", await computed(page, "background-color", LOOK.glass));
   await expect.soft(pill).toHaveCSS("font-weight", WEIGHT.medium);
-  await expect.soft(pill.locator("[data-initial]")).toHaveAttribute("data-initial", "R");
+  // Rafa's photo, as the room has it.
+  await expect.soft(pill.locator("img")).toBeVisible();
   // Inside its picture.
   expect.soft(inside(await boxOf(pill), await boxOf(preview))).toBe(true);
 });

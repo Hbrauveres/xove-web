@@ -79,7 +79,8 @@ test("F-text-blocks.5 the face of who's live wears a slim red ring, apart from i
   await observe(page, info, { face }, async () => {
     await pointAway(page);
   });
-  await expect.soft(face).toHaveAttribute("data-initial", "M");
+  // Marina's photo, inside the ringed frame.
+  await expect.soft(face.locator("img")).toBeVisible();
   const ring = await face.evaluate(
     (e) => getComputedStyle(e).boxShadow + " | " + getComputedStyle(e, "::after").boxShadow,
   );

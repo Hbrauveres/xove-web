@@ -34,6 +34,7 @@ import { FakeEventSource } from "@testing/fakes/event-source.fake";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
 import { harnessName, harnessQuery } from "./query";
 import { installRoomPanel } from "./room";
+import { PHOTOS } from "./photos";
 import { installGoogleWindow } from "./google-window";
 
 type Scene = { w: number; h: number; draw: (c: CanvasRenderingContext2D, t: number) => void };
@@ -260,6 +261,8 @@ if (page === "waiting") server.seat = { status: "waiting", place: 2 };
 // A seat is free for me: the offer, with 30 seconds to enter.
 if (page === "offered")
   server.seat = { status: "offered", until: new Date(Date.now() + 30_000).toISOString(), seconds: 30 };
+// Marina and Rafa have photos, everywhere the API gives one: the room, their profiles.
+server.pictures = PHOTOS;
 server.here = [
   { code: MY_CODE, name: harnessName("Henrique"), picture: null, since: ago(24), mine: true },
   { code: "P0000002", name: harnessName("Marina"), picture: null, since: ago(18), mine: false },
@@ -280,6 +283,7 @@ server.profiles = [
     name: harnessName("Marina"),
     joined: "2024-03-02",
     previousNames: ["Mari"],
+    picture: PHOTOS["P0000002"] ?? null,
     // A name she hid: the API sends it to admins only.
     ...(params.get("admin") === "1" ? { hiddenNames: ["Marinha"] } : {}),
     about: "Friday games and too much coffee.",
@@ -288,7 +292,7 @@ server.profiles = [
       { network: "DISCORD", handle: "marina", url: null },
     ],
   }),
-  aProfile({ code: "P0000003", name: harnessName("Rafa"), joined: "2025-06-20" }),
+  aProfile({ code: "P0000003", name: harnessName("Rafa"), joined: "2025-06-20", picture: PHOTOS["P0000003"] ?? null }),
   aProfile({ code: "P0000004", name: "Ana", joined: "2026-02-11" }),
   aProfile({ code: "P0000005", name: "Bia", joined: "2024-01-20" }),
 ];
