@@ -14,9 +14,9 @@ import styles from "./profile-comments-acts.component.module.css";
 import type { ProfileCommentsActsProps } from "./types/profile-comments-acts.types";
 
 /**
- * The Comments card's acts, at its title's end: Leave a comment while they're on (its bubble alone in a tight card), and on my own a
- * "…" opening the section's options: one switch, Comments, its bubble crossed while they're off. Flipping it leaves
- * the menu open; Esc, a press outside or the "…" closes it.
+ * The Comments card's acts, at its title's end: Leave a comment while they're on (its bubble alone in a
+ * tight card), and on my own a "…" opening the section's options: one switch, Comments, its bubble crossed while
+ * they're off. Flipping it leaves the menu open; Esc, a press outside or the "…" closes it.
  */
 export function ProfileCommentsActs({ canTurn, on, writing, onTurn, onWrite }: ProfileCommentsActsProps) {
   const [open, setOpen] = useState(false);

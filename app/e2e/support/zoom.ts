@@ -1,4 +1,4 @@
-// The browser's zoom on the 1920 × 1080 screen the cases run on (ADR-0130): zoomed to Z, a page is laid
+// The browser's zoom on the 1920 × 1080 screen the cases run on: zoomed to Z, a page is laid
 // out in a window of 1920 / Z × 1080 / Z CSS pixels, which is what zooming changes for its layout.
 import type { Page } from "@playwright/test";
 
