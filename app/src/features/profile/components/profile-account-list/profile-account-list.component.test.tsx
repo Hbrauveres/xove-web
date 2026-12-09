@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { Account } from "@services/xove-api-service";
 import { ProfileAccountList } from "./profile-account-list.component";
 
@@ -47,9 +47,10 @@ it("moves an account with the arrow keys on its row, in order mode", async () =>
   expect(order()).toBe("STEAM,GITHUB,TWITCH");
 });
 
-it("moves an account dragged over another, in order mode", async () => {
+it("moves an account dragged over another, in order mode", () => {
+  vi.useFakeTimers();
   render(<List start={[twitch, steam, github]} />);
-  await userEvent.click(screen.getByRole("button", { name: "Reorder" }));
+  fireEvent.click(screen.getByRole("button", { name: "Reorder" }));
   const rows = screen.getAllByRole("listitem");
   rows.forEach((row, i) => {
     row.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: i * 50, width: 300, height: 44 });
@@ -59,8 +60,11 @@ it("moves an account dragged over another, in order mode", async () => {
   fireEvent.pointerDown(grip, { pointerId: 1, clientY: 110 });
   fireEvent.pointerMove(grip, { pointerId: 1, clientY: 10 });
   fireEvent.pointerUp(grip, { pointerId: 1 });
+  // It glides into its place first.
+  act(() => vi.advanceTimersByTime(180));
 
   expect(order()).toBe("GITHUB,TWITCH,STEAM");
+  vi.useRealTimers();
 });
 
 it("adds one from the dialog, and removes one", async () => {

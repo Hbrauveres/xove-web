@@ -14,6 +14,7 @@ const row = (ordering: boolean, onChange = vi.fn(), onRemove = vi.fn()) =>
         of={3}
         pastPopup={false}
         ordering={ordering}
+        shift={{ y: 0, held: false, snap: false }}
         grip={grip}
         onChange={onChange}
         onRemove={onRemove}

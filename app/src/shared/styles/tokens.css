@@ -278,6 +278,9 @@
   --thread-line: rgb(255 255 255 / 0.14);
   /* A soft button: a pill of light fill on whatever is under it (a banner, a card, the header). */
   --soft-fill: rgb(255 255 255 / 0.08);
+  /* A row picked up to be dragged: a touch larger, on a soft shadow. */
+  --lift-scale: 1.02;
+  --lift-shadow: 0 0.625rem 1.5rem var(--black-45);
   --soft-fill-hover: rgb(255 255 255 / 0.13);
   --soft-height: 2.125rem;
   /* The crop's hint on the cover, over any picture. */

@@ -1,4 +1,5 @@
 import type { KeyboardEvent, PointerEvent } from "react";
+import type { RowShift } from "../../../types/row-shift.types";
 import type { Account } from "@services/xove-api-service";
 
 export interface ProfileAccountRowProps {
@@ -12,11 +13,13 @@ export interface ProfileAccountRowProps {
   ordering: boolean;
   /** While ordering: held and dragged, or the arrow keys, move it. */
   grip: {
-    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => void;
-    onPointerMove: (e: PointerEvent<HTMLButtonElement>) => void;
+    onPointerDown: (e: PointerEvent<HTMLElement>) => void;
+    onPointerMove: (e: PointerEvent<HTMLElement>) => void;
     onPointerUp: () => void;
-    onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
+    onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
   };
+  /** Where it's drawn while a row is dragged: moved, held, or put in place at once. */
+  shift: RowShift;
   onChange: () => void;
   onRemove: () => void;
 }

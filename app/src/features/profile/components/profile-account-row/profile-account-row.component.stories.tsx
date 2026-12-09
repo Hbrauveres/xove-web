@@ -10,6 +10,7 @@ const meta = {
     of: 3,
     pastPopup: false,
     ordering: false,
+    shift: { y: 0, held: false, snap: false },
     grip: { onPointerDown: () => {}, onPointerMove: () => {}, onPointerUp: () => {}, onKeyDown: () => {} },
     onChange: () => {},
     onRemove: () => {},
@@ -26,3 +27,5 @@ export const Linked: Story = {};
 export const NoLink: Story = { args: { account: { network: "DISCORD", handle: "veres", url: null } } };
 /** While ordering: the whole row moves it, its grip at the end, no change or remove. */
 export const Ordering: Story = { args: { ordering: true } };
+/** Held while ordering: lifted, a touch larger, on its shadow. */
+export const Held: Story = { args: { ordering: true, shift: { y: 0, held: true, snap: false } } };

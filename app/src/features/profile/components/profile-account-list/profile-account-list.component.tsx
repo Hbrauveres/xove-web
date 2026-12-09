@@ -2,20 +2,12 @@ import { useRef } from "react";
 import { Button } from "@shared/components/button";
 import { Icon } from "@shared/components/icon";
 import { SoftCard } from "@shared/components/soft-card";
-import { BRAND_ICONS } from "@shared/constants/brand-icons.constants";
-import { ACCOUNTS_MAX, POPUP_ACCOUNTS } from "../../constants/profile-rules.constants";
-import {
-  ACCOUNT_REMOVE_NOTE,
-  ACCOUNTS_DONE,
-  ACCOUNTS_EMPTY,
-  ACCOUNTS_NOTE,
-  ACCOUNTS_ORDER_NOTE,
-  ACCOUNTS_REORDER,
-} from "../../constants/profile-words.constants";
-import { ProfileAccountDialog } from "../profile-account-dialog";
+import { ACCOUNTS_MAX, ORDER_MIN, POPUP_ACCOUNTS } from "../../constants/profile-rules.constants";
+import { ACCOUNTS_EMPTY, ACCOUNTS_NOTE, ACCOUNTS_ORDER_NOTE } from "../../constants/profile-words.constants";
 import { ProfileAccountRow } from "../profile-account-row";
+import { ProfileAccountWindows } from "../profile-account-windows";
+import { ProfileAccountsOrder } from "../profile-accounts-order";
 import { ProfileEmptyBox } from "../profile-empty-box";
-import { ProfileRemoveQuestion } from "../profile-remove-question";
 import { useAccountEdits } from "./hooks/use-account-edits.hook";
 import { useAccountOrder } from "./hooks/use-account-order.hook";
 import { useOrderMode } from "./hooks/use-order-mode.hook";
@@ -35,24 +27,15 @@ export function ProfileAccountList({ accounts, onChange }: ProfileAccountListPro
   const order = useAccountOrder(list, accounts, onChange);
   const edit = useAccountEdits(onChange);
   const windows = (
-    <>
-      {edit.open && (
-        <ProfileAccountDialog
-          account={edit.open === "new" ? null : edit.open}
-          taken={accounts.map((a) => a.network)}
-          onClose={edit.close}
-          onDone={edit.put}
-        />
-      )}
-      {edit.asking && (
-        <ProfileRemoveQuestion
-          question={`Remove ${BRAND_ICONS[edit.asking.network].title}?`}
-          note={ACCOUNT_REMOVE_NOTE}
-          onConfirm={() => edit.asking && edit.remove(edit.asking)}
-          onCancel={edit.keep}
-        />
-      )}
-    </>
+    <ProfileAccountWindows
+      open={edit.open}
+      asking={edit.asking}
+      taken={accounts.map((a) => a.network)}
+      onClose={edit.close}
+      onDone={edit.put}
+      onRemove={edit.remove}
+      onKeep={edit.keep}
+    />
   );
   if (accounts.length === 0)
     return (
@@ -61,17 +44,10 @@ export function ProfileAccountList({ accounts, onChange }: ProfileAccountListPro
         {windows}
       </>
     );
-  const ordering = mode.on && accounts.length > 1;
-  const act =
-    accounts.length < 2 ? undefined : ordering ? (
-      <Button variant="light" onClick={mode.end}>
-        {ACCOUNTS_DONE}
-      </Button>
-    ) : (
-      <Button variant="soft" className={styles.reorder} aria-label={ACCOUNTS_REORDER} onClick={mode.start}>
-        <Icon name="reorder" size={16} />
-      </Button>
-    );
+  const ordering = mode.on && accounts.length >= ORDER_MIN;
+  const act = accounts.length >= ORDER_MIN && (
+    <ProfileAccountsOrder ordering={ordering} onStart={mode.start} onEnd={mode.end} />
+  );
   return (
     <div ref={card} className={styles.card}>
       <SoftCard title={ACCOUNTS_EMPTY.title} note={ordering ? ACCOUNTS_ORDER_NOTE : ACCOUNTS_NOTE} action={act}>
@@ -85,6 +61,7 @@ export function ProfileAccountList({ accounts, onChange }: ProfileAccountListPro
               pastPopup={i === POPUP_ACCOUNTS}
               ordering={ordering}
               grip={{ ...order, onPointerDown: order.onPointerDown(i), onKeyDown: order.onKeyDown(i) }}
+              shift={order.shiftOf(i)}
               onChange={() => edit.change(a)}
               onRemove={() => edit.ask(a)}
             />

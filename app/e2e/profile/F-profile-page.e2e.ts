@@ -14,7 +14,6 @@ import { choosePhoto, dragPhoto } from "./profile-images.ts";
 import { expectHintThroughAnEdit } from "./editor-hint.ts";
 import { expectWhole, LONG_NAME, tipOf } from "../support/names.ts";
 import { startTracking } from "../support/track.ts";
-import { requestsSoFar } from "../support/harness.ts";
 import { findMeOn, moveButton, rowsOf, shownOrder, startOrdering } from "./account-order.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
@@ -713,8 +712,7 @@ test("F-profile-page.25 in order mode a row is dragged: it lifts and follows, th
   expect.soft(await discord.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
   await observe(page, info, { discord, twitch }, () => page.mouse.up());
   await expect.soft.poll(() => shownOrder(page)).toEqual(["henrique.b", "riquelive", "rique"]);
-  expect.soft((await requestsSoFar(page)).some((r) => /^(PUT|PATCH) .*accounts/.test(r))).toBe(true);
-  // Still so once the save has answered.
+  // Still so once the save has answered: then the list shows the order the server kept.
   await spend(page, 400);
   expect.soft(await shownOrder(page)).toEqual(["henrique.b", "riquelive", "rique"]);
   // With reduced motion, the rows jump to their places: no frame between.

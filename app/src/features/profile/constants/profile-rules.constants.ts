@@ -7,6 +7,8 @@ export const LINK_MAX = 512;
 /** The most accounts a profile holds; the popup shows the first 5. */
 export const ACCOUNTS_MAX = 8;
 export const POPUP_ACCOUNTS = 5;
+/** How many accounts it takes to have an order to change. */
+export const ORDER_MIN = 2;
 /** How many renames, in how long. */
 export const RENAMES = 3;
 export const RENAME_MINUTES = 30;

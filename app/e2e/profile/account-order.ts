@@ -21,4 +21,4 @@ export async function startOrdering(page: Page): Promise<void> {
 
 /** A row's button while ordering, by network. */
 export const moveButton = (page: Page, network: string): Locator =>
-  findMeOn(page).getByRole("button", { name: new RegExp(`^Move ${network},`) });
+  findMeOn(page).getByRole("button", { name: `Move ${network},` });

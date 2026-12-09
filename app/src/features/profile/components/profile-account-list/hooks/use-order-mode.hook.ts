@@ -16,7 +16,7 @@ export function useOrderMode(card: RefObject<HTMLElement | null>) {
       setOn(false);
     };
     const press = (e: PointerEvent) => {
-      if (card.current && !card.current.contains(e.target as Node)) setOn(false);
+      if (card.current && e.target instanceof Node && !card.current.contains(e.target)) setOn(false);
     };
     window.addEventListener("keydown", key, true);
     document.addEventListener("pointerdown", press);

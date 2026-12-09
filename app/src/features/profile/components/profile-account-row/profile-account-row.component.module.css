@@ -7,6 +7,27 @@
   padding: var(--space-1-5) var(--space-2);
   border-radius: var(--radius-3);
   background: var(--soft-fill);
+  /* While another row is dragged it slides aside, gliding. */
+  transition:
+    translate var(--duration-180) var(--ease-out),
+    scale var(--duration-180) var(--ease-out),
+    box-shadow var(--duration-180) var(--ease-out);
+}
+
+/* Held: lifted above the others, a touch larger, following the pointer at once. */
+.row[data-held] {
+  position: relative;
+  z-index: var(--layer-raised);
+  scale: var(--lift-scale);
+  box-shadow: var(--lift-shadow);
+  transition:
+    scale var(--duration-180) var(--ease-out),
+    box-shadow var(--duration-180) var(--ease-out);
+}
+
+/* Put in its new place once dropped, at once: nothing glides back. */
+.row[data-snap] {
+  transition: none;
 }
 .row[data-past-popup] {
   margin-top: var(--space-2);

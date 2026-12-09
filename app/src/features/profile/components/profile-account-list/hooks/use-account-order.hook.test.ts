@@ -27,23 +27,31 @@ it("moves a row with the arrow keys, and ignores other keys", () => {
   expect(onChange).toHaveBeenCalledTimes(1);
 });
 
-it("shows a drag as it goes, and passes the order up once, when it's dropped", async () => {
+it("shows a drag as it goes, the rows between sliding aside, and passes the order up once it has settled", async () => {
+  vi.useFakeTimers();
   const onChange = vi.fn().mockResolvedValue(undefined);
   const accounts = [a("X"), a("STEAM"), a("GITHUB")];
   const rows = [0, 1, 2].map((i) => ({ getBoundingClientRect: () => DOMRect.fromRect({ y: i * 50, height: 44 }) }));
   const list = { current: { children: rows } as unknown as HTMLOListElement };
   const { result } = renderHook(() => useAccountOrder(list, accounts, onChange));
   const at = (clientY: number) =>
-    ({ clientY, pointerId: 1, currentTarget: {} }) as unknown as PointerEvent<HTMLButtonElement>;
+    ({ clientY, pointerId: 1, currentTarget: {} }) as unknown as PointerEvent<HTMLElement>;
 
-  act(() => result.current.onPointerDown(0)(at(10)));
-  act(() => result.current.onPointerMove(at(60)));
-  act(() => result.current.onPointerMove(at(110)));
-  expect(result.current.shown).toEqual([a("STEAM"), a("GITHUB"), a("X")]);
+  act(() => result.current.onPointerDown(0)(at(20)));
+  act(() => result.current.onPointerMove(at(125)));
+  // Held, following the pointer; the two below have slid up one place each.
+  expect(result.current.shiftOf(0)).toEqual({ y: 105, held: true, snap: false });
+  expect([1, 2].map((r) => result.current.shiftOf(r).y)).toEqual([-50, -50]);
+  expect(result.current.shown).toBe(accounts);
+
+  act(() => result.current.onPointerUp());
+  // Gliding into its place: no longer held, the order not yet passed up.
+  expect(result.current.shiftOf(0)).toEqual({ y: 100, held: false, snap: false });
   expect(onChange).not.toHaveBeenCalled();
 
-  await act(async () => result.current.onPointerUp());
+  await act(async () => vi.advanceTimersByTime(180));
   expect(onChange).toHaveBeenCalledTimes(1);
   expect(lastChange(onChange, accounts)).toEqual([a("STEAM"), a("GITHUB"), a("X")]);
-  expect(result.current.shown).toBe(accounts);
+  expect(result.current.shiftOf(0).y).toBe(0);
+  vi.useRealTimers();
 });
