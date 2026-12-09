@@ -6,7 +6,8 @@ import { spotlightEdge, spotlightPixels } from "./spotlight-pixels.util";
 const W = 150;
 const H = 50;
 const one = (strength: number, x = 50, y = 50, colour = "#7b3fd6"): BannerColour => ({ colour, strength, x, y });
-const at = (pixels: Uint8ClampedArray, x: number, y: number) => Array.from(pixels.slice((y * W + x) * 3, (y * W + x) * 3 + 3));
+const at = (pixels: Uint8ClampedArray, x: number, y: number) =>
+  Array.from(pixels.slice((y * W + x) * 3, (y * W + x) * 3 + 3));
 const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
 describe("one colour's spotlight", () => {
@@ -33,7 +34,12 @@ describe("one colour's spotlight", () => {
   it("is the colour's own shade in every corner", () => {
     const pixels = spotlightPixels(one(0, 50, 50), W, H);
     const [, , h] = hexToOklch("#7b3fd6");
-    for (const [x, y] of [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]] as const) {
+    for (const [x, y] of [
+      [0, 0],
+      [W - 1, 0],
+      [0, H - 1],
+      [W - 1, H - 1],
+    ] as const) {
       const [r = 0, g = 0, b = 0] = at(pixels, x, y);
       const hex = `#${[r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("")}`;
       expect(hueGap(hexToOklch(hex)[2], h)).toBeLessThan(8);

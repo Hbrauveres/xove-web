@@ -77,6 +77,51 @@ describe("the dice", () => {
     }
   });
 
+  it("places colours anywhere, not one per third: each reaches every third, with 2 colours too", () => {
+    for (const count of [2, 3]) {
+      const palettes = rolls(start(count), `thirds-${count}`);
+      for (let i = 0; i < count; i++)
+        for (const third of [0, 1, 2]) {
+          const inThird = palettes.filter((p) => Math.floor((p[i]!.x / 100) * 3) === third).length;
+          expect(inThird).toBeGreaterThan(ROLLS / 10);
+        }
+    }
+  });
+
+  it("places colours down as well as across, so one sometimes sits above another", () => {
+    const palettes = rolls(start(2), "stacked");
+    const stacked = palettes.filter(([a, b]) => Math.abs(a!.x - b!.x) < 10).length;
+    expect(stacked).toBeGreaterThan(ROLLS / 50);
+    expect(palettes.some(([a]) => a!.y > 70)).toBe(true);
+  });
+
+  it("keeps every colour on the banner, a little apart from the others, and out from under the picture", () => {
+    const gap = (a: BannerColour, b: BannerColour) => Math.hypot(((a.x - b.x) / 100) * 3, (a.y - b.y) / 100);
+    for (const palette of rolls(start(3), "apart")) {
+      for (const c of palette) {
+        expect(c.x).toBeGreaterThanOrEqual(6);
+        expect(c.x).toBeLessThanOrEqual(94);
+        expect(c.y).toBeGreaterThanOrEqual(8);
+        expect(c.y).toBeLessThanOrEqual(92);
+        expect(c.x > 38 && c.x < 62 && c.y > 66).toBe(false);
+      }
+      const [one, two, three] = palette;
+      for (const [a, b] of [
+        [one!, two!],
+        [one!, three!],
+        [two!, three!],
+      ])
+        expect(gap(a, b)).toBeGreaterThanOrEqual(0.45);
+    }
+  });
+
+  it("keeps the free colours apart from a kept place too", () => {
+    const locks = [{ colour: false, strength: false, place: true }, open(), open()];
+    for (const [kept, ...free] of rolls(start(3, locks), "kept-place").slice(0, 300))
+      for (const c of free)
+        expect(Math.hypot(((c.x - kept!.x) / 100) * 3, (c.y - kept!.y) / 100)).toBeGreaterThanOrEqual(0.45);
+  });
+
   it("keeps every locked part as it was, and changes the rest", () => {
     const locks = [
       { colour: true, strength: false, place: false },

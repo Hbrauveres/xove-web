@@ -50,5 +50,15 @@ export const MUDDY = { from: 55, to: 135, lightAtLeast: 0.8 } as const;
 /** Strength a roll gives a colour, 0 to 100. */
 export const STRENGTH = { from: 50, to: 95 } as const;
 
-/** The dice's places, in percent: across, each colour this far on from the last, and down. */
-export const SPOT_PLACES = { across: 10, apart: 34, spread: 16, down: { from: 12, to: 48 } } as const;
+/**
+ * The dice's places (workspace spec 0296): anywhere on the banner, across and down (in percent), at least `apart`
+ * from every other colour (on a 3 : 1 banner, its height as 1), never in the editor's picture's place (the middle at
+ * the bottom), tried up to `tries` times each.
+ */
+export const SPOT_PLACES = {
+  across: { from: 6, to: 94 },
+  down: { from: 8, to: 92 },
+  apart: 0.45,
+  face: { across: { from: 38, to: 62 }, below: 66 },
+  tries: 60,
+} as const;
