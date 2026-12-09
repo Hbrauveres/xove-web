@@ -46,6 +46,7 @@ export function useAccountOrder(
       onPointerDown: drag.onPointerDown(index),
       onPointerMove: drag.onPointerMove,
       onPointerUp: drag.onPointerUp,
+      onPointerCancel: drag.onPointerUp,
       onKeyDown: onKeyDown(index),
     }),
     [drag, onKeyDown],

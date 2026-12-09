@@ -63,7 +63,9 @@
   font-size: var(--text-xs);
 }
 
-.act {
+/* Change, remove and the grip: small round-cornered icons, muted. */
+.act,
+.grip {
   display: grid;
   place-items: center;
   width: var(--control-sm);
@@ -73,6 +75,9 @@
   border-radius: var(--radius-2);
   background: none;
   color: var(--text-muted);
+}
+
+.act {
   cursor: pointer;
 }
 
@@ -82,7 +87,7 @@
 }
 
 .act:focus-visible,
-.move:focus-visible {
+.grip:focus-visible {
   outline: var(--border-0-5) solid var(--accent);
   outline-offset: var(--hairline);
 }
@@ -98,34 +103,20 @@
   opacity: 1;
 }
 
-/* While ordering, the whole row is the button that moves it, its grip at the end; held, the page doesn't
-   scroll under it. */
-.move {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-2-5);
-  width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-2);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
+/* While ordering, the whole row is held to move it; held, the page doesn't scroll under it. */
+.row[data-ordering] {
   cursor: grab;
   touch-action: none;
+  user-select: none;
 }
 
-.move:active {
+.row[data-ordering]:active {
   cursor: grabbing;
 }
 
+/* Its grip, at the row's right end where the acts sit at rest: the button the arrow keys move it with. */
 .grip {
-  display: grid;
-  place-items: center;
-  width: var(--control-sm);
-  height: var(--control-sm);
-  color: var(--text-muted);
+  grid-column: 3 / -1;
+  justify-self: end;
+  cursor: inherit;
 }

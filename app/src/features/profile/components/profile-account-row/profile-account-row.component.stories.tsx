@@ -2,7 +2,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ProfileAccountRow } from "./profile-account-row.component";
 
 /** What a row is given while ordering: it moves when held and dragged, or with the arrow keys. */
-const GRIP = { onPointerDown: () => {}, onPointerMove: () => {}, onPointerUp: () => {}, onKeyDown: () => {} };
+const GRIP = {
+  onPointerDown: () => {},
+  onPointerMove: () => {},
+  onPointerUp: () => {},
+  onPointerCancel: () => {},
+  onKeyDown: () => {},
+};
 
 const meta = {
   title: "Profile/Account row",

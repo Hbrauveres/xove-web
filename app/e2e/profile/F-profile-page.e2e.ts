@@ -679,9 +679,9 @@ test("F-profile-page.24 at rest Find me on shows only the accounts; Reorder turn
     await startOrdering(page);
     // Order mode: each row one button, its grip at the right end; no change, remove or Add.
     await expect.soft(card).toContainText("Drag to order, or use the arrow keys.");
-    const move = await boxOf(moveButton(page, "Discord"));
-    const grip = await boxOf(moveButton(page, "Discord").locator("svg").last());
-    expect.soft(move.x + move.width - (grip.x + grip.width)).toBeLessThan(20);
+    const discord = await boxOf(rowsOf(page).nth(1));
+    const grip = await boxOf(moveButton(page, "Discord"));
+    expect.soft(discord.x + discord.width - (grip.x + grip.width)).toBeLessThan(20);
     for (const name of ["Change Discord", "Remove Discord", "Add an account"])
       await expect.soft(card.getByRole("button", { name })).toHaveCount(0);
     await end();

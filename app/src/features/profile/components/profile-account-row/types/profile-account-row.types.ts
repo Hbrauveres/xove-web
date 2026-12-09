@@ -16,6 +16,7 @@ export interface ProfileAccountRowProps {
         onPointerDown: (e: PointerEvent<HTMLElement>) => void;
         onPointerMove: (e: PointerEvent<HTMLElement>) => void;
         onPointerUp: () => void;
+        onPointerCancel: () => void;
         onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
       }
     | undefined;

@@ -19,6 +19,6 @@ export async function startOrdering(page: Page): Promise<void> {
   await findMeOn(page).getByRole("button", { name: "Done" }).waitFor();
 }
 
-/** A row's button while ordering, by network. */
+/** A row's grip while ordering, by network: the button the arrow keys move it with. */
 export const moveButton = (page: Page, network: string): Locator =>
   findMeOn(page).getByRole("button", { name: `Move ${network},` });

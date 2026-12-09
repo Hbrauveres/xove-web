@@ -6,8 +6,8 @@ import type { ProfileAccountRowProps } from "./types/profile-account-row.types";
 
 /**
  * One of my accounts on my page: the tile, the name there and the link, then change and remove when
- * it's pointed at or holds the focus. While ordering, the whole row is one button that moves it (dragged,
- * or the arrow keys), its grip at the end, the acts hidden.
+ * it's pointed at or holds the focus. While ordering, the whole row is held and dragged to move it, and its
+ * grip at the end is the button the arrow keys move it with (named with its place); the acts hidden.
  */
 export function ProfileAccountRow({
   account,
@@ -20,6 +20,8 @@ export function ProfileAccountRow({
   onRemove,
 }: ProfileAccountRowProps) {
   const title = BRAND_ICONS[account.network].title;
+  // While ordering, held anywhere on the row, it's dragged; the arrow keys go to its grip.
+  const { onKeyDown, ...holds } = grip ?? {};
   const body = (
     <>
       <BrandTile network={account.network} size="md" />
@@ -36,24 +38,22 @@ export function ProfileAccountRow({
       data-held={shift.held || undefined}
       data-settling={shift.settling || undefined}
       data-snap={shift.snap || undefined}
+      data-ordering={grip ? true : undefined}
       style={shift.y ? { translate: `0 ${shift.y}px` } : undefined}
+      {...holds}
     >
       {grip ? (
-        <button
-          type="button"
-          className={styles.move}
-          aria-label={`Move ${title}, ${place} of ${of}`}
-          onPointerDown={grip.onPointerDown}
-          onPointerMove={grip.onPointerMove}
-          onPointerUp={grip.onPointerUp}
-          onPointerCancel={grip.onPointerUp}
-          onKeyDown={grip.onKeyDown}
-        >
+        <>
           {body}
-          <span className={styles.grip}>
+          <button
+            type="button"
+            className={styles.grip}
+            aria-label={`Move ${title}, ${place} of ${of}`}
+            onKeyDown={onKeyDown}
+          >
             <Icon name="grip" size={16} />
-          </span>
-        </button>
+          </button>
+        </>
       ) : (
         <>
           {body}
