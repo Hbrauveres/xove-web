@@ -26,6 +26,8 @@ export type AuthContextValue = {
   signOut: () => Promise<void>;
   /** "Is this you?" answered yes: the API stops asking, and who's signed in is asked again. */
   confirm: () => Promise<void>;
+  /** "Set up your profile"'s Continue: the name saved, then who's signed in asked again. */
+  setUp: (name: string) => Promise<void>;
   /** Try again, when the page says it can't tell: a new round once it stopped, one try after a failure. */
   retry: () => void;
 };

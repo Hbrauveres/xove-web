@@ -22,6 +22,8 @@ export type Me = {
   bannerShows?: BannerShows | null;
   /** "Is this you?" comes before going in; absent from an older API: never asked. */
   confirm?: boolean;
+  /** A member still has "Set up your profile" to do; absent from an older API: never asked. */
+  setUp?: boolean;
 };
 
 export type AccessRequestView = {

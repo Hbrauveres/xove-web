@@ -48,6 +48,8 @@ class ApiClient {
   readonly logout = () => this.#request<void>("POST", "/api/auth/logout");
   /** "Continue as …" on "Is this you?": go in without being asked again. */
   readonly confirmMe = () => this.#request<void>("POST", "/api/me/confirm");
+  /** "Set up your profile"'s Continue: the name I'll be called by (free, once). */
+  readonly setUpMe = (name: string) => this.#request<void>("POST", "/api/me/set-up", { name });
   readonly requestAccess = (message: string) =>
     this.#request<void>("POST", "/api/access-requests", { message: message.trim() || null });
 

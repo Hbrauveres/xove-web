@@ -81,6 +81,28 @@ describe("which page a person may open", () => {
     expect(routeAccess("confirm", signedIn({ confirm: true }))).toEqual({ kind: "show" });
   });
 
+  it('sends a member with "Set up your profile" to do there first, whichever page was opened, after "Is this you?"', () => {
+    for (const rule of ["member", "admin", "non-member", "signed-out", "confirm"] as const)
+      expect(routeAccess(rule, signedIn({ status: "MEMBER", admin: true, setUp: true }))).toEqual({
+        kind: "redirect",
+        to: "/set-up",
+      });
+    expect(routeAccess("set-up", signedIn({ status: "MEMBER", setUp: true }))).toEqual({ kind: "show" });
+    expect(routeAccess("member", signedIn({ status: "MEMBER", setUp: true, confirm: true }))).toEqual({
+      kind: "redirect",
+      to: "/is-this-you",
+    });
+  });
+
+  it('sends anyone without "Set up your profile" to do from it where they belong', () => {
+    expect(routeAccess("set-up", signedIn({ status: "MEMBER" }))).toEqual({ kind: "redirect", to: "/room" });
+    expect(routeAccess("set-up", signedIn({ status: "PENDING", setUp: true }))).toEqual({
+      kind: "redirect",
+      to: "/request-access",
+    });
+    expect(routeAccess("set-up", { status: "signedOut" })).toEqual({ kind: "redirect", to: "/" });
+  });
+
   it('sends someone not asked from "Is this you?" where they belong', () => {
     expect(routeAccess("confirm", signedIn({ status: "MEMBER" }))).toEqual({ kind: "redirect", to: "/room" });
     expect(routeAccess("confirm", signedIn({ status: "NONE" }))).toEqual({

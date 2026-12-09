@@ -9,6 +9,9 @@ const goTo = (to: string): RouteAccess => ({ kind: "redirect", to });
 /** Where a signed-in person belongs: members and admins in the room, anyone else at request access. */
 const homeFor = (status: string, admin: boolean) => (status === "MEMBER" || admin ? "/room" : "/request-access");
 
+/** A member with "Set up your profile" still to do (workspace spec 0296). */
+const toSetUp = (me: Me) => me.status === "MEMBER" && !!me.setUp;
+
 /** For a signed-in person, each page's rule. */
 const SIGNED_IN: Record<RouteRule, (me: Me) => RouteAccess> = {
   "signed-out": (me) => goTo(homeFor(me.status, me.admin)),
@@ -16,6 +19,7 @@ const SIGNED_IN: Record<RouteRule, (me: Me) => RouteAccess> = {
   admin: (me) => (me.admin ? SHOW : goTo(homeFor(me.status, false))),
   "non-member": (me) => (me.status === "MEMBER" ? goTo("/room") : SHOW),
   confirm: (me) => (me.confirm ? SHOW : goTo(homeFor(me.status, me.admin))),
+  "set-up": (me) => (toSetUp(me) ? SHOW : goTo(homeFor(me.status, me.admin))),
 };
 
 /**
@@ -29,5 +33,7 @@ export function routeAccess(rule: RouteRule, state: AuthState): RouteAccess {
   if (state.status === "signedOut") return rule === "signed-out" ? SHOW : goTo("/");
   // Asked "Is this you?" (back after days away, or signed in again): that page first, whichever was opened.
   if (state.me.confirm && rule !== "confirm") return goTo("/is-this-you");
+  // Then "Set up your profile", once, before anything else.
+  if (!state.me.confirm && toSetUp(state.me) && rule !== "set-up") return goTo("/set-up");
   return SIGNED_IN[rule](state.me);
 }
