@@ -67,11 +67,13 @@ export function ProfileView({ profile, mine, place, comments, pieces, onHideName
         </div>
       </div>
       <div className={styles.grid}>
-        <div className={styles.side}>
-          {own.accounts}
-          <ProfileCodeCard name={profile.name} code={profile.code} mine={mine} />
+        <div className={styles.columns}>
+          <div className={styles.side}>
+            {own.accounts}
+            <ProfileCodeCard name={profile.name} code={profile.code} mine={mine} />
+          </div>
+          <div className={styles.main}>{comments}</div>
         </div>
-        <div className={styles.main}>{comments}</div>
       </div>
     </article>
   );

@@ -19,7 +19,8 @@ const meta = {
   title: "Profile/View",
   component: ProfileView,
   args: { profile: marina, mine: false, place: "layer" },
-  decorators: [(Story) => <div style={{ maxWidth: "var(--admin-width)", position: "relative" }}>{<Story />}</div>],
+  // As wide as a layer can be, so its columns have room to sit side by side.
+  decorators: [(Story) => <div style={{ width: "var(--admin-width)", position: "relative" }}>{<Story />}</div>],
 } satisfies Meta<typeof ProfileView>;
 
 export default meta;
@@ -33,3 +34,13 @@ export const Mine: Story = { args: { mine: true, onHideName: () => {}, onHideAll
 export const Plain: Story = { args: { profile: aProfile({ name: "Rafa" }) } };
 /** Opened alone: the banner from the screen's very top. */
 export const Alone: Story = { args: { place: "alone" } };
+/** Too little room for both columns (a zoomed-in browser): Find me on and the code, then Comments, stacked. */
+export const Stacked: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: "var(--measure-60)" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};

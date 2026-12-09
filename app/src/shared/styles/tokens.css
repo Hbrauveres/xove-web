@@ -747,6 +747,10 @@
 @custom-media --tiny (max-width: 22.4375rem);
 @custom-media --compact (max-width: 40rem);
 @custom-media --narrow (max-width: 47.5rem);
+/* The profile's columns side by side: its 20 rem side column, the gap and 25 rem for Comments. */
+@custom-media --profile-columns (max-width: 46rem);
+/* A soft card too tight for its title and an act's words on one line (the profile's Comments with its "…"). */
+@custom-media --card-tight (max-width: 24rem);
 
 /* The pages before the room grow in steps with the window, as their design does. */
 @custom-media --entry-step-1 (min-width: 90rem) and (min-height: 50.625rem);

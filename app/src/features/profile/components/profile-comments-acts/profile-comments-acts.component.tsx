@@ -4,14 +4,19 @@ import { Dropdown } from "@shared/components/dropdown";
 import { Icon } from "@shared/components/icon";
 import { PanelSection } from "@shared/components/panel-section";
 import { Switch } from "@shared/components/switch";
-import { COMMENTS_SWITCH, OPTIONS_LABEL, OPTIONS_WIDTH } from "./constants/profile-comments-acts.constants";
+import {
+  COMMENTS_SWITCH,
+  LEAVE_LABEL,
+  OPTIONS_LABEL,
+  OPTIONS_WIDTH,
+} from "./constants/profile-comments-acts.constants";
 import styles from "./profile-comments-acts.component.module.css";
 import type { ProfileCommentsActsProps } from "./types/profile-comments-acts.types";
 
 /**
- * The Comments card's acts, at its title's end: Leave a comment while they're on, and on my own a
- * "…" opening the section's options: one switch, Comments, its bubble crossed while they're off. Flipping it leaves
- * the menu open; Esc, a press outside or the "…" closes it.
+ * The Comments card's acts, at its title's end: Leave a comment while they're on (its bubble alone in a
+ * tight card), and on my own a "…" opening the section's options: one switch, Comments, its bubble crossed while
+ * they're off. Flipping it leaves the menu open; Esc, a press outside or the "…" closes it.
  */
 export function ProfileCommentsActs({ canTurn, on, writing, onTurn, onWrite }: ProfileCommentsActsProps) {
   const [open, setOpen] = useState(false);
@@ -19,8 +24,8 @@ export function ProfileCommentsActs({ canTurn, on, writing, onTurn, onWrite }: P
   return (
     <span className={styles.acts}>
       {on && !writing && (
-        <Button variant="soft" onClick={onWrite}>
-          <Icon name="comment" size={15} /> Leave a comment
+        <Button variant="soft" className={styles.leave} aria-label={LEAVE_LABEL} onClick={onWrite}>
+          <Icon name="comment" size={15} /> <span className={styles.words}>{LEAVE_LABEL}</span>
         </Button>
       )}
       {canTurn && (
