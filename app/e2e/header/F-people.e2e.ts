@@ -578,9 +578,9 @@ test("F-people.22 a row and the card it opens speak one voice: the card a little
   expect.soft(await widthOf(row.locator("[data-initial]"))).toBe(ROW_AND_CARD_PX.rowFace);
   expect.soft((await typeOf(row.getByText("Ana", { exact: true }))).size).toBe(ROW_AND_CARD_PX.rowName);
   expect.soft((await typeOf(row.getByText(/^Camera ·/))).size).toBe(ROW_AND_CARD_PX.rowLine);
-  // The card: a 52 px face, the name in the body's font, bold at 17 px, a two-word name whole.
+  // The card: a 52 px face, the name in the body's font, semibold at 17 px, a two-word name whole.
   expect.soft(await widthOf(card.locator("[data-initial]"))).toBe(ROW_AND_CARD_PX.cardFace);
   const name = nameIn(card, "Henrique Brauveres");
-  expect.soft(await typeOf(name)).toEqual({ size: ROW_AND_CARD_PX.cardName, family: "IBM Plex Sans", weight: "700" });
+  expect.soft(await typeOf(name)).toEqual({ size: ROW_AND_CARD_PX.cardName, family: "IBM Plex Sans", weight: "600" });
   await expectWhole(name);
 });

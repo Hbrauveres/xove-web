@@ -17,10 +17,11 @@
   white-space: nowrap;
 }
 
-/* The card's name speaks the rows' voice: the body's font, bold, a step above a row's name. */
+/* The card's name speaks the rows' voice: the body's font, semibold as theirs, a step above in size. */
 .popup .name {
   font-family: var(--font-body);
   font-size: var(--text-17);
+  font-weight: 600;
 }
 
 /* The page: the one place the name is whole, never cut, wrapping between its words when it must. */

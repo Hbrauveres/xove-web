@@ -214,6 +214,6 @@ test("F-profile-popup.10 the card from the stage's face is the drawer's card: th
   expect.soft(await typeOf(nameIn(popup, "Marina"))).toEqual({
     size: ROW_AND_CARD_PX.cardName,
     family: "IBM Plex Sans",
-    weight: "700",
+    weight: "600",
   });
 });
