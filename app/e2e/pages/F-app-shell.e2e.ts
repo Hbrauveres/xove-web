@@ -495,15 +495,16 @@ const ROOM_WINDOWS = [
   { width: 1280, height: 600, scale: 0.8 },
 ] as const;
 /** At 1×: the root's size, the drawer's width and a row's face (px). */
-const AT_1X = { root: 16, drawer: 320, face: 36 } as const;
+const AT_1X = { root: 16, drawer: 320, face: 36, logo: 32 } as const;
 
-test("F-app-shell.19 the room is one picture at the window's scale: its text, the drawer and a face grow and shrink together", async ({
+test("F-app-shell.19 the room is one picture at the window's scale: its text, the logo, the drawer and a face grow and shrink together", async ({
   page,
 }, info) => {
   await openScene(page, "s=live");
   const drawer = peopleDrawer(page);
   await openFrom(headerOf(page).people, drawer);
   const face = drawer.getByRole("button", { name: /^Ana's profile/ }).locator("[data-initial]");
+  const logo = page.locator('header svg[aria-label="Xovê"]').first();
   for (const w of ROOM_WINDOWS) {
     await page.setViewportSize({ width: w.width, height: w.height });
     await observe(page, info, { drawer }, () => page.mouse.move(1, 1));
@@ -511,5 +512,7 @@ test("F-app-shell.19 the room is one picture at the window's scale: its text, th
     expect.soft(root, `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.root * w.scale, 1);
     expect.soft(await widthOf(drawer), `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.drawer * w.scale, 0);
     expect.soft(await widthOf(face), `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.face * w.scale, 0);
+    const logoHeight = await logo.evaluate((e) => e.getBoundingClientRect().height);
+    expect.soft(logoHeight, `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.logo * w.scale, 0);
   }
 });

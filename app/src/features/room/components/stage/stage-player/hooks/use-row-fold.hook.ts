@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { rootScale } from "@shared/utils/root-scale.util";
 import type { RowFit } from "../../../../types/row-fit.types";
 import type { RowShape } from "../types/row-fold.types";
+import { at1x } from "../utils/at-1x.util";
 import { rowFold } from "../utils/row-fold.util";
 import { rowItems } from "../utils/row-items.util";
 
@@ -14,8 +15,7 @@ export function useRowFold(width: number | null, goLive: number | null, shape: R
   const { mine, settingsOnly, sound, voice, live, held } = shape;
   return useMemo(() => {
     const scale = rootScale();
-    const at1x = (px: number | null) => (px === null ? null : px / scale);
-    const items = rowItems({ mine, settingsOnly, sound, voice, live, held }, at1x(goLive));
-    return rowFold(at1x(width) ?? Number.POSITIVE_INFINITY, items);
+    const items = rowItems({ mine, settingsOnly, sound, voice, live, held }, at1x(goLive, scale));
+    return rowFold(at1x(width, scale) ?? Number.POSITIVE_INFINITY, items);
   }, [width, goLive, mine, settingsOnly, sound, voice, live, held]);
 }

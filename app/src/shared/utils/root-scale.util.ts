@@ -1,5 +1,4 @@
-/** The px a rem is at 1×. */
-const PX_PER_REM = 16;
+import { PX_PER_REM } from "@shared/constants/rem.constants";
 
 /**
  * The room's scale now: the root's font size against its 16 px at 1×. For math that

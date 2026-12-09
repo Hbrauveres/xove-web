@@ -3,9 +3,7 @@ import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SHIFT_X, SHIFT_Y } from "../constants/pointer-shift.constants";
 import { usePointerShift } from "./use-pointer-shift.hook";
-
-/** The px a rem is at 1×: the shift is written in rem, so it grows with the room. */
-const PX_PER_REM = 16;
+import { rem } from "@shared/utils/rem.util";
 
 function Stage() {
   const scene = useRef<HTMLDivElement>(null);
@@ -36,9 +34,7 @@ describe("the scene's shift with the pointer", () => {
     reduced(false);
     const { getByTestId } = render(<Stage />);
     fireEvent.pointerMove(getByTestId("stage"), { clientX: 0, clientY: 0 });
-    expect(getByTestId("scene").style.transform).toBe(
-      `translate3d(${SHIFT_X / PX_PER_REM}rem, ${SHIFT_Y / PX_PER_REM}rem, 0)`,
-    );
+    expect(getByTestId("scene").style.transform).toBe(`translate3d(${rem(SHIFT_X)}, ${rem(SHIFT_Y)}, 0)`);
     fireEvent.pointerLeave(getByTestId("stage"));
     expect(getByTestId("scene").style.transform).toBe("translate3d(0rem, 0rem, 0)");
   });

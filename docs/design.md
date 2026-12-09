@@ -884,7 +884,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **No lines inside a panel** (a rule for the whole app, #287): spacing separates its parts.
 - **A capacity is a thin green glowing line and "x/y"** (a rule for the whole app, #287), labelled for screen readers.
 - **A tab switch's outline lines up with the content's left edge** (a rule for the whole app, #287).
-- **One scale for the room** (a rule for the whole app, #320): the whole room grows and shrinks as one picture, its pieces in proportion; nothing in it keeps a fixed px size but the hairlines.
+- **One scale for the room** (a rule for the whole app, #320): the whole room grows and shrinks as one picture, its pieces in proportion; nothing in it keeps a fixed px size but the hairlines and the slim scrollbar (4 px), which are lines, not pieces.
 - **The width sets the scale, capped by the height** (a rule for the whole app, #320): width ÷ 1920, never more than height ÷ 960.
 - **No upper limit; a lower limit of 0.8×** (a rule for the whole app, #320): a bigger screen never makes things smaller; a small one shrinks them a little, never under 0.8×.
 - **A panel is a share of the screen** (a rule for the whole app, #320): it grows with the room, so it keeps its share at every size.

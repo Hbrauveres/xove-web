@@ -1,3 +1,4 @@
+import { rootScale } from "@shared/utils/root-scale.util";
 import { useLayoutEffect, type RefObject } from "react";
 import { WINDOW_EDGE } from "../constants/profile-previous-names.constants";
 
@@ -14,7 +15,7 @@ export function useHangPast(panel: RefObject<HTMLElement | null>, from: RefObjec
     const place = () => {
       const at = from.current?.getBoundingClientRect();
       if (!at) return;
-      const left = Math.min(at.left, window.innerWidth - el.offsetWidth - WINDOW_EDGE);
+      const left = Math.min(at.left, window.innerWidth - el.offsetWidth - WINDOW_EDGE * rootScale());
       el.style.setProperty("--from-left", `${left}px`);
       el.style.setProperty("--from-bottom", `${at.bottom}px`);
     };

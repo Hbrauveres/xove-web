@@ -1,3 +1,5 @@
+import { PX_PER_REM } from "@shared/constants/rem.constants";
+import { rem } from "@shared/utils/rem.util";
 import { expect, it } from "vitest";
 import { boxAttrs, cornerAttrs, dotAttrs, strokeAttrs, wipeAttrs } from "./mark-attrs.util";
 import { wordMark } from "./mark.util";
@@ -19,8 +21,8 @@ it("draws a letter's stroke square-ended in the text colour", () => {
 it("sizes the drawing by its height, its width following its box", () => {
   const mark = wordMark();
   const attrs = boxAttrs(mark.viewBox, 26);
-  expect(attrs.height).toBe(26);
-  expect(attrs.width).toBeCloseTo((26 * mark.viewBox.width) / mark.viewBox.height);
+  expect(attrs.height).toBe(rem(26));
+  expect(parseFloat(attrs.width)).toBeCloseTo((26 * mark.viewBox.width) / mark.viewBox.height / PX_PER_REM);
   expect(dotAttrs(mark.dot).fill).toBe("var(--accent)");
   expect(wipeAttrs(mark.frame).width).toBe(mark.frame.right - mark.frame.left);
 });
