@@ -3,7 +3,7 @@
   top: 0;
   right: var(--space-0-75);
   z-index: var(--layer-thumb);
-  width: var(--size-1);
+  width: var(--scrollbar);
   border-radius: var(--radius-pill);
   background: var(--white-22);
   transition: background-color var(--duration-120) ease;

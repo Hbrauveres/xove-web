@@ -195,7 +195,7 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 
 Every value the CSS uses has a name in `app/src/shared/styles/tokens.css`, and no other CSS file writes a value of its own: a colour, a size, a duration, an easing, a layer or a window size written anywhere else is a finding of the code check ([Architecture](architecture.md#the-checks)). So changing a gap or a shade is one line, and two places meant to match can't drift apart.
 
-- **Sizes are in rem,** 16 px at 1×. Only the hairlines (`--hairline`, a one-pixel line) stay in px. The tables give each size in px at 1×. **In the room a rem follows the window** ([The room's scale](#the-rooms-scale)); on the pages before it, it follows the reader's text-size setting (at 20 px everything is 1.25 times larger). A size the code gives (a face, an icon, a panel's width) is written in rem too (`rem()`), never in px.
+- **Sizes are in rem,** 16 px at 1×. Only the hairlines (`--hairline`, a one-pixel line) and the slim scrollbar (`--scrollbar`, 4 px) stay in px. The tables give each size in px at 1×. **In the room a rem follows the window** ([The room's scale](#the-rooms-scale)); on the pages before it, it follows the reader's text-size setting (at 20 px everything is 1.25 times larger). A size the code gives (a face, an icon, a panel's width) is written in rem too (`rem()`), never in px.
 - **Names:** small spacing (padding, gaps, offsets, shadow distances) is one scale numbered as px ÷ 4 (`--space-3` is 12 px); small sizes, corners, lines and blurs have their own such scales; anything with a role is named for it (`--control-md`, `--card-width`, `--info-row`); colours by family and strength (`--white-10` is white at 10%); durations by their milliseconds; layers and window sizes by what they are. Equal values share one name.
 - **Proportions are tokens too:** a share of the window (`--vw-6`), of a box (`--box-width`, `--cqw-20`) or a line's length in characters (`--measure-42`); so is a colour mixed from tokens (`--live-45`). Only `%` and `fr`, which share out a layout, are written as they are.
 - **The pages before the room have their own family, `--entry-*`** (#295): the next version's colours, type, sizes, blurs and timings, kept apart from the room's so neither can drift into the other; `--entry-zoom` grows them in steps with the window.
@@ -222,7 +222,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Small sizes (icons, dots, bars), numbered as px ÷ 4.**
 
-`--size-0-5` 2 px · `--size-0-75` 3 px · `--size-1` 4 px · `--size-1-5` 6 px · `--size-2` 8 px · `--size-2-5` 10 px · `--size-2-75` 11 px · `--size-3` 12 px · `--size-3-5` 14 px · `--size-3-75` 15 px · `--size-4` 16 px · `--size-4-25` 17 px · `--size-4-5` 18 px · `--size-5` 20 px · `--size-5-5` 22 px · `--size-6` 24 px · `--size-6-5` 26 px · `--size-7` 28 px · `--size-7-5` 30 px · `--size-8` 32 px
+`--size-0-5` 2 px · `--size-0-75` 3 px · `--size-1-5` 6 px · `--size-2` 8 px · `--size-2-5` 10 px · `--size-2-75` 11 px · `--size-3` 12 px · `--size-3-5` 14 px · `--size-3-75` 15 px · `--size-4` 16 px · `--size-4-25` 17 px · `--size-4-5` 18 px · `--size-5` 20 px · `--size-5-5` 22 px · `--size-6` 24 px · `--size-6-5` 26 px · `--size-7` 28 px · `--size-7-5` 30 px · `--size-8` 32 px
 
 **Things with a role.**
 
