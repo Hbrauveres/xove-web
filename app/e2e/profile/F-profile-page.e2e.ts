@@ -710,6 +710,9 @@ test("F-profile-page.25 in order mode a row is dragged: it lifts and follows, th
   const between = frames.filter((f) => f.seen.twitch!.box!.y < t.y - 1 && f.seen.twitch!.box!.y > d.y + 1);
   expect.soft(between.length).toBeGreaterThan(0);
   expect.soft(await discord.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
+  // Solid while held: the rows it passes over don't show through.
+  const fill = await discord.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect.soft(fill).toBe(await computed(page, "background-color", "var(--lift-fill)"));
   await observe(page, info, { discord, twitch }, () => page.mouse.up());
   await expect.soft.poll(() => shownOrder(page)).toEqual(["henrique.b", "riquelive", "rique"]);
   // Still so once the save has answered: then the list shows the order the server kept.

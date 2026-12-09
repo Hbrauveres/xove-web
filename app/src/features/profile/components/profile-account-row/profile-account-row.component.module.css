@@ -18,6 +18,7 @@
 .row[data-held] {
   position: relative;
   z-index: var(--layer-raised);
+  background: var(--lift-fill);
   scale: var(--lift-scale);
   box-shadow: var(--lift-shadow);
   transition:
