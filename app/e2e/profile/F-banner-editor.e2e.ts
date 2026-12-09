@@ -85,24 +85,30 @@ test("F-banner-editor.2 Save shows the new banner at once; Cancel, Esc and a cli
   expect.soft(drawn).not.toBe(before);
 });
 
-test("F-banner-editor.3 the Palette greys the colours past its count; one colour is plain, with no type or dots", async ({
+test("F-banner-editor.3 the Palette shows only the colours in use, the card gliding to fit; one colour keeps its strength and dot", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
   const editor = await openEditor(page);
   const palette = editor.getByRole("radiogroup", { name: "Palette" });
+  const tall = async () => (await editor.boundingBox())!.height;
+  const before = await tall();
   await observe(page, info, { editor }, async () => {
     await palette.getByText("1", { exact: true }).click();
   });
   await expect.soft(swatch(editor, 1)).toBeEnabled();
-  await expect.soft(swatch(editor, 2)).toBeDisabled();
-  await expect.soft(swatch(editor, 3)).toBeDisabled();
-  await expect.soft(editor.getByRole("slider", { name: "Colour 1's strength" })).toBeDisabled();
+  await expect.soft(swatch(editor, 2)).toHaveCount(0);
+  await expect.soft(swatch(editor, 3)).toHaveCount(0);
+  await expect.soft(editor.getByRole("slider", { name: "Colour 1's strength" })).toBeEnabled();
   await expect.soft(editor.getByRole("radiogroup", { name: "Type" })).toHaveCount(0);
-  await expect.soft(dot(editor, 1)).toHaveCount(0);
+  await expect.soft(dot(editor, 1)).toBeVisible();
+  await untilStill(editor);
+  expect.soft(await tall()).toBeLessThan(before);
   await palette.getByText("3", { exact: true }).click();
   await expect.soft(swatch(editor, 3)).toBeEnabled();
   await expect.soft(dot(editor, 3)).toBeVisible();
+  await untilStill(editor);
+  expect.soft(await tall()).toBeGreaterThan(before - 1);
 });
 
 test("F-banner-editor.4 a dot moves its colour, ends included, and the others stay; a dot stays wholly on the cover", async ({
@@ -274,32 +280,22 @@ test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, n
     expect.soft(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(c.width / 4 - 2);
 });
 
-test("F-banner-editor.11 the preview's window is dragged, or jumps where the preview is pressed", async ({
+test("F-banner-editor.11 the photo is dragged on the banner itself; there's no full-picture preview", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile&images=1");
   const editor = await openEditor(page);
-  const preview = editor.locator("[data-overview]");
-  const kept = preview.locator("[data-kept]");
-  await kept.waitFor();
-  const before = await kept.boundingBox();
-  const area = await preview.boundingBox();
-  if (!before || !area) throw new Error("the preview isn't drawn");
-  // Dragged by its middle, to the left: it follows, and stays inside the photo.
-  await observe(page, info, { preview }, async () => {
-    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  const cover = coverOf(editor);
+  await editor.getByRole("slider").waitFor();
+  await expect.soft(editor.locator("[data-overview]")).toHaveCount(0);
+  const area = (await cover.boundingBox())!;
+  // Dragged down far: the photo follows until its top edge meets the banner's, and that part is the banner once saved.
+  await observe(page, info, { cover }, async () => {
+    await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
     await page.mouse.down();
-    await page.mouse.move(before.x + before.width / 2 - 30, before.y + before.height / 2, { steps: 6 });
+    await page.mouse.move(area.x + area.width / 2, area.y + area.height * 3, { steps: 8 });
     await page.mouse.up();
   });
-  const dragged = await kept.boundingBox();
-  expect.soft(dragged!.x).toBeLessThan(before.x);
-  // Pressed far right: it jumps there, as far as the photo lets it.
-  await page.mouse.click(area.x + area.width - 4, area.y + area.height / 2);
-  const jumped = await kept.boundingBox();
-  expect.soft(jumped!.x).toBeGreaterThan(before.x);
-  // Pressed at its top: the window goes up to the photo's top edge, and that part is the banner once saved.
-  await page.mouse.click(area.x + area.width / 2, area.y + 2);
   await editor.getByRole("button", { name: "Save" }).click();
   await expect.soft(editor).toHaveCount(0);
   await expect.soft(pageBanner(page).locator("img")).toHaveAttribute("src", /#\d+,0,\d+$/);

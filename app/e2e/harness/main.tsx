@@ -555,7 +555,6 @@ const startAt =
     "sign-in": params.get("error") ? `/sign-in?error=${params.get("error")}` : "/sign-in",
     "create-account": "/create-account",
     "is-this-you": "/is-this-you",
-    "set-up": "/set-up",
     request: "/request-access",
     pending: "/request-access",
     admin: "/admin",
