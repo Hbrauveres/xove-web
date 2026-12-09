@@ -40,6 +40,19 @@ export function tokensOf(root: Root) {
   return tokens;
 }
 
+/** A token declared twice on `:root`: the second silently replaces the first everywhere it's read. */
+export function duplicateTokens(root: Root) {
+  const seen = new Set<string>();
+  const twice: string[] = [];
+  root.walkRules(":root", (rule) =>
+    rule.walkDecls(/^--/, (d) => {
+      if (seen.has(d.prop)) twice.push(`${d.prop} is declared twice in tokens.css: give one of them another name`);
+      seen.add(d.prop);
+    }),
+  );
+  return twice;
+}
+
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5]
     .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -216,6 +229,7 @@ export function checkStyles(src: string) {
   if (!tokens) return ["src/shared/styles/tokens.css not found"];
   if (!global) return ["src/shared/styles/global.css not found"];
   return [
+    ...duplicateTokens(tokens.root),
     ...contrastProblems(tokensOf(tokens.root)),
     ...faviconProblems(tokensOf(tokens.root), FAVICON),
     ...smallTextProblems(tokensOf(tokens.root)),

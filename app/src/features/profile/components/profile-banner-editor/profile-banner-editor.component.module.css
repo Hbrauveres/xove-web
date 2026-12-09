@@ -6,7 +6,7 @@
   justify-items: center;
   margin-top: var(--editor-face-lift);
   /* The title as close under it as the picture editor's under its hint: the card's top padding, less. */
-  margin-bottom: calc(var(--editor-title-gap) - var(--editor-card-top));
+  margin-bottom: calc(var(--editor-title-gap) - var(--editor-card-pad-top));
 }
 
 /* The photo on the cover, over the whole of it, fading into the card as the colours do. */

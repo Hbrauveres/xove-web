@@ -629,8 +629,8 @@
   --editor-card-fit: min(var(--editor-card-width), 100vw - 2 * var(--gutter));
   --editor-card-top: 7.75rem;
   /* The editors' card's top padding, on its own: the banner editor's title gap is measured from it. */
-  --editor-card-top: var(--space-3-5);
-  --editor-card-pad: var(--editor-card-top) var(--space-5) var(--space-5);
+  --editor-card-pad-top: var(--space-3-5);
+  --editor-card-pad: var(--editor-card-pad-top) var(--space-5) var(--space-5);
   --editor-card-gap: var(--space-3-5);
   /* The crop and its edge are also in `image-editor.constants.ts` (EDITOR_CROP, EDITOR_CROP_EDGE), which sizes the
      initial inside them: change both together. */
