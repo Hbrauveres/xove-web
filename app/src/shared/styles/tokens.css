@@ -633,6 +633,24 @@
   --editor-crop-ring: 0.4375rem;
   --editor-crop-edge: 0.25rem solid var(--grey-7);
   --editor-face-lift: -1.875rem;
+  /* An editor's title under what sits over it (the picture's hint, the banner's small face): close, the same in both. */
+  --editor-title-gap: var(--space-1-75);
+  /* An editor's banner fading into its card: solid to 58%, then eased at both ends, so no line shows where it
+     starts or stops (a smootherstep in 10 steps). */
+  --editor-banner-fade: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 1) 58.0%,
+    rgb(0 0 0 / 0.991) 62.2%,
+    rgb(0 0 0 / 0.942) 66.4%,
+    rgb(0 0 0 / 0.837) 70.6%,
+    rgb(0 0 0 / 0.683) 74.8%,
+    rgb(0 0 0 / 0.500) 79.0%,
+    rgb(0 0 0 / 0.317) 83.2%,
+    rgb(0 0 0 / 0.163) 87.4%,
+    rgb(0 0 0 / 0.058) 91.6%,
+    rgb(0 0 0 / 0.009) 95.8%,
+    rgb(0 0 0 / 0) 100.0%
+  );
   --set-up-face-lift: -4.5rem;
   --set-up-thumb: 2.75rem;
   --set-up-tile-edge: 1px dashed rgba(255, 255, 255, 0.22);

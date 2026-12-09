@@ -8,6 +8,7 @@ import { untilStill } from "../support/timing.ts";
 import { paintOf } from "./banner-paint.ts";
 import { choosePhoto } from "./profile-images.ts";
 import { expectHintThroughAnEdit } from "./editor-hint.ts";
+import { fadesIn, gapAbove } from "./editor-top.ts";
 
 /** My banner's editor, opened from the banner's round button on my page. */
 async function openEditor(page: Page): Promise<Locator> {
@@ -356,4 +357,34 @@ test("F-banner-editor.14 the banner's Click and drag to adjust stays through dra
   await observe(page, info, { editor }, async () => {
     await expectHintThroughAnEdit(page, editor, photo);
   });
+});
+
+test("F-banner-editor.13 both editors' banners fade the same eased way into the card, and the title sits as close under the face", async ({
+  page,
+}, info) => {
+  // The picture's editor, with a photo: its fade, and the space between its hint and its title.
+  await openScene(page, "page=profile&images=1");
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const picture = page.getByRole("dialog", { name: "Your picture" });
+  await picture.getByLabel("Your picture: drag to move").waitFor();
+  await untilStill(picture);
+  const [pictureFades, pictureGap] = [
+    await fadesIn(picture),
+    await gapAbove(picture, picture.getByText("Click and drag to adjust", { exact: true })),
+  ];
+  // One fade, eased: many stops, not a straight ramp from solid to clear.
+  expect.soft(pictureFades).toHaveLength(1);
+  expect.soft(pictureFades[0]?.match(/rgba?\(/g)?.length ?? 0).toBeGreaterThanOrEqual(8);
+
+  await openScene(page, "page=profile");
+  const editor = await openEditor(page);
+  const face = editor.locator("[data-initial]").first();
+  await observe(page, info, { editor }, async () => {
+    await face.waitFor();
+  });
+  expect.soft(await fadesIn(editor)).toEqual(pictureFades);
+  expect.soft(Math.abs((await gapAbove(editor, face)) - pictureGap)).toBeLessThanOrEqual(2);
+  await editor.getByRole("tab", { name: "Image" }).click();
+  await untilStill(editor);
+  expect.soft(await fadesIn(editor)).toEqual(pictureFades);
 });

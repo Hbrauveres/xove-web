@@ -4,9 +4,17 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 3;
-  background: var(--banner-paint, var(--screen-layer-ground));
   touch-action: none;
   user-select: none;
+}
+
+/* The paint on a layer of its own, fading into the card; the dots over it stay whole. */
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--banner-paint, var(--screen-layer-ground));
+  mask-image: var(--editor-banner-fade);
 }
 
 /* A colour's dot: a ringed circle of the colour, its number on it; its lock waits behind it. */
