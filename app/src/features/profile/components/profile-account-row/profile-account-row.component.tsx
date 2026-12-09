@@ -14,7 +14,6 @@ export function ProfileAccountRow({
   place,
   of,
   pastPopup,
-  ordering,
   grip,
   shift,
   onChange,
@@ -35,10 +34,11 @@ export function ProfileAccountRow({
       className={styles.row}
       data-past-popup={pastPopup || undefined}
       data-held={shift.held || undefined}
+      data-settling={shift.settling || undefined}
       data-snap={shift.snap || undefined}
       style={shift.y ? { translate: `0 ${shift.y}px` } : undefined}
     >
-      {ordering ? (
+      {grip ? (
         <button
           type="button"
           className={styles.move}

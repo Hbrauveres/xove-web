@@ -40,18 +40,17 @@ it("shows a drag as it goes, the rows between sliding aside, and passes the orde
   act(() => result.current.onPointerDown(0)(at(20)));
   act(() => result.current.onPointerMove(at(125)));
   // Held, following the pointer; the two below have slid up one place each.
-  expect(result.current.shiftOf(0)).toEqual({ y: 105, held: true, snap: false });
+  expect(result.current.shiftOf(0)).toEqual({ y: 105, held: true, settling: false, snap: false });
   expect([1, 2].map((r) => result.current.shiftOf(r).y)).toEqual([-50, -50]);
   expect(result.current.shown).toBe(accounts);
 
   act(() => result.current.onPointerUp());
   // Gliding into its place: no longer held, the order not yet passed up.
-  expect(result.current.shiftOf(0)).toEqual({ y: 100, held: false, snap: false });
+  expect(result.current.shiftOf(0)).toEqual({ y: 100, held: false, settling: true, snap: false });
   expect(onChange).not.toHaveBeenCalled();
 
   await act(async () => vi.advanceTimersByTime(180));
   expect(onChange).toHaveBeenCalledTimes(1);
   expect(lastChange(onChange, accounts)).toEqual([a("STEAM"), a("GITHUB"), a("X")]);
   expect(result.current.shiftOf(0).y).toBe(0);
-  vi.useRealTimers();
 });

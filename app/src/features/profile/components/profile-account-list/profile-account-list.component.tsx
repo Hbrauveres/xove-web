@@ -59,8 +59,7 @@ export function ProfileAccountList({ accounts, onChange }: ProfileAccountListPro
               place={i + 1}
               of={accounts.length}
               pastPopup={i === POPUP_ACCOUNTS}
-              ordering={ordering}
-              grip={{ ...order, onPointerDown: order.onPointerDown(i), onKeyDown: order.onKeyDown(i) }}
+              grip={ordering ? order.gripOf(i) : undefined}
               shift={order.shiftOf(i)}
               onChange={() => edit.change(a)}
               onRemove={() => edit.ask(a)}

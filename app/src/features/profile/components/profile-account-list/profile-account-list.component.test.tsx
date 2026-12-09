@@ -64,7 +64,6 @@ it("moves an account dragged over another, in order mode", () => {
   act(() => vi.advanceTimersByTime(180));
 
   expect(order()).toBe("GITHUB,TWITCH,STEAM");
-  vi.useRealTimers();
 });
 
 it("adds one from the dialog, and removes one", async () => {

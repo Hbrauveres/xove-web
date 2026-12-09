@@ -40,5 +40,15 @@ export function useAccountOrder(
     },
     [accounts, onChange],
   );
-  return useMemo(() => ({ shown, ...drag, onKeyDown }), [shown, drag, onKeyDown]);
+  // What one row is given while ordering: held and dragged, or the arrow keys, move it.
+  const gripOf = useCallback(
+    (index: number) => ({
+      onPointerDown: drag.onPointerDown(index),
+      onPointerMove: drag.onPointerMove,
+      onPointerUp: drag.onPointerUp,
+      onKeyDown: onKeyDown(index),
+    }),
+    [drag, onKeyDown],
+  );
+  return useMemo(() => ({ shown, ...drag, onKeyDown, gripOf }), [shown, drag, onKeyDown, gripOf]);
 }

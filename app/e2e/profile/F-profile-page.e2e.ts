@@ -688,6 +688,16 @@ test("F-profile-page.24 at rest Find me on shows only the accounts; Reorder turn
     await expect.soft(card.getByRole("button", { name: "Reorder" })).toBeVisible();
     await expect.soft(card.getByRole("button", { name: /^Move / })).toHaveCount(0);
   }
+  // Over the room, Esc ends the order mode alone: my profile stays open.
+  await openScene(page, "s=live&myaccounts=1");
+  await openMine(page);
+  await page.getByRole("button", { name: "Your profile", exact: true }).click();
+  const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
+  await layer.waitFor();
+  await startOrdering(page);
+  await page.keyboard.press("Escape");
+  await expect.soft(card.getByRole("button", { name: "Reorder" })).toBeVisible();
+  await expect.soft(layer).toBeVisible();
 });
 
 test("F-profile-page.25 in order mode a row is dragged: it lifts and follows, the others slide aside, and the order is saved", async ({

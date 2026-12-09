@@ -1,8 +1,9 @@
-import { type PointerEvent, type RefObject, useCallback, useMemo, useRef, useState } from "react";
+import { type PointerEvent, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { reducedMotion } from "@shared/utils/reduced-motion.util";
 import { SETTLE_MS, STILL } from "../constants/profile-account-list.constants";
-import type { RowDrag, RowShift } from "../../../types/row-shift.types";
-import { landingOf, slideBy } from "../utils/slide-by.util";
+import type { RowShift } from "../../../types/row-shift.types";
+import type { RowDrag } from "../types/row-drag.types";
+import { landingOf, slideBy } from "../utils/row-slide.util";
 
 /**
  * A row dragged in a list, moving: held, it follows the pointer; the rows between its place and where it
@@ -13,12 +14,15 @@ export function useRowDrag(list: RefObject<HTMLOListElement | null>, onDrop: (fr
   const drag = useRef<RowDrag | null>(null);
   const [shown, setShown] = useState<RowDrag | null>(null);
   const [snap, setSnap] = useState(false);
+  const settle = useRef(0);
+  useEffect(() => () => window.clearTimeout(settle.current), []);
   const put = useCallback((next: RowDrag | null) => {
     drag.current = next;
     setShown(next);
   }, []);
   const onPointerDown = useCallback(
     (index: number) => (e: PointerEvent<HTMLElement>) => {
+      if (drag.current?.settling) return;
       e.currentTarget.setPointerCapture?.(e.pointerId);
       const rows = [...(list.current?.children ?? [])].map((r) => r.getBoundingClientRect());
       put({ from: index, to: index, start: e.clientY, dy: 0, settling: false, rows });
@@ -39,12 +43,12 @@ export function useRowDrag(list: RefObject<HTMLOListElement | null>, onDrop: (fr
     if (!d || d.settling) return;
     if (d.to === d.from) return put(null);
     put({ ...d, settling: true });
-    window.setTimeout(
+    settle.current = window.setTimeout(
       () => {
         setSnap(true);
         put(null);
         onDrop(d.from, d.to);
-        requestAnimationFrame(() => setSnap(false));
+        window.requestAnimationFrame(() => setSnap(false));
       },
       reducedMotion() ? 0 : SETTLE_MS,
     );
@@ -53,8 +57,10 @@ export function useRowDrag(list: RefObject<HTMLOListElement | null>, onDrop: (fr
     (row: number): RowShift => {
       if (!shown) return snap ? { ...STILL, snap } : STILL;
       const tops = shown.rows.map((r) => r.top);
-      if (row === shown.from && !shown.settling) return { y: shown.dy, held: true, snap: false };
-      return { y: slideBy(tops, shown.from, shown.to, row), held: false, snap: false };
+      const held = row === shown.from && !shown.settling;
+      if (held) return { ...STILL, y: shown.dy, held };
+      const settling = row === shown.from;
+      return { ...STILL, y: slideBy(tops, shown.from, shown.to, row), settling };
     },
     [shown, snap],
   );

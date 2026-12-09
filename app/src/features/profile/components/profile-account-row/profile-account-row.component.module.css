@@ -14,11 +14,21 @@
     box-shadow var(--duration-180) var(--ease-out);
 }
 
-/* Held: lifted above the others, a touch larger, following the pointer at once. */
-.row[data-held] {
+.row[data-past-popup] {
+  margin-top: var(--space-2);
+  box-shadow: 0 calc(var(--space-1-5) * -1) 0 calc(var(--hairline) * -1) var(--line);
+}
+
+/* Held, and let go while it glides into its place: above the others and solid, so they never show through. */
+.row[data-held],
+.row[data-settling] {
   position: relative;
   z-index: var(--layer-raised);
   background: var(--lift-fill);
+}
+
+/* Held: lifted, a touch larger, following the pointer at once (after the hairline, which it replaces). */
+.row[data-held] {
   scale: var(--lift-scale);
   box-shadow: var(--lift-shadow);
   transition:
@@ -29,10 +39,6 @@
 /* Put in its new place once dropped, at once: nothing glides back. */
 .row[data-snap] {
   transition: none;
-}
-.row[data-past-popup] {
-  margin-top: var(--space-2);
-  box-shadow: 0 calc(var(--space-1-5) * -1) 0 calc(var(--hairline) * -1) var(--line);
 }
 
 .text {

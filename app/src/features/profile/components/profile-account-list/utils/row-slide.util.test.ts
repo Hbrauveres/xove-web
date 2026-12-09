@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { landingOf, slideBy } from "./slide-by.util";
+import { landingOf, slideBy } from "./row-slide.util";
 
 const tops = [0, 56, 112, 168];
 
