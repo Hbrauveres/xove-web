@@ -521,7 +521,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 - **One ring at most:** red is live and silent, green is heard talking, none otherwise.
 - **Only what I hear:** the green follows the voice button: a voice off, or muted by them or by me, lights no face. My mic button carries no speaking cue.
 
-![My face lit while my voice is sent, beside my face live and silent](images/design/my-face-talking.png)
+![My face lit while my voice is sent, beside my face live and silent](images/design/my-face-talking.png) ![Marina's photo on the stage card, green while I hear her talk](images/design/face-heard.png)
 - **LIVE badge** (the `LiveBadge` block): "LIVE" in mono with a deep-red dot on red. Beside who's on the stage it's a small tag whose dot pulses; over my preview in the settings, a pill with a still dot.
 - **The live dot** (the `LiveDot` block): one red dot with a soft red glow (`--accent-70`, 8 px), or grey with no glow (quiet: "Reconnecting"), in two sizes: **M 8 px** first on a pill (Go live) and **S 6 px** on a tab (the settings' tab of what you're sending). Still for something live; **beating** for something you wait for ("Waiting for approval"): down to 30% and back every 1.6 s, as LIVE's dot, still with reduced motion. Screen readers don't hear it: the words around it say it.
 - **A person in a row** (the `PersonRow` block): their face at the place's size, the name (13 px semibold) and a quiet line under it (12 px, muted: an email, a role, what they're doing), then what ends the row (a time, a button, a badge, icons). My menu, the people drawer, request access's "Signed in as" (a quiet word above the name) and admin's requests and members. **Every list of people uses it.**
