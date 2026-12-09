@@ -52,7 +52,7 @@
   pointer-events: none;
 }
 
-/* "Drag to move": a small dark pill at the top, gone while the photo is held. */
+/* The hint ("Click and drag to adjust"): a small dark pill at the top, gone while the photo is held. */
 .hint {
   position: absolute;
   top: var(--space-2-5);

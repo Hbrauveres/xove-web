@@ -192,7 +192,7 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 
 Every value the CSS uses has a name in `app/src/shared/styles/tokens.css`, and no other CSS file writes a value of its own: a colour, a size, a duration, an easing, a layer or a window size written anywhere else is a finding of the code check ([Architecture](architecture.md#the-checks)). So changing a gap or a shade is one line, and two places meant to match can't drift apart.
 
-- **Sizes are in rem,** 16 px at the browser's default text size, so the whole interface follows the reader's text-size setting: at 20 px everything is 1.25 times larger. Only the hairlines (`--hairline`, a one-pixel line, and `--hairline-1-5`, the crop window's edge) stay in px. The tables give each size in px at the default.
+- **Sizes are in rem,** 16 px at the browser's default text size, so the whole interface follows the reader's text-size setting: at 20 px everything is 1.25 times larger. Only the hairlines (`--hairline`, a one-pixel line) stay in px. The tables give each size in px at the default.
 - **Names:** small spacing (padding, gaps, offsets, shadow distances) is one scale numbered as px ÷ 4 (`--space-3` is 12 px); small sizes, corners, lines and blurs have their own such scales; anything with a role is named for it (`--control-md`, `--card-width`, `--info-row`); colours by family and strength (`--white-10` is white at 10%); durations by their milliseconds; layers and window sizes by what they are. Equal values share one name.
 - **Proportions are tokens too:** a share of the window (`--vw-6`), of a box (`--box-width`, `--cqw-20`) or a line's length in characters (`--measure-42`); so is a colour mixed from tokens (`--live-45`). Only `%` and `fr`, which share out a layout, are written as they are.
 - **The pages before the room have their own family, `--entry-*`** (#295): the next version's colours, type, sizes, blurs and timings, kept apart from the room's so neither can drift into the other; `--entry-zoom` grows them in steps with the window.
@@ -263,7 +263,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Lines: the hairline stays one pixel; thicker lines and outline gaps are numbered as px ÷ 4.**
 
-`--border-0-375` 1.5 px · `--border-0-5` 2 px · `--border-1` 4 px · `--hairline` 1px · `--hairline-1-5` 1.5px
+`--border-0-375` 1.5 px · `--border-0-5` 2 px · `--border-1` 4 px · `--hairline` 1px
 
 **Blurs, numbered as px ÷ 4.**
 
@@ -807,7 +807,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A picture is placed where it shows** (a rule for the whole app, #291, #298): an image is moved and zoomed on the cover it fills, never in a second frame or a separate crop step; the whole photo shows past what's kept, dimmed, and what's kept is outlined.
 - **Any part of an image can be kept** (a rule for the whole app, #298): the photo only has to cover what's kept, never the area around it; beside a narrow photo that area shows dark, so a person can keep a part near its edge.
 - **A wide image is placed with its whole shown small** (a rule for the whole app, #298): under a part too wide to show the photo around it, a preview: the whole image small on a rounded field, the kept part a bright rounded window with a white edge, the rest dimmed; the window is dragged, or jumps where the preview is pressed.
-- **One pattern for every image** (a rule for the whole app, #298): an image anywhere is edited in the same order and with the same controls: the photo, its tools (the zoom as a full-width row, the wheel anywhere on the editor; Recent), the answer; the title on the photo; short words ("Drag to move", "Recent", "Change"), no sentence explaining a control.
+- **One pattern for every image** (a rule for the whole app, #298): an image anywhere is edited in the same order and with the same controls: the photo, its tools (the zoom as a full-width row, the wheel anywhere on the editor; Recent), the answer; the title under the card's top (#296); short words ("Click and drag to adjust", "Recent", "Change"), no sentence explaining a control.
 - **An answer row spans its card** (a rule for the whole app, #298): what acts on the thing on the left (small rounded squares: Change, the red trash), the window's answer on the right (Cancel as words, the act white and taller), the act greyed until something changed.
 - **What was used before is kept to pick again** (a rule for the whole app, #298): a small "Recent" row, newest first, + first for a new one, the one in use ringed in white; × (when pointed at) forgets one for good, never the one in use.
 - **Nothing is hidden; unused is greyed** (a rule for the whole app, #291): rows past a count stay, greyed; only what has nothing to show (a dot with no colour to place) goes. A slider's name is for screen readers: no "Strength" beside it.
