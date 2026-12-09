@@ -5,12 +5,15 @@
   display: grid;
   justify-items: center;
   margin-top: var(--editor-face-lift);
+  /* The title as close under it as the picture editor's under its hint: the card's top padding, less. */
+  margin-bottom: calc(var(--editor-title-gap) - var(--editor-card-top));
 }
 
-/* The photo on the cover, over the whole of it. */
+/* The photo on the cover, over the whole of it, fading into the card as the colours do. */
 .stage {
   position: absolute;
   inset: 0;
+  mask-image: var(--editor-banner-fade);
 }
 
 /* No image yet, on Image: soft stripes under the words. */

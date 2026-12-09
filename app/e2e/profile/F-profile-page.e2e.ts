@@ -6,8 +6,9 @@ import { observe } from "../support/observe.ts";
 import { HOVER_REST_MS, spend } from "../support/timing.ts";
 import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
-import { openMine } from "../header/header.ts";
+import { headerOf, openMine } from "../header/header.ts";
 import { choosePhoto, dragPhoto } from "./profile-images.ts";
+import { expectHintThroughAnEdit } from "./editor-hint.ts";
 import { expectWhole, LONG_NAME, tipOf } from "../support/names.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
@@ -268,14 +269,20 @@ test("F-profile-page.12 removing an image asks in front of its editor, which the
 
 const pageBannerImage = (page: Page) => page.getByRole("article").locator("[data-banner] img");
 
-test("F-profile-page.13 over the room, Esc closes only the window on my profile, one step at a time", async ({
-  page,
-}, info) => {
+/** The room, then my profile opened over it from my menu: its layer. */
+async function openMyProfileOverRoom(page: Page): Promise<Locator> {
   await openScene(page, "s=live");
   await openMine(page);
   await page.getByRole("button", { name: "Your profile" }).click();
   const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
   await layer.waitFor();
+  return layer;
+}
+
+test("F-profile-page.13 over the room, Esc closes only the window on my profile, one step at a time", async ({
+  page,
+}, info) => {
+  const layer = await openMyProfileOverRoom(page);
   await choosePicture(page);
   // The picture's editor: Esc with a new photo in it closes it, nothing kept.
   const popup = page.getByRole("dialog", { name: "Your picture" });
@@ -496,4 +503,76 @@ test("F-profile-page.18 the profile page shows a long name in full", async ({ pa
   await expect.soft(name).toBeVisible();
   await expectWhole(name);
   await expect.soft(tipOf(page)).toHaveCount(0);
+});
+
+test("F-profile-page.19 with no photo, the picture editor's initial sits centred in its ring", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile");
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  const frame = popup.locator("[data-stage='picture']");
+  const initial = frame.locator("[data-initial]");
+  await observe(page, info, { frame }, async () => {
+    await initial.waitFor();
+  });
+  const [outer, inner] = await Promise.all([boxOf(frame), boxOf(initial)]);
+  const edge = await frame.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
+  // The initial fills the inside of the dark edge exactly: the same middle, the edge even all round.
+  expect.soft(Math.abs(inner.x + inner.width / 2 - (outer.x + outer.width / 2))).toBeLessThanOrEqual(1);
+  expect.soft(Math.abs(inner.y + inner.height / 2 - (outer.y + outer.height / 2))).toBeLessThanOrEqual(1);
+  expect.soft(Math.abs(inner.width - (outer.width - 2 * edge))).toBeLessThanOrEqual(1);
+});
+
+test("F-profile-page.20 Click and drag to adjust stays through dragging, holding and zooming; with no photo there's none", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&images=1");
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  const photo = popup.getByLabel("Your picture: drag to move");
+  await photo.waitFor();
+  await observe(page, info, { popup }, async () => {
+    await expectHintThroughAnEdit(page, popup, photo);
+  });
+  // Removed, the editor stays open on the initial: nothing to drag, no hint.
+  await popup.getByRole("button", { name: "Remove your picture" }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect.soft(popup.locator("[data-initial]")).toBeVisible();
+  await expect.soft(popup.getByText("Click and drag to adjust", { exact: true })).toHaveCount(0);
+});
+
+/** The change-banner button's box, shown as when the banner is pointed at. */
+async function bannerButtonBox(scope: Page | Locator) {
+  const button = scope.getByRole("button", { name: "Change your banner" });
+  // Pointing at its spot points at the banner's top, which shows it.
+  await button.hover();
+  await expect(button).toHaveCSS("opacity", "1");
+  return boxOf(button);
+}
+
+test("F-profile-page.21 the change-banner button keeps clear of the bar and lines up with the page's content", async ({
+  page,
+}, info) => {
+  // Over the room: under the layer's floating bar.
+  const layer = await openMyProfileOverRoom(page);
+  await layer.getByRole("button", { name: "Change your banner" }).waitFor({ state: "attached" });
+  const bar = layer.getByRole("button", { name: "Back" }).locator("..");
+  let button = await bannerButtonBox(layer);
+  await observe(page, info, { layer }, async () => {
+    await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2);
+  });
+  const [barBox, comments] = await Promise.all([boxOf(bar), boxOf(layer.getByRole("region", { name: "Comments" }))]);
+  expect.soft(button.y - (barBox.y + barBox.height)).toBeGreaterThanOrEqual(16);
+  expect.soft(Math.abs(button.x + button.width - (comments.x + comments.width))).toBeLessThanOrEqual(1);
+
+  // Opened alone: under the room's header, floating over the banner.
+  await openScene(page, "page=profile");
+  button = await bannerButtonBox(page);
+  const [header, alone] = await Promise.all([
+    boxOf(headerOf(page).bar),
+    boxOf(page.getByRole("region", { name: "Comments" })),
+  ]);
+  expect.soft(button.y - (header.y + header.height)).toBeGreaterThanOrEqual(16);
+  expect.soft(Math.abs(button.x + button.width - (alone.x + alone.width))).toBeLessThanOrEqual(1);
 });

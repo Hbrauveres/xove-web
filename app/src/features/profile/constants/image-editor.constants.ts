@@ -57,7 +57,10 @@ export const ADD_ICON = 16;
 /** The icons in an editor's bottom row (Change's picture, the trash), in px. */
 export const ACTION_ICON = 17;
 
-/** My initial in an editor's round crop, with no picture: as wide as the crop. */
-export const EDITOR_FACE = 140;
+/** The picture editor's round crop, in px, and its dark edge (`--editor-crop`, `--editor-crop-edge`). */
+const EDITOR_CROP = 140;
+const EDITOR_CROP_EDGE = 4;
+/** My initial in an editor's round crop, with no picture: the crop's inside, so its edge is even all round. */
+export const EDITOR_FACE = EDITOR_CROP - EDITOR_CROP_EDGE - EDITOR_CROP_EDGE;
 /** My picture under the banner editor's banner, small. */
 export const EDITOR_SMALL_FACE = 56;

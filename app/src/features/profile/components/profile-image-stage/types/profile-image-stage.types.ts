@@ -1,9 +1,8 @@
 import type { KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
 import type { ImageKind } from "@services/xove-api-service";
 
-/** The photo's handlers and whether it moved, as the editor's photo hook gives them. */
+/** The photo's handlers, as the editor's photo hook gives them. */
 interface StagePhoto {
-  moved: boolean;
   onPointerDown: (e: PointerEvent<HTMLCanvasElement>) => void;
   onPointerMove: (e: PointerEvent<HTMLCanvasElement>) => void;
   onPointerUp: () => void;

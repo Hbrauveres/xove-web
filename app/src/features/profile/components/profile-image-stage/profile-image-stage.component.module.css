@@ -52,7 +52,7 @@
   pointer-events: none;
 }
 
-/* The hint ("Click and drag to adjust"): a small dark pill at the top, gone while the photo is held. */
+/* The hint ("Click and drag to adjust"): a small dark pill at the top, there while the photo can be dragged. */
 .hint {
   position: absolute;
   top: var(--space-2-5);
@@ -73,8 +73,4 @@
   padding: 0;
   background: none;
   color: var(--text-muted);
-}
-
-.photo:active ~ .hint {
-  opacity: 0;
 }

@@ -2,7 +2,7 @@
 .banner {
   position: relative;
   height: var(--editor-card-top);
-  mask-image: var(--entry-banner-fade);
+  mask-image: var(--editor-banner-fade);
 }
 
 /* The round crop over the banner's edge, in the middle. */
