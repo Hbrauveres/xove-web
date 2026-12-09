@@ -19,9 +19,9 @@ function setup(live = false) {
 }
 
 describe("a person's card, unfolded in the drawer", () => {
-  it("shows grey shapes while the profile loads, then the profile, the focus on its name", async () => {
+  it("shows the profile, the focus on its name, and no stand-in while it comes", async () => {
     setup();
-    expect(screen.getByRole("status", { name: "Loading the profile" })).toBeInTheDocument();
+    expect(screen.queryByRole("status")).toBeNull();
     expect(await screen.findByRole("article", { name: "Marina's profile" })).toHaveTextContent("Hi");
     expect(screen.getByRole("button", { name: "Open Marina's profile" })).toHaveFocus();
   });

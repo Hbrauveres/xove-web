@@ -23,45 +23,6 @@
   z-index: var(--layer-over);
 }
 
-/* While it loads: the card's shapes in grey. */
-.shapes {
-  display: grid;
-  gap: var(--space-2);
-  padding-bottom: var(--space-4);
-}
-
-.shapes > span {
-  display: block;
-  background: var(--white-10);
-}
-
-.banner {
-  height: var(--profile-banner-card);
-}
-
-.face {
-  /* The card's picture, 68 px. */
-  width: calc(var(--space-16) + var(--space-1));
-  height: calc(var(--space-16) + var(--space-1));
-  margin: calc(-1 * var(--space-8)) var(--space-4) 0;
-  border-radius: 50%;
-}
-
-.lineLong,
-.lineShort {
-  height: var(--space-3);
-  margin: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-}
-
-.lineLong {
-  width: 60%;
-}
-
-.lineShort {
-  width: 35%;
-}
-
 .note {
   margin: 0;
   padding: var(--space-4);

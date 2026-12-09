@@ -7,6 +7,8 @@ const DRAWER = 'aside[aria-label="People in this room"]';
 export const DRAWER_PARTS = {
   stage: '[aria-label="Shared screen"]',
   drawer: DRAWER,
+  /** The drawer's place, whose one row grows to unroll it. */
+  unroll: `:has(> ${DRAWER})`,
   content: `${DRAWER} [role="tablist"]`,
 };
 
@@ -35,6 +37,10 @@ export function contentWhileMoving(frames: readonly LiveFrame[], open: number): 
     .filter((f) => h(f, "drawer") > SAME && h(f, "drawer") < open - SAME && opacity(f, "content") > HIDDEN)
     .map((f) => f.t);
 }
+
+/** Whether an element was in a transition of a property on any frame: it glided, rather than jumped. */
+export const glided = (frames: readonly LiveFrame[], name: string, property: string): boolean =>
+  frames.some((f) => f.seen[name]?.gliding.includes(property));
 
 /** How many frames show a height between two, strictly: a glide has several, a jump none. */
 export const between = (frames: readonly LiveFrame[], name: string, low: number, high: number): number =>

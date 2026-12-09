@@ -20,5 +20,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Asking the API: Storybook has none, so it shows the card's shapes, or says it couldn't load. */
-export const Loading: Story = {};
+/** Asking the API: Storybook has none, so it says it couldn't load (its row waits for the profile in the app). */
+export const Unreachable: Story = {};

@@ -5,13 +5,15 @@ import { PersonRow } from "@shared/components/person-row";
 import { PeopleCard } from "../people-card";
 import { ROW_FACE } from "./constants/people-row.constants";
 import { useCardInView } from "./hooks/use-card-in-view.hook";
+import { useCardReady } from "./hooks/use-card-ready.hook";
 import { useUnfold } from "./hooks/use-unfold.hook";
 import styles from "./people-row.component.module.css";
 import type { PeopleRowProps } from "./types/people-row.types";
 
 /**
  * Someone in the drawer: their row, lit only when pointed at; a press unfolds their profile card in
- * its place, step by step, and the card folds back into the row, the keyboard back on it.
+ * its place, step by step (waiting blank for their whole profile, then growing once), and the card folds
+ * back into the row, the keyboard back on it.
  */
 export function PeopleRow({ person, mine, live, talking, line, end, open, onToggle, onFolded }: PeopleRowProps) {
   const holder = useRef<HTMLDivElement>(null);
@@ -19,7 +21,8 @@ export function PeopleRow({ person, mine, live, talking, line, end, open, onTogg
     holder.current?.querySelector<HTMLElement>("button")?.focus();
     onFolded();
   }, [onFolded]);
-  const { shown, phase } = useUnfold(open, holder, folded);
+  const ready = useCardReady(person.id, open);
+  const { shown, phase } = useUnfold(open, holder, folded, ready);
   useCardInView(holder, shown, phase);
 
   return (

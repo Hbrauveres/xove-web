@@ -27,6 +27,7 @@ import {
 import { trackLive } from "../support/track-live.ts";
 import {
   between,
+  glided,
   contentWhileMoving,
   DRAWER_PARTS,
   drawerWhileStageMoves,
@@ -42,8 +43,9 @@ import { expectCut, expectTipOnRest, expectWhole, FITTING_NAME, LONG_NAME, nameI
 /** A profile's wait with `&profiles=slow`, less a margin: the card mustn't grow before it. */
 const SLOW_PROFILE_WAIT = 1000;
 
-/** One change of shape, step by step. */
-const ONE_CHANGE = ["out", "blank", "glide", "in", "idle"];
+/** A row opening into its card, and a card folding into its row, step by step. */
+const OPENING = ["out", "wait", "glide", "in", "idle"];
+const FOLDING = ["out", "glide", "in", "idle"];
 
 /** The drawer opened from the people button, settled. */
 async function openDrawer(page: Page): Promise<Locator> {
@@ -289,7 +291,7 @@ test("F-people.12 one card at a time: a switch folds the first, then unfolds the
     await drawer.getByRole("article", { name: "Veres's profile" }).waitFor();
     await untilStill(veres);
   });
-  expect.soft(opening).toEqual(ONE_CHANGE);
+  expect.soft(opening).toEqual(OPENING);
   let folding: string[] = [];
   const unfolding = await shapeSteps(lu, async () => {
     folding = await shapeSteps(veres, async () => {
@@ -300,8 +302,8 @@ test("F-people.12 one card at a time: a switch folds the first, then unfolds the
       });
     });
   });
-  expect.soft(folding).toEqual(ONE_CHANGE);
-  expect.soft(unfolding).toEqual(ONE_CHANGE);
+  expect.soft(folding).toEqual(FOLDING);
+  expect.soft(unfolding).toEqual(OPENING);
   await expect.soft(drawer.getByRole("article")).toHaveCount(1);
 });
 
@@ -457,7 +459,7 @@ test("F-people.18 the drawer drops from its button: the stage slides first, then
   expect.soft(drawerWhileStageMoves(frames)).toEqual([]);
   expect.soft(topMoves(frames)).toEqual([]);
   expect.soft(turns(frames, "drawer", "grow")).toEqual([]);
-  expect.soft(between(frames, "drawer", 0, open)).toBeGreaterThan(1);
+  expect.soft(glided(frames, "unroll", "grid-template-rows")).toBe(true);
   expect.soft(contentWhileMoving(frames, open)).toEqual([]);
   // Folding: the content goes first, then the drawer rolls up, and only then the stage slides back.
   stop = await trackLive(page, DRAWER_PARTS);
@@ -468,7 +470,7 @@ test("F-people.18 the drawer drops from its button: the stage slides first, then
   frames = await stop();
   expect.soft(drawerWhileStageMoves(frames)).toEqual([]);
   expect.soft(turns(frames, "drawer", "shrink")).toEqual([]);
-  expect.soft(between(frames, "drawer", 0, open)).toBeGreaterThan(1);
+  expect.soft(glided(frames, "unroll", "grid-template-rows")).toBe(true);
   expect.soft(contentWhileMoving(frames, open)).toEqual([]);
 });
 
@@ -492,7 +494,7 @@ test("F-people.19 a card waits for its whole profile at its row's height, then g
   // A row's height until the profile is there (1.2 s), then one growth to the card's, its words last.
   expect.soft(firstGrowth(frames, row)).toBeGreaterThan(SLOW_PROFILE_WAIT);
   expect.soft(turns(frames, "place", "grow")).toEqual([]);
-  expect.soft(between(frames, "place", row, card)).toBeGreaterThan(1);
+  expect.soft(glided(frames, "place", "height")).toBe(true);
   expect.soft(shownBeforeSettled(frames, row, card)).toEqual([]);
   expect.soft(await shines(page)).toBe(0);
 });
@@ -516,7 +518,7 @@ test("F-people.20 a card folds into its row: its words go, its shape shrinks in 
   const frames = await stop();
   expect.soft(shapeLost(frames, row, raised)).toEqual([]);
   expect.soft(turns(frames, "place", "shrink")).toEqual([]);
-  expect.soft(between(frames, "place", row, card)).toBeGreaterThan(1);
+  expect.soft(glided(frames, "place", "height")).toBe(true);
   expect.soft(shownBeforeSettled(frames, card, row)).toEqual([]);
 });
 

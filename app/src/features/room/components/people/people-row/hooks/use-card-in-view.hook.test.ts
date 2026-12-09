@@ -18,7 +18,7 @@ it("brings a card wholly into view once it has unfolded, not before", () => {
   const into = through([
     ["row", "idle"],
     ["row", "out"],
-    ["row", "blank"],
+    ["row", "wait"],
     ["card", "glide"],
     ["card", "in"],
   ]);

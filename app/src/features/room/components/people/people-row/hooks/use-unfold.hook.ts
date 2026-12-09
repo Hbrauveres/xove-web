@@ -6,13 +6,21 @@ import { unfoldSteps } from "../utils/unfold-steps.util";
 
 /**
  * A row opening into its card and folding back, one step after the other; the holder's height
- * glides from the old shape's to the new one's. Asked the other way mid-change, it goes on from the
- * shape on screen. Says when it's folded back into its row.
+ * glides from the old shape's to the new one's. Opening, it waits blank until the card is `ready` (its whole
+ * profile there), so the glide goes once to the card's real height. Asked the other way mid-change, it goes
+ * on from the shape on screen. Says when it's folded back into its row.
  */
-export function useUnfold(open: boolean, holder: RefObject<HTMLElement | null>, onFolded: () => void): Unfold {
+export function useUnfold(
+  open: boolean,
+  holder: RefObject<HTMLElement | null>,
+  onFolded: () => void,
+  ready: boolean,
+): Unfold {
   const [asked, setAsked] = useState(open);
   const [run, setRun] = useState({ steps: RESTING, at: 0 });
   const from = useRef<number | null>(null);
+  // The run (one per step) whose time is up: a wait goes on once the card is ready too.
+  const [timeUp, setTimeUp] = useState<typeof run | null>(null);
   const step = run.steps[run.at] ?? RESTING_STEP;
   // React's "adjust state when a prop changes": once per new input, guarded by the one last seen.
   if (open !== asked) {
@@ -20,15 +28,16 @@ export function useUnfold(open: boolean, holder: RefObject<HTMLElement | null>, 
     setRun({ steps: unfoldSteps(step.shown, open ? "card" : "row", !reducedMotion()), at: 0 });
   }
 
-  // Each step lasts its time, then the next; blank notes the height on screen before the glide.
+  // Each step lasts its time, noting the height on screen before a glide; a wait, until the card is ready too.
   useEffect(() => {
     if (step.phase === "idle") return;
     const timer = setTimeout(() => {
-      if (step.phase === "blank") from.current = holder.current?.offsetHeight ?? null;
-      setRun((r) => ({ ...r, at: r.at + 1 }));
+      if (run.steps[run.at + 1]?.phase === "glide") from.current = holder.current?.offsetHeight ?? null;
+      setTimeUp(run);
     }, step.ms);
     return () => clearTimeout(timer);
-  }, [step, holder]);
+  }, [step, run, holder]);
+  if (timeUp === run && (step.phase !== "wait" || ready)) setRun({ ...run, at: run.at + 1 });
 
   // The glide: from the old height to the new shape's; let go once it's appearing.
   useLayoutEffect(() => {

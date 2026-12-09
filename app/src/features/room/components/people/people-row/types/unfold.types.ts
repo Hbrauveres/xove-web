@@ -1,8 +1,11 @@
 /** A person's place in the list: their row, or their profile card. */
 export type Shape = "row" | "card";
 
-/** Where a change of shape is: fading out, blank, gliding to the new height, fading in, or still. */
-export type UnfoldPhase = "out" | "blank" | "glide" | "in" | "idle";
+/**
+ * Where a change of shape is: fading out, waiting blank for the card's whole profile (opening only), gliding
+ * to the new height, fading in, or still.
+ */
+export type UnfoldPhase = "out" | "wait" | "glide" | "in" | "idle";
 
 /** What's on screen: which shape, and the step it's at. */
 export interface Unfold {

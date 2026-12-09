@@ -1,10 +1,14 @@
-/* A row that unfolds into its card: the content fades out, the shape goes blank and glides to the
-   new height, the new content fades in. */
+/* A row that unfolds into its card: the row's words fade out, the blank row waits (a faint light sweeping
+   across it) until the card's whole profile is there, the shape grows once to the card's height, turning
+   the card's colour, then the card's words fade in. Folding, the card's shape takes its colour at once, its
+   words fade, it shrinks into a row, and the row's words fade in as the colour goes. */
 .holder {
+  position: relative;
   border-radius: var(--radius-3);
   transition:
     height var(--duration-220) var(--ease-standard),
-    background-color var(--duration-80) var(--ease-standard);
+    background-color var(--duration-80) var(--ease-standard),
+    box-shadow var(--duration-80) var(--ease-standard);
 }
 
 .holder > * {
@@ -12,19 +16,64 @@
 }
 
 .holder[data-phase="out"] > *,
-.holder[data-phase="blank"] > *,
+.holder[data-phase="wait"] > *,
 .holder[data-phase="glide"] > * {
   opacity: 0;
 }
 
-.holder[data-phase="blank"],
+.holder[data-phase="wait"],
 .holder[data-phase="glide"] {
   overflow: hidden;
+}
+
+.holder[data-phase="wait"] {
   background-color: var(--white-10);
 }
 
+/* The shine, while it waits: one faint band sweeping across, left to right. */
+.holder[data-phase="wait"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--white-08) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shine var(--duration-1600) linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Growing into a card, the shape turns the card's colour; a card about to fold takes it at once and keeps it
+   while it shrinks. */
+.holder[data-shown="card"][data-phase="glide"],
+.holder[data-shown="card"][data-phase="in"],
+.holder[data-shown="card"][data-phase="out"],
 .holder[data-shown="row"][data-phase="glide"] {
-  transition-duration: var(--duration-180), var(--duration-80);
+  background-color: var(--surface-raised);
+  box-shadow: inset 0 0 0 var(--hairline) var(--panel-line);
+}
+
+.holder[data-shown="card"][data-phase="glide"] {
+  transition-duration: var(--duration-220);
+}
+
+.holder[data-shown="card"][data-phase="out"],
+.holder[data-shown="row"][data-phase="glide"] {
+  transition:
+    height var(--duration-180) var(--ease-standard),
+    background-color 0s,
+    box-shadow 0s;
+}
+
+.holder[data-shown="row"][data-phase="in"] {
+  transition-duration: var(--duration-100);
 }
 
 .holder[data-shown="card"][data-phase="in"] > * {
@@ -47,5 +96,9 @@
   .holder,
   .holder > * {
     transition: none;
+  }
+
+  .holder[data-phase="wait"]::after {
+    animation: none;
   }
 }
