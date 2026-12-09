@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
+import { computed } from "../support/looks.ts";
 import { observe } from "../support/observe.ts";
 import { HOVER_REST_MS, spend } from "../support/timing.ts";
 import { stageOf } from "../support/stage.ts";
@@ -609,13 +610,15 @@ test("F-profile-page.22 the code sits in a striped box of its own, the copy butt
       const cardEl = el.closest("section") as HTMLElement;
       const pad = getComputedStyle(cardEl);
       const inner = cardEl.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
-      return { width: el.getBoundingClientRect().width, inner, stripes: getComputedStyle(el).backgroundImage };
+      return { width: el.getBoundingClientRect().width, inner, background: getComputedStyle(el).background };
     });
     expect.soft(look.width).toBeCloseTo(look.inner, 0);
-    expect.soft(look.stripes).toContain("repeating-linear-gradient");
+    // The code's own quiet stripes on their darker slot, not an empty slot's.
+    expect.soft(look.background).toBe(await computed(page, "background", "var(--code-stripes)"));
     expect.soft((await boxOf(box)).y).toBeGreaterThan((await boxOf(card.getByText(note))).y);
     // The code a bit larger than body mono; the button inside the box, at its right end.
-    expect.soft(await card.getByText(code).evaluate((el) => getComputedStyle(el).fontSize)).toBe("21px");
+    const size = await card.getByText(code).evaluate((el) => getComputedStyle(el).fontSize);
+    expect.soft(size).toBe(await computed(page, "font-size", "var(--code-box-text)"));
     const button = box.getByRole("button", { name: "Copy profile code" });
     const [b, c] = [await boxOf(box), await boxOf(button)];
     expect.soft(c.x + c.width).toBeLessThanOrEqual(b.x + b.width);

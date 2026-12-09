@@ -12,7 +12,7 @@ export function ProfileCodeCard({ name, code, mine }: ProfileCodeCardProps) {
   const copy = useCopy();
   return (
     <SoftCard title="Profile code" note={`Friends find ${mine ? "you" : "them"} by it.`}>
-      <div className={styles.line}>
+      <div className={styles.box}>
         <span className={styles.code}>{writtenCode(code)}</span>
         <Tooltip text="Copy profile code">
           <button

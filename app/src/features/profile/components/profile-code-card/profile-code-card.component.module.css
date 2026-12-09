@@ -1,5 +1,5 @@
 /* The code in a striped box of its own, the card's full width, its copy button at the box's end. */
-.line {
+.box {
   display: flex;
   align-items: center;
   justify-content: space-between;
