@@ -69,12 +69,12 @@ test("F-first-step.4 a tile turns the card into its editor, in the same place; C
   const step = page.getByRole("region", { name: "Set up your profile" });
   const middle = centreX(await boxOf(step));
   for (const [tile, title] of [
-    ["Picture", "Your picture"],
-    ["Banner", "Your banner"],
+    [/^Picture/, "Your picture"],
+    [/^Banner/, "Your banner"],
   ] as const) {
     const editor = page.getByRole("region", { name: title });
     await observe(page, info, { editor }, async () => {
-      await step.getByRole("button", { name: new RegExp(`^${tile}`) }).click();
+      await step.getByRole("button", { name: tile }).click();
     });
     await expect.soft(editor).toBeVisible();
     await expect.soft(page.getByRole("dialog")).toHaveCount(0);

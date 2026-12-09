@@ -13,6 +13,7 @@ import { TURN } from "../constants/colour-space.constants";
 import { PERCENT } from "../constants/math.constants";
 import { BANNER_ASPECT } from "../constants/banner-paint.constants";
 import type { HarmonyName, HarmonyStep, PaletteRoll, Random, Range } from "../types/banner-palette.types";
+import { underFace } from "./under-face.util";
 import { hexToOklch, oklchToHex } from "./colour-space.util";
 
 type Place = { x: number; y: number };
@@ -82,8 +83,6 @@ function coloursOf(roll: PaletteRoll, random: Random, startHue?: number): string
 }
 
 const gap = (a: Place, b: Place) => Math.hypot(((a.x - b.x) / PERCENT) * BANNER_ASPECT, (a.y - b.y) / PERCENT);
-const underFace = ({ x, y }: Place) =>
-  x > SPOT_PLACES.face.across.from && x < SPOT_PLACES.face.across.to && y > SPOT_PLACES.face.below;
 
 /** One free place: anywhere, apart from the places already taken, not under the picture (the last try otherwise). */
 function freePlace(random: Random, taken: Place[]): Place {
