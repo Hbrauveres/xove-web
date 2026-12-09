@@ -7,6 +7,7 @@ import { PeopleLiveLine } from "../people-live-line";
 import { PeopleSection } from "../people-section";
 import { PeopleSeats } from "../people-seats";
 import { PeopleWatchLine } from "../people-watch-line";
+import { heardTalking } from "../../../utils/heard-talking.util";
 import { useScrollMore } from "./hooks/use-scroll-more.hook";
 import { cardFolded, cardPressed } from "./utils/one-card.util";
 import { peopleSections } from "./utils/people-sections.util";
@@ -35,7 +36,7 @@ export function PeopleList({ facts }: PeopleListProps) {
     person: s.person,
     mine: s.person.id === facts.meId,
     live: true,
-    talking: s.person.id === facts.meId && facts.meTalking,
+    talking: heardTalking(s, facts.hearOf(s.person.id), facts.meTalking),
     line: <PeopleLiveLine sharer={s} />,
     end: <LiveBadge variant="preview" />,
   }));
@@ -44,6 +45,8 @@ export function PeopleList({ facts }: PeopleListProps) {
     person: w.person,
     mine: w.mine,
     live: false,
+    // No voice is sent without a stream today; the rule still says whose face would light.
+    talking: heardTalking({ isMe: w.mine }, facts.hearOf(w.person.id), facts.meTalking),
     line: <PeopleWatchLine note={w.line} />,
   }));
 

@@ -5,6 +5,7 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { IN_PAGE } from "@testing/factories/cut-name.factory";
 import { aMe, aSharer } from "../../../../../testing/factories/sharer.factory";
 import { useHearing } from "../../../hooks/use-hearing.hook";
+import { aRoomHearing, hearsEveryone } from "@testing/factories/room-hearing.factory";
 import { useStage } from "../../../hooks/use-stage.hook";
 import { StageInfo } from "./stage-info.component";
 import { installFakeApi } from "../../../../../testing/fakes/api.fake";
@@ -52,7 +53,20 @@ describe("the row under the stage", () => {
     expect(fromFace).toEqual(fromName);
   });
 
-  it("rings the face on the stage green only when it's mine and my voice is sent", () => {
+  it("rings the stage's face green while I hear them talk, not while I muted them", () => {
+    const theirs = [aSharer({ hasVoice: true, speaking: true })];
+    const stage = renderHook(() => useStage(theirs)).result.current;
+    const muted = aRoomHearing({ hearOf: () => ({ ...hearsEveryone(), voice: { volume: 1, muted: true } }) });
+    const { container, rerender } = render(
+      <StageInfo meId="P0000999" sharers={theirs} stage={stage} hearing={aRoomHearing()} places={6} free={5} />,
+    );
+    expect(container.querySelector("[data-talking]")).not.toBeNull();
+    rerender(<StageInfo meId="P0000999" sharers={theirs} stage={stage} hearing={muted} places={6} free={5} />);
+    expect(container.querySelector("[data-talking]")).toBeNull();
+    expect(container.querySelector("[data-ring]")).not.toBeNull();
+  });
+
+  it("rings my own face on the stage green while my voice is sent, never from someone else's", () => {
     const mine = [aSharer({ isMe: true })];
     const stage = renderHook(() => useStage(mine)).result.current;
     const hearing = renderHook(() => useHearing(mine, stage.big?.person.id ?? null)).result.current;

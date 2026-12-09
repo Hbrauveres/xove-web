@@ -4,7 +4,7 @@ import { blinks, drift } from "../support/frames.ts";
 import { observe } from "../support/observe.ts";
 import { boxOf, overlap } from "../support/geometry.ts";
 import { everyoneStops, voiceOn } from "../support/harness.ts";
-import { FIXED_TIME, openScene } from "../support/open.ts";
+import { FIXED_TIME, openScene, wakeStage } from "../support/open.ts";
 import { pictureOf } from "../support/stage.ts";
 import { recordCueLooks, ringColours } from "../support/cue.ts";
 import { spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
@@ -119,21 +119,29 @@ test("F-now-watching.7 my face's ring turns green while my voice is sent, red in
   expect.soft(new Set((await stopQuiet()).map((f) => ringColour(f.looks.face!)))).toEqual(new Set(["red"]));
 });
 
-test("F-now-watching.8 a live face's red ring glows, and someone else's never turns green", async ({ page }, info) => {
-  // Marina on the stage, her voice on and talking (heard): her face still only red.
+test("F-now-watching.8 the stage's face: red while silent, green while I hear them talk, only red once I mute them", async ({
+  page,
+}, info) => {
+  // Marina on the stage, with her photo, her voice on and talking on its pattern (heard).
   await openScene(page, "s=live&panel=1");
   await voiceOn(page, 2);
-  await page.getByRole("button", { name: "Mute Marina's voice" }).waitFor({ state: "attached" });
+  const mute = page.getByRole("button", { name: "Mute Marina's voice" });
+  await mute.waitFor({ state: "attached" });
   const face = page.locator('[data-ring="inside"]');
+  await expect.soft(face.locator("img")).toBeVisible();
   const stop = await recordCueLooks(page, { face }, "::after");
   await observe(page, info, { face }, () => spend(page, VOICE_LISTEN_MS));
   const frames = await stop();
   const ringColour = await ringColours(page);
-  expect.soft(new Set(frames.map((f) => ringColour(f.looks.face!)))).toEqual(new Set(["red"]));
-  // Its slim ring inside the edge: the gap and the red.
+  expect.soft(new Set(frames.map((f) => ringColour(f.looks.face!)))).toEqual(new Set(["red", "green"]));
+  // Its slim ring inside the edge: the gap and the colour.
   expect.soft((frames[0]?.looks.face ?? "").match(/inset/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
-  // And outside, on the face itself.
-  expect.soft(ringColour(await face.evaluate((el) => getComputedStyle(el).boxShadow))).toBe("red");
+  // Muted by me: she talks on, and her face stays red.
+  await wakeStage(page);
+  await mute.click();
+  const quiet = await recordCueLooks(page, { face }, "::after");
+  await spend(page, VOICE_LISTEN_MS);
+  expect.soft(new Set((await quiet()).map((f) => ringColour(f.looks.face!)))).toEqual(new Set(["red"]));
 });
 
 test("F-now-watching.9 the name opens their profile by it, never over it", async ({ page }, info) => {

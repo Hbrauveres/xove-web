@@ -5,6 +5,7 @@ import { onFakeClock } from "@testing/factories/clock.factory";
 import { aRoomSession } from "../../../../../testing/factories/room-session.factory";
 import { aProfile } from "../../../../../testing/factories/profile.factory";
 import { aSharer } from "../../../../../testing/factories/sharer.factory";
+import { hearsEveryone } from "@testing/factories/room-hearing.factory";
 import { codeOf, installFakeApi } from "../../../../../testing/fakes/api.fake";
 import type { PeopleSession } from "../../../stores/room-session";
 import { PeopleList } from "./people-list.component";
@@ -35,7 +36,7 @@ function setup(facts = twelve()) {
   const server = installFakeApi();
   server.profiles = facts.people.map((p) => aProfile({ code: p.id, name: p.name }));
   const user = onFakeClock();
-  render(
+  const { unmount } = render(
     <MemoryRouter>
       <PeopleList facts={facts} />
     </MemoryRouter>,
@@ -43,7 +44,7 @@ function setup(facts = twelve()) {
   const settle = async () => {
     for (let i = 0; i < 12; i++) await act(async () => vi.runOnlyPendingTimers());
   };
-  return { user, settle };
+  return { user, settle, unmount };
 }
 
 const names = (heading: string) => {
@@ -54,6 +55,30 @@ const names = (heading: string) => {
 };
 
 describe("the people in the drawer", () => {
+  it("rings the live red, and green whoever I hear talking; a voice I muted lights nothing", () => {
+    const talking = aSharer({ id: codeOf(3), name: "Rafa", since: 100, hasVoice: true, speaking: true });
+    const facts = { ...twelve(), sharers: [talking, aSharer({ id: codeOf(2), name: "Marina", since: 200 })] };
+    const faceOf = (name: string) =>
+      screen
+        .getByRole("button", { name: (said) => said.startsWith(`${name}'s profile`) })
+        .querySelector("[data-ring], [data-initial]");
+    const first = setup(facts);
+    expect(faceOf("Rafa")).toHaveAttribute("data-talking");
+    expect(faceOf("Marina")).toHaveAttribute("data-ring");
+    expect(faceOf("Marina")).not.toHaveAttribute("data-talking");
+    first.unmount();
+    const muted = () => ({ ...hearsEveryone(), voice: { volume: 1, muted: true } });
+    setup({ ...facts, hearOf: muted });
+    expect(faceOf("Rafa")).toHaveAttribute("data-ring");
+    expect(faceOf("Rafa")).not.toHaveAttribute("data-talking");
+  });
+
+  it("rings my watching row green while my voice is sent", () => {
+    setup({ ...twelve(), meTalking: true });
+    const mine = screen.getByRole("button", { name: /^Your profile/ }).querySelector("[data-initial]");
+    expect(mine).toHaveAttribute("data-talking");
+  });
+
   it("shows the seats, the live first (the stage's), then everyone else, me first, each with their line", () => {
     setup();
     expect(screen.getByRole("meter", { name: "Seats taken" })).toHaveAttribute(

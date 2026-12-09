@@ -5,7 +5,9 @@ import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { colourAt, colourGap, paintOf } from "./banner-paint.ts";
-import { untilStill } from "../support/timing.ts";
+import { spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
+import { recordCueLooks, ringColours } from "../support/cue.ts";
+import { voiceOn } from "../support/harness.ts";
 import { expectCut, expectTipOnRest, LONG_NAME, nameIn } from "../support/names.ts";
 
 /** Someone's popup, opened from their name under the stage (they're on it). */
@@ -184,4 +186,19 @@ test("F-profile-popup.8 a long name in the popup is cut, whole in its tooltip", 
   const arrow = await boxOf(popup.getByRole("button", { name: "Previous names" }));
   const card = await boxOf(popup);
   expect.soft(arrow.x + arrow.width).toBeLessThanOrEqual(card.x + card.width);
+});
+
+test("F-profile-popup.9 a live person's photo in the popup wears the red ring, never the green", async ({
+  page,
+}, info) => {
+  // Marina on the stage, talking and heard: the popup still shows only that she's live.
+  await openScene(page, "s=live&panel=1");
+  await voiceOn(page, 2);
+  const popup = await popupOf(page, "Marina", "Marina's profile");
+  const face = popup.locator("[data-ring]");
+  await expect.soft(face.locator("img")).toBeVisible();
+  const ringColour = await ringColours(page);
+  const stop = await recordCueLooks(page, { face }, "");
+  await observe(page, info, { popup }, () => spend(page, VOICE_LISTEN_MS));
+  expect.soft(new Set((await stop()).map((f) => ringColour(f.looks.face!)))).toEqual(new Set(["red"]));
 });

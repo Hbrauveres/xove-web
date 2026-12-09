@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { StageAlsoLive } from "../stage-also-live";
 import { StageNowWatching } from "../stage-now-watching";
+import { heardTalking } from "../../../utils/heard-talking.util";
 import { useProfilePopup } from "./hooks/use-profile-popup.hook";
 import { RoomProfilePopup } from "../../room/room-profile-popup";
 import styles from "./stage-info.component.module.css";
@@ -16,11 +17,12 @@ export function StageInfo({ sharers, stage, hearing, places, free, here, meTalki
   // Who's on the stage: the face or the name, the popup opens in one place, over the row.
   const watching = useProfilePopup("above", row);
   const popup = useProfilePopup("below");
+  const isLive = (code: string) => sharers.some((s) => s.person.id === code);
   return (
     <div ref={row} className={styles.info}>
       <StageNowWatching
         sharer={big}
-        talking={Boolean(big?.isMe && meTalking)}
+        talking={big ? heardTalking(big, hearing.hearOf(big.person.id), meTalking) : false}
         {...(here ? { others: here } : {})}
         onProfile={watching.open}
       />
@@ -37,8 +39,17 @@ export function StageInfo({ sharers, stage, hearing, places, free, here, meTalki
         meTalking={meTalking}
         onProfile={popup.open}
       />
-      {watching.opened && <RoomProfilePopup opened={watching.opened} meId={meId} onClose={watching.close} />}
-      {popup.opened && <RoomProfilePopup opened={popup.opened} meId={meId} onClose={popup.close} />}
+      {watching.opened && (
+        <RoomProfilePopup
+          opened={watching.opened}
+          meId={meId}
+          live={isLive(watching.opened.code)}
+          onClose={watching.close}
+        />
+      )}
+      {popup.opened && (
+        <RoomProfilePopup opened={popup.opened} meId={meId} live={isLive(popup.opened.code)} onClose={popup.close} />
+      )}
     </div>
   );
 }
