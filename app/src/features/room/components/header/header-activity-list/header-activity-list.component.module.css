@@ -6,3 +6,11 @@
   display: grid;
   gap: var(--space-0-5);
 }
+
+/* No notifications yet: one quiet line, in the list's own padding. */
+.empty {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

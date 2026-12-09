@@ -26,6 +26,8 @@ export function HeaderActivityList({
 }: HeaderActivityListProps) {
   const now = useNow(ACTIVITY_TICK_MS);
   const nameOf = (id: string) => personName(people, id);
+  // Nothing yet: a quiet line, never an empty strip.
+  if (events.length === 0) return <p className={styles.empty}>No notifications yet.</p>;
 
   return (
     <ul className={styles.list}>
