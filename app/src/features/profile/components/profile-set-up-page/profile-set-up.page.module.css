@@ -1,0 +1,6 @@
+/* The card grows in the window's steps, as the pages before the room do. */
+.place {
+  position: relative;
+  margin-top: var(--entry-card-lift);
+  zoom: var(--entry-zoom);
+}

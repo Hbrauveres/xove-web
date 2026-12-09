@@ -18,6 +18,17 @@ describe("the unused styles check", () => {
       ).toEqual(["unusedClass a/a.module.css unused"]);
     });
 
+    it("takes a class another class composes, from its own module or another, as read", () => {
+      expect(
+        found({
+          "a/a.component.tsx": 'import styles from "./a.module.css";\nstyles.card;\n',
+          "a/a.module.css": ".surface {}\n.card { composes: surface; }\n.lone {}\n",
+          "b/b.component.tsx": 'import styles from "./b.module.css";\nstyles.box;\n',
+          "b/b.module.css": '.box { composes: lone from "../a/a.module.css"; }\n',
+        }),
+      ).toEqual([]);
+    });
+
     it("takes every class as read where the module is read by a computed key", () => {
       expect(
         found({

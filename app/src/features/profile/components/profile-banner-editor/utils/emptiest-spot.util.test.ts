@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PERCENT } from "@shared/constants/math.constants";
 import { BANNER_ASPECT } from "@shared/constants/banner-paint.constants";
+import { underFace } from "@shared/utils/under-face.util";
 import { emptiestSpot } from "./emptiest-spot.util";
 
 /** How far apart two places are, in shares of the cover's width. */
@@ -21,6 +22,14 @@ describe("the emptiest spot", () => {
             const spot = emptiestSpot(dots);
             for (const d of dots) expect(widths(spot, d)).toBeGreaterThanOrEqual(0.25);
           }
+  });
+
+  it("is never under the picture, even where that's the emptiest", () => {
+    const spot = emptiestSpot([
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+    ]);
+    expect(underFace(spot)).toBe(false);
   });
 
   it("goes to the far side from the dots, the same every time", () => {

@@ -122,6 +122,14 @@ export function installFakeApi(
       server.me = { ...server.me, confirm: false };
       return { status: 204 };
     }
+    if (key === "POST /api/me/set-up") {
+      if (!server.me) return { status: 401 };
+      if (!server.me.setUp) return { status: 409 };
+      const name = String((body as { name?: unknown } | null)?.name ?? "").trim();
+      if (!name) return { status: 422, body: { detail: "Your name can't be empty" } };
+      server.me = { ...server.me, name, setUp: false };
+      return { status: 204 };
+    }
     if (key === "POST /api/access-requests") {
       if (server.me) server.me = { ...server.me, status: "PENDING" };
       void body;

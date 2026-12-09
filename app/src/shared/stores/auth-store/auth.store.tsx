@@ -44,6 +44,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await refresh();
   }, [refresh]);
 
-  const value = useMemo(() => ({ state, refresh, signOut, confirm, retry }), [state, refresh, signOut, confirm, retry]);
+  const setUp = useCallback(
+    async (name: string) => {
+      await api.setUpMe(name);
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const value = useMemo(
+    () => ({ state, refresh, signOut, confirm, setUp, retry }),
+    [state, refresh, signOut, confirm, setUp, retry],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -65,6 +65,19 @@ describe("api client", () => {
     expect(server.calls.at(-1)!.body).toEqual({});
   });
 
+  it("Set up your profile's Continue sends the name, with the CSRF token", async () => {
+    const server = installFakeApi({ me: aUser({ name: "Ana", setUp: true }) });
+    document.cookie = "XSRF-TOKEN=abc-123";
+
+    await api.setUpMe("Aninha");
+
+    const call = server.calls.at(-1)!;
+    expect(call.method + " " + call.path).toBe("POST /api/me/set-up");
+    expect(call.body).toEqual({ name: "Aninha" });
+    expect(call.headers["X-XSRF-TOKEN"]).toBe("abc-123");
+    expect(server.me).toMatchObject({ name: "Aninha", setUp: false });
+  });
+
   it("Continue as … tells the API it's me, with the CSRF token", async () => {
     const server = installFakeApi({ me: aUser({ confirm: true }) });
     document.cookie = "XSRF-TOKEN=abc-123";

@@ -7,8 +7,17 @@
   background: var(--screen-layer-ground);
 }
 
+/* The picture: its round crop, edged in the card's colour, with a white ring a little outside it. */
 .picture {
-  aspect-ratio: 44 / 25;
+  width: var(--editor-crop);
+  aspect-ratio: 1;
+  overflow: visible;
+  border: var(--editor-crop-edge);
+  border-radius: 50%;
+}
+
+.picture .photo {
+  border-radius: 50%;
 }
 
 .banner {
@@ -34,20 +43,16 @@
   outline-offset: calc(var(--border-0-5) * -1);
 }
 
-/* The picture's kept circle: outlined in white, everything round it dimmed. */
+/* The picture's ring, just outside its circle. */
 .ring {
   position: absolute;
-  top: 12%;
-  left: 50%;
-  height: 76%;
-  aspect-ratio: 1;
+  inset: calc(var(--editor-crop-ring) * -1);
+  border: var(--border-0-5) solid var(--white);
   border-radius: 50%;
-  box-shadow: var(--crop-outside);
   pointer-events: none;
-  translate: -50% 0;
 }
 
-/* "Drag to move": a small dark pill at the top, gone while the photo is held. */
+/* The hint ("Click and drag to adjust"): a small dark pill at the top, gone while the photo is held. */
 .hint {
   position: absolute;
   top: var(--space-2-5);
@@ -60,6 +65,14 @@
   white-space: nowrap;
   pointer-events: none;
   translate: -50% 0;
+}
+
+/* Under the picture's circle: plain words, not a pill. */
+.picture .hint {
+  top: calc(100% + var(--editor-crop-ring) + var(--space-2-5));
+  padding: 0;
+  background: none;
+  color: var(--text-muted);
 }
 
 .photo:active ~ .hint {

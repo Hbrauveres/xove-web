@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router";
 import { AdminPage } from "@features/admin";
 import { HomePage } from "@features/home";
 import { IsThisYouPage } from "@features/is-this-you";
-import { ProfileScreen } from "@features/profile";
+import { ProfileScreen, SetUpPage } from "@features/profile";
 import { RequestAccessPage } from "@features/request-access";
 import { RoomPage } from "@features/room";
 import { SignedInPage, SignInPage } from "@features/sign-in";
@@ -18,6 +18,7 @@ import { guarded } from "./utils/guarded.util";
  *  /create-account   Create your account, the same way (signed-out)
  *  /signed-in        where Google's sign-in comes back to: in its window, tells the page and closes
  *  /is-this-you      signed in, asked "Is this you?" first (back after days away, or signed in again)
+ *  /set-up           a new member, once, after "Is this you?": Set up your profile
  *  /request-access   signed in, not a member yet
  *  /room             members
  *  /u/:code          members: a profile, mine editable (`/profile` opens mine)
@@ -38,6 +39,7 @@ export function AppRoutes() {
         <Route path="/create-account" element={guarded("signed-out", <SignInPage kind="create-account" />)} />
         <Route path="/signed-in" element={<SignedInPage />} />
         <Route path="/is-this-you" element={guarded("confirm", <IsThisYouPage />)} />
+        <Route path="/set-up" element={guarded("set-up", <SetUpPage />)} />
         <Route path="/request-access" element={guarded("non-member", <RequestAccessPage />)} />
         <Route path="/room" element={guarded("member", <RoomPage />)} />
         <Route path="/profile" element={guarded("member", <MyProfileAddress />)} />

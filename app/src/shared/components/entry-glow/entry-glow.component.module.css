@@ -1,0 +1,14 @@
+/* The banner's glow behind the card: blurred and brighter, a little above it. */
+.glow {
+  position: absolute;
+  top: var(--entry-glow-top);
+  left: calc(50% - var(--entry-glow-width) / 2);
+  width: var(--entry-glow-width);
+  height: var(--entry-glow-tall);
+  overflow: hidden;
+  border-radius: var(--entry-glow-corner);
+  background: var(--glow-paint);
+  opacity: var(--entry-glow-strength);
+  filter: var(--entry-ambilight);
+  pointer-events: none;
+}

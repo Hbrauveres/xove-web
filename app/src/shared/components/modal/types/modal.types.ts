@@ -26,7 +26,7 @@ interface WindowProps extends Shared {
   centred?: boolean | undefined;
   /** The wheel anywhere on it, the card and its cover alike (an image's editor zooms with it). */
   onWheel?: WheelEventHandler<HTMLDialogElement> | undefined;
-  /** sm: a short question or a narrow card (the seat offer, the banner editor); md: a small form (the profile's). */
+  /** sm: a short question or a narrow card (the seat offer); md: a small form (the profile's). */
   size?: "sm" | "md" | undefined;
   barTitle?: never;
   ref?: never;
@@ -52,4 +52,24 @@ interface LayerProps extends Shared {
   ref?: Ref<HTMLDialogElement> | undefined;
 }
 
-export type ModalProps = WindowProps | LayerProps;
+/**
+ * card: a whole card of its own (an image's editor), centred over the dimmed page; the window draws nothing round it,
+ * and its title names it without a heading of its own (the card has one).
+ */
+interface CardProps extends Shared {
+  size: "card";
+  /** A click outside the card asks its holder too, as Escape does. */
+  closeOutside?: boolean | undefined;
+  /** The wheel anywhere on it (an image's editor zooms with it). */
+  onWheel?: WheelEventHandler<HTMLDialogElement> | undefined;
+  actions?: never;
+  describedBy?: never;
+  keepOpen?: never;
+  cover?: never;
+  titleOnCover?: never;
+  centred?: never;
+  barTitle?: never;
+  ref?: never;
+}
+
+export type ModalProps = WindowProps | LayerProps | CardProps;

@@ -276,8 +276,6 @@
   --soft-fill: rgb(255 255 255 / 0.08);
   --soft-fill-hover: rgb(255 255 255 / 0.13);
   --soft-height: 2.125rem;
-  /* The crop's overview: what's cut dimmed round the kept window, which has a white edge. */
-  --crop-outside: 0 0 0 100vmax rgb(10 10 11 / 0.6), inset 0 0 0 var(--hairline-1-5) var(--white);
   /* The crop's hint on the cover, over any picture. */
   --crop-chip: rgb(10 10 11 / 0.6);
   /* A card set apart by a soft fill: no border, no dividing lines. */
@@ -410,7 +408,6 @@
   --border-0-75: 0.1875rem;
   --border-1: 0.25rem;
   --hairline: 1px;
-  --hairline-1-5: 1.5px;
 
   /* Blurs, numbered as px ÷ 4. */
   --blur-0-5: 0.125rem;
@@ -624,6 +621,23 @@
   --entry-glow-2-pace: 17s;
   --entry-glow-3-pace: 23s;
   --entry-glow-rise: 4px;
+
+  /* Set up your profile's card and the picture and banner editors' card. */
+  --editor-card-width: 23.75rem;
+  --editor-card-fit: min(var(--editor-card-width), 100vw - 2 * var(--gutter));
+  --editor-card-top: 7.75rem;
+  --editor-card-pad: var(--space-3-5) var(--space-5) var(--space-5);
+  --editor-card-gap: var(--space-3-5);
+  --editor-crop: 8.75rem;
+  --editor-crop-lift: -5.75rem;
+  --editor-crop-ring: 0.4375rem;
+  --editor-crop-edge: 0.25rem solid var(--grey-7);
+  --editor-face-lift: -1.875rem;
+  --set-up-face-lift: -4.5rem;
+  --set-up-thumb: 2.75rem;
+  --set-up-tile-edge: 1px dashed rgba(255, 255, 255, 0.22);
+  --set-up-tile-edge-hover: rgba(255, 255, 255, 0.45);
+  --set-up-tile-edge-set: 1px solid rgba(255, 255, 255, 0.14);
 
   /* The cards: Sign in, Create your account, Is this you?, and the one while Google's window is open. */
   --entry-card-width: 21.25rem;

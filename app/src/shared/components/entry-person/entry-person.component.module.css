@@ -1,0 +1,28 @@
+/* The face, then the name and the code, in the middle. */
+.who {
+  position: relative;
+  z-index: var(--layer-raised);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--entry-who-gap);
+  text-align: center;
+}
+
+/* A dark edge around the round face, as the card's ground, so it stands off the banner. */
+.face {
+  display: grid;
+  border: var(--editor-crop-edge);
+  border-radius: 50%;
+}
+
+.name {
+  margin-top: var(--entry-name-top);
+  font-size: var(--entry-name);
+  overflow-wrap: anywhere;
+}
+
+.code {
+  color: var(--entry-text-muted);
+  font: 500 var(--entry-code) / 1.4 var(--font-mono);
+}

@@ -1,0 +1,17 @@
+/* My banner along the card's top, fading down into it. */
+.banner {
+  position: relative;
+  height: var(--editor-card-top);
+  mask-image: var(--entry-banner-fade);
+}
+
+/* My face over the banner's lower edge, my name and code under it. */
+.who {
+  margin-top: var(--set-up-face-lift);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2-5);
+}

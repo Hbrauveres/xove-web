@@ -37,4 +37,6 @@ export const Small: Story = { args: { size: "sm" } };
 export const Disabled: Story = { args: { disabled: true, children: "Sending…" } };
 export const Quiet: Story = { args: { variant: "quiet", children: "Use another account" } };
 export const QuietLink: Story = { args: { variant: "quiet", to: "/room", children: "Back to the room" } };
+/** The entry pages' answer, as wide as its card. */
+export const Entry: Story = { args: { variant: "entry", children: "Continue" } };
 export const LightLink: Story = { args: { variant: "light", href: "#", children: "Continue with Google" } };

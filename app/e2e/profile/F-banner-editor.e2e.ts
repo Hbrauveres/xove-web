@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { headerOf, openFrom, openMine, peopleDrawer } from "../header/header.ts";
+import { boxOf, overlap } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { untilStill } from "../support/timing.ts";
@@ -85,24 +86,32 @@ test("F-banner-editor.2 Save shows the new banner at once; Cancel, Esc and a cli
   expect.soft(drawn).not.toBe(before);
 });
 
-test("F-banner-editor.3 the Palette greys the colours past its count; one colour is plain, with no type or dots", async ({
+test("F-banner-editor.3 the Palette shows only the colours in use, the card gliding to fit; one colour keeps its strength and dot", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
   const editor = await openEditor(page);
   const palette = editor.getByRole("radiogroup", { name: "Palette" });
+  const tall = async () => (await editor.boundingBox())!.height;
+  const before = await tall();
   await observe(page, info, { editor }, async () => {
     await palette.getByText("1", { exact: true }).click();
+    // The card glides to its new height: the picture is taken once it's settled.
+    await untilStill(editor);
   });
   await expect.soft(swatch(editor, 1)).toBeEnabled();
-  await expect.soft(swatch(editor, 2)).toBeDisabled();
-  await expect.soft(swatch(editor, 3)).toBeDisabled();
-  await expect.soft(editor.getByRole("slider", { name: "Colour 1's strength" })).toBeDisabled();
+  await expect.soft(swatch(editor, 2)).toHaveCount(0);
+  await expect.soft(swatch(editor, 3)).toHaveCount(0);
+  await expect.soft(editor.getByRole("slider", { name: "Colour 1's strength" })).toBeEnabled();
   await expect.soft(editor.getByRole("radiogroup", { name: "Type" })).toHaveCount(0);
-  await expect.soft(dot(editor, 1)).toHaveCount(0);
+  await expect.soft(dot(editor, 1)).toBeVisible();
+  await untilStill(editor);
+  expect.soft(await tall()).toBeLessThan(before);
   await palette.getByText("3", { exact: true }).click();
   await expect.soft(swatch(editor, 3)).toBeEnabled();
   await expect.soft(dot(editor, 3)).toBeVisible();
+  await untilStill(editor);
+  expect.soft(await tall()).toBeGreaterThan(before - 1);
 });
 
 test("F-banner-editor.4 a dot moves its colour, ends included, and the others stay; a dot stays wholly on the cover", async ({
@@ -255,54 +264,58 @@ test("F-banner-editor.9 a Save in the room shows in my card at once", async ({ p
   expect.soft(await paintOf(popup.locator("[data-banner]"))).toBe(drawn);
 });
 
-test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, never on another dot", async ({
+test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, never on another dot nor under the picture", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
   const editor = await openEditor(page);
   const palette = editor.getByRole("radiogroup", { name: "Palette" });
   await palette.getByText("2", { exact: true }).click();
-  // Two dots close together: the third must find room away from both.
-  await dragDot(page, editor, 1, { x: 120, y: 60 });
-  await dragDot(page, editor, 2, { x: 200, y: 90 });
+  // The card glides to its new height: the dots are dragged once it's settled.
+  await untilStill(editor);
+  // Two dots in the top corners: the emptiest spot would be the bottom middle, under my picture.
+  const width = (await coverOf(editor).boundingBox())!.width;
+  await dragDot(page, editor, 1, { x: 12, y: 10 });
+  await dragDot(page, editor, 2, { x: width - 12, y: 10 });
   await observe(page, info, { cover: coverOf(editor) }, async () => {
     await palette.getByText("3", { exact: true }).click();
+    // The card glides to its new height: the picture is taken once it's settled.
+    await untilStill(editor);
   });
   await expect.soft(dot(editor, 3)).toBeVisible();
   const [a, b, c] = [await dotAt(editor, 1), await dotAt(editor, 2), await dotAt(editor, 3)];
   for (const other of [a, b])
     expect.soft(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(c.width / 4 - 2);
+  const [third, face] = await Promise.all([boxOf(dot(editor, 3)), boxOf(editor.locator("[data-initial]").first())]);
+  expect.soft(overlap(third, face)).toBe(false);
 });
 
-test("F-banner-editor.11 the preview's window is dragged, or jumps where the preview is pressed", async ({
+test("F-banner-editor.11 the photo is dragged and zoomed on the banner itself; there's no full-picture preview", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile&images=1");
   const editor = await openEditor(page);
-  const preview = editor.locator("[data-overview]");
-  const kept = preview.locator("[data-kept]");
-  await kept.waitFor();
-  const before = await kept.boundingBox();
-  const area = await preview.boundingBox();
-  if (!before || !area) throw new Error("the preview isn't drawn");
-  // Dragged by its middle, to the left: it follows, and stays inside the photo.
-  await observe(page, info, { preview }, async () => {
-    await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  const cover = coverOf(editor);
+  await editor.getByRole("slider").waitFor();
+  // The photo is drawn once, on the banner: no second drawing of the whole photo.
+  await expect.soft(editor.locator("canvas")).toHaveCount(1);
+  const area = (await cover.boundingBox())!;
+  // Dragged down far: the photo follows until its top edge meets the banner's, and that part is the banner once saved.
+  await observe(page, info, { cover }, async () => {
+    await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2);
     await page.mouse.down();
-    await page.mouse.move(before.x + before.width / 2 - 30, before.y + before.height / 2, { steps: 6 });
+    await page.mouse.move(area.x + area.width / 2, area.y + area.height * 3, { steps: 8 });
     await page.mouse.up();
   });
-  const dragged = await kept.boundingBox();
-  expect.soft(dragged!.x).toBeLessThan(before.x);
-  // Pressed far right: it jumps there, as far as the photo lets it.
-  await page.mouse.click(area.x + area.width - 4, area.y + area.height / 2);
-  const jumped = await kept.boundingBox();
-  expect.soft(jumped!.x).toBeGreaterThan(before.x);
-  // Pressed at its top: the window goes up to the photo's top edge, and that part is the banner once saved.
-  await page.mouse.click(area.x + area.width / 2, area.y + 2);
+  // Zoomed in from the keyboard on the zoom slider: the saved banner keeps the zoom.
+  await editor.getByRole("slider").focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
   await editor.getByRole("button", { name: "Save" }).click();
   await expect.soft(editor).toHaveCount(0);
-  await expect.soft(pageBanner(page).locator("img")).toHaveAttribute("src", /#\d+,0,\d+$/);
+  // The address ends with the cut's left, top and width: zoomed in from the saved 1800 px, the cut is narrower.
+  const src = (await pageBanner(page).locator("img").getAttribute("src")) ?? "";
+  const width = Number(/#\d+,\d+,(\d+)$/.exec(src)?.[1]);
+  expect.soft(width).toBeLessThan(1800);
 });
 
 test("F-banner-editor.12 Recent offers the banners used before: one is picked and saved, another forgotten", async ({

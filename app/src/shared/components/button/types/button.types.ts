@@ -7,8 +7,9 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
  * - quiet: words alone, muted, underlined when pointed at ("Use another account", "Back to the room")
  * - light: white with dark words, a soft red ring when pointed at (an editor's Save)
  * - soft: a rounded square of light fill with white words, on a banner, a card or the header (+ Add an account)
+ * - entry: the entry pages' answer, light and as wide as its card (Continue on Is this you? and Set up your profile)
  */
-export type ButtonVariant = "primary" | "danger" | "ghost" | "quiet" | "light" | "soft";
+export type ButtonVariant = "primary" | "danger" | "ghost" | "quiet" | "light" | "soft" | "entry";
 
 export interface ButtonLook {
   variant?: ButtonVariant | undefined;

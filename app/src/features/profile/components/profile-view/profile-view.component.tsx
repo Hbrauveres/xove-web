@@ -5,7 +5,7 @@ import { ProfileName } from "@shared/components/profile-name";
 import { SoftCard } from "@shared/components/soft-card";
 import { useHiddenNamesAsSeen } from "@shared/stores/admin-view-store";
 import { hueOf } from "@shared/utils/person-colour.util";
-import { PAGE_FACE } from "../../constants/profile-page.constants";
+import { PAGE_FACE } from "./constants/profile-view.constants";
 import { joinedLine } from "./utils/joined-line.util";
 import { ProfileCodeCard } from "../profile-code-card";
 import styles from "./profile-view.component.module.css";

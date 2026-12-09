@@ -8,25 +8,16 @@ import type { ProfileColourRowProps } from "./types/profile-colour-row.types";
 
 /**
  * One colour of the banner: its swatch, which opens Xovê's colour picker, with its lock beside it; its strength,
- * with its lock at the slider's end. Nothing is hidden: a row past the Palette's count is greyed in place, and a
- * locked part can't be changed by hand.
+ * with its lock at the slider's end. A locked part can't be changed by hand. Only the colours in use have a row, one
+ * colour included: its strength makes it a spotlight.
  */
-export function ProfileColourRow({
-  index,
-  colour,
-  locks,
-  unused,
-  plain,
-  onColour,
-  onStrength,
-  onLock,
-}: ProfileColourRowProps) {
+export function ProfileColourRow({ index, colour, locks, onColour, onStrength, onLock }: ProfileColourRowProps) {
   const swatch = useRef<HTMLButtonElement>(null);
   const [picking, setPicking] = useState(false);
   const n = index + 1;
-  const open = picking && !locks.colour && !unused;
+  const open = picking && !locks.colour;
   return (
-    <div className={styles.row} data-unused={unused || undefined}>
+    <div className={styles.row}>
       <span className={styles.pair}>
         <button
           ref={swatch}
@@ -37,29 +28,18 @@ export function ProfileColourRow({
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-disabled={locks.colour || undefined}
-          disabled={unused}
           onClick={() => setPicking(!open && !locks.colour)}
         />
-        <LockButton
-          label={ROW_COPY.keepColour(n)}
-          locked={locks.colour}
-          disabled={unused}
-          onToggle={() => onLock("colour")}
-        />
+        <LockButton label={ROW_COPY.keepColour(n)} locked={locks.colour} onToggle={() => onLock("colour")} />
       </span>
       <Slider
         className={styles.strength}
         aria-label={ROW_COPY.strength(n)}
         value={colour.strength}
-        disabled={unused || plain || locks.strength}
+        disabled={locks.strength}
         onChange={(e) => onStrength(Number(e.target.value))}
       />
-      <LockButton
-        label={ROW_COPY.keepStrength(n)}
-        locked={locks.strength}
-        disabled={unused || plain}
-        onToggle={() => onLock("strength")}
-      />
+      <LockButton label={ROW_COPY.keepStrength(n)} locked={locks.strength} onToggle={() => onLock("strength")} />
       <ColourPicker
         open={open}
         anchor={swatch}

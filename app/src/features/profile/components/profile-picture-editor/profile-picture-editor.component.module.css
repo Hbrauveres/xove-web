@@ -1,0 +1,34 @@
+/* My banner along the card's top, fading down into it. */
+.banner {
+  position: relative;
+  height: var(--editor-card-top);
+  mask-image: var(--entry-banner-fade);
+}
+
+/* The round crop over the banner's edge, in the middle. */
+.face {
+  position: relative;
+  z-index: var(--layer-raised);
+  display: grid;
+  justify-items: center;
+  margin-top: var(--editor-crop-lift);
+  padding-bottom: var(--space-6);
+}
+
+/* The zoom, then Recent, under the photo. */
+.tools {
+  display: grid;
+  gap: var(--space-3-5);
+}
+
+/* No picture: my initial, large, a click to choose one. */
+.initial {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}

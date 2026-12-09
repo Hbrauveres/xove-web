@@ -1,4 +1,4 @@
-/* The Colours tab: the Type and Palette settings, then the three colours' rows, then the hint. */
+/* The Colours tab: the Palette, then a row for each colour in use, then the hint. */
 .colours {
   display: grid;
   gap: var(--space-2-5);
@@ -22,7 +22,8 @@
   font-size: var(--text-sm);
 }
 
-/* One colour: nothing to drag, so no hint; its line is kept, so the card doesn't jump. */
-.hint[data-quiet] {
-  visibility: hidden;
+/* Its height glides as colours come and go (the hook sets it; a quarter of a second). */
+.colours {
+  overflow: hidden;
+  transition: height var(--duration-240) var(--ease-out);
 }

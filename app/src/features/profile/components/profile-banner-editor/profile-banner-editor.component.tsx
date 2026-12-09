@@ -1,9 +1,10 @@
-import { Modal } from "@shared/components/modal";
 import { Tabs } from "@shared/components/tabs";
 import { EDITOR_WORDS } from "../../constants/image-editor.constants";
 import { ProfileBannerColours } from "../profile-banner-colours";
 import { ProfileBannerCover } from "../profile-banner-cover";
+import { ProfileBannerDice } from "../profile-banner-dice";
 import { ProfileBannerImage } from "../profile-banner-image";
+import { ProfileEditorCard } from "../profile-editor-card";
 import { ProfileFileChooser } from "../profile-file-chooser";
 import { ProfileImageActions } from "../profile-image-actions";
 import { ProfileImageStage } from "../profile-image-stage";
@@ -15,13 +16,13 @@ import type { EditorTab } from "../../types/banner-draft.types";
 import type { ProfileBannerEditorProps } from "./types/profile-banner-editor.types";
 
 /**
- * My banner's editor: a card over the page, the banner large as its cover with "Your banner" on it, and two tabs.
- * Colours makes it from colours, the cover showing them with their dots; Image places a photo, the cover being what's
- * kept, with its preview, zoom and recent banners. Each tab shows its own: a photo being placed waits on Image while
- * the colours are changed. It opens on what shows; the tab it's saved on says what shows next, and both are kept.
- * Cancel, Esc or a click outside forget it.
+ * My banner's editor, in its card: the card's banner is the editor, my picture small under its
+ * edge, then two tabs. Colours makes it from colours, dragged on the banner by their numbers, the dice at the bottom
+ * left; Image places a photo, dragged and zoomed on the banner itself, with the zoom and the recent banners. Each tab
+ * shows its own: a photo being placed waits on Image while the colours are changed. It opens on what shows; the tab
+ * it's saved on says what shows next, and both are kept. Cancel, Esc or a click outside forget it.
  */
-export function ProfileBannerEditor(props: ProfileBannerEditorProps) {
+export function ProfileBannerEditor({ place, face, ...props }: ProfileBannerEditorProps) {
   const { edit, draft, image, removal, paint, chooser, choose, onImage, ...acts } = useBannerEditor(props);
   const words = EDITOR_WORDS.banner;
   const panel = (key: EditorTab) =>
@@ -36,7 +37,7 @@ export function ProfileBannerEditor(props: ProfileBannerEditorProps) {
       dots={draft.palette}
       onMove={edit.move}
       onLockPlace={(i) => edit.lock(i, "place")}
-      plain={onImage || draft.palette.count === 1}
+      plain={onImage}
     >
       {onImage && (
         <div className={styles.stage}>
@@ -51,17 +52,17 @@ export function ProfileBannerEditor(props: ProfileBannerEditorProps) {
     </ProfileBannerCover>
   );
   return (
-    <Modal
+    <ProfileEditorCard
       title={words.title}
-      titleOnCover
-      size="sm"
-      cover={cover}
-      closeOutside
+      place={place}
+      top={cover}
+      face={<div className={styles.face}>{face}</div>}
       onCancel={acts.cancel}
       onWheel={onImage ? image.photoView.onWheel : undefined}
       actions={
         <ProfileImageActions
           kind="banner"
+          lead={onImage ? undefined : <ProfileBannerDice palette={draft.palette} onRoll={edit.calls.onRoll} />}
           onChange={onImage ? choose : undefined}
           onRemove={onImage && image.inUse ? removal.ask : undefined}
           onCancel={acts.cancel}
@@ -76,6 +77,6 @@ export function ProfileBannerEditor(props: ProfileBannerEditorProps) {
       {removal.asking && (
         <ProfileRemoveQuestion question={words.question} onConfirm={removal.confirm} onCancel={removal.keep} />
       )}
-    </Modal>
+    </ProfileEditorCard>
   );
 }

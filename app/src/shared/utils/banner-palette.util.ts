@@ -10,7 +10,10 @@ import {
   TONE,
 } from "../constants/banner-palette.constants";
 import { TURN } from "../constants/colour-space.constants";
+import { PERCENT } from "../constants/math.constants";
+import { BANNER_ASPECT } from "../constants/banner-paint.constants";
 import type { HarmonyName, HarmonyStep, PaletteRoll, Random, Range } from "../types/banner-palette.types";
+import { underFace } from "./under-face.util";
 import { hexToOklch, oklchToHex } from "./colour-space.util";
 
 type Place = { x: number; y: number };
@@ -79,12 +82,32 @@ function coloursOf(roll: PaletteRoll, random: Random, startHue?: number): string
   });
 }
 
-/** The dice's places: spread across the banner, a little apart. */
-const spotPlaces = (random: Random): Place[] =>
-  three((i) => ({
-    x: SPOT_PLACES.across + i * SPOT_PLACES.apart + random() * SPOT_PLACES.spread,
-    y: between(random, SPOT_PLACES.down),
-  }));
+const gap = (a: Place, b: Place) => Math.hypot(((a.x - b.x) / PERCENT) * BANNER_ASPECT, (a.y - b.y) / PERCENT);
+
+/**
+ * One free place: anywhere, apart from the places already taken, not under the picture. When no try finds one, the
+ * last try, lifted above the picture if it's under it: never hidden, only closer than the gap.
+ */
+function freePlace(random: Random, taken: Place[]): Place {
+  let place = { x: between(random, SPOT_PLACES.across), y: between(random, SPOT_PLACES.down) };
+  for (let t = 1; t < SPOT_PLACES.tries; t++) {
+    if (!underFace(place) && taken.every((other) => gap(place, other) >= SPOT_PLACES.apart)) return place;
+    place = { x: between(random, SPOT_PLACES.across), y: between(random, SPOT_PLACES.down) };
+  }
+  return underFace(place) ? { ...place, y: SPOT_PLACES.face.below } : place;
+}
+
+/** The dice's places: the kept ones stay; every other lands anywhere, a little apart from the rest. */
+function spotPlaces(roll: PaletteRoll, random: Random): Place[] {
+  const kept = (i: number) => !!roll.locks[i]?.place;
+  const taken = roll.colours.filter((_, i) => kept(i)).map(({ x, y }) => ({ x, y }));
+  return roll.colours.map((was, i) => {
+    if (kept(i)) return { x: was.x, y: was.y };
+    const place = freePlace(random, taken);
+    taken.push(place);
+    return place;
+  });
+}
 
 /**
  * A roll of the dice: new colours, strengths and places that follow the usual colour-theory rules, keeping the
@@ -93,7 +116,7 @@ const spotPlaces = (random: Random): Place[] =>
  */
 export function rollPalette(roll: PaletteRoll, random: Random, startHue?: number): BannerColour[] {
   const colours = coloursOf(roll, random, startHue);
-  const places = spotPlaces(random);
+  const places = spotPlaces(roll, random);
   return roll.colours.map((was, i) => {
     const strength = Math.round(between(random, STRENGTH));
     return {

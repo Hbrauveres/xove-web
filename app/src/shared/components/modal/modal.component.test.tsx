@@ -141,3 +141,24 @@ it("asks its holder on a click outside only when told to, and never on a click i
   fireEvent.click(dialog, { clientX: 5, clientY: 5 });
   expect(onCancel).toHaveBeenCalledOnce();
 });
+
+it("as a card, holds a whole card of its own, named by its title, with nothing of its own drawn round it", () => {
+  const onCancel = vi.fn();
+  render(
+    <Modal size="card" title="Your picture" onCancel={onCancel} closeOutside>
+      <section>
+        <h2>Your picture</h2>
+        <button type="button">Save</button>
+      </section>
+    </Modal>,
+  );
+  const dialog = screen.getByRole("dialog", { name: "Your picture" });
+
+  expect(screen.getAllByRole("heading")).toHaveLength(1);
+  expect(dialog.querySelector("[class*='actions']")).toBeNull();
+  fireEvent(dialog, new Event("cancel", { cancelable: true }));
+  expect(onCancel).toHaveBeenCalledOnce();
+  vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 100, 400, 300));
+  fireEvent.click(dialog, { clientX: 5, clientY: 5 });
+  expect(onCancel).toHaveBeenCalledTimes(2);
+});

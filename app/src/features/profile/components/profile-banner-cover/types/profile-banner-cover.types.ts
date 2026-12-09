@@ -18,6 +18,6 @@ export interface ProfileBannerCoverProps {
   onLockPlace: (index: number) => void;
   /** What sits on the cover besides the dots (the picture's buttons on Image). */
   children?: ReactNode;
-  /** No dots: Image, or one colour. */
+  /** No dots: Image. */
   plain?: boolean | undefined;
 }

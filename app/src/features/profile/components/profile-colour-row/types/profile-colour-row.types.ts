@@ -7,10 +7,6 @@ export interface ProfileColourRowProps {
   index: number;
   colour: BannerColour;
   locks: PartLocks;
-  /** Past the Palette's count: greyed in place, nothing in it can be used. */
-  unused: boolean;
-  /** One colour in use: a plain banner, so the strength is greyed. */
-  plain: boolean;
   onColour: (colour: string) => void;
   onStrength: (strength: number) => void;
   /** A lock pressed: its colour's or its strength's. */

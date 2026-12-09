@@ -1,0 +1,46 @@
+/* A tile: the preview, the name, what it holds; dashed while it's as it started. */
+.tile {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--set-up-tile-edge);
+  border-radius: var(--radius-3);
+  background: none;
+  color: var(--entry-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-160) var(--ease-out);
+}
+
+.tile:hover {
+  border-color: var(--set-up-tile-edge-hover);
+}
+
+.tile[data-set] {
+  border: var(--set-up-tile-edge-set);
+}
+
+/* The banner's preview, a rounded square; the picture's, round. */
+.thumb {
+  position: relative;
+  display: grid;
+  width: var(--set-up-thumb);
+  height: var(--set-up-thumb);
+  overflow: hidden;
+  border-radius: var(--radius-2-25);
+}
+
+.thumb[data-kind="picture"] {
+  border-radius: 50%;
+}
+
+.label {
+  font-size: var(--text-sm);
+}
+
+.words {
+  color: var(--entry-text-muted);
+  font-size: var(--text-xs);
+}

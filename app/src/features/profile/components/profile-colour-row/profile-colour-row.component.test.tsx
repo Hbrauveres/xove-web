@@ -12,8 +12,6 @@ const row = (props: Partial<ProfileColourRowProps> = {}) =>
       index={0}
       colour={{ colour: "#7b3fd6", strength: 70, x: 20, y: 30 }}
       locks={locks()}
-      unused={false}
-      plain={false}
       onColour={() => undefined}
       onStrength={() => undefined}
       onLock={() => undefined}
@@ -52,27 +50,5 @@ describe("a colour's row", () => {
     await userEvent.click(screen.getByRole("button", { name: "Keep colour 1" }));
     await userEvent.click(screen.getByRole("button", { name: "Keep colour 1's strength" }));
     expect(onLock.mock.calls).toEqual([["colour"], ["strength"]]);
-  });
-
-  it("is greyed in place past the Palette's count, and only its strength with one colour", () => {
-    const { rerender } = row({ unused: true });
-    for (const name of ["Colour 1", "Keep colour 1", "Keep colour 1's strength"])
-      expect(screen.getByRole("button", { name })).toBeDisabled();
-    expect(screen.getByRole("slider")).toBeDisabled();
-    rerender(
-      <ProfileColourRow
-        index={0}
-        colour={{ colour: "#7b3fd6", strength: 70, x: 20, y: 30 }}
-        locks={locks()}
-        unused={false}
-        plain
-        onColour={() => undefined}
-        onStrength={() => undefined}
-        onLock={() => undefined}
-      />,
-    );
-    expect(screen.getByRole("button", { name: "Colour 1" })).toBeEnabled();
-    expect(screen.getByRole("slider")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Keep colour 1's strength" })).toBeDisabled();
   });
 });

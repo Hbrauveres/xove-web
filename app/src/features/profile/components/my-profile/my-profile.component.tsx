@@ -1,18 +1,20 @@
 import { api } from "@services/xove-api-service";
 import { Face } from "@shared/components/face";
+import { ProfileBanner } from "@shared/components/profile-banner";
 import { hueOf } from "@shared/utils/person-colour.util";
-import { PAGE_FACE } from "../../constants/profile-page.constants";
+import { EDITOR_FACE, EDITOR_SMALL_FACE } from "../../constants/image-editor.constants";
 import { ProfileAboutPiece } from "../profile-about-piece";
 import { ProfileAccountList } from "../profile-account-list";
 import { ProfileBannerEditor } from "../profile-banner-editor";
 import { ProfileComments } from "../profile-comments";
 import { ProfileImageControl } from "../profile-image-control";
-import { ProfileImagePopup } from "../profile-image-popup";
+import { ProfilePictureEditor } from "../profile-picture-editor";
 import { ProfileMessage } from "../profile-message";
 import { ProfileNamePiece } from "../profile-name-piece";
 import { ProfileView } from "../profile-view";
-import { useMyProfile } from "./hooks/use-my-profile.hook";
-import { imageEdits } from "./utils/image-edits.util";
+import { useMyProfile } from "../../hooks/use-my-profile.hook";
+import { bannerSource } from "@shared/utils/banner-source.util";
+import { imageEdits } from "../../utils/image-edits.util";
 import { usePieceEdit } from "./hooks/use-piece-edit.hook";
 import type { MyProfileProps } from "./types/my-profile.types";
 
@@ -29,13 +31,7 @@ export function MyProfile({ place }: MyProfileProps) {
   const { profile } = mine;
   const hue = hueOf(profile.code);
   const images = imageEdits(change);
-  const bannerSource = {
-    banner: profile.banner,
-    colours: profile.bannerColours,
-    shows: profile.bannerShows,
-    code: profile.code,
-    hue,
-  };
+  const source = bannerSource(profile);
   return (
     <ProfileView
       profile={profile}
@@ -50,8 +46,10 @@ export function MyProfile({ place }: MyProfileProps) {
           <ProfileImageControl
             label="Change your picture"
             window={(close) => (
-              <ProfileImagePopup
-                initial={<Face name={profile.name} hue={hue} photo={null} size={PAGE_FACE} />}
+              <ProfilePictureEditor
+                place="dialog"
+                banner={<ProfileBanner size="fill" {...source} />}
+                initial={<Face name={profile.name} hue={hue} photo={null} size={EDITOR_FACE} />}
                 onClose={close}
                 {...images.picture}
               />
@@ -61,7 +59,15 @@ export function MyProfile({ place }: MyProfileProps) {
         banner: (
           <ProfileImageControl
             label="Change your banner"
-            window={(close) => <ProfileBannerEditor source={bannerSource} onClose={close} {...images.banner} />}
+            window={(close) => (
+              <ProfileBannerEditor
+                place="dialog"
+                face={<Face name={profile.name} hue={hue} photo={profile.picture} size={EDITOR_SMALL_FACE} />}
+                source={source}
+                onClose={close}
+                {...images.banner}
+              />
+            )}
           />
         ),
       }}

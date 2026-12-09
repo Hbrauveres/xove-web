@@ -4,15 +4,12 @@
   zoom: var(--entry-zoom);
 }
 
-.card {
+/* The frosted look every card before the room shares (the image editors' card too). */
+.surface {
   position: relative;
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
-  gap: var(--entry-card-gap);
-  width: var(--entry-card-width);
-  margin-top: var(--entry-card-lift);
-  padding: var(--entry-card-pad);
   overflow: hidden;
   border: var(--entry-card-edge);
   border-radius: var(--entry-card-radius);
@@ -20,4 +17,12 @@
   box-shadow: var(--entry-card-shadow);
   backdrop-filter: var(--entry-card-blur);
   text-align: left;
+}
+
+.card {
+  composes: surface;
+  gap: var(--entry-card-gap);
+  width: var(--entry-card-width);
+  margin-top: var(--entry-card-lift);
+  padding: var(--entry-card-pad);
 }

@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ProfileBannerColours } from "./profile-banner-colours.component";
 
 const open = { colour: false, strength: false, place: false };
-const kept = { colour: true, strength: true, place: true };
 const colours = [
   { colour: "#7b3fd6", strength: 70, x: 20, y: 30 },
   { colour: "#e0744a", strength: 80, x: 70, y: 40 },
@@ -16,7 +15,6 @@ const meta = {
   args: {
     palette: { count: 2, colours, locks: [open, open, open] },
     onCount: none,
-    onRoll: none,
     onColour: none,
     onStrength: none,
     onLock: none,
@@ -40,13 +38,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Two colours in Spotlights; the third greyed. */
+/** Two colours: two rows. */
 export const TwoColours: Story = {};
-/** One colour: a plain banner, the Type and strength greyed. */
+/** One colour: one row, its strength making a spotlight. */
 export const OneColour: Story = { args: { palette: { count: 1, colours, locks: [open, open, open] } } };
 /** Three colours. */
 export const ThreeColours: Story = { args: { palette: { count: 3, colours, locks: [open, open, open] } } };
-/** Everything kept: the dice greyed. */
-export const EverythingKept: Story = {
-  args: { palette: { count: 2, colours, locks: [kept, kept, open] } },
-};
