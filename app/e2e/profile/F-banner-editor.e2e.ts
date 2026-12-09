@@ -375,6 +375,8 @@ test("F-banner-editor.13 both editors' banners fade the same eased way into the 
   // One fade, eased: many stops, not a straight ramp from solid to clear.
   expect.soft(pictureFades).toHaveLength(1);
   expect.soft(pictureFades[0]?.match(/rgba?\(/g)?.length ?? 0).toBeGreaterThanOrEqual(8);
+  // Solid down to 58%, then the ease.
+  expect.soft(pictureFades[0]).toContain("58%");
 
   await openScene(page, "page=profile");
   const editor = await openEditor(page);
@@ -384,7 +386,11 @@ test("F-banner-editor.13 both editors' banners fade the same eased way into the 
   });
   expect.soft(await fadesIn(editor)).toEqual(pictureFades);
   expect.soft(Math.abs((await gapAbove(editor, face)) - pictureGap)).toBeLessThanOrEqual(2);
-  await editor.getByRole("tab", { name: "Image" }).click();
-  await untilStill(editor);
-  expect.soft(await fadesIn(editor)).toEqual(pictureFades);
+
+  // On Image with a photo: the photo itself fades, the same way.
+  await openScene(page, "page=profile&images=1");
+  const onImage = await openEditor(page);
+  await onImage.getByLabel("Your banner: drag to move").waitFor();
+  const stage = onImage.locator("[data-stage='banner']").locator("..");
+  expect.soft(await stage.evaluate((el) => getComputedStyle(el).maskImage)).toBe(pictureFades[0]);
 });
