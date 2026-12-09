@@ -81,6 +81,31 @@
   filter: var(--entry-neon-drop);
 }
 
+/* The mark lit beside "only on": a soft white glow and a blurred copy behind it (its flicker is
+   `EntryLit`'s). */
+.mark {
+  position: relative;
+  display: inline-block;
+  margin-left: var(--entry-mark-gap);
+  color: var(--entry-mark-lit);
+  filter: var(--entry-mark-drop);
+}
+
+/* The drawings as blocks: the mark's box is the drawing's, its foot on the line's baseline. */
+.mark svg {
+  display: block;
+  width: auto;
+  height: var(--entry-mark-size);
+}
+
+.halo {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  filter: var(--entry-mark-halo);
+  pointer-events: none;
+}
+
 .line {
   max-width: var(--entry-line-width);
   margin: var(--entry-line-margin);

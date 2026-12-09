@@ -8,19 +8,6 @@
   text-align: center;
 }
 
-.face {
-  display: grid;
-  place-items: center;
-  width: var(--entry-face-size);
-  height: var(--entry-face-size);
-  object-fit: cover;
-  border-radius: var(--entry-face-radius);
-  background: var(--entry-face);
-  box-shadow: var(--entry-face-ring);
-  color: var(--entry-text);
-  font: 600 var(--entry-face-text) var(--font-body);
-}
-
 .name {
   margin-top: var(--entry-name-top);
   font-size: var(--entry-name);

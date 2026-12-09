@@ -18,7 +18,7 @@ test("F-is-this-you.1 asked first, whichever page was opened: the profile and th
     await page.mouse.move(1, 1);
   });
   const parts = [
-    card.getByText("HB", { exact: true }),
+    card.locator("[data-initial='HB']"),
     card.getByText("Henrique Brauveres", { exact: true }),
     card.getByText("P000-0999", { exact: true }),
     card.getByRole("heading", { name: "Is this you?" }),

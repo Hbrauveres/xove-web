@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { signInWindow } from "@services/sign-in-window-service";
-import { installFakeApi } from "../../../../testing/fakes/api.fake";
+import { aUser, installFakeApi } from "../../../../testing/fakes/api.fake";
 import { renderApp } from "../../../../testing/factories/app-render.factory";
 
 describe("where Google's sign-in comes back to", () => {
@@ -22,5 +22,11 @@ describe("where Google's sign-in comes back to", () => {
     renderApp("/signed-in?error=login-failed");
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeInTheDocument();
     expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("in a tab, signed in, goes on to where the person belongs", async () => {
+    installFakeApi({ me: aUser({ status: "MEMBER" }) });
+    renderApp("/signed-in");
+    expect(await screen.findByRole("button", { name: "Go live" })).toBeInTheDocument();
   });
 });

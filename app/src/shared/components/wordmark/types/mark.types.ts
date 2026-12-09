@@ -12,16 +12,22 @@ export type Letter = {
   clip?: { x: number; width: number };
 };
 export type CornerAt = "top-left" | "bottom-left" | "bottom-right" | "top-right";
-export type Corner = { at: CornerAt; points: Point[]; red: boolean; width: number };
+export type Corner = { at: CornerAt; points: readonly Point[]; red: boolean; width: number };
 export type Box = { x: number; y: number; width: number; height: number };
 export type Frame4 = { left: number; right: number; top: number; bottom: number };
 export type Optical = keyof typeof OPTICAL;
 export type WordMark = ReturnType<typeof wordMark>;
 /** One moment of the animation: `slide` and `settle` run 0–1; `eye` scales the dot (sy near 0 is shut). */
 export type Frame = { slide: number; settle: number; eye: { sx: number; sy: number } };
-export type WordmarkProps = {
-  /** The whole word, or the symbol alone. */
-  variant?: "full" | "icon";
-  /** Its height, in px; the icon is square. */
-  height: number;
-};
+export type WordmarkProps =
+  | {
+      /** The whole word, or the symbol alone. */
+      variant?: "full" | "icon";
+      /** Its height, in px; the icon is square. */
+      height: number;
+    }
+  | {
+      /** The next version's symbol (the pages before the room): its size and colour are its page's CSS. */
+      variant: "entry";
+      height?: never;
+    };

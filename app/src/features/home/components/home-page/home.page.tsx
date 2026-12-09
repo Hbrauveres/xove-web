@@ -1,8 +1,8 @@
 import { Link } from "react-router";
+import { Wordmark } from "@shared/components/wordmark";
 import { EntryShell } from "@shared/components/entry-shell";
 import { Icon } from "@shared/components/icon";
-import { EntryLit } from "@shared/components/entry-lit";
-import { EntryMark } from "@shared/components/entry-mark";
+import { EntryLit } from "../entry-lit";
 import { HomePreview } from "../home-preview";
 import { HOME_JOIN, HOME_LINKS } from "./constants/home.constants";
 import styles from "./home.page.module.css";
@@ -33,7 +33,12 @@ export function HomePage() {
               ,<br />
               only on
               <EntryLit beat="mark">
-                <EntryMark lit />
+                <span className={styles.mark} data-effect="mark">
+                  <span className={styles.halo} aria-hidden="true">
+                    <Wordmark variant="entry" />
+                  </span>
+                  <Wordmark variant="entry" />
+                </span>
               </EntryLit>
             </h1>
             <p className={styles.line}>Got an invite? Start streaming now!</p>

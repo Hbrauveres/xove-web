@@ -52,9 +52,8 @@ export const wipeAttrs = (frame: Frame4) => ({
   height: WIPE.height,
 });
 
-/** The drawing's box, at a height in px; its width follows. */
-export const boxAttrs = (box: Box, height: number) => ({
+/** The drawing's box, at a height in px, its width following; with no height, the CSS sizes it. */
+export const boxAttrs = (box: Box, height?: number) => ({
   viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`,
-  height,
-  width: (height * box.width) / box.height,
+  ...(height === undefined ? {} : { height, width: (height * box.width) / box.height }),
 });

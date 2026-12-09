@@ -24,6 +24,8 @@ export type AuthContextValue = {
   /** Asks the API again who is signed in (after requesting access, being approved...). */
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** "Is this you?" answered yes: the API stops asking, and who's signed in is asked again. */
+  confirm: () => Promise<void>;
   /** Try again, when the page says it can't tell: a new round once it stopped, one try after a failure. */
   retry: () => void;
 };

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { api } from "@services/xove-api-service";
 import { EntryCard } from "@shared/components/entry-card";
 import { EntryCardFoot } from "@shared/components/entry-card-foot";
 import { EntryShell } from "@shared/components/entry-shell";
@@ -8,37 +7,29 @@ import { GoogleWait } from "@shared/components/google-wait";
 import { ProfileBanner } from "@shared/components/profile-banner";
 import { useSwitchAccount } from "@shared/hooks/use-switch-account.hook";
 import { useAuth } from "@shared/stores/auth-store";
-import { hueOf } from "@shared/utils/person-colour.util";
 import { IsThisYouPerson } from "../is-this-you-person";
 import { IS_THIS_YOU_LINKS } from "./constants/is-this-you.constants";
 import styles from "./is-this-you.page.module.css";
+import { bannerOf, firstName } from "./utils/is-this-you.util";
 
 /**
  * "Is this you?": the person's Xovê profile as it is now (banner and its glow, picture, name, code)
- * and their Google email. Continue goes in; Use another account signs out and opens Google's chooser.
+ * and their Google email. Continue goes in; Use another account opens Google's chooser.
  */
 export function IsThisYouPage() {
-  const { state, refresh } = useAuth();
+  const { state, confirm } = useAuth();
   const other = useSwitchAccount();
   const [going, setGoing] = useState(false);
   const me = state.status === "signedIn" ? state.me : null;
   if (!me) return null;
 
-  const banner = {
-    banner: me.banner ?? null,
-    colours: me.bannerColours,
-    shows: me.bannerShows,
-    code: me.code,
-    hue: hueOf(me.code),
-  };
-  const go = async () => {
+  const banner = bannerOf(me);
+  // A failure leaves Continue to press again.
+  const go = () => {
     setGoing(true);
-    try {
-      await api.confirmMe();
-      await refresh();
-    } finally {
-      setGoing(false);
-    }
+    confirm()
+      .catch(() => undefined)
+      .finally(() => setGoing(false));
   };
 
   return (
@@ -62,8 +53,8 @@ export function IsThisYouPage() {
           <GoogleMark size={14} label="Google" />
           <span className={styles.address}>{me.email}</span>
         </p>
-        <button type="button" className={styles.go} disabled={going} onClick={() => void go()}>
-          Continue as {me.name.split(" ")[0]}
+        <button type="button" className={styles.go} disabled={going} onClick={go}>
+          Continue as {firstName(me.name)}
         </button>
         <EntryCardFoot
           question="Not you?"

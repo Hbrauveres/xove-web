@@ -1,23 +1,24 @@
-import { useCallback, useEffect, useRef } from "react";
-import { GOOGLE_CHOOSER_URL } from "@services/xove-api-service";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { api, GOOGLE_CHOOSER_URL } from "@services/xove-api-service";
 import { useAuth } from "../stores/auth-store";
-import type { SwitchAccount } from "../types/switch-account.types";
+import type { SwitchAccount, SwitchPhase } from "../types/switch-account.types";
 import { useGoogleSignIn } from "./use-google-sign-in.hook";
 
 /**
  * "Use another account": opens Google's window with its account chooser, from the click itself (so
- * the browser lets it open). Another account picked: the page goes on as that person. The window
- * closed, Cancel, or a failure: the person is signed out, and the routes send them to the landing page.
- * The page stays as it is while the window is open.
+ * the browser lets it open), while the person stays signed in. Another account picked: the page goes
+ * on as that person (the auth store asks who's signed in on Google's answer). The window closed,
+ * Cancel, or a failure: the person is signed out, and the routes send them to the landing page. A
+ * close seen before the answer arrives is checked against who the API says is signed in.
  */
 export function useSwitchAccount(): SwitchAccount {
-  const { refresh, signOut } = useAuth();
-  const phase = useRef<"off" | "asked" | "open">("off");
+  const { state: auth, signOut, refresh } = useAuth();
+  const phase = useRef<SwitchPhase>("off");
   const picked = useRef(false);
+  const before = useRef<string | null>(null);
   const onDone = useCallback(() => {
     picked.current = true;
-    void refresh().catch(() => undefined);
-  }, [refresh]);
+  }, []);
   const { state, start, cancel, show } = useGoogleSignIn(onDone);
 
   useEffect(() => {
@@ -27,17 +28,25 @@ export function useSwitchAccount(): SwitchAccount {
     }
     if (phase.current !== "open") return;
     phase.current = "off";
-    if (picked.current) {
-      picked.current = false;
-      return;
-    }
-    void signOut();
-  }, [state, signOut]);
+    void (async () => {
+      const now = await api.me().catch(() => null);
+      const changed = now !== null && now.code !== before.current;
+      if (picked.current || changed) {
+        picked.current = false;
+        if (changed) await refresh().catch(() => undefined);
+        return;
+      }
+      await signOut();
+    })();
+  }, [state, signOut, refresh]);
 
+  const code = auth.status === "signedIn" ? auth.me.code : null;
   const switchAccount = useCallback(() => {
     phase.current = "asked";
+    picked.current = false;
+    before.current = code;
     start(GOOGLE_CHOOSER_URL);
-  }, [start]);
+  }, [start, code]);
 
-  return { state, switchAccount, cancel, show };
+  return useMemo(() => ({ state, switchAccount, cancel, show }), [state, switchAccount, cancel, show]);
 }

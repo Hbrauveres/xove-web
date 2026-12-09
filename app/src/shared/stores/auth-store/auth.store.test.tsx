@@ -9,10 +9,15 @@ import { useAuth } from "./hooks/use-auth.hook";
 
 /** Shows what the provider knows, with its two actions as buttons. */
 function Probe() {
-  const { state, refresh, signOut } = useAuth();
+  const { state, refresh, signOut, confirm } = useAuth();
   return (
     <>
-      <p>{state.status === "signedIn" ? `signed in as ${state.me.email}` : state.status}</p>
+      <p>
+        {state.status === "signedIn"
+          ? `signed in as ${state.me.email}${state.me.confirm ? ", asked" : ""}`
+          : state.status}
+      </p>
+      <button onClick={() => void confirm()}>Confirm</button>
       <button onClick={() => void refresh().catch(() => undefined)}>Refresh</button>
       <button onClick={() => void signOut()}>Sign out</button>
     </>
@@ -132,5 +137,16 @@ describe("who is signed in", () => {
 
     expect(await screen.findByText("signedOut")).toBeInTheDocument();
     expect(server.calls.at(-1)).toMatchObject({ method: "POST", path: "/api/auth/logout" });
+  });
+
+  it("confirms through the API, then asks who's signed in again: no longer asked", async () => {
+    const server = installFakeApi({ me: aUser({ email: "ana@example.com", confirm: true }) });
+    renderProvider();
+    await screen.findByText("signed in as ana@example.com, asked");
+
+    await userEvent.click(screen.getByRole("button", { name: "Confirm" }));
+
+    expect(await screen.findByText("signed in as ana@example.com")).toBeInTheDocument();
+    expect(server.calls.map((c) => `${c.method} ${c.path}`)).toContain("POST /api/me/confirm");
   });
 });

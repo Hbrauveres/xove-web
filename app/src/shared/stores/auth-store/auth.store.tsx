@@ -27,7 +27,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [settle]);
   // A refused stream: asked again, and a failure to reach the API changes nothing.
   const checkAgain = useCallback(() => void refresh().catch(() => undefined), [refresh]);
-  useAuthEvents(state.status === "signedIn", update, checkAgain);
+  useAuthEvents(state.status === "signedIn" ? state.me.code : null, update, checkAgain);
   // Signed in through Google's window: asked again, whichever page the tab is on by then.
   useEffect(() => signInWindow.onAnswer((answer) => answer.kind === "done" && checkAgain()), [checkAgain]);
 
@@ -39,6 +39,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [settle]);
 
-  const value = useMemo(() => ({ state, refresh, signOut, retry }), [state, refresh, signOut, retry]);
+  const confirm = useCallback(async () => {
+    await api.confirmMe();
+    await refresh();
+  }, [refresh]);
+
+  const value = useMemo(() => ({ state, refresh, signOut, confirm, retry }), [state, refresh, signOut, confirm, retry]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

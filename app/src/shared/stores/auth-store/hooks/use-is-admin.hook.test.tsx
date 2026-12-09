@@ -16,7 +16,13 @@ const me = (admin: boolean): Me => ({
 });
 
 function isAdminWith(state: AuthState) {
-  const value: AuthContextValue = { state, refresh: async () => {}, signOut: async () => {}, retry: () => {} };
+  const value: AuthContextValue = {
+    state,
+    refresh: async () => {},
+    signOut: async () => {},
+    confirm: async () => {},
+    retry: () => {},
+  };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
   );

@@ -2,13 +2,12 @@ import { useSearchParams } from "react-router";
 import { GOOGLE_WINDOW_URL } from "@services/xove-api-service";
 import { EntryCard } from "@shared/components/entry-card";
 import { EntryCardFoot } from "@shared/components/entry-card-foot";
-import { EntryMark } from "@shared/components/entry-mark";
 import { EntryShell } from "@shared/components/entry-shell";
 import { ErrorNotice } from "@shared/components/error-notice";
 import { GoogleMark } from "@shared/components/google-mark";
+import { Wordmark } from "@shared/components/wordmark";
 import { GoogleWait } from "@shared/components/google-wait";
 import { useGoogleSignIn } from "@shared/hooks/use-google-sign-in.hook";
-import { useAuth } from "@shared/stores/auth-store";
 import { SIGN_IN_LINKS, SIGN_IN_WORDS } from "./constants/sign-in-pages.constants";
 import type { SignInPageProps } from "./types/sign-in-page.types";
 import { signInError } from "./utils/sign-in-error.util";
@@ -16,12 +15,11 @@ import styles from "./sign-in.page.module.css";
 
 /**
  * Sign in, or Create your account: one card, Google only. Google opens in its window and the page
- * dims until it's done; signed in, the page asks who it is and the routes send the person on.
+ * dims until it's done; signed in, the auth store asks who it is and the routes send the person on.
  */
 export function SignInPage({ kind }: SignInPageProps) {
   const words = SIGN_IN_WORDS[kind];
-  const { refresh } = useAuth();
-  const google = useGoogleSignIn(refresh);
+  const google = useGoogleSignIn();
   const [params] = useSearchParams();
   const waiting = google.state.step === "waiting";
   const error = signInError(google.state.step === "failed" ? google.state.error : params.get("error"));
@@ -30,7 +28,7 @@ export function SignInPage({ kind }: SignInPageProps) {
     <EntryShell layout="card" links={SIGN_IN_LINKS}>
       <EntryCard label={words.title}>
         <span className={styles.mark}>
-          <EntryMark />
+          <Wordmark variant="entry" />
         </span>
         <h1 className={styles.title}>{words.title}</h1>
         <p className={styles.lede}>{words.lede}</p>

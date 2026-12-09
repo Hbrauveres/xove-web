@@ -4,7 +4,8 @@ import { IsThisYouPerson } from "./is-this-you-person.component";
 
 it("shows the initials without a picture, then the name and the code as people read it", () => {
   const { container } = render(<IsThisYouPerson name="Henrique Brauveres" code="P0000999" picture={null} />);
-  expect(container).toHaveTextContent("HBHenrique BrauveresP000-0999");
+  expect(container.querySelector("[data-initial]")).toHaveAttribute("data-initial", "HB");
+  expect(container).toHaveTextContent("Henrique BrauveresP000-0999");
 });
 
 it("shows the picture when there is one", () => {

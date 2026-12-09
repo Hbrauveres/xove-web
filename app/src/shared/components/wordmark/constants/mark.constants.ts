@@ -35,3 +35,16 @@ export const WIPE = { top: -40, height: 180 } as const;
 export const MITER = 10;
 /** Decimal places kept in the drawn numbers. */
 export const DECIMALS = 2;
+
+/**
+ * The next version's symbol, as its design draws it: the record button in its four corners,
+ * square-ended, in a 139 × 146 box.
+ */
+export const ENTRY_DRAWING = {
+  viewBox: { x: 0, y: 0, width: 139, height: 146 },
+  frame: { left: 5, right: 134, top: 5, bottom: 141 },
+  arm: 26,
+  stroke: 10,
+  ring: { cx: 70, cy: 73, r: 45, width: 10 },
+  dot: { cx: 70, cy: 73, r: 29.4 },
+} as const;

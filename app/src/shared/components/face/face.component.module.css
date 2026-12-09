@@ -73,3 +73,18 @@
   font-weight: 700;
   color: var(--accent);
 }
+
+/* A tile, on the pages before the room: a rounded square over the banner's edge, two initials while
+   there's no photo. */
+.tile {
+  display: grid;
+  place-items: center;
+  width: var(--entry-face-size);
+  height: var(--entry-face-size);
+  object-fit: cover;
+  border-radius: var(--entry-face-radius);
+  background: var(--entry-face);
+  box-shadow: var(--entry-face-ring);
+  color: var(--entry-text);
+  font: 600 var(--entry-face-text) var(--font-body);
+}

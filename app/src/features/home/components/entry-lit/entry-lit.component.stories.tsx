@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { EntryLit } from "./entry-lit.component";
 
 const meta = {
-  title: "Shared/Entry lit",
+  title: "Home/Entry lit",
   component: EntryLit,
   args: { beat: "live", children: "LIVE" },
 } satisfies Meta<typeof EntryLit>;

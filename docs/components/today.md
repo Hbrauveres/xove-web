@@ -327,10 +327,10 @@ The way in, the next version's design: the landing page, Sign in and Create your
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/home/components/home-page/` (the landing page, its effects), `home-preview/` (the room's picture) | — | Rebuilt (#295) |
+| `features/home/components/home-page/` (the landing page, its effects; the mark is `Wordmark`'s `entry` symbol), `home-preview/` (the room's picture), `entry-lit/` (the neon flicker) | — | Rebuilt (#295) |
 | `features/sign-in/components/sign-in-page/` (Sign in and Create your account), `signed-in-page/` (where Google comes back) | — | New (#295) |
 | `features/is-this-you/components/is-this-you-page/`, `is-this-you-person/` | — | New (#295) |
-| `shared/components/entry-shell/`, `entry-card/`, `entry-card-foot/`, `entry-mark/`, `entry-lit/`, `google-mark/` (was `home-google-mark/`), `google-wait/` | — | New (#295) |
+| `shared/components/entry-shell/`, `entry-card/`, `entry-card-foot/`, `google-mark/` (was `home-google-mark/`), `google-wait/` | — | New (#295) |
 
 ### Request access
 

@@ -10,3 +10,6 @@ export type SwitchAccount = {
   /** Show Google's window: brings it to the front. */
   show: () => void;
 };
+
+/** Where "Use another account" stands: not asked, asked (the window opening), or the window open. */
+export type SwitchPhase = "off" | "asked" | "open";

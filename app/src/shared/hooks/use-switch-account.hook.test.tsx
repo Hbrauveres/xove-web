@@ -32,4 +32,34 @@ describe("useSwitchAccount", () => {
 
     expect(await screen.findByText("Got an invite? Start streaming now!")).toBeInTheDocument();
   });
+
+  it("another account picked goes on as that person, signed in", async () => {
+    const server = installFakeApi({ me: aUser({ status: "NONE", email: "first@example.com" }) });
+    installFakeWindows();
+    renderApp("/request-access");
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Use another account" }));
+    await screen.findByRole("dialog");
+
+    server.me = aUser({ code: "P0000042", status: "NONE", email: "second@example.com" });
+    act(() => signInWindow.tell({ kind: "done" }));
+
+    expect(await screen.findByText("second@example.com")).toBeInTheDocument();
+    expect(server.calls.map((c) => c.path)).not.toContain("/api/auth/logout");
+  });
+
+  it("a window seen closed before its answer keeps the account picked there", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const server = installFakeApi({ me: aUser({ status: "NONE", email: "first@example.com" }) });
+    const browser = installFakeWindows();
+    renderApp("/request-access");
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Use another account" }));
+    await screen.findByRole("dialog");
+
+    server.me = aUser({ code: "P0000042", status: "NONE", email: "second@example.com" });
+    browser.closeByPerson();
+    await act(() => vi.advanceTimersByTimeAsync(CLOSED_CHECK_MS));
+
+    expect(await screen.findByText("second@example.com")).toBeInTheDocument();
+    expect(server.calls.map((c) => c.path)).not.toContain("/api/auth/logout");
+  });
 });

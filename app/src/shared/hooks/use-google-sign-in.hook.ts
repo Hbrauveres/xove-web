@@ -4,10 +4,11 @@ import type { GoogleSignIn, GoogleSignInState } from "../types/google-sign-in.ty
 
 /**
  * Google's sign-in in its window: waiting while it's open, back when it closes or on Cancel;
- * `onDone` once Google signed in, a failure's code otherwise. An answer that comes after Cancel
+ * `onDone` once Google signed in, a failure's code otherwise (who's signed in is asked again by the
+ * auth store itself, on Google's answer). An answer that comes after Cancel
  * still counts: the person did sign in.
  */
-export function useGoogleSignIn(onDone: () => void): GoogleSignIn {
+export function useGoogleSignIn(onDone?: () => void): GoogleSignIn {
   const [state, setState] = useState<GoogleSignInState>({ step: "idle" });
   const waiting = state.step === "waiting";
 
@@ -16,7 +17,7 @@ export function useGoogleSignIn(onDone: () => void): GoogleSignIn {
       signInWindow.onAnswer((answer) => {
         if (answer.kind === "done") {
           setState({ step: "idle" });
-          onDone();
+          onDone?.();
         } else setState({ step: "failed", error: answer.error });
       }),
     [onDone],

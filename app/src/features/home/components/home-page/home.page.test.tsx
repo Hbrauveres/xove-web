@@ -27,11 +27,9 @@ describe("HomePage", () => {
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
   });
 
-  it("lights LIVE and the mark, and moves the glow under the room in three layers", () => {
-    const { container } = landing();
-    expect(container.querySelectorAll('[data-effect="neon"]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-effect="mark"]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-effect="glow"]')).toHaveLength(3);
+  it("reads its headline as words, the mark named once (its glow copy hidden), with the room under it", () => {
+    landing();
+    expect(screen.getByRole("heading", { level: 1, name: /^An easy live,\s*only on\s*Xovê$/ })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Xovê's room" })).toBeInTheDocument();
   });
 });

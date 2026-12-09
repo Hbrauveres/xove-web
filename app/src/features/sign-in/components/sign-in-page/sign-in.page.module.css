@@ -1,5 +1,13 @@
+/* The mark on top of the card. */
 .mark {
   display: flex;
+  color: var(--entry-mark-plain);
+}
+
+.mark svg {
+  display: block;
+  width: auto;
+  height: var(--entry-card-mark);
 }
 
 .title {
