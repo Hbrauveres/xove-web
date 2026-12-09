@@ -1,14 +1,17 @@
-/* The code, then its copy button at the line's end. */
+/* The code in a striped box of its own, the card's full width, its copy button at the box's end. */
 .line {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding: var(--space-3-5) var(--space-3) var(--space-3-5) var(--space-4);
+  background: var(--code-stripes);
+  border-radius: var(--radius-2-5);
 }
 
 .code {
   font-family: var(--font-mono);
-  font-size: var(--size-4-25);
+  font-size: var(--code-box-text);
   font-weight: 500;
   letter-spacing: var(--tracking-10);
 }

@@ -74,6 +74,7 @@
   --accent-light: #f36a6a;
   --black: #000000;
   --black-08: rgba(0, 0, 0, 0.08);
+  --black-18: rgba(0, 0, 0, 0.18);
   --black-30: rgba(0, 0, 0, 0.3);
   --black-35: rgba(0, 0, 0, 0.35);
   --black-40: rgba(0, 0, 0, 0.4);
@@ -155,6 +156,7 @@
   --brand-bluesky-line: color-mix(in srgb, var(--brand-bluesky) 35%, transparent);
   --white: #ffffff;
   --white-00: rgba(255, 255, 255, 0);
+  --white-02: rgba(255, 255, 255, 0.022);
   --white-04: rgba(255, 255, 255, 0.04);
   --white-05: rgba(255, 255, 255, 0.05);
   --white-06: rgba(255, 255, 255, 0.06);
@@ -354,6 +356,10 @@
   --banner-dot-shadow: 0 var(--space-0-5) var(--space-2-5) var(--black-50);
   --banner-dot-lock: #2a2a2e;
   --empty-stripes: repeating-linear-gradient(45deg, var(--white-04) 0 0.75rem, transparent 0.75rem 1.5rem);
+  /* A code friends copy, in a box of its own: an empty slot's bands, quieter, on a darker slot; the code larger. */
+  --code-stripes:
+    repeating-linear-gradient(45deg, var(--white-02) 0 0.75rem, transparent 0.75rem 1.5rem), var(--black-18);
+  --code-box-text: 1.3125rem;
   /* The colour picker: its card, its saturation and brightness square, the hue wheel laid flat, its shadows. */
   --colour-picker-width: 15.5rem;
   --colour-picker-square: 8.75rem;
