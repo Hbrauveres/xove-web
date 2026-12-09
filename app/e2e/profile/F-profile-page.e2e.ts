@@ -152,6 +152,12 @@ test("F-profile-page.7 someone's page shows their profile, with no way to change
   await expect.soft(page.getByRole("button", { name: "Copy profile code" })).toBeVisible();
   await expect.soft(page.getByRole("button", { name: /^Edit |^Change |^Remove |^Move / })).toHaveCount(0);
   await expect.soft(page.getByRole("textbox")).toHaveCount(0);
+  // Her photo takes no more room than its size, as an initial: the name beside it sits where it would.
+  const photo = page.getByRole("article", { name: "Marina's profile" }).locator('img[referrerpolicy="no-referrer"]');
+  const [own, held] = await photo
+    .first()
+    .evaluate((el) => [el.getBoundingClientRect().height, el.parentElement?.getBoundingClientRect().height ?? 0]);
+  expect.soft(held).toBeCloseTo(own ?? 0, 0);
 });
 
 test("F-profile-page.8 a code that finds no one says so; a code in any case finds them", async ({ page }, info) => {

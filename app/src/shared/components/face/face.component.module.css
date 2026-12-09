@@ -61,6 +61,8 @@
 
 .photo {
   flex-shrink: 0;
+  /* Off the text's baseline, as an initial is: a photo takes no more room under it than its size. */
+  vertical-align: top;
   border-radius: 50%;
   object-fit: cover;
   background: var(--surface-raised);
