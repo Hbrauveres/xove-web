@@ -1,17 +1,44 @@
 /* One of my accounts on my page, on a soft fill; a hairline above the first the popup leaves out. */
 .row {
   display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: var(--space-2-5);
   padding: var(--space-1-5) var(--space-2);
   border-radius: var(--radius-3);
   background: var(--soft-fill);
+  /* While another row is dragged it slides aside, gliding. */
+  transition:
+    translate var(--duration-180) var(--ease-out),
+    scale var(--duration-180) var(--ease-out),
+    box-shadow var(--duration-180) var(--ease-out);
 }
 
 .row[data-past-popup] {
   margin-top: var(--space-2);
   box-shadow: 0 calc(var(--space-1-5) * -1) 0 calc(var(--hairline) * -1) var(--line);
+}
+
+/* Held, and let go while it glides into its place: above the others and solid, so they never show through. */
+.row[data-held],
+.row[data-settling] {
+  position: relative;
+  z-index: var(--layer-raised);
+  background: var(--lift-fill);
+}
+
+/* Held: lifted, a touch larger, following the pointer at once (after the hairline, which it replaces). */
+.row[data-held] {
+  scale: var(--lift-scale);
+  box-shadow: var(--lift-shadow);
+  transition:
+    scale var(--duration-180) var(--ease-out),
+    box-shadow var(--duration-180) var(--ease-out);
+}
+
+/* Put in its new place once dropped, at once: nothing glides back. */
+.row[data-snap] {
+  transition: none;
 }
 
 .text {
@@ -36,8 +63,9 @@
   font-size: var(--text-xs);
 }
 
-.grip,
-.act {
+/* Change, remove and the grip: small round-cornered icons, muted. */
+.act,
+.grip {
   display: grid;
   place-items: center;
   width: var(--control-sm);
@@ -47,41 +75,48 @@
   border-radius: var(--radius-2);
   background: none;
   color: var(--text-muted);
+}
+
+.act {
   cursor: pointer;
 }
 
-/* Held by the pointer, the page doesn't scroll under it. */
-.grip {
-  cursor: grab;
-  touch-action: none;
-}
-
-.grip:active {
-  cursor: grabbing;
-}
-
-.grip:hover,
 .act:hover {
   background: var(--sel-hover);
   color: var(--text);
 }
 
-.grip:focus-visible,
-.act:focus-visible {
+.act:focus-visible,
+.grip:focus-visible {
   outline: var(--border-0-5) solid var(--accent);
   outline-offset: var(--hairline);
 }
 
-/* At rest the row reads as anyone's: the grip and the acts show when it's pointed at or focused. */
-.grip,
+/* At rest the row reads as anyone's: its acts show when it's pointed at or focused. */
 .act {
   opacity: 0;
   transition: opacity var(--duration-120);
 }
 
-.row:hover .grip,
 .row:hover .act,
-.row:focus-within .grip,
 .row:focus-within .act {
   opacity: 1;
+}
+
+/* While ordering, the whole row is held to move it; held, the page doesn't scroll under it. */
+.row[data-ordering] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.row[data-ordering]:active {
+  cursor: grabbing;
+}
+
+/* Its grip, at the row's right end where the acts sit at rest: the button the arrow keys move it with. */
+.grip {
+  grid-column: 3 / -1;
+  justify-self: end;
+  cursor: inherit;
 }

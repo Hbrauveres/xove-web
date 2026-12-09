@@ -20,8 +20,11 @@
   min-height: var(--control-sm);
 }
 
+/* The titles take the line's room, their note wrapping beside the act; only when even their longest word
+   can't fit does the act drop under them. */
 .titles {
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: min-content;
 }
 
 /* The title, and what sits beside it (a count), on one line. */

@@ -1,0 +1,5 @@
+/* Reorder: its arrows alone, as round as the comments' "…". */
+.reorder {
+  width: var(--soft-height);
+  padding: 0;
+}

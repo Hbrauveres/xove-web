@@ -13,6 +13,8 @@ import { headerOf, openMine } from "../header/header.ts";
 import { choosePhoto, dragPhoto } from "./profile-images.ts";
 import { expectHintThroughAnEdit } from "./editor-hint.ts";
 import { expectWhole, LONG_NAME, tipOf } from "../support/names.ts";
+import { startTracking } from "../support/track.ts";
+import { findMeOn, moveButton, rowsOf, shownOrder, startOrdering } from "./account-order.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
 const heading = (page: Page, name = "Henrique Brauveres") => page.getByRole("heading", { level: 1, name });
@@ -653,4 +655,104 @@ test("F-profile-page.23 zoomed to 200% and 250%, the columns stack, nothing cut"
       }
     }
   }
+});
+
+test("F-profile-page.24 at rest Find me on shows only the accounts; Reorder turns on order mode, which Done, Esc or a press outside ends", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&myaccounts=1");
+  const card = findMeOn(page);
+  await observe(page, info, { card }, () => page.mouse.move(1, 1));
+  // At rest: no grip, each row starting at its tile, the note without "Drag".
+  await expect.soft(card.getByRole("button", { name: /^Move / })).toHaveCount(0);
+  await expect.soft(card).toContainText("Where to reach you outside Xovê.");
+  await expect.soft(card).not.toContainText("Drag");
+  const row = await boxOf(rowsOf(page).first());
+  const tile = await boxOf(rowsOf(page).first().locator("> *").first());
+  expect.soft(tile.x - row.x).toBeLessThan(16);
+  const ends = [
+    () => card.getByRole("button", { name: "Done" }).click(),
+    () => page.keyboard.press("Escape"),
+    () => page.mouse.click(5, 300),
+  ];
+  for (const end of ends) {
+    await startOrdering(page);
+    // Order mode: each row one button, its grip at the right end; no change, remove or Add.
+    await expect.soft(card).toContainText("Drag to order, or use the arrow keys.");
+    const discord = await boxOf(rowsOf(page).nth(1));
+    const grip = await boxOf(moveButton(page, "Discord"));
+    expect.soft(discord.x + discord.width - (grip.x + grip.width)).toBeLessThan(20);
+    for (const name of ["Change Discord", "Remove Discord", "Add an account"])
+      await expect.soft(card.getByRole("button", { name })).toHaveCount(0);
+    await end();
+    await expect.soft(card.getByRole("button", { name: "Reorder" })).toBeVisible();
+    await expect.soft(card.getByRole("button", { name: /^Move / })).toHaveCount(0);
+  }
+  // Over the room, Esc ends the order mode alone: my profile stays open.
+  await openScene(page, "s=live&myaccounts=1");
+  await openMine(page);
+  await page.getByRole("button", { name: "Your profile", exact: true }).click();
+  const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
+  await layer.waitFor();
+  await startOrdering(page);
+  await page.keyboard.press("Escape");
+  await expect.soft(card.getByRole("button", { name: "Reorder" })).toBeVisible();
+  await expect.soft(layer).toBeVisible();
+});
+
+test("F-profile-page.25 in order mode a row is dragged: it lifts and follows, the others slide aside, and the order is saved", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&myaccounts=1");
+  await startOrdering(page);
+  const [discord, twitch] = [rowsOf(page).nth(1), rowsOf(page).nth(2)];
+  const [d, t] = [await boxOf(discord), await boxOf(twitch)];
+  await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2);
+  await page.mouse.down();
+  const stop = await startTracking(page, { discord, twitch });
+  await page.mouse.move(d.x + d.width / 2, t.y + t.height / 2 + 4, { steps: 8 });
+  await spend(page, 400);
+  const frames = await stop();
+  const last = frames.at(-1)!.seen;
+  // Held: it follows the pointer, above the others, lifted; Twitch has slid up into its place, gliding.
+  expect.soft(last.discord!.box!.y).toBeGreaterThan(d.y + 20);
+  expect.soft(last.twitch!.box!.y).toBeLessThan(t.y - 20);
+  const between = frames.filter((f) => f.seen.twitch!.box!.y < t.y - 1 && f.seen.twitch!.box!.y > d.y + 1);
+  expect.soft(between.length).toBeGreaterThan(0);
+  expect.soft(await discord.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
+  // Solid while held: the rows it passes over don't show through.
+  const fill = await discord.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect.soft(fill).toBe(await computed(page, "background-color", "var(--lift-fill)"));
+  await observe(page, info, { discord, twitch }, () => page.mouse.up());
+  await expect.soft.poll(() => shownOrder(page)).toEqual(["henrique.b", "riquelive", "rique"]);
+  // Still so once the save has answered: then the list shows the order the server kept.
+  await spend(page, 400);
+  expect.soft(await shownOrder(page)).toEqual(["henrique.b", "riquelive", "rique"]);
+  // With reduced motion, the rows jump to their places: no frame between.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openScene(page, "page=profile&myaccounts=1");
+  await startOrdering(page);
+  const [held, below] = [rowsOf(page).nth(1), rowsOf(page).nth(2)];
+  const [h, b] = [await boxOf(held), await boxOf(below)];
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  const calm = await startTracking(page, { below });
+  await page.mouse.move(h.x + h.width / 2, b.y + b.height / 2 + 4, { steps: 8 });
+  await spend(page, 400);
+  const still = (await calm()).filter((f) => f.seen.below!.box!.y < b.y - 1 && f.seen.below!.box!.y > h.y + 1);
+  expect.soft(still).toHaveLength(0);
+  await page.mouse.up();
+});
+
+test("F-profile-page.26 in order mode a focused row moves with the arrow keys, keeping the focus", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&myaccounts=1");
+  await startOrdering(page);
+  const move = moveButton(page, "Discord");
+  await move.focus();
+  await observe(page, info, { card: findMeOn(page) }, () => page.keyboard.press("ArrowDown"));
+  await expect.soft.poll(() => shownOrder(page)).toEqual(["henrique.b", "riquelive", "rique"]);
+  await expect.soft(moveButton(page, "Discord")).toBeFocused();
+  await expect.soft(moveButton(page, "Discord")).toHaveAccessibleName("Move Discord, 3 of 3");
 });
