@@ -91,14 +91,19 @@
   opacity: 1;
 }
 
-/* Find me on and the code on the left; Comments on the right. One column on a narrow window. */
+/* The columns' room, inside the page's edges: what decides one column or two, whatever the zoom or window. */
 .grid {
   position: relative;
+  padding: var(--space-7-5) var(--profile-edge) var(--space-8-5);
+  container-type: inline-size;
+}
+
+/* Find me on and the code on the left; Comments on the right. One column when there's no room for both. */
+.columns {
   display: grid;
   grid-template-columns: var(--profile-side-column) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-4);
-  padding: var(--space-7-5) var(--profile-edge) var(--space-8-5);
 }
 
 .side,
@@ -108,8 +113,8 @@
   min-width: 0;
 }
 
-@media (--narrow) {
-  .grid {
+@container (--profile-columns) {
+  .columns {
     grid-template-columns: 1fr;
   }
 }
