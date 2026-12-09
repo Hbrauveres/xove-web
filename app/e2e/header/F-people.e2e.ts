@@ -190,7 +190,9 @@ test("F-people.7 it's one piece of glass, blurring on every frame of its opening
   expect.soft(broken).toEqual([]);
 });
 
-test("F-people.8 while my voice is sent, my face in the drawer turns green, nobody else's", async ({ page }, info) => {
+test("F-people.8 while my voice is sent, my face in the drawer turns green; a silent person's stays red", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
   await iShareMyScreen(page);
   await wakeStage(page);

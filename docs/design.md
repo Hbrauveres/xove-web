@@ -711,7 +711,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **Controls by owner:** what I hear on the left of someone's stream, me on the right; my stream's controls only on my stream. A mic icon means my mic.
 - **One switch per sound, following the person:** a person's sound and voice are on or off wherever they are, big or small, once I touch them.
 - **Small pictures show their buttons only when asked** (a point): outside the picture, in a row. A row is its picture's width and centred on it, and nothing in it moves under the pointer.
-- **One cue per state, the same use the same effect:** who's talking is one talking cue, the round button's, identical on a voice and a preview's voice (a picture's ring takes its values; my own speaking shows on my face, not my mic); on or off with the real sound, never a level or a fade, because a cue must be seen.
+- **One cue per state, the same use the same effect:** who's talking is one talking cue, the round button's, identical on a voice and a preview's voice (a picture's ring takes its values; who's talking shows on their face, not my mic); on or off with the real sound, never a level or a fade, because a cue must be seen.
 - **A move or a press on the stage shows the controls; buttons are only buttons.** Only the keyboard's focus keeps the controls up. What tells me who's speaking (a heard voice) never fades by itself.
 - **Even spacing:** a row of pictures keeps one gap between all of them, counting what peeks out behind one; a button sits in the middle of its box both ways.
 - **Say each thing once:** on one screen, a fact (who's here, the seats, that nobody's sharing) appears in one place only.

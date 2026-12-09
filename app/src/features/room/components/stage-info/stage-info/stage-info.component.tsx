@@ -17,7 +17,8 @@ export function StageInfo({ sharers, stage, hearing, places, free, here, meTalki
   // Who's on the stage: the face or the name, the popup opens in one place, over the row.
   const watching = useProfilePopup("above", row);
   const popup = useProfilePopup("below");
-  const isLive = (code: string) => sharers.some((s) => s.person.id === code);
+  const live = new Set(sharers.map((s) => s.person.id));
+  const isLive = (code: string) => live.has(code);
   return (
     <div ref={row} className={styles.info}>
       <StageNowWatching

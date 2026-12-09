@@ -19,7 +19,7 @@ export function Face(props: FaceProps) {
   const img = (className: string) => (
     <img
       className={className}
-      src={photo ?? ""}
+      src={photo ?? undefined}
       alt=""
       width={size}
       height={size}
@@ -42,7 +42,7 @@ export function Face(props: FaceProps) {
         {img(`${styles.photo} ${styles.fill}`)}
       </span>
     ) : (
-      img(`${styles.photo}`)
+      img(styles.photo ?? "")
     );
   const initial = props.name.charAt(0).toUpperCase();
   if (props.hue === undefined) {
