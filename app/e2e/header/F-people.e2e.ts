@@ -27,6 +27,7 @@ import {
 import { trackLive } from "../support/track-live.ts";
 import {
   between,
+  drawerBeforeCard,
   glided,
   contentWhileMoving,
   DRAWER_PARTS,
@@ -472,6 +473,16 @@ test("F-people.18 the drawer drops from its button: the stage slides first, then
   expect.soft(turns(frames, "drawer", "shrink")).toEqual([]);
   expect.soft(glided(frames, "unroll", "grid-template-rows")).toBe(true);
   expect.soft(contentWhileMoving(frames, open)).toEqual([]);
+  // With a card open, the card folds into its row first, then the drawer.
+  await openFrom(headerOf(page).people, drawer);
+  const row = await markMarina(drawer);
+  await unfoldMarina(drawer);
+  stop = await trackLive(page, { ...DRAWER_PARTS, place: PLACE.place });
+  await drawer.getByRole("button", { name: "Fold the people" }).click();
+  await page.locator(DRAWER_PARTS.drawer).waitFor({ state: "detached" });
+  frames = await stop();
+  expect.soft(drawerBeforeCard(frames, row)).toEqual([]);
+  expect.soft(frames.some((f) => (f.seen.place?.box?.h ?? 0) > row + 1)).toBe(true);
 });
 
 test("F-people.19 a card waits for its whole profile at its row's height, then grows once and shows", async ({

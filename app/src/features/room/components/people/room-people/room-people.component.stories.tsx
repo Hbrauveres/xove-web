@@ -29,7 +29,7 @@ const session = {
 const meta = {
   title: "Room/Room people",
   component: RoomPeople,
-  args: { open: true, step: "open", onFold: () => {} },
+  args: { open: true, step: "open", onFold: () => {}, onCardShown: () => {} },
   decorators: [
     (Story) => (
       <MemoryRouter initialEntries={["/room"]}>

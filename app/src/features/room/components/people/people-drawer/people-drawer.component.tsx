@@ -15,7 +15,7 @@ import type { DrawerTab, PeopleDrawerProps } from "./types/people-drawer.types";
  * It unrolls down from its top once the stage has slid aside, its content appearing after; folding, the
  * content goes first, then it rolls up.
  */
-export function PeopleDrawer({ open, step, facts, onFold }: PeopleDrawerProps) {
+export function PeopleDrawer({ open, step, facts, onFold, onCardShown }: PeopleDrawerProps) {
   const [tab, setTab] = useState<DrawerTab>("people");
   const onKeyDown = useDrawerEscape(onFold);
   const tabs = [
@@ -47,7 +47,11 @@ export function PeopleDrawer({ open, step, facts, onFold }: PeopleDrawerProps) {
             panelsClassName={styles.panels}
             panelClassName={styles.panel}
             panel={(key) =>
-              key === "people" ? <PeopleList facts={facts} /> : <p className={styles.chat}>{CHAT_NOT_YET}</p>
+              key === "people" ? (
+                <PeopleList facts={facts} folding={!open} onCardShown={onCardShown} />
+              ) : (
+                <p className={styles.chat}>{CHAT_NOT_YET}</p>
+              )
             }
           />
         </div>

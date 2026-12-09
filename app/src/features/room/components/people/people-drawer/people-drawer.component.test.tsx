@@ -13,7 +13,7 @@ function setup(open = true) {
   const facts = aRoomSession({ people: { seats: { total: 20, taken: 1, waiting: 0 } } }).people;
   render(
     <MemoryRouter>
-      <PeopleDrawer open={open} step={open ? "open" : "folded"} facts={facts} onFold={onFold} />
+      <PeopleDrawer open={open} step={open ? "open" : "folded"} facts={facts} onFold={onFold} onCardShown={() => {}} />
     </MemoryRouter>,
   );
   return { onFold };

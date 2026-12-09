@@ -36,15 +36,18 @@ function setup(facts = twelve()) {
   const server = installFakeApi();
   server.profiles = facts.people.map((p) => aProfile({ code: p.id, name: p.name }));
   const user = onFakeClock();
-  const { unmount } = render(
+  const onCardShown = vi.fn();
+  const list = (folding: boolean) => (
     <MemoryRouter>
-      <PeopleList facts={facts} />
-    </MemoryRouter>,
+      <PeopleList facts={facts} folding={folding} onCardShown={onCardShown} />
+    </MemoryRouter>
   );
+  const { unmount, rerender } = render(list(false));
+  const fold = () => rerender(list(true));
   const settle = async () => {
     for (let i = 0; i < 12; i++) await act(async () => vi.runOnlyPendingTimers());
   };
-  return { user, settle, unmount };
+  return { user, settle, unmount, onCardShown, fold };
 }
 
 const names = (heading: string) => {
@@ -117,5 +120,17 @@ describe("the people in the drawer", () => {
     await settle();
     expect(screen.queryByRole("article", { name: "Ana's profile" })).toBeNull();
     expect(screen.getByRole("article", { name: "Bia's profile" })).toBeInTheDocument();
+  });
+
+  it("folds its open card when the drawer folds, and says it's gone only once it has", async () => {
+    const { user, settle, onCardShown, fold } = setup();
+    await user.click(screen.getByRole("button", { name: /Ana's profile/ }));
+    await settle();
+    expect(onCardShown).toHaveBeenLastCalledWith(true);
+    fold();
+    expect(onCardShown).toHaveBeenLastCalledWith(true);
+    await settle();
+    expect(screen.queryByRole("article", { name: "Ana's profile" })).toBeNull();
+    expect(onCardShown).toHaveBeenLastCalledWith(false);
   });
 });

@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "@shared/stores/auth-store";
 import { useDeviceList } from "./hooks/use-device-list.hook";
@@ -33,7 +33,9 @@ export function RoomPage() {
   // The names show once a camera or mic is allowed: list them again then.
   const devices = useDeviceList(`${room.video.publishing.camera}-${room.video.voice}`);
   const drawer = usePeopleDrawer();
-  const step = useDrawerSteps(drawer.open);
+  // Folding with a card open, the drawer stays open until the card has folded into its row.
+  const [cardShown, setCardShown] = useState(false);
+  const step = useDrawerSteps(drawer.open || cardShown);
   const onSignOut = useCallback(async () => {
     await signOut();
     navigate("/", { replace: true });
@@ -54,7 +56,7 @@ export function RoomPage() {
             </div>
           </div>
           <div className={styles.drawerSide} data-step={step}>
-            <RoomPeople open={drawer.open} step={step} onFold={drawer.fold} />
+            <RoomPeople open={drawer.open} step={step} onFold={drawer.fold} onCardShown={setCardShown} />
           </div>
           <RoomError />
         </main>

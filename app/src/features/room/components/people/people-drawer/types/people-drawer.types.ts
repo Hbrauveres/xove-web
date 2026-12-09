@@ -9,6 +9,8 @@ export interface PeopleDrawerProps {
   facts: PeopleSession;
   /** Its up arrow, or Escape inside it. */
   onFold: () => void;
+  /** Whether a card is on screen in its list: folding waits for it to fold first. */
+  onCardShown: (shown: boolean) => void;
 }
 
 /** The drawer's two tabs. */

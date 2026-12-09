@@ -38,6 +38,10 @@ export function contentWhileMoving(frames: readonly LiveFrame[], open: number): 
     .map((f) => f.t);
 }
 
+/** The frames (by time) where the drawer's content was fading while a card was still taller than its row. */
+export const drawerBeforeCard = (frames: readonly LiveFrame[], row: number): number[] =>
+  frames.filter((f) => h(f, "place") > row + SAME && opacity(f, "content") < 1 - HIDDEN).map((f) => f.t);
+
 /** Whether an element was in a transition of a property on any frame: it glided, rather than jumped. */
 export const glided = (frames: readonly LiveFrame[], name: string, property: string): boolean =>
   frames.some((f) => f.seen[name]?.gliding.includes(property));
