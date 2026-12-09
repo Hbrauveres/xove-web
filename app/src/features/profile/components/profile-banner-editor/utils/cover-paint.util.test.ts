@@ -4,7 +4,7 @@ import type { BannerDraft } from "../../../types/banner-draft.types";
 import { coverPaint } from "./cover-paint.util";
 
 const open = (): PartLocks => ({ colour: false, strength: false, place: false });
-const violet = { colour: "#7b3fd6", strength: 70, x: 20, y: 30 };
+const violet = { colour: "#7b3fd6", strength: 100, x: 20, y: 30 };
 const draft = (tab: BannerDraft["tab"]): BannerDraft => ({
   tab,
   palette: { count: 1, colours: [violet, violet, violet], locks: [open(), open(), open()] },

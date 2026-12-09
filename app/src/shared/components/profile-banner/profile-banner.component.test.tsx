@@ -24,7 +24,7 @@ it("with none, draws the person's own banner from their colour and code", () => 
 });
 
 it("shows the saved colours instead of a kept picture when they're what shows", () => {
-  const colours = { type: "spots" as const, colours: [{ colour: "#7b3fd6", strength: 70, x: 20, y: 30 }] };
+  const colours = { type: "spots" as const, colours: [{ colour: "#7b3fd6", strength: 100, x: 20, y: 30 }] };
   const { container } = render(
     <ProfileBanner
       banner="/api/people/K7Q4M2XP/banner?v=2"
