@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LiveBadge } from "@shared/components/live-badge";
 import { SearchField } from "@shared/components/search-field";
 import { FIND_A_NAME, FIND_A_NAME_PAST } from "./constants/find-a-name.constants";
@@ -9,7 +9,7 @@ import { PeopleSeats } from "../people-seats";
 import { PeopleWatchLine } from "../people-watch-line";
 import { heardTalking } from "../../../utils/heard-talking.util";
 import { useScrollMore } from "./hooks/use-scroll-more.hook";
-import { cardFolded, cardPressed } from "./utils/one-card.util";
+import { cardFolded, cardPressed, cardsShut } from "./utils/one-card.util";
 import { peopleSections } from "./utils/people-sections.util";
 import { queueLine } from "./utils/queue-line.util";
 import styles from "./people-list.component.module.css";
@@ -18,11 +18,24 @@ import type { OneCard, PeopleListProps } from "./types/people-list.types";
 /**
  * The drawer's people: the seats, Find a name past 8, On screen and Watching (a section left empty
  * hides), and the waiting line pinned at the bottom; only the people between scroll. A press on a
- * row unfolds their card, one at a time.
+ * row unfolds their card, one at a time. When the drawer folds, an open card folds first: the drawer waits
+ * while a card is on screen.
  */
-export function PeopleList({ facts }: PeopleListProps) {
+export function PeopleList({ facts, folding, onCardShown }: PeopleListProps) {
   const [find, setFind] = useState("");
-  const [card, setCard] = useState<OneCard>({ open: null, next: null });
+  const [card, setCard] = useState<OneCard>({ open: null, next: null, shown: null });
+  // React's "adjust state when a prop changes": the drawer starting to fold shuts the card.
+  const [shutFor, setShutFor] = useState(folding);
+  if (folding !== shutFor) {
+    setShutFor(folding);
+    if (folding) setCard(cardsShut);
+  }
+  const shown = card.shown !== null;
+  useEffect(() => {
+    onCardShown(shown);
+    // Gone (the Chat tab), its card is gone too.
+    return () => onCardShown(false);
+  }, [shown, onCardShown]);
   const scroller = useRef<HTMLElement>(null);
   const { onScreen, watching } = peopleSections(facts);
   const live = onScreen.filter((s) => nameHolds(s.person.name, find));

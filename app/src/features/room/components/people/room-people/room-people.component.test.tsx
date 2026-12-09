@@ -13,7 +13,7 @@ it("draws the drawer from the room's people", () => {
   render(
     <MemoryRouter>
       <RoomSessionContext.Provider value={aRoomSession({ people: { people: [me, ana], meId: me.id } })}>
-        <RoomPeople open onFold={() => {}} />
+        <RoomPeople open step="open" onFold={() => {}} onCardShown={() => {}} />
       </RoomSessionContext.Provider>
     </MemoryRouter>,
   );
@@ -26,7 +26,7 @@ it("leaves nothing in the page while folded, not even hidden", () => {
   render(
     <MemoryRouter>
       <RoomSessionContext.Provider value={aRoomSession()}>
-        <RoomPeople open={false} onFold={() => {}} />
+        <RoomPeople open={false} step="folded" onFold={() => {}} onCardShown={() => {}} />
       </RoomSessionContext.Provider>
     </MemoryRouter>,
   );

@@ -31,7 +31,7 @@ function facts(count: number, waiting = 0): PeopleSession {
 const meta = {
   title: "Room/People list",
   component: PeopleList,
-  args: { facts: facts(7) },
+  args: { facts: facts(7), folding: false, onCardShown: () => {} },
   decorators: [
     (Story) => (
       <MemoryRouter initialEntries={["/room"]}>

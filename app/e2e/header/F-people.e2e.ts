@@ -24,10 +24,29 @@ import {
   shapeSteps,
   styleOf,
 } from "./header.ts";
+import { trackLive } from "../support/track-live.ts";
+import {
+  between,
+  drawerBeforeCard,
+  glided,
+  contentWhileMoving,
+  DRAWER_PARTS,
+  drawerWhileStageMoves,
+  firstGrowth,
+  PLACE,
+  shapeLost,
+  shownBeforeSettled,
+  topMoves,
+  turns,
+} from "./drawer-motion.ts";
 import { expectCut, expectTipOnRest, expectWhole, FITTING_NAME, LONG_NAME, nameIn, tipOf } from "../support/names.ts";
 
-/** One change of shape, step by step. */
-const ONE_CHANGE = ["out", "blank", "glide", "in", "idle"];
+/** A profile's wait with `&profiles=slow`, less a margin: the card mustn't grow before it. */
+const SLOW_PROFILE_WAIT = 1000;
+
+/** A row opening into its card, and a card folding into its row, step by step. */
+const OPENING = ["out", "wait", "glide", "in", "idle"];
+const FOLDING = ["out", "glide", "in", "idle"];
 
 /** The drawer opened from the people button, settled. */
 async function openDrawer(page: Page): Promise<Locator> {
@@ -273,7 +292,7 @@ test("F-people.12 one card at a time: a switch folds the first, then unfolds the
     await drawer.getByRole("article", { name: "Veres's profile" }).waitFor();
     await untilStill(veres);
   });
-  expect.soft(opening).toEqual(ONE_CHANGE);
+  expect.soft(opening).toEqual(OPENING);
   let folding: string[] = [];
   const unfolding = await shapeSteps(lu, async () => {
     folding = await shapeSteps(veres, async () => {
@@ -284,8 +303,8 @@ test("F-people.12 one card at a time: a switch folds the first, then unfolds the
       });
     });
   });
-  expect.soft(folding).toEqual(ONE_CHANGE);
-  expect.soft(unfolding).toEqual(ONE_CHANGE);
+  expect.soft(folding).toEqual(FOLDING);
+  expect.soft(unfolding).toEqual(OPENING);
   await expect.soft(drawer.getByRole("article")).toHaveCount(1);
 });
 
@@ -393,4 +412,151 @@ test("F-people.17 someone I hear talking turns green in the drawer; muted by me,
   const muted = await recordCueLooks(page, { rafa }, "");
   await spend(page, VOICE_LISTEN_MS);
   expect.soft(new Set((await muted()).map((f) => ringColour(f.looks.rafa!)))).toEqual(new Set(["red"]));
+});
+
+/** Marina's place in the open drawer, marked for `trackLive`, and its height as a row. */
+async function markMarina(drawer: Locator): Promise<number> {
+  const place = placeOf(drawer, "Marina").first();
+  await place.evaluate((el) => el.setAttribute("data-tracked", "place"));
+  return (await boxOf(place)).height;
+}
+
+/** Marina's card unfolded from her row, at rest. */
+async function unfoldMarina(drawer: Locator): Promise<void> {
+  await drawer
+    .getByRole("button", { name: /^Marina's profile/ })
+    .first()
+    .click();
+  await cardSettled(drawer);
+}
+
+/** Marina's card unfolded, at rest: its last step reached and its fades ended (a busy machine lags them). */
+async function cardSettled(drawer: Locator): Promise<void> {
+  await drawer.getByRole("article", { name: "Marina's profile" }).waitFor();
+  const place = drawer.locator(PLACE.place);
+  await place.and(drawer.page().locator('[data-phase="idle"]')).waitFor();
+  await untilStill(place);
+}
+
+/** Marina's row blank, waiting for her profile. */
+const waiting = (drawer: Locator) =>
+  drawer.locator(PLACE.place).and(drawer.page().locator('[data-phase="wait"]')).waitFor();
+
+/** The shine's animations running in the page. */
+const shines = (page: Page) =>
+  page.evaluate(
+    () => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.animationName.includes("shine")).length,
+  );
+
+test("F-people.18 the drawer drops from its button: the stage slides first, then it unrolls, then its content", async ({
+  page,
+}) => {
+  await openScene(page, "s=live");
+  const stage = stageOf(page);
+  await untilStill(stage);
+  let stop = await trackLive(page, DRAWER_PARTS);
+  const drawer = peopleDrawer(page);
+  await openFrom(headerOf(page).people, drawer);
+  await untilStill(stage);
+  await expect(drawer.getByRole("tablist")).toBeVisible();
+  await spend(page, HOVER_REST_MS);
+  let frames = await stop();
+  const open = (await boxOf(drawer)).height;
+  // The stage slides with the drawer folded; then the drawer grows down from its top, its content hidden.
+  expect.soft(drawerWhileStageMoves(frames)).toEqual([]);
+  expect.soft(topMoves(frames)).toEqual([]);
+  expect.soft(turns(frames, "drawer", "grow")).toEqual([]);
+  expect.soft(glided(frames, "unroll", "grid-template-rows")).toBe(true);
+  expect.soft(contentWhileMoving(frames, open)).toEqual([]);
+  // Folding: the content goes first, then the drawer rolls up, and only then the stage slides back.
+  stop = await trackLive(page, DRAWER_PARTS);
+  await drawer.getByRole("button", { name: "Fold the people" }).click();
+  // Hidden from the click on, the drawer stays in the page until it has rolled up and the stage is back.
+  await page.locator(DRAWER_PARTS.drawer).waitFor({ state: "detached" });
+  await untilStill(stage);
+  frames = await stop();
+  expect.soft(drawerWhileStageMoves(frames)).toEqual([]);
+  expect.soft(turns(frames, "drawer", "shrink")).toEqual([]);
+  expect.soft(glided(frames, "unroll", "grid-template-rows")).toBe(true);
+  expect.soft(contentWhileMoving(frames, open)).toEqual([]);
+  // With a card open, the card folds into its row first, then the drawer.
+  await openFrom(headerOf(page).people, drawer);
+  const row = await markMarina(drawer);
+  await unfoldMarina(drawer);
+  stop = await trackLive(page, { ...DRAWER_PARTS, place: PLACE.place });
+  await drawer.getByRole("button", { name: "Fold the people" }).click();
+  await page.locator(DRAWER_PARTS.drawer).waitFor({ state: "detached" });
+  frames = await stop();
+  expect.soft(drawerBeforeCard(frames, row)).toEqual([]);
+  expect.soft(frames.some((f) => (f.seen.place?.box?.h ?? 0) > row + 1)).toBe(true);
+});
+
+test("F-people.19 a card waits for its whole profile at its row's height, then grows once and shows", async ({
+  page,
+}) => {
+  await openScene(page, "s=live&profiles=slow");
+  const drawer = await openDrawer(page);
+  const row = await markMarina(drawer);
+  const stop = await trackLive(page, PLACE);
+  await drawer
+    .getByRole("button", { name: /^Marina's profile/ })
+    .first()
+    .click();
+  // While it waits, a faint light sweeps across the blank row.
+  await waiting(drawer);
+  expect.soft(await shines(page)).toBeGreaterThan(0);
+  await cardSettled(drawer);
+  const frames = await stop();
+  const card = (await boxOf(drawer.locator(PLACE.place))).height;
+  // A row's height until the profile is there (1.2 s), then one growth to the card's, its words last.
+  expect.soft(firstGrowth(frames, row)).toBeGreaterThan(SLOW_PROFILE_WAIT);
+  expect.soft(turns(frames, "place", "grow")).toEqual([]);
+  expect.soft(glided(frames, "place", "height")).toBe(true);
+  expect.soft(shownBeforeSettled(frames, row, card)).toEqual([]);
+  expect.soft(await shines(page)).toBe(0);
+});
+
+test("F-people.20 a card folds into its row: its words go, its shape shrinks in its colour, then the row's words", async ({
+  page,
+}) => {
+  await openScene(page, "s=live");
+  const drawer = await openDrawer(page);
+  const row = await markMarina(drawer);
+  await unfoldMarina(drawer);
+  const card = (await boxOf(drawer.locator(PLACE.place))).height;
+  const raised = await computed(page, "background-color", "var(--surface-raised)");
+  const stop = await trackLive(page, PLACE);
+  await drawer.getByRole("button", { name: /^Fold Marina/ }).click();
+  await drawer
+    .getByRole("button", { name: /^Marina's profile/ })
+    .first()
+    .waitFor();
+  await drawer.locator(PLACE.place).and(page.locator('[data-phase="idle"]')).waitFor();
+  const frames = await stop();
+  expect.soft(shapeLost(frames, row, raised)).toEqual([]);
+  expect.soft(turns(frames, "place", "shrink")).toEqual([]);
+  expect.soft(glided(frames, "place", "height")).toBe(true);
+  expect.soft(shownBeforeSettled(frames, card, row)).toEqual([]);
+});
+
+test("F-people.21 with reduced motion the drawer and a card reach each state at once, and nothing shines", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openScene(page, "s=live&profiles=slow");
+  let stop = await trackLive(page, DRAWER_PARTS);
+  const drawer = await openDrawer(page);
+  let frames = await stop();
+  expect.soft(between(frames, "drawer", 0, (await boxOf(drawer)).height)).toBe(0);
+  const row = await markMarina(drawer);
+  stop = await trackLive(page, PLACE);
+  await drawer
+    .getByRole("button", { name: /^Marina's profile/ })
+    .first()
+    .click();
+  await waiting(drawer);
+  expect.soft(await shines(page)).toBe(0);
+  await cardSettled(drawer);
+  frames = await stop();
+  expect.soft(between(frames, "place", row, (await boxOf(drawer.locator(PLACE.place))).height)).toBe(0);
 });

@@ -3,26 +3,25 @@ import { UNFOLD } from "../constants/unfold.constants";
 import { unfoldSteps } from "./unfold-steps.util";
 
 describe("a row's change of shape", () => {
-  it("opens in steps: the row fades, turns blank, grows into the card's shape, which then appears", () => {
+  it("opens in steps: the row fades, waits blank, grows into the card's shape, which then appears", () => {
     expect(unfoldSteps("row", "card", true)).toEqual([
       { phase: "out", shown: "row", ms: UNFOLD.out },
-      { phase: "blank", shown: "row", ms: UNFOLD.blank },
+      { phase: "wait", shown: "row", ms: UNFOLD.blank },
       { phase: "glide", shown: "card", ms: UNFOLD.grow },
       { phase: "in", shown: "card", ms: UNFOLD.inCard },
       { phase: "idle", shown: "card", ms: 0 },
     ]);
   });
 
-  it("folds the same way back, shrinking a little quicker", () => {
+  it("folds without a wait: its words fade, its shape shrinks a little quicker, the row appears", () => {
     const steps = unfoldSteps("card", "row", true);
     expect(steps.map((s) => [s.phase, s.shown])).toEqual([
       ["out", "card"],
-      ["blank", "card"],
       ["glide", "row"],
       ["in", "row"],
       ["idle", "row"],
     ]);
-    expect(steps[2]?.ms).toBe(UNFOLD.shrink);
+    expect(steps[1]?.ms).toBe(UNFOLD.shrink);
   });
 
   it("keeps the steps' order without moving when motion is reduced", () => {

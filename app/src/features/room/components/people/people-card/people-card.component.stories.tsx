@@ -1,11 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MemoryRouter } from "react-router";
+import { aProfile } from "../../../../../testing/factories/profile.factory";
 import { PeopleCard } from "./people-card.component";
 
 const meta = {
   title: "Room/People card",
   component: PeopleCard,
-  args: { code: "K7Q4M2XP", mine: false, onFold: () => {} },
+  args: {
+    code: "K7Q4M2XP",
+    entry: { status: "ready", profile: aProfile({ code: "K7Q4M2XP", name: "Marina", about: "Friday games." }) },
+    mine: false,
+    onFold: () => {},
+  },
   decorators: [
     (Story) => (
       <MemoryRouter initialEntries={["/room"]}>
@@ -20,5 +26,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Asking the API: Storybook has none, so it shows the card's shapes, or says it couldn't load. */
-export const Loading: Story = {};
+/** Someone's profile, as their row hands it over once it's whole. */
+export const Ready: Story = {};
+
+/** Their profile couldn't be loaded: the card says so. */
+export const Unreachable: Story = { args: { entry: { status: "failed", message: "Couldn't load the profile." } } };

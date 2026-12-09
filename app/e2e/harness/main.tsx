@@ -37,6 +37,9 @@ import { installRoomPanel } from "./room";
 import { PHOTOS } from "./photos";
 import { installGoogleWindow } from "./google-window";
 
+/** How long a member's profile takes to answer with `&profiles=slow`. */
+const SLOW_PROFILE_MS = 1200;
+
 type Scene = { w: number; h: number; draw: (c: CanvasRenderingContext2D, t: number) => void };
 const scenes: Record<string, Scene> = {
   game: {
@@ -385,6 +388,15 @@ if (params.get("comments") === "off") server.commentsOff.add(MY_CODE);
 if (params.get("renames") === "0") {
   server.nameChangesLeft = 0;
   server.nextNameChangeAt = new Date(Date.now() + 22 * 60_000).toISOString();
+}
+// &profiles=slow: a member's profile answers only after 1.2 s, as on a slow network.
+if (params.get("profiles") === "slow") {
+  const answer = window.fetch;
+  window.fetch = async (input, init) => {
+    if (/^\/api\/people\/\w+$/.test(String(input)) && (init?.method ?? "GET") === "GET")
+      await new Promise((later) => window.setTimeout(later, SLOW_PROFILE_MS));
+    return answer(input, init);
+  };
 }
 // &searches=used: the search's limit reached ("ma" is refused).
 if (params.get("searches") === "used")

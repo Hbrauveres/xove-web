@@ -16,7 +16,9 @@ const meta = {
   component: PeopleDrawer,
   args: {
     open: true,
+    step: "open",
     onFold: () => {},
+    onCardShown: () => {},
     facts: {
       people,
       meId: "P0000001",

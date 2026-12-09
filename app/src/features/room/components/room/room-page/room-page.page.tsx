@@ -1,7 +1,8 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "@shared/stores/auth-store";
 import { useDeviceList } from "./hooks/use-device-list.hook";
+import { useDrawerSteps } from "./hooks/use-drawer-steps.hook";
 import { usePeopleDrawer } from "./hooks/use-people-drawer.hook";
 import { useSoundUnlock } from "./hooks/use-sound-unlock.hook";
 import { RoomSessionProvider } from "../../../stores/room-session";
@@ -32,6 +33,9 @@ export function RoomPage() {
   // The names show once a camera or mic is allowed: list them again then.
   const devices = useDeviceList(`${room.video.publishing.camera}-${room.video.voice}`);
   const drawer = usePeopleDrawer();
+  // Folding with a card open, the drawer stays open until the card has folded into its row.
+  const [cardShown, setCardShown] = useState(false);
+  const step = useDrawerSteps(drawer.open || cardShown);
   const onSignOut = useCallback(async () => {
     await signOut();
     navigate("/", { replace: true });
@@ -43,7 +47,7 @@ export function RoomPage() {
     <RoomSessionProvider room={room} devices={devices} onSignOut={onSignOut}>
       <div className={styles.theater} data-room>
         <Header drawer={{ open: drawer.open, onToggle: drawer.toggle, buttonRef: drawer.button }} />
-        {/* The stage's side, and the people drawer beside it: opening the drawer moves the stage left. */}
+        {/* The stage's side, and the people drawer beside it: the stage slides left, then the drawer drops. */}
         <main className={styles.middle}>
           <div className={styles.stageSide}>
             {/* One column as wide as the stage can be: the stage and its info row share its edges. */}
@@ -51,8 +55,8 @@ export function RoomPage() {
               <Stage />
             </div>
           </div>
-          <div className={styles.drawerSide} data-open={drawer.open || undefined}>
-            <RoomPeople open={drawer.open} onFold={drawer.fold} />
+          <div className={styles.drawerSide} data-step={step}>
+            <RoomPeople open={drawer.open} step={step} onFold={drawer.fold} onCardShown={setCardShown} />
           </div>
           <RoomError />
         </main>

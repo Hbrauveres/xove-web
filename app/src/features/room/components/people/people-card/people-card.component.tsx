@@ -3,7 +3,6 @@ import { Icon } from "@shared/components/icon";
 import { IconButton } from "@shared/components/icon-button";
 import { ProfileCard } from "@shared/components/profile-card";
 import { useOpenScreen } from "@shared/hooks/use-open-screen.hook";
-import { useProfile } from "@shared/stores/profile-cache-store";
 import { PROFILE_MISSING } from "../../../constants/profile-popup.constants";
 import { popupLabel } from "../../../utils/popup-label.util";
 import { FOLD_ICON_SIZE } from "./constants/people-card.constants";
@@ -12,13 +11,12 @@ import styles from "./people-card.component.module.css";
 import type { PeopleCardProps } from "./types/people-card.types";
 
 /**
- * Someone's profile unfolded in the drawer, in their row's place: grey shapes while it loads, then
- * the card, the keyboard on its name. Its ✕, Escape or a press on its top folds it back; its name
- * opens the full profile, grown from the card.
+ * Someone's profile unfolded in the drawer, in their row's place: its row waits for the whole profile
+ * before it grows into this, so it's drawn whole at once, the keyboard on its name. Its ✕, Escape or a
+ * press on its top folds it back; its name opens the full profile, grown from the card.
  */
-export function PeopleCard({ code, mine, live, talking, onFold }: PeopleCardProps) {
+export function PeopleCard({ code, entry, mine, live, talking, onFold }: PeopleCardProps) {
   const card = useRef<HTMLElement>(null);
-  const entry = useProfile(code);
   const openScreen = useOpenScreen();
   const label = popupLabel(entry, mine);
   const ready = entry.status === "ready";
@@ -39,14 +37,6 @@ export function PeopleCard({ code, mine, live, talking, onFold }: PeopleCardProp
         <Icon name="close" size={FOLD_ICON_SIZE} />
       </IconButton>
       {ready && <ProfileCard profile={entry.profile} mine={mine} onOpen={openProfile} live={live} talking={talking} />}
-      {entry.status === "loading" && (
-        <output className={styles.shapes} aria-label="Loading the profile">
-          <span className={styles.banner} />
-          <span className={styles.face} />
-          <span className={styles.lineLong} />
-          <span className={styles.lineShort} />
-        </output>
-      )}
       {entry.status === "missing" && <p className={styles.note}>{PROFILE_MISSING}</p>}
       {entry.status === "failed" && <p className={styles.note}>{entry.message}</p>}
     </section>
