@@ -96,6 +96,8 @@ test("F-banner-editor.3 the Palette shows only the colours in use, the card glid
   const before = await tall();
   await observe(page, info, { editor }, async () => {
     await palette.getByText("1", { exact: true }).click();
+    // The card glides to its new height: the picture is taken once it's settled.
+    await untilStill(editor);
   });
   await expect.soft(swatch(editor, 1)).toBeEnabled();
   await expect.soft(swatch(editor, 2)).toHaveCount(0);
@@ -275,6 +277,8 @@ test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, n
   await dragDot(page, editor, 2, { x: width - 12, y: 10 });
   await observe(page, info, { cover: coverOf(editor) }, async () => {
     await palette.getByText("3", { exact: true }).click();
+    // The card glides to its new height: the picture is taken once it's settled.
+    await untilStill(editor);
   });
   await expect.soft(dot(editor, 3)).toBeVisible();
   const [a, b, c] = [await dotAt(editor, 1), await dotAt(editor, 2), await dotAt(editor, 3)];
