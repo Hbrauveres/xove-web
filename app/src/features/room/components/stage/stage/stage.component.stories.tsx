@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useStage } from "../../../hooks/use-stage.hook";
+import { useHearing } from "../../../hooks/use-hearing.hook";
 import type { RoomSession } from "../../../stores/room-session";
 import { RoomSessionContext } from "../../../stores/room-session";
 import type { Sharer } from "../../../types/room-view.types";
@@ -24,10 +25,12 @@ const bruno: Sharer = {
 /** The stage as the room shows it, its pick kept by the room's own hook. */
 function Room({ sharers }: { sharers: Sharer[] }) {
   const stage = useStage(sharers);
+  const hearing = useHearing(sharers, stage.big?.person.id ?? null);
   const session = {
     stage: {
       sharers,
       stage,
+      hearing,
       ambilight: { on: true, brightness: 0.9 },
       others: [],
       controls: {
