@@ -497,3 +497,22 @@ test("F-profile-page.18 the profile page shows a long name in full", async ({ pa
   await expectWhole(name);
   await expect.soft(tipOf(page)).toHaveCount(0);
 });
+
+test("F-profile-page.19 with no photo, the picture editor's initial sits centred in its ring", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile");
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  const frame = popup.locator("[data-stage='picture']");
+  const initial = frame.locator("[data-initial]");
+  await observe(page, info, { frame }, async () => {
+    await initial.waitFor();
+  });
+  const [outer, inner] = await Promise.all([boxOf(frame), boxOf(initial)]);
+  const edge = await frame.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
+  // The initial fills the inside of the dark edge exactly: the same middle, the edge even all round.
+  expect.soft(Math.abs(inner.x + inner.width / 2 - (outer.x + outer.width / 2))).toBeLessThanOrEqual(1);
+  expect.soft(Math.abs(inner.y + inner.height / 2 - (outer.y + outer.height / 2))).toBeLessThanOrEqual(1);
+  expect.soft(Math.abs(inner.width - (outer.width - 2 * edge))).toBeLessThanOrEqual(1);
+});
