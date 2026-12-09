@@ -51,8 +51,10 @@ function readsOf(importer: string, local: string): Set<string> | "all" {
   return names;
 }
 
-/** `composes: a b;` or `composes: a from "./other.module.css";`: those classes are read, there or in that module. */
-/** Every `composes:` value in a stylesheet, up to its `;`. */
+/**
+ * Every `composes:` value in a stylesheet, up to its `;`: `composes: a b;` or `composes: a from "./other.module.css";`
+ * reads those classes, there or in that module.
+ */
 function composesIn(css: string): string[] {
   const values: string[] = [];
   for (let at = css.indexOf("composes:"); at >= 0; at = css.indexOf("composes:", at + 1)) {

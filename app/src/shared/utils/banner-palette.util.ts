@@ -84,14 +84,17 @@ function coloursOf(roll: PaletteRoll, random: Random, startHue?: number): string
 
 const gap = (a: Place, b: Place) => Math.hypot(((a.x - b.x) / PERCENT) * BANNER_ASPECT, (a.y - b.y) / PERCENT);
 
-/** One free place: anywhere, apart from the places already taken, not under the picture (the last try otherwise). */
+/**
+ * One free place: anywhere, apart from the places already taken, not under the picture. When no try finds one, the
+ * last try, lifted above the picture if it's under it: never hidden, only closer than the gap.
+ */
 function freePlace(random: Random, taken: Place[]): Place {
   let place = { x: between(random, SPOT_PLACES.across), y: between(random, SPOT_PLACES.down) };
   for (let t = 1; t < SPOT_PLACES.tries; t++) {
-    if (!underFace(place) && taken.every((other) => gap(place, other) >= SPOT_PLACES.apart)) break;
+    if (!underFace(place) && taken.every((other) => gap(place, other) >= SPOT_PLACES.apart)) return place;
     place = { x: between(random, SPOT_PLACES.across), y: between(random, SPOT_PLACES.down) };
   }
-  return place;
+  return underFace(place) ? { ...place, y: SPOT_PLACES.face.below } : place;
 }
 
 /** The dice's places: the kept ones stay; every other lands anywhere, a little apart from the rest. */

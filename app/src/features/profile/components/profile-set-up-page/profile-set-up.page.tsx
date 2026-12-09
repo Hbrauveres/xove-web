@@ -9,7 +9,7 @@ import { ProfileSetUpEditor } from "../profile-set-up-editor";
 import styles from "./profile-set-up.page.module.css";
 import { SET_UP_LINKS } from "./constants/profile-set-up.constants";
 import { useSetUp } from "./hooks/use-set-up.hook";
-import { bannerSource } from "../../utils/banner-source.util";
+import { bannerSource } from "@shared/utils/banner-source.util";
 
 /**
  * Set up your profile: once, before the room, for a new member. One card, as on the pages before the room (my

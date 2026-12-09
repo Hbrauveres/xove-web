@@ -1,8 +1,9 @@
+import type { ImageKind } from "@services/xove-api-service";
 import type { ReactNode } from "react";
 
 export interface ProfileSetUpTileProps {
   /** Which: the picture or the banner. */
-  kind: "picture" | "banner";
+  kind: ImageKind;
   /** Its name: Picture or Banner. */
   label: string;
   /** What it holds now ("Just your initial", "Your colours"…). */

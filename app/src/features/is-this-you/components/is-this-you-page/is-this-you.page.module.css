@@ -33,26 +33,3 @@
 .address {
   color: var(--entry-text);
 }
-
-.go {
-  display: inline-flex;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
-  gap: var(--entry-button-gap);
-  width: 100%;
-  height: var(--entry-go-height);
-  padding: 0 var(--entry-go-x);
-  border: var(--hairline) solid transparent;
-  border-radius: var(--entry-provider-radius);
-  background: var(--entry-go);
-  color: var(--entry-on-go);
-  font: 600 var(--entry-provider-text) var(--font-body);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.go:disabled {
-  opacity: var(--entry-busy);
-  cursor: default;
-}

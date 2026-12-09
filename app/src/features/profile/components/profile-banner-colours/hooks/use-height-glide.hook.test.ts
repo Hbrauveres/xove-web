@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import * as motion from "@shared/utils/reduced-motion.util";
+import { HEIGHT_GLIDE_MS } from "../constants/profile-banner-colours.constants";
 import { useHeightGlide } from "./use-height-glide.hook";
 
 /** A holder whose height is whatever `tall` says, as the page would lay it out. */
@@ -28,7 +29,7 @@ it("glides from the old height to the new one when the count changes, then lets 
   tall.now = 120;
   rerender({ size: 1 });
   expect(seen).toEqual(["200px", "120px"]);
-  vi.advanceTimersByTime(240);
+  vi.advanceTimersByTime(HEIGHT_GLIDE_MS);
   expect(el.style.height).toBe("");
 });
 

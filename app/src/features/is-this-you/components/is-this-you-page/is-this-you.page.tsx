@@ -9,9 +9,10 @@ import { GoogleWait } from "@shared/components/google-wait";
 import { ProfileBanner } from "@shared/components/profile-banner";
 import { useSwitchAccount } from "@shared/hooks/use-switch-account.hook";
 import { useAuth } from "@shared/stores/auth-store";
-import { bannerOf } from "./utils/me-banner.util";
+import { bannerSource } from "@shared/utils/banner-source.util";
 import { IS_THIS_YOU_LINKS } from "./constants/is-this-you.constants";
 import styles from "./is-this-you.page.module.css";
+import { Button } from "@shared/components/button";
 import { firstName } from "./utils/is-this-you.util";
 
 /**
@@ -25,7 +26,7 @@ export function IsThisYouPage() {
   const me = state.status === "signedIn" ? state.me : null;
   if (!me) return null;
 
-  const banner = bannerOf(me);
+  const banner = bannerSource(me);
   // A failure leaves Continue to press again.
   const go = () => {
     setGoing(true);
@@ -57,9 +58,9 @@ export function IsThisYouPage() {
           <GoogleMark size={14} label="Google" />
           <span className={styles.address}>{me.email}</span>
         </p>
-        <button type="button" className={styles.go} disabled={going} onClick={go}>
+        <Button variant="entry" disabled={going} onClick={go}>
           Continue as {firstName(me.name)}
-        </button>
+        </Button>
         <EntryCardFoot
           question="Not you?"
           action={{ label: "Use another account", onClick: other.switchAccount }}

@@ -3,8 +3,15 @@ import type { BannerColour } from "@services/xove-api-service";
 import type { PaletteRoll, PartLocks } from "../types/banner-palette.types";
 import { rollPalette } from "./banner-palette.util";
 import { hexToOklch } from "./colour-space.util";
+import { underFace } from "./under-face.util";
+import { SPOT_PLACES } from "../constants/banner-palette.constants";
+import { BANNER_ASPECT } from "../constants/banner-paint.constants";
+import { PERCENT } from "../constants/math.constants";
 
 const ROLLS = 1000;
+/** How far apart two places are on the 3 : 1 banner, its height as 1. */
+const gap = (a: BannerColour, b: BannerColour) =>
+  Math.hypot(((a.x - b.x) / PERCENT) * BANNER_ASPECT, (a.y - b.y) / PERCENT);
 /** A replayable series for the test (mulberry32), seeded by the text. */
 const seededRandom = (text: string) => {
   let h = [...text].reduce((a, ch) => Math.imul(a ^ (ch.codePointAt(0) ?? 0), 16777619), 2166136261);
@@ -96,14 +103,13 @@ describe("the dice", () => {
   });
 
   it("keeps every colour on the banner, a little apart from the others, and out from under the picture", () => {
-    const gap = (a: BannerColour, b: BannerColour) => Math.hypot(((a.x - b.x) / 100) * 3, (a.y - b.y) / 100);
     for (const palette of rolls(start(3), "apart")) {
       for (const c of palette) {
-        expect(c.x).toBeGreaterThanOrEqual(6);
-        expect(c.x).toBeLessThanOrEqual(94);
-        expect(c.y).toBeGreaterThanOrEqual(8);
-        expect(c.y).toBeLessThanOrEqual(92);
-        expect(c.x > 38 && c.x < 62 && c.y > 66).toBe(false);
+        expect(c.x).toBeGreaterThanOrEqual(SPOT_PLACES.across.from);
+        expect(c.x).toBeLessThanOrEqual(SPOT_PLACES.across.to);
+        expect(c.y).toBeGreaterThanOrEqual(SPOT_PLACES.down.from);
+        expect(c.y).toBeLessThanOrEqual(SPOT_PLACES.down.to);
+        expect(underFace(c)).toBe(false);
       }
       const [one, two, three] = palette;
       for (const [a, b] of [
@@ -111,15 +117,14 @@ describe("the dice", () => {
         [one!, three!],
         [two!, three!],
       ] as const)
-        expect(gap(a, b)).toBeGreaterThanOrEqual(0.45);
+        expect(gap(a, b)).toBeGreaterThanOrEqual(SPOT_PLACES.apart);
     }
   });
 
   it("keeps the free colours apart from a kept place too", () => {
     const locks = [{ colour: false, strength: false, place: true }, open(), open()];
     for (const [kept, ...free] of rolls(start(3, locks), "kept-place").slice(0, 300))
-      for (const c of free)
-        expect(Math.hypot(((c.x - kept!.x) / 100) * 3, (c.y - kept!.y) / 100)).toBeGreaterThanOrEqual(0.45);
+      for (const c of free) expect(gap(c, kept!)).toBeGreaterThanOrEqual(SPOT_PLACES.apart);
   });
 
   it("keeps every locked part as it was, and changes the rest", () => {
@@ -156,6 +161,17 @@ describe("the dice", () => {
       const palette = rollPalette(start(3), random, 250);
       const hues = palette.map((c) => hexToOklch(c.colour)[2]);
       expect(Math.min(...hues.map((h) => hueGap(h, 250)))).toBeLessThan(20);
+    }
+  });
+});
+
+describe("a place no try could find", () => {
+  it("is still never under the picture, even when every try lands there", () => {
+    for (const phase of [0, 1]) {
+      // Every other number lands across the middle, the rest at the very bottom: each try is under the face.
+      let n = phase;
+      const stubborn = () => (++n % 2 ? 0.5 : 0.99);
+      for (const c of rollPalette(start(), stubborn)) expect(underFace(c)).toBe(false);
     }
   });
 });

@@ -1,3 +1,4 @@
+import type { ImageKind } from "@services/xove-api-service";
 import type { ReactNode } from "react";
 import type { Profile } from "@services/xove-api-service";
 
@@ -15,5 +16,5 @@ export interface ProfileSetUpCardProps {
   going: boolean;
   onGo: () => void;
   /** A tile pressed: its editor takes the card's place. */
-  onOpen: (editor: "picture" | "banner") => void;
+  onOpen: (editor: ImageKind) => void;
 }

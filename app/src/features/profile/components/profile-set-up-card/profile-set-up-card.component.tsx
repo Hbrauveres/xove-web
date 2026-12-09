@@ -9,6 +9,7 @@ import { ProfileSetUpTile } from "../profile-set-up-tile";
 import styles from "./profile-set-up-card.component.module.css";
 import { SET_UP_CARD_COPY as COPY, SET_UP_THUMB } from "./constants/profile-set-up-card.constants";
 import type { ProfileSetUpCardProps } from "./types/profile-set-up-card.types";
+import { Button } from "@shared/components/button";
 import { bannerWords, pictureWords } from "./utils/tile-words.util";
 
 /**
@@ -31,9 +32,9 @@ export function ProfileSetUpCard(props: ProfileSetUpCardProps) {
       }
       onCancel={() => undefined}
       actions={
-        <button type="button" className={styles.go} disabled={!!wrong || going} onClick={onGo}>
+        <Button variant="entry" disabled={!!wrong || going} onClick={onGo}>
           {COPY.go}
-        </button>
+        </Button>
       }
     >
       <Field

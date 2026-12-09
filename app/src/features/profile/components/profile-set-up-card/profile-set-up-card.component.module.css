@@ -15,20 +15,3 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2-5);
 }
-
-/* Continue: the entry pages' light button, the card's width. */
-.go {
-  width: 100%;
-  height: var(--entry-go-height);
-  border: var(--hairline) solid transparent;
-  border-radius: var(--entry-provider-radius);
-  background: var(--entry-go);
-  color: var(--entry-on-go);
-  font: 600 var(--entry-provider-text) var(--font-body);
-  cursor: pointer;
-}
-
-.go:disabled {
-  opacity: var(--entry-busy);
-  cursor: default;
-}

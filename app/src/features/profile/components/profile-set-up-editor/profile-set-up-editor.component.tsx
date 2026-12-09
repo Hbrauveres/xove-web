@@ -2,7 +2,7 @@ import { Face } from "@shared/components/face";
 import { ProfileBanner } from "@shared/components/profile-banner";
 import { hueOf } from "@shared/utils/person-colour.util";
 import { EDITOR_FACE, EDITOR_SMALL_FACE } from "../../constants/image-editor.constants";
-import { bannerSource } from "../../utils/banner-source.util";
+import { bannerSource } from "@shared/utils/banner-source.util";
 import { imageEdits } from "../../utils/image-edits.util";
 import { ProfileBannerEditor } from "../profile-banner-editor";
 import { ProfilePictureEditor } from "../profile-picture-editor";

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { apiErrorMessage } from "@services/xove-api-service";
 import { useAuth } from "@shared/stores/auth-store";
 import { nameProblem, tidyLine } from "../../../utils/name-check.util";
@@ -34,5 +34,9 @@ export function useSetUp(googleName: string) {
     setLook(null);
   }, []);
   const close = useCallback(() => open(null), [open]);
-  return { name, type, wrong: problem ?? refused, going, go, editor, open, close, look, setLook };
+  const wrong = problem ?? refused;
+  return useMemo(
+    () => ({ name, type, wrong, going, go, editor, open, close, look, setLook }),
+    [name, type, wrong, going, go, editor, open, close, look],
+  );
 }

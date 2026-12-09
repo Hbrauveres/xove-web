@@ -2,6 +2,7 @@ import { expect, test } from "../support/fixtures.ts";
 import { boxOf, centreX } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
+import { choosePhoto, dragPhoto } from "../profile/profile-images.ts";
 
 /** The harness's fake API, as far as these cases read it. */
 type Server = { me: { name: string } | null };
@@ -96,4 +97,26 @@ test("F-first-step.5 the glow follows the banner being edited", async ({ page },
     await page.getByRole("button", { name: "Random colours" }).click();
   });
   expect.soft(await paint()).not.toBe(before);
+});
+
+test("F-first-step.6 a photo placed and saved from the step is the step's picture, and its tile says so", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=set-up");
+  const step = page.getByRole("region", { name: "Set up your profile" });
+  await step.getByRole("button", { name: /^Picture/ }).click();
+  const editor = page.getByRole("region", { name: "Your picture" });
+  await choosePhoto(page, editor, "picture");
+  await dragPhoto(page, editor, "picture", 30, 20);
+  await editor.getByRole("slider").focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+  await observe(page, info, { step }, async () => {
+    await editor.getByRole("button", { name: "Save" }).click();
+    await step.waitFor();
+  });
+  await expect.soft(editor).toHaveCount(0);
+  await expect.soft(step.getByRole("button", { name: /^Picture/ })).toContainText("Your photo");
+  // The face is the photo now, not the initial.
+  await expect.soft(step.locator("img").first()).toBeVisible();
+  await expect.soft(step.locator("[data-initial]")).toHaveCount(0);
 });

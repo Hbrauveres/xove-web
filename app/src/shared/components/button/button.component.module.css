@@ -128,3 +128,21 @@
 .light:hover:not(:disabled) {
   box-shadow: 0 0 0 var(--space-0-75) var(--accent-soft);
 }
+
+/* The entry pages' answer: light, as wide as its card, their height and type (after the sizes, which it replaces). */
+.entry {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--entry-go-height);
+  padding: 0 var(--entry-go-x);
+  gap: var(--entry-button-gap);
+  border-radius: var(--entry-provider-radius);
+  background: var(--entry-go);
+  color: var(--entry-on-go);
+  font: 600 var(--entry-provider-text) var(--font-body);
+}
+
+.entry:disabled {
+  opacity: var(--entry-busy);
+  cursor: default;
+}

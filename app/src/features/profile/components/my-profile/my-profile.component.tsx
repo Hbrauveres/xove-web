@@ -13,7 +13,7 @@ import { ProfileMessage } from "../profile-message";
 import { ProfileNamePiece } from "../profile-name-piece";
 import { ProfileView } from "../profile-view";
 import { useMyProfile } from "../../hooks/use-my-profile.hook";
-import { bannerSource } from "../../utils/banner-source.util";
+import { bannerSource } from "@shared/utils/banner-source.util";
 import { imageEdits } from "../../utils/image-edits.util";
 import { usePieceEdit } from "./hooks/use-piece-edit.hook";
 import type { MyProfileProps } from "./types/my-profile.types";

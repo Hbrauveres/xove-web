@@ -290,14 +290,15 @@ test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, n
   expect.soft(overlap(third, face)).toBe(false);
 });
 
-test("F-banner-editor.11 the photo is dragged on the banner itself; there's no full-picture preview", async ({
+test("F-banner-editor.11 the photo is dragged and zoomed on the banner itself; there's no full-picture preview", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile&images=1");
   const editor = await openEditor(page);
   const cover = coverOf(editor);
   await editor.getByRole("slider").waitFor();
-  await expect.soft(editor.locator("[data-overview]")).toHaveCount(0);
+  // The photo is drawn once, on the banner: no second drawing of the whole photo.
+  await expect.soft(editor.locator("canvas")).toHaveCount(1);
   const area = (await cover.boundingBox())!;
   // Dragged down far: the photo follows until its top edge meets the banner's, and that part is the banner once saved.
   await observe(page, info, { cover }, async () => {
@@ -306,9 +307,15 @@ test("F-banner-editor.11 the photo is dragged on the banner itself; there's no f
     await page.mouse.move(area.x + area.width / 2, area.y + area.height * 3, { steps: 8 });
     await page.mouse.up();
   });
+  // Zoomed in from the keyboard on the zoom slider: the saved banner keeps the zoom.
+  await editor.getByRole("slider").focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowRight");
   await editor.getByRole("button", { name: "Save" }).click();
   await expect.soft(editor).toHaveCount(0);
-  await expect.soft(pageBanner(page).locator("img")).toHaveAttribute("src", /#\d+,0,\d+$/);
+  // The address ends with the cut's left, top and width: zoomed in from the saved 1800 px, the cut is narrower.
+  const src = (await pageBanner(page).locator("img").getAttribute("src")) ?? "";
+  const width = Number(/#\d+,\d+,(\d+)$/.exec(src)?.[1]);
+  expect.soft(width).toBeLessThan(1800);
 });
 
 test("F-banner-editor.12 Recent offers the banners used before: one is picked and saved, another forgotten", async ({
