@@ -12,6 +12,7 @@ import {
   mixedVendorRules,
   reducedMotionProblems,
   tokensOf,
+  duplicateTokens,
 } from "./check-styles.ts";
 
 const tokens = (css: string) => tokensOf(postcss.parse(css));
@@ -35,6 +36,16 @@ const palette = (change: Record<string, string> = {}) => {
     .map(([k, v]) => `--${k}: ${v};`)
     .join(" ")} }`;
 };
+
+describe("the style check: one name per token", () => {
+  it("refuses a token declared twice, which would replace the first everywhere", () => {
+    const root = postcss.parse(":root { --card-top: 7.75rem; --gap: 1rem; --card-top: 0.875rem; }");
+    expect(duplicateTokens(root)).toEqual([
+      "--card-top is declared twice in tokens.css: give one of them another name",
+    ]);
+    expect(duplicateTokens(postcss.parse(":root { --a: 1px; --b: 2px; }"))).toEqual([]);
+  });
+});
 
 describe("the style check: contrast", () => {
   it("measures contrast as WCAG does: black on white is 21:1, a colour on itself 1:1", () => {
