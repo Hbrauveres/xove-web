@@ -1,13 +1,14 @@
 import { api } from "@services/xove-api-service";
 import { Face } from "@shared/components/face";
+import { ProfileBanner } from "@shared/components/profile-banner";
 import { hueOf } from "@shared/utils/person-colour.util";
-import { PAGE_FACE } from "../../constants/profile-page.constants";
+import { EDITOR_FACE } from "../../constants/image-editor.constants";
 import { ProfileAboutPiece } from "../profile-about-piece";
 import { ProfileAccountList } from "../profile-account-list";
 import { ProfileBannerEditor } from "../profile-banner-editor";
 import { ProfileComments } from "../profile-comments";
 import { ProfileImageControl } from "../profile-image-control";
-import { ProfileImagePopup } from "../profile-image-popup";
+import { ProfilePictureEditor } from "../profile-picture-editor";
 import { ProfileMessage } from "../profile-message";
 import { ProfileNamePiece } from "../profile-name-piece";
 import { ProfileView } from "../profile-view";
@@ -50,8 +51,10 @@ export function MyProfile({ place }: MyProfileProps) {
           <ProfileImageControl
             label="Change your picture"
             window={(close) => (
-              <ProfileImagePopup
-                initial={<Face name={profile.name} hue={hue} photo={null} size={PAGE_FACE} />}
+              <ProfilePictureEditor
+                place="dialog"
+                banner={<ProfileBanner size="fill" {...bannerSource} />}
+                initial={<Face name={profile.name} hue={hue} photo={null} size={EDITOR_FACE} />}
                 onClose={close}
                 {...images.picture}
               />

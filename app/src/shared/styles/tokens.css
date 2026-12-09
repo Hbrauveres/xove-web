@@ -630,6 +630,10 @@
   --editor-card-top: 7.75rem;
   --editor-card-pad: var(--space-3-5) var(--space-5) var(--space-5);
   --editor-card-gap: var(--space-3-5);
+  --editor-crop: 8.75rem;
+  --editor-crop-lift: -5.75rem;
+  --editor-crop-ring: 0.4375rem;
+  --editor-crop-edge: 0.25rem solid var(--grey-7);
 
   /* The cards: Sign in, Create your account, Is this you?, and the one while Google's window is open. */
   --entry-card-width: 21.25rem;

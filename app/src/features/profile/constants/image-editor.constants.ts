@@ -44,7 +44,7 @@ export const EDITOR_WORDS: Record<
 
 /** The words both editors share. */
 export const EDITOR_COPY = {
-  hint: "Drag to move",
+  hint: "Click and drag to adjust",
   recent: "Recent",
   cancel: "Cancel",
   save: "Save",
@@ -56,3 +56,6 @@ export const ADD_ICON = 16;
 
 /** The icons in an editor's bottom row (Change's picture, the trash), in px. */
 export const ACTION_ICON = 17;
+
+/** My initial in an editor's round crop, with no picture: as wide as the crop (workspace spec 0296). */
+export const EDITOR_FACE = 140;

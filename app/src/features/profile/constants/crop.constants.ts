@@ -27,10 +27,10 @@ export const WHEEL_RATE = 0.0015;
 /** A mouse that scrolls by lines: about this many pixels a line. */
 export const LINE_PIXELS = 33;
 /**
- * The photo area, drawn at twice its size on the page: the picture's is wider than its circle, so the photo past
- * the kept part shows; the banner's is its cover, all of it kept. `kept` is the kept part's width.
+ * The photo area, drawn at twice its size on the page, all of it kept (workspace spec 0296): the picture's is its
+ * round crop, the banner's the card's banner. `kept` is the kept part's width.
  */
 export const STAGE_SIZE: Record<ImageKind, StageSize> = {
-  picture: { width: 880, height: 500, kept: 380 },
+  picture: { width: 280, height: 280, kept: 280 },
   banner: { width: 1320, height: 440, kept: 1320 },
 };

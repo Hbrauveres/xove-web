@@ -3,7 +3,7 @@ import { toastStore } from "@shared/stores/toast-store";
 import { useImageEditor } from "../../../hooks/use-image-editor.hook";
 import { useImageRemoval } from "../../../hooks/use-image-removal.hook";
 import { failureText } from "../../../utils/failure-text.util";
-import type { PictureEditorCalls } from "../types/profile-image-popup.types";
+import type { PictureEditorCalls } from "../types/profile-picture-editor.types";
 
 /**
  * The picture's editor: the image editor's state, Save (it closes once kept), and Remove, asked first in front of it.

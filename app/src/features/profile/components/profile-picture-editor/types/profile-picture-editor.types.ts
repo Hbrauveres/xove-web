@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { EditorPlace } from "../../profile-editor-card";
 import type { ImageSave } from "../../../types/image-editor.types";
 
 /** What the picture's editor calls: the page's save and removal, and closing it. */
@@ -8,7 +9,11 @@ export interface PictureEditorCalls {
   onClose: () => void;
 }
 
-export interface ProfileImagePopupProps extends PictureEditorCalls {
+export interface ProfilePictureEditorProps extends PictureEditorCalls {
   /** What shows with no picture: my initial, large. */
   initial: ReactNode;
+  /** Where it opens: in Set up your profile's place, or over the profile. */
+  place: EditorPlace;
+  /** My banner, drawn along the card's top, behind the picture. */
+  banner: ReactNode;
 }

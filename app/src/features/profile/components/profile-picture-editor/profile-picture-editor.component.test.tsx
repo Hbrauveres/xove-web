@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { imageService } from "@services/image-service";
 import { installFakeApi } from "../../../../testing/fakes/api.fake";
 import { aRecentImage } from "../../../../testing/factories/recent-image.factory";
-import { ProfileImagePopup } from "./profile-image-popup.component";
+import { ProfilePictureEditor } from "./profile-picture-editor.component";
 
 const bitmap = () => ({ width: 1200, height: 800, close: () => {} }) as ImageBitmap;
 
@@ -18,7 +18,7 @@ function editor(list = [aRecentImage({ code: "INUSE001", inUse: true }), aRecent
     onRemove: vi.fn().mockResolvedValue(undefined),
     onClose: vi.fn(),
   };
-  render(<ProfileImagePopup initial={<span>H</span>} {...calls} />);
+  render(<ProfilePictureEditor place="dialog" banner={null} initial={<span>H</span>} {...calls} />);
   return calls;
 }
 
@@ -107,9 +107,36 @@ it("shows the photo area dark, not my initial, while the picture in use is comin
   const server = installFakeApi();
   server.originals.picture = [aRecentImage({ code: "INUSE001", inUse: true })];
   const load = vi.spyOn(imageService, "load").mockReturnValue(new Promise(() => {}));
-  render(<ProfileImagePopup initial={<span>H</span>} onSave={vi.fn()} onRemove={vi.fn()} onClose={vi.fn()} />);
+  render(
+    <ProfilePictureEditor
+      place="dialog"
+      banner={null}
+      initial={<span>H</span>}
+      onSave={vi.fn()}
+      onRemove={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
 
   await vi.waitFor(() => expect(load).toHaveBeenCalled());
 
   expect(screen.queryByRole("button", { name: "Choose a picture" })).toBeNull();
+});
+
+it("in Set up your profile, is the step's card itself, not a window, with my banner along its top", async () => {
+  installFakeApi().originals.picture = [];
+  render(
+    <ProfilePictureEditor
+      place="step"
+      banner={<span>my banner</span>}
+      initial={<span>H</span>}
+      onSave={vi.fn()}
+      onRemove={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  );
+
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("region", { name: "Your picture" })).toHaveTextContent("my banner");
+  expect(await screen.findByRole("button", { name: "Choose a picture" })).toBeInTheDocument();
 });

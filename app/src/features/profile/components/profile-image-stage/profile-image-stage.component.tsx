@@ -4,9 +4,9 @@ import styles from "./profile-image-stage.component.module.css";
 import type { ProfileImageStageProps } from "./types/profile-image-stage.types";
 
 /**
- * An image editor's photo area, its top: the photo, drawn past the part that's kept so what's around it shows, dark
- * beside a narrow photo. The picture keeps a circle, outlined in white, the rest dimmed; the banner keeps the whole
- * area. "Drag to move" until it's moved. With no photo, what shows instead (the initial, the colours).
+ * An image editor's photo area: the picture's round crop, ringed in white, with "Click and drag to adjust" under it;
+ * the banner's whole area, the words on it. The words go once it's moved. With no photo, what shows instead (the
+ * initial, the colours).
  */
 export function ProfileImageStage({ kind, photo, canvas, empty }: ProfileImageStageProps) {
   const size = STAGE_SIZE[kind];

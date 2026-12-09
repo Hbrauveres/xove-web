@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Face } from "@shared/components/face";
-import { ProfileImagePopup } from "../profile-image-popup";
+import { ProfileBanner } from "@shared/components/profile-banner";
+import { ProfilePictureEditor } from "../profile-picture-editor";
 import { ProfileImageControl } from "./profile-image-control.component";
 
 const meta = {
@@ -9,7 +10,9 @@ const meta = {
   args: {
     label: "Change your picture",
     window: (close) => (
-      <ProfileImagePopup
+      <ProfilePictureEditor
+        place="dialog"
+        banner={<ProfileBanner size="fill" banner={null} code="K7Q4M2XP" hue={95} />}
         initial={<Face name="Marina" hue={95} size={140} />}
         onSave={async () => {}}
         onRemove={async () => {}}

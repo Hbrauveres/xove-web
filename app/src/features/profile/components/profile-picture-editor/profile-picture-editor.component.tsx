@@ -1,23 +1,23 @@
 import { useRef } from "react";
-import { Modal } from "@shared/components/modal";
 import { EDITOR_WORDS } from "../../constants/image-editor.constants";
 import { ProfileCropZoom } from "../profile-crop-zoom";
+import { ProfileEditorCard } from "../profile-editor-card";
 import { ProfileFileChooser } from "../profile-file-chooser";
 import { ProfileImageActions } from "../profile-image-actions";
 import { ProfileImageStage } from "../profile-image-stage";
 import { ProfileRecentRow } from "../profile-recent-row";
 import { ProfileRemoveQuestion } from "../profile-remove-question";
-import styles from "./profile-image-popup.component.module.css";
+import styles from "./profile-picture-editor.component.module.css";
 import { usePictureEditor } from "./hooks/use-picture-editor.hook";
-import type { ProfileImagePopupProps } from "./types/profile-image-popup.types";
+import type { ProfilePictureEditorProps } from "./types/profile-picture-editor.types";
 
 /**
- * My picture's editor, opened from the round button on it: the photo on top with the circle that's kept and "Your
- * picture" on it; the zoom under it; the recent pictures; Change and the trash on the left, Cancel and Save on the
- * right. It opens on the picture in use, where it was left (the photo area dark till it comes); the wheel zooms
- * anywhere on the card. With no picture, my initial: a click chooses one.
+ * My picture's editor, in its card (workspace spec 0296): my banner along the top, the photo in the large round crop
+ * over its edge with "Click and drag to adjust" under it; the zoom; the recent pictures; Change and the trash on the
+ * left, Cancel and Save on the right. It opens on the picture in use, where it was left (the circle dark till it
+ * comes); the wheel zooms anywhere on the card. With no picture, my initial: a click chooses one.
  */
-export function ProfileImagePopup({ initial, ...calls }: ProfileImagePopupProps) {
+export function ProfilePictureEditor({ initial, place, banner, ...calls }: ProfilePictureEditorProps) {
   const words = EDITOR_WORDS.picture;
   const chooser = useRef<HTMLInputElement>(null);
   const choose = () => chooser.current?.click();
@@ -29,20 +29,21 @@ export function ProfileImagePopup({ initial, ...calls }: ProfileImagePopupProps)
     </button>
   );
   return (
-    <Modal
+    <ProfileEditorCard
       title={words.title}
-      titleOnCover
-      size="sm"
-      closeOutside
+      place={place}
       onCancel={cancel}
       onWheel={photoView.onWheel}
-      cover={
-        <ProfileImageStage
-          kind="picture"
-          photo={photo && photoView}
-          canvas={photoView.drawOn}
-          empty={editor.loading ? null : empty}
-        />
+      top={<div className={styles.banner}>{banner}</div>}
+      face={
+        <div className={styles.face}>
+          <ProfileImageStage
+            kind="picture"
+            photo={photo && photoView}
+            canvas={photoView.drawOn}
+            empty={editor.loading ? null : empty}
+          />
+        </div>
       }
       actions={
         <ProfileImageActions
@@ -73,6 +74,6 @@ export function ProfileImagePopup({ initial, ...calls }: ProfileImagePopupProps)
       {removal.asking && (
         <ProfileRemoveQuestion question={words.question} onConfirm={removal.confirm} onCancel={cancel} />
       )}
-    </Modal>
+    </ProfileEditorCard>
   );
 }

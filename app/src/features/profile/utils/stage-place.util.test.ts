@@ -20,7 +20,7 @@ it("moves with the view, in the area's pixels", () => {
 });
 
 it("turns a page pixel into the frame's, however wide the area is shown", () => {
-  // the picture's area is drawn 880 wide, its circle 380 of it, for a 512 frame
-  expect(framePerPixel("picture", 440)).toBeCloseTo(2 * (512 / 380));
+  // the picture's round crop is drawn 280 wide, all of it kept, for a 512 frame
+  expect(framePerPixel("picture", 140)).toBeCloseTo(2 * (512 / 280));
   expect(framePerPixel("banner", 660)).toBeCloseTo(2 * (1500 / 1320));
 });

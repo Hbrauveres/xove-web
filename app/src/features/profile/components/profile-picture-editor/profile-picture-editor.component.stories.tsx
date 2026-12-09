@@ -1,18 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Face } from "@shared/components/face";
+import { ProfileBanner } from "@shared/components/profile-banner";
 import { aSkyImage, answerRecent, skyPhoto } from "@testing/factories/sky-photo.factory";
-import { ProfileImagePopup } from "./profile-image-popup.component";
+import { ProfilePictureEditor } from "./profile-picture-editor.component";
 
 const meta = {
-  title: "Profile/Image popup",
-  component: ProfileImagePopup,
+  title: "Profile/Picture editor",
+  component: ProfilePictureEditor,
   args: {
+    place: "dialog",
+    banner: <ProfileBanner size="fill" banner={null} code="K7Q4M2XP" hue={95} />,
     initial: <Face name="Marina" hue={95} size={140} />,
     onSave: async () => {},
     onRemove: async () => {},
     onClose: () => {},
   },
-} satisfies Meta<typeof ProfileImagePopup>;
+} satisfies Meta<typeof ProfilePictureEditor>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
