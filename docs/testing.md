@@ -86,6 +86,7 @@ The page, the hooks, the client and the room's logic all run for real; only the 
 
 A test may read a stylesheet (ADR-0102), but in jsdom its text says little about what a person sees, and a literal value (`#ffffff`, `44px`) repeated in tests only blocks moving the look to tokens: look values are named. What the stylesheets must promise is checked by `npm run check:styles` (`scripts/check-styles.ts`), which parses them with PostCSS and runs in the commit checks after the tests:
 
+- **One name per token:** no custom property is declared twice in `tokens.css`; the second would silently replace the first everywhere it's read.
 - **Contrast:** every text colour on every surface meets its ratio (4.5:1; faint labels 3:1), and the ink on red too; on the panel glass over a white stream (`GLASS_OVER_WHITE`, measured in the browser: measure it again when `--panel` or `--panel-filter` changes), the words and the glass's own quiet grey (`--text-muted-glass`) too; and on a drawer's glass over the stage's light at its brightest (`DRAWER_OVER_LIGHT`, measured the same way, again when `--panel-drawer` changes), its words, quiet grey and amber at 4:1.
 - **Readable size:** no text under 11 px, whether set by `font-size` or inside a `font` shorthand; except in a stylesheet marked `/* check-styles: a picture */`, whose words are part of a drawing hidden from screen readers, at the drawing's scale (the landing page's room).
 - **One browser per rule:** no rule mixes `::-webkit-` and `::-moz-` selectors, since a browser drops a whole rule with a selector it doesn't know.
@@ -147,7 +148,7 @@ cd app
 npm test                 # once, as the checks do (shuffled; prints its seed)
 npm test -- --sequence.seed=<seed>   # the same order again
 npm run test:watch       # again on every save
-npm run check:styles     # contrast, per-browser rules, glass, reduced motion
+npm run check:styles     # one name per token, contrast, per-browser rules, glass, reduced motion
 npm run test:alone       # every file, then every test, run alone (slow; before a PR that changes tests)
 npm run test:storybook   # every story in headless Chromium, with the accessibility checks
 npm run storybook        # Storybook on http://localhost:6006
