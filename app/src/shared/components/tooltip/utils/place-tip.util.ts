@@ -1,18 +1,18 @@
 import { ARROW_EDGE, EDGE, GAP, HALF } from "../constants/tooltip.constants";
-import type { TipOptions, TipPlace } from "../types/tooltip.types";
+import type { TipPlacing, TipPlace } from "../types/tooltip.types";
 
 /**
  * Above its control, centred, within the window; below it where there's no room above. Beside: to
  * the right of its control, centred on it, or to its left where the window has no room (a list's
  * option, so it never covers what's above it). `arrow` is where its point sits along its edge, in px
  * from its left (above, below) or its top (beside): on the control's middle, off the rounded corners.
- * Its gaps are at 1×, grown by the room's `scale` (ADR-0132).
+ * Its gaps are at 1×, grown by the room's `scale`.
  */
 export function placeTip(
   control: DOMRect,
   { width, height }: { width: number; height: number },
   windowWidth: number,
-  { side = "above", gap: gapAt1x = GAP, scale = 1 }: TipOptions = {},
+  { side = "above", gap: gapAt1x = GAP, scale = 1 }: TipPlacing = {},
 ): TipPlace {
   const gap = gapAt1x * scale;
   const edge = EDGE * scale;

@@ -8,7 +8,7 @@ import { rowItems } from "../utils/row-items.util";
 /**
  * How the controls fit the picture: which buttons fold into "…" and my own buttons' size and place,
  * from the picture's width and Go live's. With the width unknown, nothing folds. The widths are
- * measured; the row's sizes are at 1×, so the measures are brought to 1× (ADR-0132).
+ * measured; the row's sizes are at 1×, so the measures are brought to 1×.
  */
 export function useRowFold(width: number | null, goLive: number | null, shape: RowShape): RowFit {
   const { mine, settingsOnly, sound, voice, live, held } = shape;

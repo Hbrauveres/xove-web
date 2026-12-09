@@ -5,6 +5,7 @@ import styles from "./face.component.module.css";
 import type { FaceProps } from "./types/face.types";
 import { faceRing } from "./utils/face-ring.util";
 import { initials } from "./utils/initials.util";
+import { squareOf } from "./utils/square-of.util";
 
 /**
  * A person's face: their photo, or their initial; in the room, in their own colour, ringed while live
@@ -22,7 +23,7 @@ export function Face(props: FaceProps) {
       className={className}
       src={photo ?? undefined}
       alt=""
-      style={size === undefined ? undefined : { width: rem(size), height: rem(size) }}
+      style={squareOf(size)}
       referrerPolicy="no-referrer"
       onError={() => setBroken(true)}
     />
@@ -34,7 +35,7 @@ export function Face(props: FaceProps) {
       <span className={`${styles.tile} ${styles.initial}`} data-initial={initials(props.name)} aria-hidden="true" />
     );
   const { look, ...marks } = faceRing(props.onAir, props.ring, props.talking);
-  const frame = size === undefined ? {} : { width: rem(size), height: rem(size) };
+  const frame = squareOf(size);
   // Ringed, a photo sits in the same frame as an initial, so the ring (inside the edge too) is drawn alike.
   if (photo)
     return look ? (

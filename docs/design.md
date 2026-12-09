@@ -214,7 +214,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Proportions: a share of the window (vw, vh, vmin), of the box a rule sits in (cqw, cqh), or a line's length in characters (measure-36 is 36 characters). They follow what they measure, not the text size.**
 
-`--box-height` 100cqh · `--box-width` 100cqw · `--cqw-20` 20cqw · `--measure-34` 34ch · `--measure-42` 42ch · `--vh-56` 56vh · `--vw-6` 6vw · `--vw-92` 92vw · `--window-height` 100dvh
+`--box-height` 100cqh · `--box-width` 100cqw · `--cqw-20` 20cqw · `--measure-34` 34ch · `--measure-42` 42ch · `--vh-56` 56vh · `--vw-6` 6vw · `--vw-92` 92vw · `--window-height` 100dvh · `--window-width` 100vw
 
 **Spacing: padding, gaps, offsets and shadow distances, numbered as px ÷ 4 (--space-3 is 12 px).**
 

@@ -5,8 +5,9 @@ import { rem } from "@shared/utils/rem.util";
 import { pointerShift } from "../utils/pointer-shift.util";
 
 /**
- * Shifts the scene a few px (at 1×, in rem so it grows with the room) away from the pointer as it moves over the stage, and back when it
- * leaves. Only on pointer moves, at most once a frame, as a transform; never with reduced motion.
+ * Shifts the scene a few px (at 1×, in rem so it grows with the room) away from the pointer as it
+ * moves over the stage, and back when it leaves. Only on pointer moves, at most once a frame, as a
+ * transform; never with reduced motion.
  */
 export function usePointerShift(scene: RefObject<HTMLElement | null>) {
   const frame = useRef(0);

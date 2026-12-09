@@ -38,7 +38,7 @@ describe("a face", () => {
     const { container, rerender } = render(<Face name="Rafa" hue={20} photo={photo} size={34} onAir />);
     const frame = container.firstElementChild as HTMLElement;
     expect(frame).toHaveAttribute("data-ring", "outside");
-    // In rem, so it follows the room's scale (ADR-0132): 34 px at 1×.
+    // In rem, so it follows the room's scale: 34 px at 1×.
     expect(frame.style.width).toBe("2.125rem");
     expect(frame.querySelector("img")).toHaveAttribute("src", photo);
     rerender(<Face name="Rafa" hue={20} photo={photo} size={52} onAir ring="inside" talking />);

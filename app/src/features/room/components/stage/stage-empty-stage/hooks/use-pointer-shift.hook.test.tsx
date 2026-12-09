@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SHIFT_X, SHIFT_Y } from "../constants/pointer-shift.constants";
 import { usePointerShift } from "./use-pointer-shift.hook";
 
-/** The px a rem is at 1×: the shift is written in rem, so it grows with the room (ADR-0132). */
+/** The px a rem is at 1×: the shift is written in rem, so it grows with the room. */
 const PX_PER_REM = 16;
 
 function Stage() {

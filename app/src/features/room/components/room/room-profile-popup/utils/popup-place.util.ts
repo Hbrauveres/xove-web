@@ -7,7 +7,7 @@ const within = (value: number, size: number, room: number, edge: number) =>
 /**
  * Where the popup goes, kept inside the window: under a name, or over it when below has no room;
  * over the stage's info row, or under it when above has no room. Under or over, its left edge lines
- * up with what it's for. Its gaps are at 1×, grown by the room's `scale` (ADR-0132).
+ * up with what it's for. Its gaps are at 1×, grown by the room's `scale`.
  */
 export function popupPlace({ anchor, side, width, height, window, scale = 1 }: PopupPlaceInput) {
   const edge = POPUP_EDGE * scale;

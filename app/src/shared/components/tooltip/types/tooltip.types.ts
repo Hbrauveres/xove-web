@@ -14,8 +14,8 @@ export type TooltipTrigger = ReactElement<{
 /** Where a tooltip sits: above its control, or beside it (a list's option). */
 export type TipSide = "above" | "beside";
 
-/** How it's placed: its side, its gap from the control at 1× (px), and the room's scale (ADR-0132). */
-export interface TipOptions {
+/** How it's placed: its side, its gap from the control at 1× (px), and the room's scale. */
+export interface TipPlacing {
   side?: TipSide | undefined;
   gap?: number | undefined;
   scale?: number | undefined;

@@ -150,7 +150,7 @@ describe("dropdown", () => {
     expect(shown.style.gridTemplateColumns).toBe("1fr");
     expect(shown.style.gridTemplateRows).toBe("1fr");
     // The content keeps the whole width while the glass grows around it: the rows never reflow.
-    // 400 px at 1×, in rem so it grows with the room (ADR-0132).
+    // 400 px at 1×, in rem so it grows with the room.
     expect((screen.getByText("Inside").closest("[data-content]") as HTMLElement).style.width).toBe("25rem");
 
     await user.click(screen.getByRole("button", { name: "Bell" }));

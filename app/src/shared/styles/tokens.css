@@ -192,7 +192,8 @@
   --vw-6: 6vw;
   --vw-92: 92vw;
   --window-height: 100dvh;
-  /* The room's scale (ADR-0132): the root's size is the window's width ÷ 1920 or its height ÷ 960, the
+  --window-width: 100vw;
+  /* The room's scale: the root's size is the window's width ÷ 1920 or its height ÷ 960, the
      smaller, in 16 px at 1× (the window ÷ 120, ÷ 60), never under 0.8× (12.8 px). */
   --room-1x-width: 120;
   --room-1x-height: 60;
@@ -425,7 +426,7 @@
   --border-0-75: 0.1875rem;
   --border-1: 0.25rem;
   --hairline: 1px;
-  /* The slim scrollbar: a line like the hairline, 4 px at every scale of the room (ADR-0132). */
+  /* The slim scrollbar: a line like the hairline, 4 px at every scale of the room. */
   --scrollbar: 4px;
 
   /* Blurs, numbered as px ÷ 4. */
@@ -443,7 +444,6 @@
   --text-16: 1rem;
   --text-17: 1.0625rem;
   --text-23-2: 1.45rem;
-  --text-20: 1.25rem;
   --text-28: 1.75rem;
   --text-inherit: 1em;
   --tracking-1: 0.01em;

@@ -10,7 +10,7 @@ export interface PopupPlaceInput {
   width: number;
   height: number;
   window: { width: number; height: number };
-  /** The room's scale (ADR-0132): the gaps grow with it. 1 by default. */
+  /** The room's scale: the gaps grow with it. 1 by default. */
   scale?: number | undefined;
 }
 
