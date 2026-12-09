@@ -6,6 +6,7 @@ import { observe } from "../support/observe.ts";
 import { HOVER_REST_MS, spend } from "../support/timing.ts";
 import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
+import { writtenCode } from "../../src/shared/utils/code-format.util.ts";
 import { headerOf, openMine } from "../header/header.ts";
 import { choosePhoto, dragPhoto } from "./profile-images.ts";
 import { expectHintThroughAnEdit } from "./editor-hint.ts";
@@ -581,4 +582,45 @@ test("F-profile-page.21 the change-banner button keeps clear of the bar and line
   ]);
   expect.soft(button.y - (header.y + header.height)).toBeGreaterThanOrEqual(16);
   expect.soft(Math.abs(button.x + button.width - (alone.x + alone.width))).toBeLessThanOrEqual(1);
+});
+
+test("F-profile-page.22 the code sits in a striped box of its own, the copy button inside at its right end, on every profile", async ({
+  page,
+}, info) => {
+  const pages = [
+    { scene: "page=profile", note: "Friends find you by it.", code: writtenCode(MY_CODE), copied: "Copied your code" },
+    {
+      scene: "page=person&code=P0000002",
+      note: "Friends find them by it.",
+      code: "P000-0002",
+      copied: "Copied Marina's code",
+    },
+  ];
+  // A click may write to the clipboard in a real browser; headless Chrome waits for the permission.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  for (const { scene, note, code, copied } of pages) {
+    await openScene(page, scene);
+    const card = page.getByRole("region", { name: "Profile code" });
+    const box = card.getByText(code, { exact: true }).locator("..");
+    await observe(page, info, { card, box }, () => page.mouse.move(1, 1));
+    await expect.soft(card).toContainText(note);
+    // The box spans the card's content, below its note, in stripes.
+    const look = await box.evaluate((el) => {
+      const cardEl = el.closest("section") as HTMLElement;
+      const pad = getComputedStyle(cardEl);
+      const inner = cardEl.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+      return { width: el.getBoundingClientRect().width, inner, stripes: getComputedStyle(el).backgroundImage };
+    });
+    expect.soft(look.width).toBeCloseTo(look.inner, 0);
+    expect.soft(look.stripes).toContain("repeating-linear-gradient");
+    expect.soft((await boxOf(box)).y).toBeGreaterThan((await boxOf(card.getByText(note))).y);
+    // The code a bit larger than body mono; the button inside the box, at its right end.
+    expect.soft(await card.getByText(code).evaluate((el) => getComputedStyle(el).fontSize)).toBe("21px");
+    const button = box.getByRole("button", { name: "Copy profile code" });
+    const [b, c] = [await boxOf(box), await boxOf(button)];
+    expect.soft(c.x + c.width).toBeLessThanOrEqual(b.x + b.width);
+    expect.soft(b.x + b.width - (c.x + c.width)).toBeLessThan(16);
+    await button.click();
+    await expect.soft(page.getByText(`${copied} ${code}`)).toBeVisible();
+  }
 });
