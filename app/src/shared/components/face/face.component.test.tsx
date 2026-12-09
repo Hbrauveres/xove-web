@@ -40,4 +40,13 @@ describe("a face", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container.firstElementChild).toHaveAttribute("data-initial", "A");
   });
+
+  it("as a tile, shows two initials, and falls back to them when the photo breaks", () => {
+    const { container, rerender } = render(<Face look="tile" name="Henrique Brauveres" />);
+    expect(container.firstElementChild).toHaveAttribute("data-initial", "HB");
+
+    rerender(<Face look="tile" name="Henrique Brauveres" photo="https://example.com/h.jpg" />);
+    fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    expect(container.firstElementChild).toHaveAttribute("data-initial", "HB");
+  });
 });

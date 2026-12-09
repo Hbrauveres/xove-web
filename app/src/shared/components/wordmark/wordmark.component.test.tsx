@@ -35,3 +35,13 @@ describe("the icon", () => {
     expect(icon.querySelector("[data-corner][data-red]")).toHaveAttribute("data-corner", "top-right");
   });
 });
+
+describe("the next version's symbol", () => {
+  it("is the record button in its corners, the top right red, sized by its page", () => {
+    render(<Wordmark variant="entry" />);
+    const mark = screen.getByLabelText("Xovê");
+    expect(mark).toHaveAttribute("viewBox", "0 0 139 146");
+    expect(mark).not.toHaveAttribute("height");
+    expect(mark.querySelector("[data-corner][data-red]")).toHaveAttribute("data-corner", "top-right");
+  });
+});

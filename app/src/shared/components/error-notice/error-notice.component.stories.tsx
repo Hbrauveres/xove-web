@@ -10,7 +10,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** On a page, as on the sign-in page: a see-through red tint over the ground. */
+/** On a page, as on Sign in's card: a see-through red tint over the ground. */
 export const OnThePage: Story = {};
 
 /** Over the stage or the page, as in the room: an opaque tint, so nothing shows through. */

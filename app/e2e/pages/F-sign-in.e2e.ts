@@ -1,120 +1,190 @@
-import type { Locator, Page, TestInfo } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
-import { blinks, drift } from "../support/frames.ts";
 import { boxOf, centreX, windowBox } from "../support/geometry.ts";
-import { computed, LOOK, cssOf } from "../support/looks.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
-import { pointAt } from "../support/pointer.ts";
 
-const PITCH = "Share your screen or camera in sharp, fast streams. Watch them play, hang out, help out. Invite only.";
-const NOTE = "New here? Sign in and ask for access. The owner approves each person.";
+/** Google's window, as the harness's stand-in holds it (`harness/google-window.ts`). */
+type Stand = { url: string; closed: boolean; focused: number; features: string } | null;
+const googleWindow = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __google: { current: Stand } }).__google.current);
 
-/** Its box's top, to say what's above what. */
-const top = async (l: Locator) => (await boxOf(l)).y;
+/** The animations running now: their durations (ms) and how often they repeat. */
+const running = (page: Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .map((a) => ({
+        ms: Number(a.effect?.getTiming().duration),
+        endless: a.effect?.getComputedTiming().iterations === Infinity,
+      }))
+      .sort((a, b) => a.ms - b.ms),
+  );
 
-test("F-sign-in.1 signed out, Google's sign-in is on the screen and stays while pointed at", async ({ page }, info) => {
-  await openScene(page, "page=home");
-  const button = page.getByRole("link", { name: "Continue with Google" });
-  const seen = await observe(page, info, { button }, async () => {
-    await pointAt(page, button);
+/** Neither direction scrolls. */
+const noScroll = (page: Page) =>
+  page.evaluate(() => {
+    const e = document.scrollingElement!;
+    return e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight;
   });
-  await expect.soft(button).toBeInViewport({ ratio: 1 });
-  expect.soft(blinks(seen.frames, "button")).toEqual([]);
-});
 
-test("F-sign-in.2 the pitch: the mark, the headline with LIVE in red, its line and who can join", async ({
+test("F-sign-in.1 the landing page: Invite only, the headline with its neon LIVE and the lit mark, Join now, the room under it", async ({
   page,
 }, info) => {
   await openScene(page, "page=home");
-  const mark = page.getByRole("img", { name: "Xovê" });
-  const heading = page.getByRole("heading", { level: 1, name: "Go live with your friends." });
-  const line = page.getByText(PITCH, { exact: true });
-  const google = page.getByRole("link", { name: "Continue with Google" });
-  const note = page.getByText(NOTE, { exact: true });
-  await observe(page, info, { mark, heading, line, google, note }, async () => {
+  const header = page.getByRole("banner");
+  const pill = page.getByText("Invite only", { exact: true });
+  const heading = page.getByRole("heading", { level: 1 });
+  const line = page.getByText("Got an invite? Start streaming now!", { exact: true });
+  const join = page.getByRole("main").getByRole("link", { name: "Join now" });
+  const room = page.getByRole("region", { name: "Xovê's room" });
+  await observe(page, info, { heading, join, room }, async () => {
     await page.mouse.move(1, 1);
   });
-  for (const l of [mark, heading, line, google, note]) await expect.soft(l).toBeVisible();
-  const live = heading.locator("em");
-  expect.soft(await live.evaluate((e) => (e as HTMLElement).innerText)).toBe("LIVE");
-  await expect.soft(live).toHaveCSS("color", await computed(page, "color", LOOK.accent));
-  // One column, top to bottom: the mark, the headline, its line, the button, who can join.
-  const tops = await Promise.all([mark, heading, line, google, note].map(top));
+  await expect.soft(header.getByText("How it works")).toBeVisible();
+  await expect.soft(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect.soft(header.getByRole("link", { name: "Join now" })).toBeVisible();
+  await expect.soft(heading).toHaveText(/An easy LIVE,\s*only on/i);
+  await expect.soft(heading.getByRole("img", { name: "Xovê" })).toBeVisible();
+  const tops = await Promise.all([pill, heading, line, join, room].map(async (l) => (await boxOf(l)).y));
   expect.soft([...tops].sort((a, b) => a - b)).toEqual(tops);
+  await expect.soft(heading).toBeInViewport({ ratio: 1 });
+  await expect.soft(join).toBeInViewport({ ratio: 1 });
+  expect.soft(await noScroll(page)).toBe(true);
+});
+
+test("F-sign-in.2 the landing page's effects: the dots drift, LIVE and the mark flicker, the glow moves; with reduced motion nothing moves", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=home");
+  const heading = page.getByRole("heading", { level: 1 });
+  await observe(page, info, { heading }, async () => {
+    await page.mouse.move(1, 1);
+  });
+  expect
+    .soft(await running(page))
+    .toEqual([7000, 9000, 13000, 17000, 22000, 23000].map((ms) => ({ ms, endless: true })));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openScene(page, "page=home");
+  expect.soft(await running(page)).toEqual([]);
+});
+
+test("F-sign-in.3 Join now leads to Create your account, Sign in to Sign in, and each card to the other", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=home");
+  const join = page.getByRole("main").getByRole("link", { name: "Join now" });
+  await observe(page, info, { join }, async () => {
+    await join.click();
+  });
+  await expect.soft(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await page.getByRole("region").getByRole("link", { name: "Sign in" }).click();
+  await expect.soft(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect.soft(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await expect.soft(page.getByRole("region").getByRole("button")).toHaveText(["Google"]);
+  await openScene(page, "page=home");
+  await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
+  await expect.soft(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+});
+
+test("F-sign-in.4 Google opens in its window, and the page dims under a card saying where to finish", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=sign-in");
+  const button = page.getByRole("button", { name: "Google" });
+  const wait = page.getByRole("dialog", { name: "Waiting for Google" });
+  await observe(page, info, { button, wait }, async () => {
+    await button.click();
+  });
+  const opened = await googleWindow(page);
+  expect.soft(opened?.url).toContain("/api/oauth2/authorization/google?next=signed-in");
+  expect.soft(opened?.features).toContain("width=500,height=600");
+  await expect.soft(wait).toContainText("Finish signing in in Google's window");
+  await expect.soft(page.getByRole("button", { name: "Waiting for Google…" })).toBeDisabled();
+  await page.getByRole("button", { name: "Show Google's window" }).click();
+  expect.soft((await googleWindow(page))?.focused).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Waiting for Google…" }).click({ force: true });
+  expect.soft((await googleWindow(page))?.url).toBe(opened?.url);
+});
+
+test("F-sign-in.5 Cancel, or closing Google's window, puts the page back", async ({ page }, info) => {
+  await openScene(page, "page=sign-in");
+  const button = page.getByRole("button", { name: "Google" });
+  const wait = page.getByRole("dialog", { name: "Waiting for Google" });
+  await button.click();
+  await observe(page, info, { wait }, async () => {
+    await page.getByRole("button", { name: "Cancel" }).click();
+  });
+  await expect.soft(wait).toHaveCount(0);
+  expect.soft((await googleWindow(page))?.closed).toBe(true);
+  await expect.soft(button).toBeEnabled();
+  await button.click();
+  await expect.soft(wait).toBeVisible();
+  await page.evaluate(() =>
+    (window as unknown as { __google: { closeByPerson: () => void } }).__google.closeByPerson(),
+  );
+  await expect.soft(wait).toHaveCount(0);
+  await expect.soft(button).toBeEnabled();
   await expect.soft(page.getByRole("alert")).toHaveCount(0);
 });
 
-test("F-sign-in.3 Continue with Google lights a soft red ring when pointed at and sinks 1 px while pressed", async ({
-  page,
-}, info) => {
-  await openScene(page, "page=home");
-  const google = page.getByRole("link", { name: "Continue with Google" });
-  await expect.soft(google).toHaveCSS("box-shadow", "none");
-  const seen = await observe(page, info, { google }, async () => {
-    await google.hover();
+test("F-sign-in.6 signed in in Google's window: Xovê carries on in the same tab", async ({ page }, info) => {
+  await openScene(page, "page=create-account");
+  await page.getByRole("button", { name: "Google" }).click();
+  const wait = page.getByRole("dialog", { name: "Waiting for Google" });
+  await observe(page, info, { wait }, async () => {
+    await page.evaluate(() =>
+      (window as unknown as { __google: { signIn: (me: object) => void } }).__google.signIn({ status: "NONE" }),
+    );
   });
-  expect.soft(await cssOf(google, "box-shadow")).toContain(await computed(page, "color", LOOK.accentSoft));
-  expect.soft(blinks(seen.frames, "google")).toEqual([]);
-  expect.soft(drift(seen.frames, "google")).toBeLessThan(1);
-  await page.mouse.down();
-  // It sinks by the press's 1 px.
-  await expect.soft(google).toHaveCSS("transform", await computed(page, "transform", "translateY(var(--space-0-25))"));
+  await expect.soft(page.getByRole("button", { name: "Request access" })).toBeVisible();
+  await expect.soft(wait).toHaveCount(0);
+  expect.soft((await googleWindow(page))?.closed).toBe(true);
 });
 
-test("F-sign-in.4 the keyboard reaches Continue with Google first, with a red ring, and it leads to the API's Google sign-in", async ({
-  page,
-}, info) => {
-  await openScene(page, "page=home");
-  const google = page.getByRole("link", { name: "Continue with Google" });
-  await observe(page, info, { google }, async () => {
-    await page.keyboard.press("Tab");
-  });
-  await expect.soft(google).toBeFocused();
-  await expect.soft(google).toHaveCSS("outline", await computed(page, "outline", LOOK.focusRing));
-  await expect.soft(google).toHaveAttribute("href", "/api/oauth2/authorization/google");
+test("F-sign-in.7 a blocked window goes to Google in the same tab", async ({ page }) => {
+  await page.route("**/api/oauth2/authorization/google**", (route) => route.fulfill({ body: "Google" }));
+  await openScene(page, "page=sign-in&google=blocked");
+  const going = page.waitForRequest(/\/api\/oauth2\/authorization\/google\?next=signed-in/);
+  await page.getByRole("button", { name: "Google" }).click();
+  expect.soft((await going).isNavigationRequest()).toBe(true);
 });
 
-/** A sign-in error: its words, between the pitch's line and the button, on the screen. */
-async function errorSays(page: Page, info: TestInfo, code: string, words: string) {
-  await openScene(page, `page=home&error=${code}`);
+test("F-sign-in.8 a failed sign-in says what went wrong, on Sign in", async ({ page }, info) => {
+  await openScene(page, "page=sign-in");
+  await page.getByRole("button", { name: "Google" }).click();
   const alert = page.getByRole("alert");
-  const line = page.getByText(PITCH, { exact: true });
-  const google = page.getByRole("link", { name: "Continue with Google" });
-  await observe(page, info, { alert, google }, async () => {
-    await page.mouse.move(1, 1);
+  await observe(page, info, { alert }, async () => {
+    await page.evaluate(() =>
+      (window as unknown as { __google: { fail: (e: string) => void } }).__google.fail("login-failed"),
+    );
   });
-  await expect.soft(alert).toHaveText(words);
-  await expect.soft(alert).toBeInViewport();
-  expect.soft(await top(line)).toBeLessThan(await top(alert));
-  expect.soft(await top(alert)).toBeLessThan(await top(google));
+  await expect.soft(alert).toHaveText("Google sign-in didn't complete. Try again.");
+  const google = page.getByRole("button", { name: "Google" });
   await expect.soft(google).toBeVisible();
-}
-
-test("F-sign-in.5 a failed Google sign-in says so, between the line and the button", async ({ page }, info) => {
-  await errorSays(page, info, "login-failed", "Google sign-in didn't complete. Try again.");
+  expect.soft((await boxOf(alert)).y).toBeLessThan((await boxOf(google)).y);
+  for (const [code, words] of [
+    ["email-not-verified", "Your Google account's email isn't verified, so it can't be used here."],
+    ["something-else", "Something went wrong signing you in. Try again."],
+  ] as const) {
+    await openScene(page, `page=sign-in&error=${code}`);
+    await expect.soft(page.getByRole("alert")).toHaveText(words);
+  }
 });
 
-test("F-sign-in.6 an unverified Google email says it can't be used", async ({ page }, info) => {
-  await errorSays(
-    page,
-    info,
-    "email-not-verified",
-    "Your Google account's email isn't verified, so it can't be used here.",
-  );
-});
-
-test("F-sign-in.7 any other sign-in error gets the general words", async ({ page }, info) => {
-  await errorSays(page, info, "something-else", "Something went wrong signing you in. Try again.");
-});
-
-test("F-sign-in.8 the page's column is centred and never scrolls sideways", async ({ page }, info) => {
-  await openScene(page, "page=home");
-  const column = page.getByRole("region", { name: "Go live with your friends." });
-  await observe(page, info, { column }, async () => {
-    await page.mouse.move(1, 1);
-  });
-  expect.soft(Math.abs(centreX(await boxOf(column)) - centreX(windowBox(page)))).toBeLessThan(1);
-  const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect.soft(wide).toBeLessThanOrEqual(0);
+test("F-sign-in.9 the card is centred and the page never scrolls", async ({ page }, info) => {
+  for (const [scene, title] of [
+    ["page=sign-in", "Sign in"],
+    ["page=create-account", "Create your account"],
+  ] as const) {
+    await openScene(page, scene);
+    const card = page.getByRole("region", { name: title });
+    await observe(page, info, { card }, async () => {
+      await page.mouse.move(1, 1);
+    });
+    expect.soft(Math.abs(centreX(await boxOf(card)) - centreX(windowBox(page)))).toBeLessThan(1);
+    await expect.soft(page.getByRole("contentinfo")).toHaveText("PrivacyTerms");
+    expect.soft(await noScroll(page)).toBe(true);
+  }
 });

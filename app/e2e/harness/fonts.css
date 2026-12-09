@@ -1,10 +1,14 @@
-/* The app's three fonts, from local files: the tests never wait on the internet, so a width measured
+/* The app's fonts, from local files: the tests never wait on the internet, so a width measured
    in a case is always measured in the real font (the app itself loads them from Google Fonts). */
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
+/* The pages before the room: Inter Tight for their titles, Quicksand for the neon LIVE. */
+@import "@fontsource/inter-tight/200.css";
+@import "@fontsource/inter-tight/500.css";
+@import "@fontsource/quicksand/400.css";
 
 /* Bricolage Grotesque's variable file (weight and optical size), under the name the app uses. */
 @font-face {

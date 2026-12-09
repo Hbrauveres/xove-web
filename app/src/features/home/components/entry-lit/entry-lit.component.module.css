@@ -1,0 +1,49 @@
+.lit {
+  display: inline-block;
+}
+
+.live {
+  animation: flick var(--entry-neon-flicker) infinite step-end;
+}
+
+.mark {
+  animation: flick var(--entry-mark-flicker) var(--entry-mark-flicker-delay) infinite step-end;
+}
+
+/* A neon sign's flicker: it dims for a moment, three times in each beat. */
+@keyframes flick {
+  0% {
+    opacity: 1;
+  }
+
+  41% {
+    opacity: 0.35;
+  }
+
+  42% {
+    opacity: 1;
+  }
+
+  44% {
+    opacity: 0.55;
+  }
+
+  45% {
+    opacity: 1;
+  }
+
+  79% {
+    opacity: 0.4;
+  }
+
+  80% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live,
+  .mark {
+    animation: none;
+  }
+}

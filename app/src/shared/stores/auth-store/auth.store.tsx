@@ -1,4 +1,5 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
+import { signInWindow } from "@services/sign-in-window-service";
 import { api } from "@services/xove-api-service";
 import type { AuthProviderProps } from "./types/auth.types";
 import { AuthContext } from "./hooks/use-auth.hook";
@@ -8,7 +9,8 @@ import { checkOutcome } from "./utils/check-outcome.util";
 
 /**
  * Asks the API who is signed in when the page opens (trying again while it can't be reached) and
- * whenever `refresh` is called; then follows the tab's event stream while someone is signed in.
+ * whenever `refresh` is called or Google's window signed someone in; then follows the tab's event stream
+ * while someone is signed in.
  */
 export function AuthProvider({ children }: AuthProviderProps) {
   const { state, settle, retry, update } = useWhoCheck();
@@ -25,7 +27,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [settle]);
   // A refused stream: asked again, and a failure to reach the API changes nothing.
   const checkAgain = useCallback(() => void refresh().catch(() => undefined), [refresh]);
-  useAuthEvents(state.status === "signedIn", update, checkAgain);
+  useAuthEvents(state.status === "signedIn" ? state.me.code : null, update, checkAgain);
+  // Signed in through Google's window: asked again, whichever page the tab is on by then.
+  useEffect(() => signInWindow.onAnswer((answer) => answer.kind === "done" && checkAgain()), [checkAgain]);
 
   const signOut = useCallback(async () => {
     try {
@@ -35,6 +39,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [settle]);
 
-  const value = useMemo(() => ({ state, refresh, signOut, retry }), [state, refresh, signOut, retry]);
+  const confirm = useCallback(async () => {
+    await api.confirmMe();
+    await refresh();
+  }, [refresh]);
+
+  const value = useMemo(() => ({ state, refresh, signOut, confirm, retry }), [state, refresh, signOut, confirm, retry]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

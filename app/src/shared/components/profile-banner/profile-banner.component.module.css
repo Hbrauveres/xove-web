@@ -34,6 +34,11 @@
   mask-image: var(--banner-fade-screen);
 }
 
+.fill {
+  position: absolute;
+  inset: 0;
+}
+
 .image {
   position: absolute;
   inset: 0;

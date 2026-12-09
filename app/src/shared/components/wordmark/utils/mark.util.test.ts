@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAP, ICON_SPACING, OPTICAL, STROKE } from "../constants/mark.constants";
-import { iconMark, wordMark } from "./mark.util";
+import { entryMark, iconMark, wordMark } from "./mark.util";
 
 /** The item at `i`, failing the test where there is none. */
 function nth<T>(list: readonly T[], i: number): T {
@@ -105,5 +105,34 @@ describe("the icon at each size", () => {
       expect(i.viewBox.width).toBe(i.viewBox.height);
       expect(i.viewBox.x + i.viewBox.width / 2).toBeCloseTo((nth(outer(i), 0) + nth(outer(i), 1)) / 2);
     }
+  });
+});
+
+describe("the next version's symbol", () => {
+  it("is its design's corners, 26 long from the frame's corners, the top right red", () => {
+    const mark = entryMark();
+    expect(mark.corners.map((c) => c.points)).toEqual([
+      [
+        [31, 5],
+        [5, 5],
+        [5, 31],
+      ],
+      [
+        [31, 141],
+        [5, 141],
+        [5, 115],
+      ],
+      [
+        [108, 141],
+        [134, 141],
+        [134, 115],
+      ],
+      [
+        [108, 5],
+        [134, 5],
+        [134, 31],
+      ],
+    ]);
+    expect(mark.corners.filter((c) => c.red).map((c) => c.at)).toEqual(["top-right"]);
   });
 });

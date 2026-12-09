@@ -1,0 +1,179 @@
+/* A page before the room, as the next version's design draws it: its sizes in steps of the window. */
+.shell {
+  --entry-zoom: 1;
+
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  gap: var(--space-2-5);
+  width: 100%;
+  height: var(--window-height);
+  overflow: hidden;
+  background: var(--entry-ground);
+  color: var(--entry-text);
+  font: var(--entry-body) / 1.4 var(--font-body);
+}
+
+@media (--entry-step-1) {
+  .shell {
+    --entry-zoom: 1.125;
+  }
+}
+
+@media (--entry-step-2) {
+  .shell {
+    --entry-zoom: 1.25;
+  }
+}
+
+@media (--entry-step-3) {
+  .shell {
+    --entry-zoom: 1.375;
+  }
+}
+
+@media (--entry-step-4) {
+  .shell {
+    --entry-zoom: 1.5;
+  }
+}
+
+.landing {
+  flex-direction: column;
+  align-items: center;
+}
+
+.card {
+  align-items: center;
+  justify-content: center;
+}
+
+/* The dots: one layer a step larger than the page, moving one step down and right, then again. */
+.dotsBox {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dots {
+  position: absolute;
+  inset: calc(-1 * var(--entry-dots-step)) 0 0 calc(-1 * var(--entry-dots-step));
+  background-image: var(--entry-dots);
+  background-size: var(--entry-dots-step) var(--entry-dots-step);
+  opacity: 0.12;
+  mask-image: var(--entry-dots-mask);
+  animation: drift var(--entry-drift) linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+@keyframes drift {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(var(--entry-dots-step), var(--entry-dots-step));
+  }
+}
+
+.topFade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--entry-top-fade-height);
+  background: var(--entry-top-fade);
+  pointer-events: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-width: 0;
+}
+
+.landing .head {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--entry-head-y) var(--entry-head-x);
+}
+
+.card .head {
+  position: absolute;
+  top: var(--entry-head-y);
+  right: var(--entry-head-x-card);
+  left: var(--entry-head-x-card);
+}
+
+.logo {
+  display: flex;
+}
+
+.logo svg {
+  width: auto;
+  height: var(--entry-logo);
+}
+
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.link {
+  color: var(--entry-text-mid);
+  font-size: var(--entry-small);
+  text-decoration: none;
+}
+
+.landing .link {
+  margin-right: var(--entry-link-gap);
+}
+
+.strong {
+  color: var(--entry-text);
+  font-weight: 600;
+}
+
+.landing .strong {
+  margin-right: var(--entry-sign-in-gap);
+}
+
+.join {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: var(--entry-button-gap);
+  height: var(--entry-head-button);
+  padding: 0 var(--entry-head-button-x);
+  border: var(--hairline) solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--entry-go);
+  color: var(--entry-on-go);
+  font: 600 var(--entry-head-button-text) var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.foot {
+  position: absolute;
+  bottom: var(--entry-foot-bottom);
+  color: var(--entry-text-muted);
+  font-size: var(--entry-foot);
+  zoom: var(--entry-zoom);
+}
+
+.footPart {
+  margin-left: var(--entry-foot-gap);
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots {
+    animation: none;
+  }
+}

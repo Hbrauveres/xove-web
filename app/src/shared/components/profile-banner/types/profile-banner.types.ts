@@ -4,9 +4,10 @@ import type { BannerColours, BannerShows } from "@services/xove-api-service";
 interface BannerBase {
   /**
    * card: the popup's, fading under the name; page: a preview with rounded corners; screen: a screen's, behind
-   * its top (over the room or alone), fading out just under its words.
+   * its top (over the room or alone), fading out just under its words; fill: filling its place, which shapes it
+   * (Is this you?'s top and its glow).
    */
-  size: "card" | "page" | "screen";
+  size: "card" | "page" | "screen" | "fill";
   /** What sits on it (the edit buttons). */
   children?: ReactNode;
 }

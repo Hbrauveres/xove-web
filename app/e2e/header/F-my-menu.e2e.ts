@@ -88,7 +88,7 @@ test("F-my-menu.4 the ambilight's switch turns it off and greys its brightness",
   await expect.soft(slider).toBeEnabled();
 });
 
-test("F-my-menu.5 Sign out leaves the room for the sign-in page", async ({ page }, info) => {
+test("F-my-menu.5 Sign out leaves the room for the landing page", async ({ page }, info) => {
   await openScene(page, "s=live");
   const { me } = headerOf(page);
   const menu = myMenu(page);
@@ -96,10 +96,12 @@ test("F-my-menu.5 Sign out leaves the room for the sign-in page", async ({ page 
   const out = menu.getByRole("button", { name: "Sign out" });
   await observe(page, info, { out }, async () => {
     await out.click();
-    await page.getByRole("link", { name: "Continue with Google" }).waitFor();
+    await page.getByText("Got an invite? Start streaming now!").waitFor();
   });
-  await expect.soft(page.getByRole("link", { name: "Continue with Google" })).toBeVisible();
-  await expect.soft(page.getByRole("banner")).toHaveCount(0);
+  await expect.soft(page.getByText("Got an invite? Start streaming now!")).toBeVisible();
+  // The room's header is gone: the landing page's own has no search and no picture of mine.
+  await expect.soft(page.getByRole("searchbox")).toHaveCount(0);
+  await expect.soft(page.getByRole("banner").getByRole("button")).toHaveCount(0);
 });
 
 test("F-my-menu.6 Escape closes it and the focus goes back to my picture", async ({ page }, info) => {

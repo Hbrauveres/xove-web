@@ -7,21 +7,12 @@
   background: var(--ground);
 }
 
-.home {
-  background: radial-gradient(60% 50% at 50% 0%, var(--accent-soft), transparent 70%), var(--ground);
-}
-
 .column {
   width: 100%;
   max-width: var(--card-width);
   display: flex;
   flex-direction: column;
   gap: var(--space-3-5);
-}
-
-.home .column {
-  max-width: var(--home-card-width);
-  gap: var(--space-4);
 }
 
 /* The waiting room: its card and what's under it, centred together. */

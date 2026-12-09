@@ -18,7 +18,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Signed out: the pitch and the way in. */
+/** Signed out: Invite only, the neon LIVE, Join now and the room under them. */
 export const SignedOut: Story = {};
-/** Back from Google with an error. */
-export const SignInFailed: Story = { parameters: { address: "/?error=login-failed" } };

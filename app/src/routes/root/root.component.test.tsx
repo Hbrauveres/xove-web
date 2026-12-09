@@ -22,7 +22,7 @@ describe("the page's root", () => {
     const server = installFakeApi({ me: aUser({ status: "MEMBER" }) });
     render(<Root />);
     expect(screen.getByRole("heading", { name: "See you on the big screen." })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /continue with google/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
     expect(server.calls).toEqual([]);
   });
 
@@ -30,7 +30,7 @@ describe("the page's root", () => {
     onDevice(false);
     const server = installFakeApi({ me: null });
     render(<Root />);
-    expect(await screen.findByRole("link", { name: /continue with google/i })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Sign in" })).toBeInTheDocument();
     expect(server.calls.length).toBeGreaterThan(0);
   });
 });

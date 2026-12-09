@@ -1,4 +1,17 @@
-export interface FaceProps {
+/** A tile: the pages before the room's face, a rounded square with two initials (sized by its tokens). */
+interface TileFaceProps {
+  look: "tile";
+  /** Whose face: its first and last words' first letters are the initials. */
+  name: string;
+  /** Their photo; while it's missing or broken, their initials. */
+  photo?: string | null | undefined;
+}
+
+export type FaceProps = RoundFaceProps | TileFaceProps;
+
+/** A round face: in the room, or on the account's pages. */
+interface RoundFaceProps {
+  look?: "round" | undefined;
   /** Whose face: its first letter is the initial. */
   name: string;
   /** In the room: the person's own colour, from their id, with a white initial. */

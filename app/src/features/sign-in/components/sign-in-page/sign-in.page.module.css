@@ -1,0 +1,52 @@
+/* The mark on top of the card. */
+.mark {
+  display: flex;
+  color: var(--entry-mark-plain);
+}
+
+.mark svg {
+  display: block;
+  width: auto;
+  height: var(--entry-card-mark);
+}
+
+.title {
+  margin: var(--entry-title-top) 0 0;
+  font: 500 var(--entry-title) / 1.2 var(--entry-font-title);
+  letter-spacing: var(--entry-title-tracking);
+  text-wrap: balance;
+}
+
+.lede {
+  margin: var(--entry-lede-margin);
+  color: var(--entry-text-mid);
+  font-size: var(--entry-lede);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.label {
+  margin-bottom: var(--entry-label-pull);
+  color: var(--entry-text-muted);
+  font-size: var(--entry-label);
+}
+
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--entry-provider-gap);
+  height: var(--entry-provider-height);
+  padding: 0;
+  border: var(--entry-provider-edge);
+  border-radius: var(--entry-provider-radius);
+  background: var(--entry-provider-ground);
+  color: var(--entry-text);
+  font: 500 var(--entry-provider-text) var(--font-body);
+  cursor: pointer;
+}
+
+.google:disabled {
+  opacity: var(--entry-busy);
+  cursor: default;
+}

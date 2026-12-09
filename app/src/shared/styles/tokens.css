@@ -183,13 +183,11 @@
   --cqw-52-5: 52.5cqw;
   --cqw-62-5: 62.5cqw;
   --measure-34: 34ch;
-  --measure-36: 36ch;
   --measure-42: 42ch;
   --measure-60: 60ch;
   --measure-80: 80ch;
   --vh-56: 56vh;
   --vw-6: 6vw;
-  --vw-8: 8vw;
   --vw-92: 92vw;
   --window-height: 100dvh;
 
@@ -365,7 +363,6 @@
   --dropup-width: 14.25rem;
   --error-width: 32.5rem;
   --header-height: 3.75rem;
-  --home-card-width: 26.25rem;
   --info-row: 6.5rem;
   --info-row-tall: 10.5rem;
   --mic-hear-width: 4rem;
@@ -430,8 +427,6 @@
   --text-23-2: 1.45rem;
   --text-20: 1.25rem;
   --text-28: 1.75rem;
-  --text-32: 2rem;
-  --text-44: 2.75rem;
   --text-inherit: 1em;
   --tracking-1: 0.01em;
   --tracking-2: 0.02em;
@@ -494,6 +489,212 @@
   --layer-profile: 50;
   --layer-toast: 55;
   --layer-tooltip: 60;
+
+  /* The pages before the room (the landing page, Sign in, Create your account, Is this you?), as the
+     next version draws them: their own palette and sizes, taken from its design as they are. Sizes
+     grow in steps with the window (`--entry-zoom`, set by the entry shell), as the design does. */
+  --entry-ground: #08080a;
+  --entry-surface: #151518;
+  --entry-surface-2: #1e1e22;
+  --entry-surface-3: #29292e;
+  --entry-line: #303036;
+  --entry-text: #f1f0f2;
+  --entry-text-mid: #b9b7be;
+  --entry-text-muted: #8e8c94;
+  --entry-go: #f4f3f5;
+  --entry-on-go: #111113;
+  --entry-live: #e5243b;
+  --entry-on-live: #ffffff;
+  --entry-ok: #23a55a;
+  --entry-face: #3a3a43;
+  --entry-mark-lit: #fff3f4;
+  --entry-mark-plain: #ebebec;
+  --entry-name-1: #ff7f50;
+  --entry-name-2: #1e90ff;
+  --entry-name-4: #daa520;
+  --entry-body: 0.875rem;
+  --entry-font-title: "Inter Tight", "IBM Plex Sans", system-ui, sans-serif;
+  --entry-font-neon: "Quicksand", "IBM Plex Sans", system-ui, sans-serif;
+
+  /* The dots, drifting slowly under a fade from the top. */
+  --entry-dots: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%221.6%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E");
+  --entry-dots-step: 2.75rem;
+  --entry-dots-mask: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.5) 60%, transparent 85%);
+  --entry-drift: 22s;
+  --entry-top-fade: linear-gradient(180deg, #08080a 0%, #08080a 45%, rgba(8, 8, 10, 0) 100%);
+  --entry-top-fade-height: 6rem;
+
+  /* The header: the mark, its links and Join now, growing with the window. */
+  --entry-head-y: clamp(1.5rem, 1.875vw, 2.25rem);
+  --entry-head-x: clamp(2.5rem, 3.125vw, 3.75rem);
+  --entry-head-x-card: clamp(2rem, 2.5vw, 3rem);
+  --entry-logo: clamp(1.625rem, 2.03125vw, 2.4375rem);
+  --entry-small: clamp(0.75rem, 0.9375vw, 1.125rem);
+  --entry-link-gap: clamp(1.375rem, 1.71875vw, 2.0625rem);
+  --entry-sign-in-gap: clamp(1rem, 1.25vw, 1.5rem);
+  --entry-head-button: clamp(2.25rem, 2.8125vw, 3.375rem);
+  --entry-head-button-text: clamp(0.875rem, 1.09375vw, 1.3125rem);
+  --entry-head-button-x: clamp(1.125rem, 1.40625vw, 1.6875rem);
+  --entry-foot-bottom: 1.25rem;
+  --entry-foot-gap: 0.6em;
+
+  /* The landing page: the pill, the headline with its neon LIVE and lit mark, the line and Join now. */
+  --entry-stack-gap: 1.125rem;
+  --entry-pill-y: 0.375rem;
+  --entry-pill-x: 0.75rem;
+  --entry-pill-gap: 0.375rem;
+  --entry-pill-text: 0.8125rem;
+  --entry-headline: 5.25rem;
+  --entry-headline-tracking: -0.03em;
+  --entry-neon-size: 0.96em;
+  --entry-neon-tracking: 0.04em;
+  --entry-neon-glow:
+    0 0 1px #fff, 0 0 5px #ff7483, 0 0 12px #e5243b, 0 0 26px #e5243b, 0 0 52px rgba(229, 36, 59, 0.75);
+  --entry-neon-drop: drop-shadow(0 0.28em 0.22em rgba(229, 36, 59, 0.35));
+  --entry-neon-flicker: 7s;
+  --entry-sign-wire: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.28));
+  --entry-sign-wire-height: 0.55em;
+  --entry-sign-margin: 0 0.02em 0 0.04em;
+  --entry-mark-gap: 0.31em;
+  --entry-mark-size: 0.74em;
+  --entry-mark-drop: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55));
+  --entry-mark-halo: blur(7px);
+  --entry-mark-flicker: 9s;
+  --entry-mark-flicker-delay: -4s;
+  --entry-line-text: 1rem;
+  --entry-line-width: 37.5rem;
+  --entry-line-margin: 0.25rem 0 0.5rem;
+  --entry-join-height: 3.125rem;
+  --entry-join-x: 1.625rem;
+  --entry-join-text: 0.9375rem;
+  --entry-join-glow: 0 10px 40px rgba(229, 36, 59, 0.25);
+  --entry-button-gap: 0.5rem;
+  --entry-main-top: 2.5rem;
+
+  /* The room preview under it, and the glow that moves under its top edge (three layers, each its own pace). */
+  --entry-preview-width: clamp(1000px, 72vw, 1400px);
+  --entry-preview-top: clamp(84px, 6.5625vw, 126px);
+  --entry-preview-rise: 476px;
+  --entry-preview-base: 720px;
+  --entry-preview-ground: #0d0d10;
+  --entry-preview-radius: 1.125rem;
+  --entry-preview-pad: 0.625rem;
+  --entry-preview-gap: 0.5rem;
+  --entry-preview-overhang: 2.5rem;
+  --entry-preview-rail: 2.125rem;
+  --entry-preview-people: 9.375rem;
+  --entry-preview-chat: 11.25rem;
+  --entry-preview-box-radius: 0.625rem;
+  --entry-preview-face: 1.375rem;
+  --entry-preview-face-text: 0.5rem;
+  --entry-preview-talking: 0 0 0 2px var(--entry-surface), 0 0 0 3px var(--entry-ok);
+  --entry-preview-bar: 0.375rem;
+  --entry-preview-bar-radius: 0.1875rem;
+  --entry-preview-title: 8.75rem;
+  --entry-preview-title-height: 0.5625rem;
+  --entry-preview-title-radius: 0.3125rem;
+  --entry-preview-dot: 0.3125rem;
+  --entry-preview-toolbar: 1.25rem;
+  --entry-preview-row-gap: 0.25rem;
+  --entry-preview-stripes: repeating-linear-gradient(
+    135deg,
+    var(--entry-surface) 0 10px,
+    var(--entry-surface-2) 10px 20px
+  );
+  --entry-preview-stage-text: 0.75rem;
+  --entry-preview-stage-glow:
+    -40px 0 90px -6px rgba(229, 36, 59, 0.2), 40px 0 90px -6px rgba(255, 150, 110, 0.16),
+    0 -34px 90px -6px rgba(200, 200, 215, 0.12), 0 36px 90px -6px rgba(229, 36, 59, 0.22);
+  --entry-chip-y: 0.125rem;
+  --entry-chip-x: 0.5rem;
+  --entry-chip-gap: 0.3125rem;
+  --entry-chip-text: 0.6875rem;
+  --entry-chip-tracking: 0.05em;
+  --entry-stage-tracking: 0.06em;
+  --entry-chip-small-text: 0.4375rem;
+  --entry-chip-small-x: 0.25rem;
+  --entry-chip-at: 0.625rem;
+  --entry-glow-height: 190px;
+  --entry-glow-radius: 24px;
+  --entry-glow-blur: blur(34px);
+  --entry-glow-1: rgba(229, 36, 59, 0.3);
+  --entry-glow-2: rgba(229, 36, 59, 0.18);
+  --entry-glow-3: rgba(255, 90, 110, 0.1);
+  --entry-glow-1-pace: 13s;
+  --entry-glow-2-pace: 17s;
+  --entry-glow-3-pace: 23s;
+  --entry-glow-rise: 4px;
+
+  /* The cards: Sign in, Create your account, Is this you?, and the one while Google's window is open. */
+  --entry-card-width: 21.25rem;
+  --entry-card-pad-top: 2.5rem;
+  --entry-card-pad-x: 1.875rem;
+  --entry-card-pad: var(--entry-card-pad-top) var(--entry-card-pad-x) 2rem;
+  --entry-card-gap: 0.625rem;
+  --entry-card-radius: 1.25rem;
+  --entry-card-ground: rgba(16, 16, 19, 0.78);
+  --entry-card-edge: 1px solid rgba(255, 255, 255, 0.09);
+  --entry-card-blur: blur(18px);
+  --entry-card-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+  --entry-card-lift: -0.375rem;
+  --entry-card-mark: 1.5rem;
+  --entry-title: 1.375rem;
+  --entry-title-top: 0.875rem;
+  --entry-title-tracking: -0.01em;
+  --entry-lede: 0.78125rem;
+  --entry-lede-margin: -0.25rem 0 0.875rem;
+  --entry-label: 0.71875rem;
+  --entry-label-pull: -0.125rem;
+  --entry-provider-height: 2.5rem;
+  --entry-provider-radius: 0.625rem;
+  --entry-provider-ground: #1b1b20;
+  --entry-provider-edge: 1px solid rgba(255, 255, 255, 0.08);
+  --entry-provider-gap: 0.625rem;
+  --entry-provider-text: 0.8125rem;
+  --entry-sep-margin: 0.625rem 0 0.25rem;
+  --entry-foot: 0.75rem;
+  --entry-link-under: 3px;
+  --entry-link-line: rgba(255, 255, 255, 0.35);
+  --entry-busy: 0.55;
+
+  /* Is this you?: the banner fading at the card's top, its glow behind the card, the face and the person. */
+  --entry-banner-height: 7.5rem;
+  --entry-banner-fade: linear-gradient(180deg, #000 35%, transparent);
+  --entry-glow-width: 28.75rem;
+  --entry-glow-tall: 10.625rem;
+  --entry-glow-corner: 1.875rem;
+  --entry-glow-top: -2.5rem;
+  --entry-ambilight: blur(46px) saturate(1.3);
+  --entry-glow-strength: 0.5;
+  --entry-who-pull: -3.125rem;
+  --entry-who-gap: 0.25rem;
+  --entry-face-size: 4.25rem;
+  --entry-face-radius: 1.125rem;
+  --entry-face-text: 1.25rem;
+  --entry-face-ring: 0 0 0 4px rgba(16, 16, 19, 0.9), 0 10px 30px rgba(0, 0, 0, 0.5);
+  --entry-name: 0.9375rem;
+  --entry-name-top: 0.5rem;
+  --entry-code: 0.8125rem;
+  --entry-confirm-title: 1.1875rem;
+  --entry-go-height: 2.5rem;
+  --entry-go-x: 1.125rem;
+  --entry-confirm-title-top: 1rem;
+  --entry-email-gap: 0.4375rem;
+
+  /* While Google's window is open: the page dims, and a small card says where to finish. */
+  --entry-scrim: rgba(6, 6, 8, 0.6);
+  --entry-wait-width: 18.75rem;
+  --entry-wait-pad: 1.75rem 1.625rem 1.375rem;
+  --entry-wait-gap: 0.5rem;
+  --entry-wait-ground: rgba(16, 16, 19, 0.86);
+  --entry-wait-mark-ring: 2.75rem;
+  --entry-wait-mark-ground: #fff;
+  --entry-wait-mark-under: 0.375rem;
+  --entry-wait-title: 1.0625rem;
+  --entry-wait-line-under: 0.5rem;
+  --entry-wait-button: 2.25rem;
+  --entry-wait-button-x: 1rem;
+  --entry-cancel-top: 0.25rem;
 }
 
 /* The window and box sizes the layouts change at, used as `@media (--narrow)` or `@container (--tiny)`
@@ -502,3 +703,9 @@
 @custom-media --tiny (max-width: 22.4375rem);
 @custom-media --compact (max-width: 40rem);
 @custom-media --narrow (max-width: 47.5rem);
+
+/* The pages before the room grow in steps with the window, as their design does. */
+@custom-media --entry-step-1 (min-width: 90rem) and (min-height: 50.625rem);
+@custom-media --entry-step-2 (min-width: 100rem) and (min-height: 56.25rem);
+@custom-media --entry-step-3 (min-width: 110rem) and (min-height: 61.875rem);
+@custom-media --entry-step-4 (min-width: 120rem) and (min-height: 67.5rem);

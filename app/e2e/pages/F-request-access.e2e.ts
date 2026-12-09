@@ -87,14 +87,20 @@ test("F-request-access.4 a request already sent shows Request sent, its dot puls
   await expect.soft(page.getByRole("button", { name: "Use another account" })).toBeVisible();
 });
 
-test("F-request-access.5 Use another account signs out and lands on the sign-in page", async ({ page }, info) => {
+test("F-request-access.5 Use another account opens Google's account chooser in its window", async ({ page }, info) => {
   await openScene(page, "page=request");
   const other = page.getByRole("button", { name: "Use another account" });
-  await observe(page, info, { other }, async () => {
+  const wait = page.getByRole("dialog", { name: "Waiting for Google" });
+  await observe(page, info, { other, wait }, async () => {
     await other.click();
   });
-  await expect.soft(page.getByRole("link", { name: "Continue with Google" })).toBeVisible();
-  await expect.soft(page.getByRole("heading", { level: 1, name: "Go live with your friends." })).toBeVisible();
+  await expect.soft(wait).toBeVisible();
+  const url = await page.evaluate(
+    () => (window as unknown as { __google: { current: { url: string } | null } }).__google.current?.url,
+  );
+  expect.soft(url).toContain("choose=1");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect.soft(page.getByText("Got an invite? Start streaming now!")).toBeVisible();
   await expect.soft(page.getByText("friend@example.com")).toHaveCount(0);
 });
 

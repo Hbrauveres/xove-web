@@ -7,8 +7,10 @@ import { toastStore } from "@shared/stores/toast-store";
 import { adminViewStore } from "@shared/stores/admin-view-store";
 import { profileCacheStore } from "@shared/stores/profile-cache-store";
 import { eventStream } from "@services/event-stream-service";
+import { signInWindow } from "@services/sign-in-window-service";
 import { fakeCameras, fakeMics, lastRoom, resetFakeLiveKit } from "./fakes/livekit.fake";
 import { FakeEventSource, resetFakeEventSources } from "./fakes/event-source.fake";
+import { FakeBroadcastChannel, resetFakeBroadcastChannels } from "./fakes/broadcast-channel.fake";
 
 // findBy and waitFor give up after 1 s: a wait that needs longer is a delay that belongs on fake
 // timers, and a stuck test fails fast instead of hiding for seconds.
@@ -24,6 +26,8 @@ vi.mock("livekit-client", () => import("./fakes/livekit.fake"));
 // No server to stream from: every test gets the fake EventSource, which the fake API answers.
 beforeEach(() => {
   vi.stubGlobal("EventSource", FakeEventSource);
+  // Google's window answers on a channel: in the tests, one that reaches only the same test.
+  vi.stubGlobal("BroadcastChannel", FakeBroadcastChannel);
 });
 
 /** Everything one test can leave behind, put back after every test, so no test sees another's.
@@ -48,7 +52,9 @@ afterEach(() => {
   floatingStore.reset();
   appConfig.reset();
   eventStream.reset();
+  signInWindow.reset();
   resetFakeEventSources();
+  resetFakeBroadcastChannels();
   resetBrowserStandIns();
 });
 

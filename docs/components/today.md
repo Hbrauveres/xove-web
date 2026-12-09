@@ -316,14 +316,21 @@ When the room is full: waiting for a seat, and the offer when one frees.
 ### Sign-in
 
 <table><tr>
-<td><img src="img/today/page-home.webp" width="720" alt="Signed out"><br><sub>Signed out</sub></td>
+<td><img src="img/today/page-home.webp" width="360" alt="The landing page"><br><sub>The landing page</sub></td>
+<td><img src="img/today/page-sign-in.webp" width="360" alt="Sign in"><br><sub>Sign in</sub></td>
+</tr><tr>
+<td><img src="img/today/page-sign-in-waiting.webp" width="360" alt="While Google's window is open"><br><sub>While Google's window is open</sub></td>
+<td><img src="img/today/page-is-this-you.webp" width="360" alt="Is this you?"><br><sub>Is this you?</sub></td>
 </tr></table>
 
-The first page: what Xovê is, and signing in with Google.
+The way in, the next version's design: the landing page, Sign in and Create your account through Google's own window, and "Is this you?" for an account Xovê knew or after 3 days away.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/home/components/home-page/` (on the shared Page shell, `Headline`, `PageText`, `ErrorNotice`; Continue with Google a link on `Button`'s white look), Google's mark `home-google-mark/` (#194) | — | Kept |
+| `features/home/components/home-page/` (the landing page, its effects; the mark is `Wordmark`'s `entry` symbol), `home-preview/` (the room's picture), `entry-lit/` (the neon flicker) | — | Rebuilt (#295) |
+| `features/sign-in/components/sign-in-page/` (Sign in and Create your account), `signed-in-page/` (where Google comes back) | — | New (#295) |
+| `features/is-this-you/components/is-this-you-page/`, `is-this-you-person/` | — | New (#295) |
+| `shared/components/entry-shell/`, `entry-card/`, `entry-card-foot/`, `google-mark/` (was `home-google-mark/`), `google-wait/` | — | New (#295) |
 
 ### Request access
 
@@ -436,9 +443,9 @@ The shared controls today, and the copies that become one component each.
 | Switch | `shared/components/switch/`: a setting's row, 30 px, its words and the switch; my menu and the Voice tab (the tab restyled it); with an `icon`, a setting in a menu, in a menu row's type (the comments' menu, #300) | Already there | Merged; its row #193 |
 | Icons | `shared/components/icon/` and its drawings in `shared/constants/icons.constants.ts` (was `stage/icons.tsx`, `room/ActivityIcon.tsx` and inline drawings) | Already there | Merged |
 | LIVE badge | `shared/components/live-badge/`: beside who's on the stage, and over my preview | Already there | Merged |
-| Headline | `shared/components/headline/`: the big statement with its key words in the accent and in capitals (sign-in, request access, the phone notice) | Already there | Merged; request access and the phone notice on it #194 |
+| Headline | `shared/components/headline/`: the big statement with its key words in the accent and in capitals (request access, the phone notice) | Already there | Merged; request access and the phone notice on it #194 |
 | Toast | `shared/components/toast/`, its state `shared/stores/toast-store/`; on a page, fixed at the window's top (`page`) | Here | Done (#188, on a page #278) |
-| Page shell | `shared/components/page-shell/`: home, request access, the waiting room, the loading line, and the wide frame | Here | Done (#188, wide #194) |
+| Page shell | `shared/components/page-shell/`: request access, the waiting room, the loading line, and the wide frame | Here | Done (#188, wide #194) |
 | Modal | `shared/components/modal/`: a cover edge to edge at its top (rounder, no line round it), a click outside asking its holder too (#291); the browser's own modal dialog, the page behind out of reach, Tab kept inside, Escape to its holder (only the top window's: one opened inside a layer closes alone, #297); the seat offer, the profile's dialogs and the invite to set up a profile (its heading `centred` under a cover, #288); its `layer` size a screen over the room, scrolling in `layer-scroll/` under its bar `layer-bar/` (floating, then a slim strip once scrolled; the round back arrow; the bar's title, a profile's "User profile" crossing to the name; no Esc) | Here | Merged: the seat offer's own dialog (#278); the layer (#283); its bar and scrolling (#299) |
 | Name button | `shared/components/name-button/`: a name that opens a full profile, with its subtle underline when pointed at; capped like every name, whole in the tooltip when cut (#286); the popup's name and Admin's members | Here | New (#283) |
 | Person name | `shared/components/person-name/`: a person's whole name, capped at `--name-width` (about 20 characters) and cut with "…", whole in the tooltip when cut; `tip={false}` where its control carries the tooltip; every name in the app (#286) | Here | New (#286) |

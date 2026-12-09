@@ -6,7 +6,13 @@ import { AuthContext } from "./use-auth.hook";
 import { useSignedInMe } from "./use-signed-in-me.hook";
 
 function meWith(state: AuthState) {
-  const value: AuthContextValue = { state, refresh: async () => {}, signOut: async () => {}, retry: () => {} };
+  const value: AuthContextValue = {
+    state,
+    refresh: async () => {},
+    signOut: async () => {},
+    confirm: async () => {},
+    retry: () => {},
+  };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
   );

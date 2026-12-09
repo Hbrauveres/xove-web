@@ -1,17 +1,23 @@
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { AdminPage } from "@features/admin";
 import { HomePage } from "@features/home";
+import { IsThisYouPage } from "@features/is-this-you";
 import { ProfileScreen } from "@features/profile";
 import { RequestAccessPage } from "@features/request-access";
 import { RoomPage } from "@features/room";
+import { SignedInPage, SignInPage } from "@features/sign-in";
 import { underneathOf } from "@shared/utils/underneath.util";
-import { RouteGuard } from "../route-guard";
 import { LayerRoutes } from "../layer-routes";
 import { MyProfileAddress } from "../my-profile-address";
 import { ScreenAlone } from "../screen-alone";
+import { guarded } from "./utils/guarded.util";
 
 /**
- *  /                 home + Google sign-in (signed-in people are sent on)
+ *  /                 the landing page (signed-in people are sent on)
+ *  /sign-in          Sign in, through Google's window (signed-out)
+ *  /create-account   Create your account, the same way (signed-out)
+ *  /signed-in        where Google's sign-in comes back to: in its window, tells the page and closes
+ *  /is-this-you      signed in, asked "Is this you?" first (back after days away, or signed in again)
  *  /request-access   signed in, not a member yet
  *  /room             members
  *  /u/:code          members: a profile, mine editable (`/profile` opens mine)
@@ -27,38 +33,14 @@ export function AppRoutes() {
   return (
     <>
       <Routes location={underneath ?? location}>
-        <Route
-          path="/"
-          element={
-            <RouteGuard rule="signed-out">
-              <HomePage />
-            </RouteGuard>
-          }
-        />
-        <Route
-          path="/request-access"
-          element={
-            <RouteGuard rule="non-member">
-              <RequestAccessPage />
-            </RouteGuard>
-          }
-        />
-        <Route
-          path="/room"
-          element={
-            <RouteGuard rule="member">
-              <RoomPage />
-            </RouteGuard>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <RouteGuard rule="member">
-              <MyProfileAddress />
-            </RouteGuard>
-          }
-        />
+        <Route path="/" element={guarded("signed-out", <HomePage />)} />
+        <Route path="/sign-in" element={guarded("signed-out", <SignInPage kind="sign-in" />)} />
+        <Route path="/create-account" element={guarded("signed-out", <SignInPage kind="create-account" />)} />
+        <Route path="/signed-in" element={<SignedInPage />} />
+        <Route path="/is-this-you" element={guarded("confirm", <IsThisYouPage />)} />
+        <Route path="/request-access" element={guarded("non-member", <RequestAccessPage />)} />
+        <Route path="/room" element={guarded("member", <RoomPage />)} />
+        <Route path="/profile" element={guarded("member", <MyProfileAddress />)} />
         <Route
           path="/u/:code"
           element={

@@ -46,6 +46,8 @@ class ApiClient {
   /** Who is signed in; `signal` lets the caller give up waiting. */
   readonly me = (signal?: AbortSignal) => this.#request<Me>("GET", "/api/me", undefined, { signal });
   readonly logout = () => this.#request<void>("POST", "/api/auth/logout");
+  /** "Continue as …" on "Is this you?": go in without being asked again. */
+  readonly confirmMe = () => this.#request<void>("POST", "/api/me/confirm");
   readonly requestAccess = (message: string) =>
     this.#request<void>("POST", "/api/access-requests", { message: message.trim() || null });
 

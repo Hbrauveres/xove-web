@@ -30,8 +30,8 @@ The pictures are shot from the real app (`design-sheet.mjs`, see [Keeping this p
 - **An invitation, not an order:** a call to act asks or offers, never a command about someone's camera or screen.
 - **A button's spoken name says the whole act** ("Share your screen", "Turn on your camera"), whatever its words or icon show.
 - **As short as they can be:** a call to act says the act ("Go LIVE"); a state says plainly what is ("Nobody is sharing yet").
-- **"Go LIVE" is said one way everywhere:** LIVE in capitals and in the accent red, like the room's LIVE marks, on the sign-in page. It's written as the word ("live") and set in capitals by its style, so a screen reader says the word, not its letters.
-- **Public words** (the sign-in page, and any page someone sees before the room): a short headline with personality ("Go **LIVE** with your friends."), then one short line with substance: what you do and why it's good ("Share your screen or camera in sharp, fast streams. Watch them play, hang out, help out. Invite only.").
+- **"Go LIVE" is said one way everywhere:** LIVE in capitals and in the accent red, like the room's LIVE marks (the landing page's neon LIVE is its own, the next version's). It's written as the word ("live") and set in capitals by its style, so a screen reader says the word, not its letters.
+- **Public words** (the landing page, and any page someone sees before the room): a short headline with personality ("An easy **LIVE**, only on" the mark), then one short line with substance ("Got an invite? Start streaming now!").
 - **Say what happens, then what to do:** "The room is full. You're 2nd in line." A disabled control says why in its tooltip.
 - **The middle dot (·)** joins short facts on one line: "3 of 6 live · 3 free". Never beside a name: a name and what follows it are two pieces of text ([Rules](#rules-for-new-work)).
 - **Every control has a spoken name** (`aria-label`) that says what it does or what it shows, holding any words it shows (so a voice command finds it): "Watch Rafa · screen", "4 people here", "Marina: account, connected".
@@ -116,6 +116,8 @@ Dark only: Xovê is a room for watching screens, so the chrome stays out of the 
 | **Bricolage Grotesque** 500 / 700 / 800 | `--font-display` | Headings, the name of who's on the stage, big statements ("Go LIVE") |
 | **IBM Plex Sans** 400 / 500 / 600 | `--font-body` | Everything else: body, buttons, names in lists |
 | **IBM Plex Mono** 400 / 500 | `--font-mono` | Counters and times: LIVE, `1:12:41`, section labels like "LIVE NOW" |
+| **Inter Tight** 200 / 500 | `--entry-font-title` | The pages before the room: the landing page's headline (200), the cards' titles (500) |
+| **Quicksand** 400 | `--entry-font-neon` | The landing page's neon LIVE |
 
 | Size token | rem | px | Typical use |
 | --- | --- | --- | --- |
@@ -192,7 +194,8 @@ Every value the CSS uses has a name in `app/src/shared/styles/tokens.css`, and n
 
 - **Sizes are in rem,** 16 px at the browser's default text size, so the whole interface follows the reader's text-size setting: at 20 px everything is 1.25 times larger. Only the hairlines (`--hairline`, a one-pixel line, and `--hairline-1-5`, the crop window's edge) stay in px. The tables give each size in px at the default.
 - **Names:** small spacing (padding, gaps, offsets, shadow distances) is one scale numbered as px ÷ 4 (`--space-3` is 12 px); small sizes, corners, lines and blurs have their own such scales; anything with a role is named for it (`--control-md`, `--card-width`, `--info-row`); colours by family and strength (`--white-10` is white at 10%); durations by their milliseconds; layers and window sizes by what they are. Equal values share one name.
-- **Proportions are tokens too:** a share of the window (`--vw-6`), of a box (`--box-width`, `--cqw-20`) or a line's length in characters (`--measure-36`); so is a colour mixed from tokens (`--live-45`). Only `%` and `fr`, which share out a layout, are written as they are.
+- **Proportions are tokens too:** a share of the window (`--vw-6`), of a box (`--box-width`, `--cqw-20`) or a line's length in characters (`--measure-42`); so is a colour mixed from tokens (`--live-45`). Only `%` and `fr`, which share out a layout, are written as they are.
+- **The pages before the room have their own family, `--entry-*`** (#295): the next version's colours, type, sizes, blurs and timings, kept apart from the room's so neither can drift into the other; `--entry-zoom` grows them in steps with the window.
 - **Zero isn't a value:** it's written `0` (or `0s` where CSS needs a unit).
 - **A new value is a design decision:** it needs an approved draft, then it lands in `tokens.css` and here. A value only one component uses still goes in `tokens.css`.
 
@@ -200,19 +203,19 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Shades: each colour family at the strengths the app uses (white-10 is white at 10%).**
 
-`--accent-00` rgba(239, 75, 75, 0) · `--accent-10` rgba(239, 75, 75, 0.1) · `--accent-35` rgba(239, 75, 75, 0.35) · `--accent-40` rgba(239, 75, 75, 0.4) · `--accent-45` rgba(239, 75, 75, 0.45) · `--accent-70` rgba(239, 75, 75, 0.7) · `--accent-95` rgba(239, 75, 75, 0.95) · `--accent-light` #f36a6a · `--black` #000000 · `--black-35` rgba(0, 0, 0, 0.35) · `--black-40` rgba(0, 0, 0, 0.4) · `--black-45` rgba(0, 0, 0, 0.45) · `--black-50` rgba(0, 0, 0, 0.5) · `--black-55` rgba(0, 0, 0, 0.55) · `--blue-grey-50` rgba(138, 150, 172, 0.5) · `--green-18` rgba(22, 163, 74, 0.18) · `--green-25` rgba(22, 163, 74, 0.25) · `--green-30` rgba(22, 163, 74, 0.3) · `--green-35` rgba(22, 163, 74, 0.35) · `--green-45` rgba(22, 163, 74, 0.45) · `--green-60` rgba(22, 163, 74, 0.6) · `--green-light-85` rgba(43, 205, 104, 0.85) · `--green-lighter` #45e087 · `--grey-5` #050506 · `--grey-7` #070708 · `--grey-7-70` rgba(7, 7, 8, 0.7) · `--grey-15` #0f0f11 · `--grey-15-75` rgba(15, 15, 17, 0.75) · `--grey-15-92` rgba(15, 15, 17, 0.92) · `--grey-20-72` rgba(20, 20, 21, 0.72) · `--grey-20-85` rgba(20, 20, 21, 0.85) · `--grey-22-90` rgba(22, 22, 23, 0.9) · `--grey-31` #1f1f1f · `--grey-40-85` rgba(40, 40, 44, 0.85) · `--grey-58` #3a3a3d · `--grey-60-30` rgba(60, 60, 64, 0.3) · `--grey-90-10` rgba(90, 90, 96, 0.1) · `--grey-90-14` rgba(90, 90, 96, 0.14) · `--grey-164` #a4a4a9 · `--grey-176` #b0b0b4 · `--grey-185` #b9b9bc · `--grey-189` #bdbdc0 · `--grey-202` #cacacd · `--grey-207` #cfcfd2 · `--grey-208` #d0d0d3 · `--pink-30` rgba(255, 228, 228, 0.3) · `--text-shade-05` rgba(235, 235, 236, 0.05) · `--text-shade-06` rgba(235, 235, 236, 0.06) · `--text-shade-08` rgba(235, 235, 236, 0.08) · `--text-shade-14` rgba(235, 235, 236, 0.14) · `--text-shade-16` rgba(235, 235, 236, 0.16) · `--text-shade-18` rgba(235, 235, 236, 0.18) · `--text-shade-22` rgba(235, 235, 236, 0.22) · `--text-shade-28` rgba(235, 235, 236, 0.28) · `--text-shade-32` rgba(235, 235, 236, 0.32) · `--text-shade-35` rgba(235, 235, 236, 0.35) · `--text-shade-40` rgba(235, 235, 236, 0.4) · `--text-shade-45` rgba(235, 235, 236, 0.45) · `--text-shade-82` rgba(235, 235, 236, 0.82) · `--white` #ffffff · `--white-00` rgba(255, 255, 255, 0) · `--white-04` rgba(255, 255, 255, 0.04) · `--white-05` rgba(255, 255, 255, 0.05) · `--white-06` rgba(255, 255, 255, 0.06) · `--white-10` rgba(255, 255, 255, 0.1) · `--white-18` rgba(255, 255, 255, 0.18) · `--white-22` rgba(255, 255, 255, 0.22) · `--white-30` rgba(255, 255, 255, 0.3) · `--white-35` rgba(255, 255, 255, 0.35) · `--white-40` rgba(255, 255, 255, 0.4) · `--white-45` rgba(255, 255, 255, 0.45) · `--white-80` rgba(255, 255, 255, 0.8) · `--white-90` rgba(255, 255, 255, 0.9)
+`--accent-00` rgba(239, 75, 75, 0) · `--accent-35` rgba(239, 75, 75, 0.35) · `--accent-40` rgba(239, 75, 75, 0.4) · `--accent-45` rgba(239, 75, 75, 0.45) · `--accent-70` rgba(239, 75, 75, 0.7) · `--accent-95` rgba(239, 75, 75, 0.95) · `--accent-light` #f36a6a · `--black` #000000 · `--black-35` rgba(0, 0, 0, 0.35) · `--black-40` rgba(0, 0, 0, 0.4) · `--black-45` rgba(0, 0, 0, 0.45) · `--black-50` rgba(0, 0, 0, 0.5) · `--green-18` rgba(22, 163, 74, 0.18) · `--green-25` rgba(22, 163, 74, 0.25) · `--green-30` rgba(22, 163, 74, 0.3) · `--green-35` rgba(22, 163, 74, 0.35) · `--green-45` rgba(22, 163, 74, 0.45) · `--green-60` rgba(22, 163, 74, 0.6) · `--green-light-85` rgba(43, 205, 104, 0.85) · `--green-lighter` #45e087 · `--grey-7` #070708 · `--grey-7-70` rgba(7, 7, 8, 0.7) · `--grey-15` #0f0f11 · `--grey-22-90` rgba(22, 22, 23, 0.9) · `--grey-31` #1f1f1f · `--grey-40-85` rgba(40, 40, 44, 0.85) · `--grey-58` #3a3a3d · `--grey-189` #bdbdc0 · `--grey-202` #cacacd · `--grey-208` #d0d0d3 · `--text-shade-06` rgba(235, 235, 236, 0.06) · `--text-shade-14` rgba(235, 235, 236, 0.14) · `--text-shade-16` rgba(235, 235, 236, 0.16) · `--text-shade-22` rgba(235, 235, 236, 0.22) · `--text-shade-28` rgba(235, 235, 236, 0.28) · `--text-shade-35` rgba(235, 235, 236, 0.35) · `--text-shade-40` rgba(235, 235, 236, 0.4) · `--text-shade-82` rgba(235, 235, 236, 0.82) · `--white` #ffffff · `--white-00` rgba(255, 255, 255, 0) · `--white-04` rgba(255, 255, 255, 0.04) · `--white-05` rgba(255, 255, 255, 0.05) · `--white-06` rgba(255, 255, 255, 0.06) · `--white-10` rgba(255, 255, 255, 0.1) · `--white-18` rgba(255, 255, 255, 0.18) · `--white-22` rgba(255, 255, 255, 0.22) · `--white-40` rgba(255, 255, 255, 0.4)
 
 **Mixed shades: a colour token mixed with clear or with another token (live-45 is LIVE's red at 45%).**
 
-`--accent-12` color-mix(in srgb, var(--accent) 12%, transparent) · `--accent-18` color-mix(in srgb, var(--accent) 18%, transparent) · `--accent-on-line-55` color-mix(in srgb, var(--accent) 55%, var(--line)) · `--live-10` color-mix(in srgb, var(--live) 10%, transparent) · `--live-12` color-mix(in srgb, var(--live) 12%, transparent) · `--live-45` color-mix(in srgb, var(--live) 45%, transparent) · `--live-55` color-mix(in srgb, var(--live) 55%, transparent) · `--live-on-surface-18` color-mix(in srgb, var(--live) 18%, var(--surface)) · `--warn-55` color-mix(in srgb, var(--warn) 55%, transparent) · `--warn-on-grey-20-14` color-mix(in srgb, var(--warn) 14%, var(--grey-20-85))
+`--accent-12` color-mix(in srgb, var(--accent) 12%, transparent) · `--accent-18` color-mix(in srgb, var(--accent) 18%, transparent) · `--live-10` color-mix(in srgb, var(--live) 10%, transparent) · `--live-12` color-mix(in srgb, var(--live) 12%, transparent) · `--live-45` color-mix(in srgb, var(--live) 45%, transparent) · `--live-55` color-mix(in srgb, var(--live) 55%, transparent) · `--live-on-surface-18` color-mix(in srgb, var(--live) 18%, var(--surface)) · `--warn-55` color-mix(in srgb, var(--warn) 55%, transparent)
 
 **Proportions: a share of the window (vw, vh, vmin), of the box a rule sits in (cqw, cqh), or a line's length in characters (measure-36 is 36 characters). They follow what they measure, not the text size.**
 
-`--box-height` 100cqh · `--box-width` 100cqw · `--cqw-20` 20cqw · `--measure-34` 34ch · `--measure-36` 36ch · `--measure-38` 38ch · `--measure-42` 42ch · `--vh-56` 56vh · `--vmin-1-8` 1.8vmin · `--vmin-4` 4vmin · `--vmin-4-5` 4.5vmin · `--vmin-11` 11vmin · `--vmin-13` 13vmin · `--vmin-22` 22vmin · `--vw-6` 6vw · `--vw-8` 8vw · `--vw-40` 40vw · `--vw-92` 92vw · `--window-height` 100dvh
+`--box-height` 100cqh · `--box-width` 100cqw · `--cqw-20` 20cqw · `--measure-34` 34ch · `--measure-42` 42ch · `--vh-56` 56vh · `--vw-6` 6vw · `--vw-92` 92vw · `--window-height` 100dvh
 
 **Spacing: padding, gaps, offsets and shadow distances, numbered as px ÷ 4 (--space-3 is 12 px).**
 
-`--space-0-25` 1 px · `--space-0-375` 1.5 px · `--space-0-5` 2 px · `--space-0-625` 2.5 px · `--space-0-75` 3 px · `--space-1` 4 px · `--space-1-125` 4.5 px · `--space-1-25` 5 px · `--space-1-375` 5.5 px · `--space-1-5` 6 px · `--space-1-625` 6.5 px · `--space-1-75` 7 px · `--space-2` 8 px · `--space-2-25` 9 px · `--space-2-5` 10 px · `--space-2-75` 11 px · `--space-3` 12 px · `--space-3-25` 13 px · `--space-3-5` 14 px · `--space-4` 16 px · `--space-4-25` 17 px · `--space-4-5` 18 px · `--space-5` 20 px · `--space-5-5` 22 px · `--space-6` 24 px · `--space-7` 28 px · `--space-7-5` 30 px · `--space-8` 32 px · `--space-8-5` 34 px · `--space-10` 40 px · `--space-12` 48 px · `--space-14` 56 px · `--space-16` 64 px · `--space-18` 72 px · `--space-offscreen` 9999 px
+`--space-0-25` 1 px · `--space-0-375` 1.5 px · `--space-0-5` 2 px · `--space-0-75` 3 px · `--space-1` 4 px · `--space-1-125` 4.5 px · `--space-1-25` 5 px · `--space-1-375` 5.5 px · `--space-1-5` 6 px · `--space-1-625` 6.5 px · `--space-1-75` 7 px · `--space-2` 8 px · `--space-2-25` 9 px · `--space-2-5` 10 px · `--space-2-75` 11 px · `--space-3` 12 px · `--space-3-5` 14 px · `--space-4` 16 px · `--space-4-25` 17 px · `--space-4-5` 18 px · `--space-5` 20 px · `--space-5-5` 22 px · `--space-6` 24 px · `--space-7` 28 px · `--space-7-5` 30 px · `--space-8` 32 px · `--space-8-5` 34 px · `--space-10` 40 px · `--space-12` 48 px · `--space-14` 56 px · `--space-16` 64 px · `--space-18` 72 px · `--space-offscreen` 9999 px
 
 **Small sizes (icons, dots, bars), numbered as px ÷ 4.**
 
@@ -236,10 +239,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 | `--dropdown-width` | 21.25rem | 340 px |
 | `--dropup-width` | 14.25rem | 228 px |
 | `--error-width` | 32.5rem | 520 px |
-| `--glow-length` | 7.5rem | 120 px |
-| `--glow-length-long` | 13.75rem | 220 px |
 | `--header-height` | 3.75rem | 60 px |
-| `--home-card-width` | 26.25rem | 420 px |
 | `--info-row` | 6.5rem | 104 px |
 | `--info-row-tall` | 10.5rem | 168 px |
 | `--mic-hear-width` | 4rem | 64 px |
@@ -267,11 +267,11 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Blurs, numbered as px ÷ 4.**
 
-`--blur-0-375` 1.5 px · `--blur-0-5` 2 px · `--blur-0-75` 3 px · `--blur-1` 4 px · `--blur-2` 8 px · `--blur-2-5` 10 px · `--blur-3` 12 px · `--blur-5-5` 22 px · `--blur-6` 24 px · `--blur-8` 32 px · `--blur-9` 36 px · `--blur-10` 40 px · `--blur-16` 64 px · `--blur-18` 72 px
+`--blur-0-5` 2 px · `--blur-1` 4 px · `--blur-2` 8 px · `--blur-5-5` 22 px · `--blur-8` 32 px
 
 **Text sizes beyond the scale above, named by their px; letter spacing in hundredths of an em.**
 
-`--text-11` 11 px · `--text-13-5` 13.5 px · `--text-14` 14 px · `--text-14-5` 14.5 px · `--text-17` 17 px · `--text-19` 19 px · `--text-22` 22 px · `--text-23-2` 23.2 px · `--text-28` 28 px · `--text-32` 32 px · `--text-44` 44 px · `--text-inherit` 1em · `--tracking-1` 0.01em · `--tracking-2` 0.02em · `--tracking-6` 0.06em · `--tracking-8` 0.08em · `--tracking-10` 0.1em
+`--text-11` 11 px · `--text-13-5` 13.5 px · `--text-14` 14 px · `--text-23-2` 23.2 px · `--text-28` 28 px · `--text-inherit` 1em · `--tracking-1` 0.01em · `--tracking-2` 0.02em · `--tracking-6` 0.06em · `--tracking-8` 0.08em · `--tracking-10` 0.1em
 
 **Durations, in milliseconds (--duration-120 is 120 ms).**
 
@@ -279,7 +279,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Easings.**
 
-`--ease-out` cubic-bezier(0.2, 0.8, 0.2, 1) · `--ease-out-expo` cubic-bezier(0.16, 1, 0.3, 1) · `--ease-out-quint` cubic-bezier(0.22, 1, 0.36, 1) · `--ease-standard` cubic-bezier(0.4, 0, 0.2, 1) · `--ease-glide` cubic-bezier(0.2, 0.7, 0.2, 1) (a layer's bar gliding between its shapes, its titles crossing)
+`--ease-out` cubic-bezier(0.2, 0.8, 0.2, 1) · `--ease-standard` cubic-bezier(0.4, 0, 0.2, 1) · `--ease-glide` cubic-bezier(0.2, 0.7, 0.2, 1) (a layer's bar gliding between its shapes, its titles crossing)
 
 **Layers, back to front: what sits over what.**
 
@@ -287,7 +287,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Window and box sizes**, named with `@custom-media` and used as `@media (--narrow)` or `@container (--tiny)`:
 
-`--short` max-height 20rem (320 px) · `--tiny` max-width 22.4375rem (359 px) · `--compact` max-width 40rem (640 px) · `--narrow` max-width 47.5rem (760 px)
+`--short` max-height 20rem (320 px) · `--tiny` max-width 22.4375rem (359 px) · `--compact` max-width 40rem (640 px) · `--narrow` max-width 47.5rem (760 px) · `--entry-step-1` to `--entry-step-4`, the steps the pages before the room grow by (from 1440 × 810 to 1920 × 1080, both ways at once)
 
 ## Controls
 
@@ -509,7 +509,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 ### Readable text
 
 - **Muted is the dimmest text, anywhere:** `--text-muted` on the page (6.9 : 1 on the ground), `--text-muted-glass` on panel glass (4.5 : 1 on the glass over white), `--text-muted-drawer` on a drawer (4 : 1 over the stage's light at its brightest). The dim grey is `--text-disabled`, only for a disabled control.
-- **11 px is the smallest text.** An avatar's initial is part of its picture, not text.
+- **11 px is the smallest text.** An avatar's initial is part of its picture, not text; so are the words of a picture drawn small and hidden from screen readers (the landing page's room, at the board's sizes: its stylesheet is marked a picture for the style check).
 - **The style check holds both:** 4.5 : 1 for the text colours (`--text`, `--text-muted`, `--accent`) on every surface, and for `--text`, `--text-muted-glass` and `--warn-glass` on the glass over white; 4 : 1 for `--text`, `--text-muted-drawer` and `--warn-drawer` on a drawer over the stage's light; no `font-size` under 11 px in any rule, and `--text-disabled` only in a disabled rule. Text uses those colours; a new text colour joins the check.
 
 ### Avatars and LIVE
@@ -613,21 +613,29 @@ A profile and Admin never take you out of the room: opened from it, they are a *
 
 ### Pages outside the room
 
-![The sign-in page on a desktop](images/design/sign-in.png)
+**The pages before the room** (the landing page, Sign in, Create your account, Is this you?) are the next version's design, exactly: their own palette and sizes (`--entry-*` tokens), on near-black (`#08080a`) with white dots drifting slowly under a fade from the top (22 s a step), the mark at the top left and its links at the right; everything grows in steps with the window (×1 to ×1.5 from 1440 × 810 to 1920 × 1080, `--entry-zoom`).
 
-Sign-in, request access (and request sent) and the room's queue, each in the **Page shell** (`home`, `form`, `waiting`, `message`, `wide`); the queue's card is the [Panel](#the-panel). A centred page has the mark (40 px) above its heading, the heading a `Headline`, the line under it a `PageText` lead (muted, the body's size); an error is the `ErrorNotice` box; a quiet note is small and muted.
-- **Sign-in:** "Go **LIVE** with your friends." and its line (see [Name and voice](#name-and-voice)), then "Continue with Google" (the white button, a link) and who can join.
+![The landing page](images/design/landing.png)
+
+- **The landing page:** the header (How it works, Sign in, Join now as a white pill); "Invite only" in a thin pill with an envelope; the headline "An easy **LIVE**, only on" and the mark, in Inter Tight 200 (84 px): LIVE a red neon sign (Quicksand, white-hot letters glowing red, hung on two thin wires) flickering every 7 s, the mark beside it lit and flickering on its own 9 s beat; "Got an invite? Start streaming now!"; Join now (a white pill with an arrow and a red glow under it). Under them a still picture of the room, its top edge lit by a red glow of three blurred layers drifting at their own pace (13, 17, 23 s). Join now leads to Create your account, Sign in to Sign in.
+- **Sign in and Create your account:** one frosted card in the middle (340 px, 20 px corners, blurred over the dots): the mark, the title (Inter Tight 500, 22 px), its line, "Continue with" and one button, **Google** (Google's own "G"); under a hairline, the way to the other card ("New to Xovê? Create an account", "Already have an account? Sign in"). A sign-in's error is the `ErrorNotice` box above Google. "Privacy" and "Terms" at the foot.
+- **While Google's window is open:** the page dims (black at 60%) under a small card: Google's "G" in a white circle, "Finish signing in in Google's window", "Pick your account there. Xovê carries on by itself.", Show Google's window and Cancel; the card's button reads "Waiting for Google…", greyed. Google's window opens small (500 × 600), centred over Xovê.
+- **Is this you?:** the card with the person's banner along its top, fading into it, and the banner's glow behind the card (blurred, brighter, half strength); the face (68 px, rounded 18 px, the picture or two initials) over the banner's edge, the name, the code on its own line, the title, Google's "G" beside the email, "Continue as <first name>" (a white button across the card), and "Not you? Use another account".
+
+![Sign in](images/design/sign-in.png) ![While Google's window is open](images/design/sign-in-waiting.png) ![Is this you?](images/design/is-this-you.png)
+
+Request access (and request sent) and the room's queue, each in the **Page shell** (`form`, `waiting`, `message`, `wide`); the queue's card is the [Panel](#the-panel). A centred page has the mark (40 px) above its heading, the heading a `Headline`, the line under it a `PageText` lead (muted, the body's size); an error is the `ErrorNotice` box; a quiet note is small and muted.
 ![Request access](images/design/request-access.png) ![Request sent, waiting for approval](images/design/request-sent.png)
 
 - **Can't reach Xovê** (`CantReachPage`), on the request-sent page's layout, when the app can't tell who's signed in:
   - **out of reach** (no answer, a timeout, or the proxy's 502–504): "Can't reach Xovê", "Trying again in N s." counting down, and "Reconnecting" in the quiet label pill with its grey dot beating; nothing to press. It tries again after 2, 4, 8, 16, 30 and 30 s;
   - **after those 6 tries:** "Check your connection and try again." with Try again (the primary button), which starts a new round;
   - **any other answer** (a 500, 403, 404, 429…): "Something went wrong", "Try again in a moment.", with Try again; pressed, it's a disabled "Please wait…" with a 14 px red spinner (a rotation; slower with reduced motion), off while it tries and for 5 s after a failure.
-  - Only the API's "nobody is signed in" (401) shows the sign-in page.
+  - Only the API's "nobody is signed in" (401) shows the landing page.
 
 ![Can't reach Xovê, retrying](images/design/cant-reach.png) ![Something went wrong](images/design/something-went-wrong.png)
 
-- **Request access:** "You need access" (or "Your request was declined"), its line, the note and Request access; once sent, "Request sent" with "Waiting for approval" in the soft label pill, its dot beating. At the foot, under a hairline, who's signed in (a person row) and "Use another account" (the quiet button).
+- **Request access:** "You need access" (or "Your request was declined"), its line, the note and Request access; once sent, "Request sent" with "Waiting for approval" in the soft label pill, its dot beating. At the foot, under a hairline, who's signed in (a person row) and "Use another account" (the quiet button), which opens Google's window with its account chooser, the page dimmed as on Sign in.
 
 - **Admin:** over the room or alone (above): who's waiting (each a card: a person row with the time, their note quoted with a red line, Approve and Decline) beside the members (person rows, each name opening their profile; Remove asks first; an admin says "Admin" in the solid label pill). One column on a narrow window.
 
@@ -678,6 +686,10 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 
 ## Rules for new work
 
+- **Every page before the room is the next version's design, 1:1** (#295): its own `--entry-*` tokens, nothing borrowed from the room's look; a change to one is checked against its board, pixel by pixel and effect by effect.
+- **Google only, in its own window** (#295): one provider button; Google opens in a small window centred over Xovê, and the page dims under a card saying where to finish until it's done or cancelled. A blocked window goes to Google in the same tab.
+- **A person is shown by their Xovê profile** (#295): wherever Xovê asks who someone is, it shows their banner, face, name and code (the code always on its own line, never on the name's), and their Google email beside Google's "G", without words.
+- **Lit things flicker on their own beat** (#295): a neon sign's flicker (dims three times a beat, step by step), each lit thing on its own length, so they never blink together; with reduced motion, nothing moves.
 - **Use the tokens.** Every colour, size, duration, easing, layer and window size comes from `tokens.css` ([Tokens](#tokens)), sizes in rem. A new one is a design decision: it needs an approved draft first, then it lands in `tokens.css` and here.
 - **Red means the brand, live, or the cue.** Don't use it for anything else.
 - **The cue** (`shared/components/cue`) is how the app points at a control: a sharp 1.5 px red border pulsing in place (never a spreading ring), with a slight glow around it like the stage's ambilight (14 px, the red at 35%); two slow 1 s pulses, then lit and still until the next press anywhere else (or the panel closing). With reduced motion, lit and still from the start. It's a ring of its own over the control, drawn anew for each request, so the control keeps its shadow and focus; round a picker, it takes the open list in too.
@@ -734,7 +746,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A status or a role is a label pill** in red (soft for a status, solid for a role), or grey (quiet) for a status that isn't red news ("Reconnecting"), never a pill of its own; a dot that beats uses the app's one beat (`@keyframes beat` in `global.css`), as LIVE's does.
 - **Every page outside the room is on the Page shell;** a profile and Admin are screens over the room instead (or alone under its header). The phone notice is the one exception: it stands in for the whole app on a phone, with its own frame clear of the phone's bars.
 - **One exception to the tokens:** Google's sign-in button, white with Google's "G" in Google's own colours, as their rules ask.
-- **One page for every "can't tell who you are"** (a rule for the whole app): the request-sent page's layout, never the sign-in page, which only a real "not signed in" shows.
+- **One page for every "can't tell who you are"** (a rule for the whole app): the request-sent page's layout, never the landing page, which only a real "not signed in" shows.
 - **What the app retries on its own offers nothing to press** (a rule for the whole app): automatic retries are paced by the app alone, so nobody can set them off faster than their timers.
 - **A retry button can't be spammed** (a rule for the whole app): pressed, it turns into a disabled "Please wait…" with a small red spinner while it tries, and stays off a moment after a failure; or it goes away with the round it starts.
 - **Errors say nothing specific** (a rule for the whole app): plain headlines ("Can't reach Xovê", "Something went wrong"), never a code, a cause or a detail about the server.

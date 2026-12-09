@@ -1,9 +1,10 @@
 // The app's room with fake people and moving pictures, in a real browser.
 // Query: ?s=live|portrait|facecam|empty (who is live),
 // &mycam=portrait or #mycam (my own camera held upright),
-// &page=home|request|pending|admin|waiting|offered (the other pages, the room's queue, a seat offered); &page=home&error=<code>
-// shows the sign-in page's error; &page=request&fail=request makes the API refuse the request;
-// &page=admin&withAdmin=1 adds an admin to the members.
+// &page=home|sign-in|create-account|is-this-you|request|pending|admin|waiting|offered (the other pages, the room's queue, a seat
+// offered); &page=sign-in&error=<code> shows a sign-in's error on Sign in; &page=request&fail=request makes the API refuse the request;
+// &page=admin&withAdmin=1 adds an admin to the members. &google=blocked: the browser blocks Google's window
+// (`google-window.ts`).
 // &page=profile (mine, at /profile, which opens /u/<my code>); &page=person&code=P0000002 (someone's).
 // &comments=1: comments on Marina's profile (Rafa's, with Marina's reply) and on mine (Rafa's);
 // &comments=off: mine are turned off; &comments=many: twelve on Marina's and on mine, so the profiles scroll.
@@ -33,6 +34,7 @@ import { FakeEventSource } from "@testing/fakes/event-source.fake";
 import { FakeTrack, lastRoom, rooms } from "@testing/fakes/livekit.fake";
 import { harnessName, harnessQuery } from "./query";
 import { installRoomPanel } from "./room";
+import { installGoogleWindow } from "./google-window";
 
 type Scene = { w: number; h: number; draw: (c: CanvasRenderingContext2D, t: number) => void };
 const scenes: Record<string, Scene> = {
@@ -193,17 +195,20 @@ const scenario = params.get("s") ?? "empty";
 
 // &page=: the pages other than the room, to check them on every device too.
 const page = params.get("page");
+const signedOut = page === "home" || page === "sign-in" || page === "create-account";
 const server = installFakeApi({
-  me:
-    page === "home"
-      ? null
-      : aUser({
-          name: "Henrique Brauveres",
-          // &as=none: someone not let in yet, on any page (the profile pages send them away).
-          status:
-            page === "request" || params.get("as") === "none" ? "NONE" : page === "pending" ? "PENDING" : "MEMBER",
-          admin: page === "admin" || params.get("admin") === "1",
-        }),
+  me: signedOut
+    ? null
+    : aUser({
+        name: "Henrique Brauveres",
+        // &as=none: someone not let in yet, on any page (the profile pages send them away).
+        status: page === "request" || params.get("as") === "none" ? "NONE" : page === "pending" ? "PENDING" : "MEMBER",
+        admin: page === "admin" || params.get("admin") === "1",
+        // &page=is-this-you: back after days away, asked "Is this you?" first.
+        ...(page === "is-this-you"
+          ? { email: "henrique@example.com", code: "P0000999", picture: null, confirm: true }
+          : {}),
+      }),
   // Admin's lists, on its page or opened over the room by an admin (&admin=1).
   ...(page === "admin" || params.get("admin") === "1"
     ? {
@@ -236,6 +241,9 @@ const server = installFakeApi({
 // API's events would, and a test changes the fake through `__server`, then `tell()`s it.
 (globalThis as Record<string, unknown>).EventSource = FakeEventSource;
 (window as unknown as { __server: typeof server }).__server = server;
+installGoogleWindow(params.get("google") === "blocked", (me) => {
+  server.me = aUser({ name: "Bruno Lima", email: "bruno@example.com", status: "NONE", ...me });
+});
 const meAnswer = params.get("me");
 if (meAnswer === "down") server.unreachable.add("GET /api/me");
 if (meAnswer === "fail") server.failures.set("GET /api/me", { status: 500 });
@@ -541,7 +549,10 @@ void wait().then(() =>
 
 const startAt =
   {
-    home: params.get("error") ? `/?error=${params.get("error")}` : "/",
+    home: "/",
+    "sign-in": params.get("error") ? `/sign-in?error=${params.get("error")}` : "/sign-in",
+    "create-account": "/create-account",
+    "is-this-you": "/is-this-you",
     request: "/request-access",
     pending: "/request-access",
     admin: "/admin",

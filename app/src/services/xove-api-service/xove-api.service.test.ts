@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { installFakeApi } from "../../testing/fakes/api.fake";
+import { aUser, installFakeApi } from "../../testing/fakes/api.fake";
 import { aRecentImage } from "../../testing/factories/recent-image.factory";
 import { api, ApiError } from "./xove-api.service";
 
@@ -63,6 +63,18 @@ describe("api client", () => {
 
     await api.streams.watching(null);
     expect(server.calls.at(-1)!.body).toEqual({});
+  });
+
+  it("Continue as … tells the API it's me, with the CSRF token", async () => {
+    const server = installFakeApi({ me: aUser({ confirm: true }) });
+    document.cookie = "XSRF-TOKEN=abc-123";
+
+    await api.confirmMe();
+
+    const call = server.calls.at(-1)!;
+    expect(call.method + " " + call.path).toBe("POST /api/me/confirm");
+    expect(call.headers["X-XSRF-TOKEN"]).toBe("abc-123");
+    expect(server.me?.confirm).toBe(false);
   });
 
   it("sends an empty message as null", async () => {

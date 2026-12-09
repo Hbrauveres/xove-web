@@ -8,6 +8,7 @@ import {
   CAP,
   DECIMALS,
   DOT_R,
+  ENTRY_DRAWING,
   E_BAR_SHORT,
   GAP,
   HALF,
@@ -154,3 +155,9 @@ export function iconMark(optical: Optical = "large") {
 /** Points as an SVG `points` attribute. */
 export const pointsAttr = (points: readonly Point[]) =>
   points.map(([x, y]) => `${+x.toFixed(DECIMALS)},${+y.toFixed(DECIMALS)}`).join(" ");
+
+/** The next version's symbol: its corners, the top right red, around the record button. */
+export function entryMark() {
+  const { viewBox, frame, arm, stroke, ring, dot } = ENTRY_DRAWING;
+  return { viewBox, corners: corners(frame, arm, stroke), ring, dot };
+}

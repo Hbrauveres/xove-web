@@ -6,20 +6,6 @@ import { APP_PX, computed, LOOK, SIZE } from "../support/looks.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { sharingMyScreen } from "./where.ts";
 
-test("F-text-blocks.1 a headline's key words are red capitals, written as a word", async ({ page }, info) => {
-  await openScene(page, "page=home");
-  const heading = page.getByRole("heading", { name: /^Go live with/ });
-  const live = heading.locator("em");
-  await observe(page, info, { heading }, async () => {
-    await pointAway(page);
-  });
-  await expect.soft(live).toHaveText("live");
-  expect.soft(await live.evaluate((e) => (e as HTMLElement).innerText)).toBe("LIVE");
-  await expect.soft(live).toHaveCSS("color", await computed(page, "color", LOOK.accent));
-  await expect.soft(live).toHaveCSS("font-style", "normal");
-  await expect.soft(heading).toHaveCSS("font-family", await computed(page, "font-family", LOOK.fontDisplay));
-});
-
 test("F-text-blocks.2 a card's title: 16 px in the display type, its count's chip centred beside it, a quiet line under it", async ({
   page,
 }, info) => {
@@ -49,14 +35,20 @@ test("F-text-blocks.2 a card's title: 16 px in the display type, its count's chi
 test("F-text-blocks.3 an error notice: a red-tinted box with a red border, read out as it appears", async ({
   page,
 }, info) => {
-  await openScene(page, "page=home&error=login-failed");
+  await openScene(page, "page=sign-in&error=login-failed");
   const notice = page.getByRole("alert");
   await observe(page, info, { notice }, async () => {
     await pointAway(page);
   });
   await expect.soft(notice).toHaveCSS("background-color", await computed(page, "background-color", LOOK.alertTint));
   await expect.soft(notice).toHaveCSS("border-top-color", await computed(page, "border-top-color", LOOK.alertLine));
-  await expect.soft(notice).toHaveCSS("border-top-width", await computed(page, "width", SIZE.hairline));
+  // A hairline: one pixel of the screen, however much the card around it grows with the window.
+  const border = await notice.evaluate((e) => {
+    let zoom = 1;
+    for (let at: Element | null = e; at; at = at.parentElement) zoom *= Number(getComputedStyle(at).zoom) || 1;
+    return parseFloat(getComputedStyle(e).borderTopWidth) * zoom * devicePixelRatio;
+  });
+  expect.soft(border).toBeCloseTo(1, 1);
   await expect.soft(notice).toHaveCSS("color", await computed(page, "color", LOOK.text));
   await expect.soft(notice).toHaveCSS("font-size", await computed(page, "font-size", SIZE.noticeText));
 });
