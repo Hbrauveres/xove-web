@@ -23,6 +23,7 @@ export function Dropdown({
   up = false,
   className,
   width,
+  grow = "down",
   children,
 }: DropdownProps) {
   const id = useId();
@@ -40,6 +41,8 @@ export function Dropdown({
   useKeptInside(panel, mounted && align === "middle");
 
   if (!mounted) return null;
+  const corner = grow === "corner";
+  const track = rolledOut ? "1fr" : "0fr";
   return (
     <div
       ref={panel}
@@ -49,10 +52,20 @@ export function Dropdown({
       tabIndex={-1}
       className={[styles.panel, styles[align], up && styles.up, className].filter(Boolean).join(" ")}
       // The roll is the height only: a clip, fade or filter here would stop the glass's blur.
-      style={{ gridTemplateRows: rolledOut ? "1fr" : "0fr", width }}
+      style={{ gridTemplateRows: track, gridTemplateColumns: corner ? track : undefined, width }}
       data-rolled={rolledOut ? "out" : "up"}
+      data-grow={grow}
     >
-      <Panel className={styles.glass}>{children}</Panel>
+      <Panel className={styles.glass}>
+        {corner ? (
+          // Its whole width while the glass grows around it, so its rows never reflow.
+          <div className={styles.cornerContent} style={{ width }} data-corner-content>
+            {children}
+          </div>
+        ) : (
+          children
+        )}
+      </Panel>
     </div>
   );
 }

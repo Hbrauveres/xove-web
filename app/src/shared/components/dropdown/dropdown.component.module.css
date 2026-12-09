@@ -29,6 +29,45 @@
   right: 0;
 }
 
+/*
+ * Grown from its top-right corner (the bell's list): its width grows with its height, from the right,
+ * then its content fades in; closing, the content goes first, then it shrinks back into the corner.
+ */
+.panel[data-grow="corner"] {
+  justify-content: end;
+}
+
+.panel[data-grow="corner"][data-rolled="out"] {
+  transition:
+    grid-template-rows var(--duration-260) var(--ease-out),
+    grid-template-columns var(--duration-260) var(--ease-out);
+}
+
+.panel[data-grow="corner"][data-rolled="up"] {
+  transition:
+    grid-template-rows var(--duration-150) var(--ease-standard) var(--duration-100),
+    grid-template-columns var(--duration-150) var(--ease-standard) var(--duration-100);
+}
+
+.panel[data-grow="corner"] .glass {
+  min-width: 0;
+}
+
+.cornerContent {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-height: 0;
+  width: var(--dropdown-width);
+  opacity: 0;
+  transition: opacity var(--duration-100) var(--ease-standard);
+}
+
+.panel[data-rolled="out"] .cornerContent {
+  opacity: 1;
+  transition: opacity var(--duration-120) var(--ease-out) var(--duration-260);
+}
+
 .start {
   left: 0;
 }
@@ -62,10 +101,22 @@
     width: auto !important; /* full width in a narrow window, whatever the panel's own width */
     transform: none;
   }
+
+  /* Full width there: it grows by its height only, as every panel does. */
+  .panel[data-grow="corner"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cornerContent {
+    width: auto !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .panel[data-grow="corner"][data-rolled],
+  .cornerContent,
+  .panel[data-rolled="out"] .cornerContent {
     transition: none;
   }
 }

@@ -13,7 +13,10 @@ const HIDDEN = 0.05;
 
 const box = (f: LiveFrame, name: string) => f.seen[name]?.box ?? null;
 const opacity = (f: LiveFrame, name: string) => (box(f, name) ? (f.seen[name]?.opacity ?? 0) : 0);
-const shown = (f: LiveFrame) => (box(f, "glass")?.w ?? 0) > SAME && (box(f, "glass")?.h ?? 0) > SAME;
+/** Its two hairline borders: rolled up, before the first frame of the growth, the glass is only those. */
+const BORDERS = 2;
+const shown = (f: LiveFrame) =>
+  (box(f, "glass")?.w ?? 0) > BORDERS + SAME && (box(f, "glass")?.h ?? 0) > BORDERS + SAME;
 
 /** The frames (by time) where the glass's top-right corner wasn't where it ends: it grows from that corner. */
 export function cornerMoves(frames: readonly LiveFrame[], right: number, top: number): number[] {

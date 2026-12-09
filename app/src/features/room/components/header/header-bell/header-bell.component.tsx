@@ -8,6 +8,7 @@ import { useNow } from "@shared/hooks/use-now.hook";
 import { useOpenScreen } from "@shared/hooks/use-open-screen.hook";
 import { useWithCommentNotices } from "./hooks/use-with-comment-notices.hook";
 import { ACTIVITY_TICK_MS } from "../../../constants/activity.constants";
+import { ACTIVITY_WIDTH } from "./constants/bell.constants";
 import { HeaderActivityList } from "../header-activity-list";
 import styles from "./header-bell.component.module.css";
 import { useActivitySeen } from "./hooks/use-activity-seen.hook";
@@ -53,7 +54,15 @@ export function HeaderBell(props: HeaderBellProps) {
         </IconButton>
       </Tooltip>
 
-      <Dropdown open={open} label="Activity" anchor={anchor} onClose={close} align="middle">
+      <Dropdown
+        open={open}
+        label="Activity"
+        anchor={anchor}
+        onClose={close}
+        align="end"
+        width={ACTIVITY_WIDTH}
+        grow="corner"
+      >
         <PanelSection scroll>
           <HeaderActivityList
             events={events}

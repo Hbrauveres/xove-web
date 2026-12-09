@@ -117,4 +117,52 @@ describe("dropdown", () => {
     expect(opened).toHaveAttribute("data-rolled", "up");
     await waitFor(() => expect(panel("People")).not.toBeInTheDocument());
   });
+
+  it("grown from its corner, its width follows the roll as its height does, its content at its full width", async () => {
+    const user = onFakeClock();
+    function Corner() {
+      const [open, setOpen] = useState(false);
+      const anchor = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={anchor}>
+          <button type="button" onClick={() => setOpen(!open)}>
+            Bell
+          </button>
+          <Dropdown
+            open={open}
+            label="Bell panel"
+            anchor={anchor}
+            onClose={() => setOpen(false)}
+            width={400}
+            grow="corner"
+          >
+            <PanelSection>
+              <p>Inside</p>
+            </PanelSection>
+          </Dropdown>
+        </div>
+      );
+    }
+    render(<Corner />);
+    await user.click(screen.getByRole("button", { name: "Bell" }));
+    const shown = panel("Bell")!;
+    await waitFor(() => expect(shown).toHaveAttribute("data-rolled", "out"));
+    expect(shown.style.gridTemplateColumns).toBe("1fr");
+    expect(shown.style.gridTemplateRows).toBe("1fr");
+    expect(shown).toHaveAttribute("data-grow", "corner");
+    // The content keeps the whole width while the glass grows around it: the rows never reflow.
+    expect(screen.getByText("Inside").closest("[data-corner-content]")).toHaveStyle({ width: "400px" });
+
+    await user.click(screen.getByRole("button", { name: "Bell" }));
+    expect(shown.style.gridTemplateColumns).toBe("0fr");
+  });
+
+  it("unrolled down, as by default, its width never moves", async () => {
+    const user = onFakeClock();
+    render(<Trigger name="People" />);
+    await user.click(screen.getByRole("button", { name: "People" }));
+    await waitFor(() => expect(panel("People")).toHaveAttribute("data-rolled", "out"));
+    expect(panel("People")!.style.gridTemplateColumns).toBe("");
+    expect(panel("People")!.querySelector("[data-corner-content]")).toBeNull();
+  });
 });

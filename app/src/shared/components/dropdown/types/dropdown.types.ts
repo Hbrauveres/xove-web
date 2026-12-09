@@ -20,5 +20,10 @@ export interface DropdownProps {
   className?: string | undefined;
   /** Its width, when not the usual 340 px. */
   width?: number;
+  /**
+   * How it opens: unrolled downward (`down`), or grown down and leftward from its top-right corner
+   * (`corner`, with `align="end"`), its content fading in once it's open and out before it shrinks.
+   */
+  grow?: "down" | "corner";
   children: ReactNode;
 }
