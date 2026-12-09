@@ -96,15 +96,39 @@ export function smallTextProblems(tokens: Map<string, string>) {
     .map(([name, value]) => `--${name} is ${value}: text is never smaller than 11 px`);
 }
 
-/** Text set under 11 px anywhere: a `font-size` whose token, or own value, is smaller. */
+/**
+ * A stylesheet that says it draws a picture (a comment `check-styles: a picture`), whose text is
+ * part of the drawing at the drawing's scale and hidden from screen readers (the landing page's room,
+ * drawn small): its text may be under 11 px.
+ */
+export const PICTURE_MARK = "check-styles: a picture";
+
+const isPicture = (root: Root) => {
+  let marked = false;
+  root.walkComments((c) => void (marked ||= c.text.includes(PICTURE_MARK)));
+  return marked;
+};
+
+/** A declaration's font size in rem: `font-size`'s value, or the size in a `font` shorthand. */
+function remOf(prop: string, value: string, tokens: Map<string, string>) {
+  const parts = prop === "font" ? value.split(/\s+/).map((part) => part.split("/")[0] ?? "") : [value.trim()];
+  for (const part of parts) {
+    const name = /^var\(--([\w-]+)\)$/.exec(part)?.[1];
+    const resolved = name ? tokens.get(name) : part;
+    const rem = /^([\d.]+)rem$/.exec(resolved ?? "")?.[1];
+    if (rem !== undefined) return { shown: part, resolved, rem: parseFloat(rem) };
+  }
+  return undefined;
+}
+
+/** Text set under 11 px anywhere but in a picture: a `font-size` or `font` whose token, or own value, is smaller. */
 export function smallFontProblems(root: Root, file: string, tokens: Map<string, string>) {
   const problems: string[] = [];
-  root.walkDecls("font-size", (d) => {
-    const name = /^var\(--([\w-]+)\)$/.exec(d.value.trim())?.[1];
-    const value = name ? tokens.get(name) : d.value.trim();
-    const rem = /^([\d.]+)rem$/.exec(value ?? "")?.[1];
-    if (rem !== undefined && parseFloat(rem) < SMALLEST_TEXT_REM)
-      problems.push(`${file}: font-size ${d.value} is ${value}: text is never smaller than 11 px`);
+  if (isPicture(root)) return problems;
+  root.walkDecls(/^font(-size)?$/, (d) => {
+    const size = remOf(d.prop, d.value, tokens);
+    if (size && size.rem < SMALLEST_TEXT_REM)
+      problems.push(`${file}: ${d.prop} ${size.shown} is ${size.resolved}: text is never smaller than 11 px`);
   });
   return problems;
 }

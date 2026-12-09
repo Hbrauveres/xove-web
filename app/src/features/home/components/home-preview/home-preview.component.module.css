@@ -1,3 +1,6 @@
+/* check-styles: a picture. Its words are part of the drawing, at the board's sizes, hidden from screen
+   readers (the region is named "Xovê's room"). */
+
 /* The room, drawn small and still: from where the page places it down to the window's bottom edge and past it. */
 .preview {
   position: absolute;

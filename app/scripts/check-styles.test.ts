@@ -5,6 +5,7 @@ import {
   contrastProblems,
   disabledColourProblems,
   smallFontProblems,
+  PICTURE_MARK,
   smallTextProblems,
   faviconProblems,
   glassFilterProblems,
@@ -138,6 +139,22 @@ describe("readable text", () => {
       "a.css: font-size var(--size-2-5) is 0.625rem: text is never smaller than 11 px",
     ]);
     expect(css(".a { font-size: 0.5rem; }")).toHaveLength(1);
+  });
+
+  it("reads the size inside a font shorthand, not its weight or its family", () => {
+    const sizes = tokens(":root { --size-2: 0.5rem; --text-11: 0.6875rem; --font-mono: monospace; }");
+    const css = (rule: string) => smallFontProblems(postcss.parse(rule), "a.css", sizes);
+    expect(css(".a { font: 500 var(--text-11) var(--font-mono); }")).toEqual([]);
+    expect(css(".a { font: 600 var(--size-2)/1.2 var(--font-mono); }")).toEqual([
+      "a.css: font var(--size-2) is 0.5rem: text is never smaller than 11 px",
+    ]);
+  });
+
+  it("lets a picture's text be drawn small, only in a stylesheet marked as a picture", () => {
+    const sizes = tokens(":root { --size-2: 0.5rem; }");
+    const css = (sheet: string) => smallFontProblems(postcss.parse(sheet), "a.css", sizes);
+    expect(css(`/* ${PICTURE_MARK}: the room, drawn small */ .chip { font-size: var(--size-2); }`)).toEqual([]);
+    expect(css("/* the room, drawn small */ .chip { font-size: var(--size-2); }")).toHaveLength(1);
   });
 
   it("allows the disabled colour only on a disabled control", () => {

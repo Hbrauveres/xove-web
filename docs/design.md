@@ -509,7 +509,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 ### Readable text
 
 - **Muted is the dimmest text, anywhere:** `--text-muted` on the page (6.9 : 1 on the ground), `--text-muted-glass` on panel glass (4.5 : 1 on the glass over white), `--text-muted-drawer` on a drawer (4 : 1 over the stage's light at its brightest). The dim grey is `--text-disabled`, only for a disabled control.
-- **11 px is the smallest text.** An avatar's initial is part of its picture, not text.
+- **11 px is the smallest text.** An avatar's initial is part of its picture, not text; so are the words of a picture drawn small and hidden from screen readers (the landing page's room, at the board's sizes: its stylesheet is marked a picture for the style check).
 - **The style check holds both:** 4.5 : 1 for the text colours (`--text`, `--text-muted`, `--accent`) on every surface, and for `--text`, `--text-muted-glass` and `--warn-glass` on the glass over white; 4 : 1 for `--text`, `--text-muted-drawer` and `--warn-drawer` on a drawer over the stage's light; no `font-size` under 11 px in any rule, and `--text-disabled` only in a disabled rule. Text uses those colours; a new text colour joins the check.
 
 ### Avatars and LIVE
