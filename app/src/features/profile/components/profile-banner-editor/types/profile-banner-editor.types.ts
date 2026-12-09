@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EditorPlace } from "../../profile-editor-card";
+import type { EditorPlace } from "../../../types/editor-place.types";
 import type { BannerSource } from "@shared/types/banner-look.types";
 import type { SaveStep } from "../../../types/banner-draft.types";
 
@@ -15,6 +15,11 @@ export interface ProfileBannerEditorProps {
   /** The banner's picture removed, at once (after asking); the editor stays open. */
   onRemove: () => Promise<void>;
   onClose: () => void;
+  /** Its look as it changes: the colours' paint, or null on Image (the step's glow follows it). */
+  onLook?: ((paint: string | null) => void) | undefined;
   /** The dice's numbers: the browser's own, or a test's. */
   random?: (() => number) | undefined;
 }
+
+/** What the editor's state is made from: its props, but where it opens and the face. */
+export type BannerEditorState = Omit<ProfileBannerEditorProps, "place" | "face">;

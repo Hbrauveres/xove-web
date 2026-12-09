@@ -25,7 +25,7 @@ export const WHEEL_RATE = 0.0015;
 /** A mouse that scrolls by lines: about this many pixels a line. */
 export const LINE_PIXELS = 33;
 /**
- * The photo area, drawn at twice its size on the page, all of it kept (workspace spec 0296): the picture's is its
+ * The photo area, drawn at twice its size on the page, all of it kept: the picture's is its
  * round crop, the banner's the card's banner. `kept` is the kept part's width.
  */
 export const STAGE_SIZE: Record<ImageKind, StageSize> = {

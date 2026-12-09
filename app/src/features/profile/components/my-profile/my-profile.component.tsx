@@ -12,8 +12,9 @@ import { ProfilePictureEditor } from "../profile-picture-editor";
 import { ProfileMessage } from "../profile-message";
 import { ProfileNamePiece } from "../profile-name-piece";
 import { ProfileView } from "../profile-view";
-import { useMyProfile } from "./hooks/use-my-profile.hook";
-import { imageEdits } from "./utils/image-edits.util";
+import { useMyProfile } from "../../hooks/use-my-profile.hook";
+import { bannerSource } from "../../utils/banner-source.util";
+import { imageEdits } from "../../utils/image-edits.util";
 import { usePieceEdit } from "./hooks/use-piece-edit.hook";
 import type { MyProfileProps } from "./types/my-profile.types";
 
@@ -30,13 +31,7 @@ export function MyProfile({ place }: MyProfileProps) {
   const { profile } = mine;
   const hue = hueOf(profile.code);
   const images = imageEdits(change);
-  const bannerSource = {
-    banner: profile.banner,
-    colours: profile.bannerColours,
-    shows: profile.bannerShows,
-    code: profile.code,
-    hue,
-  };
+  const source = bannerSource(profile);
   return (
     <ProfileView
       profile={profile}
@@ -53,7 +48,7 @@ export function MyProfile({ place }: MyProfileProps) {
             window={(close) => (
               <ProfilePictureEditor
                 place="dialog"
-                banner={<ProfileBanner size="fill" {...bannerSource} />}
+                banner={<ProfileBanner size="fill" {...source} />}
                 initial={<Face name={profile.name} hue={hue} photo={null} size={EDITOR_FACE} />}
                 onClose={close}
                 {...images.picture}
@@ -68,7 +63,7 @@ export function MyProfile({ place }: MyProfileProps) {
               <ProfileBannerEditor
                 place="dialog"
                 face={<Face name={profile.name} hue={hue} photo={profile.picture} size={EDITOR_SMALL_FACE} />}
-                source={bannerSource}
+                source={source}
                 onClose={close}
                 {...images.banner}
               />

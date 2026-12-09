@@ -9,7 +9,7 @@ const goTo = (to: string): RouteAccess => ({ kind: "redirect", to });
 /** Where a signed-in person belongs: members and admins in the room, anyone else at request access. */
 const homeFor = (status: string, admin: boolean) => (status === "MEMBER" || admin ? "/room" : "/request-access");
 
-/** A member with "Set up your profile" still to do (workspace spec 0296). */
+/** A member with "Set up your profile" still to do. */
 const toSetUp = (me: Me) => me.status === "MEMBER" && !!me.setUp;
 
 /** For a signed-in person, each page's rule. */
@@ -31,9 +31,15 @@ export function routeAccess(rule: RouteRule, state: AuthState): RouteAccess {
   // Can't tell who's signed in: every page says so, whoever it's for.
   if (state.status === "unreachable" || state.status === "failed") return { kind: "cantReach", state };
   if (state.status === "signedOut") return rule === "signed-out" ? SHOW : goTo("/");
-  // Asked "Is this you?" (back after days away, or signed in again): that page first, whichever was opened.
-  if (state.me.confirm && rule !== "confirm") return goTo("/is-this-you");
-  // Then "Set up your profile", once, before anything else.
-  if (!state.me.confirm && toSetUp(state.me) && rule !== "set-up") return goTo("/set-up");
-  return SIGNED_IN[rule](state.me);
+  return firstStep(state.me, rule) ?? SIGNED_IN[rule](state.me);
+}
+
+/**
+ * A page that comes before any other: "Is this you?" (back after days away, or signed in again), whichever was
+ * opened; then "Set up your profile", once. None, or that page itself: null.
+ */
+function firstStep(me: Me, rule: RouteRule): RouteAccess | null {
+  if (me.confirm) return rule === "confirm" ? null : goTo("/is-this-you");
+  if (toSetUp(me) && rule !== "set-up") return goTo("/set-up");
+  return null;
 }

@@ -127,6 +127,17 @@ describe("the banner editor", () => {
     await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Random colours" })).toBeNull());
   });
 
+  it("tells its look as it changes, for the step's glow: the colours' paint, or none on Image", async () => {
+    const onLook = vi.fn();
+    editor({ onLook });
+    const first = onLook.mock.lastCall?.[0];
+    expect(first).toEqual(expect.any(String));
+    await userEvent.click(screen.getByRole("button", { name: "Random colours" }));
+    expect(onLook.mock.lastCall?.[0]).not.toBe(first);
+    await userEvent.click(screen.getByRole("tab", { name: "Image" }));
+    expect(onLook).toHaveBeenLastCalledWith(null);
+  });
+
   it("in Set up your profile, is the step's card itself, with the face under the banner", () => {
     editor({ place: "step", face: <span>my face</span> });
     expect(screen.queryByRole("dialog")).toBeNull();

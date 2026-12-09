@@ -12,7 +12,7 @@ import { usePictureEditor } from "./hooks/use-picture-editor.hook";
 import type { ProfilePictureEditorProps } from "./types/profile-picture-editor.types";
 
 /**
- * My picture's editor, in its card (workspace spec 0296): my banner along the top, the photo in the large round crop
+ * My picture's editor, in its card: my banner along the top, the photo in the large round crop
  * over its edge with "Click and drag to adjust" under it; the zoom; the recent pictures; Change and the trash on the
  * left, Cancel and Save on the right. It opens on the picture in use, where it was left (the circle dark till it
  * comes); the wheel zooms anywhere on the card. With no picture, my initial: a click chooses one.

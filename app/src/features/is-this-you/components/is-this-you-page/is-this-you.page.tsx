@@ -1,19 +1,21 @@
 import { useState } from "react";
 import { EntryCard } from "@shared/components/entry-card";
 import { EntryCardFoot } from "@shared/components/entry-card-foot";
+import { EntryGlow } from "@shared/components/entry-glow";
+import { EntryPerson } from "@shared/components/entry-person";
 import { EntryShell } from "@shared/components/entry-shell";
 import { GoogleMark } from "@shared/components/google-mark";
 import { GoogleWait } from "@shared/components/google-wait";
 import { ProfileBanner } from "@shared/components/profile-banner";
 import { useSwitchAccount } from "@shared/hooks/use-switch-account.hook";
 import { useAuth } from "@shared/stores/auth-store";
-import { IsThisYouPerson } from "../is-this-you-person";
+import { bannerOf } from "./utils/me-banner.util";
 import { IS_THIS_YOU_LINKS } from "./constants/is-this-you.constants";
 import styles from "./is-this-you.page.module.css";
-import { bannerOf, firstName } from "./utils/is-this-you.util";
+import { firstName } from "./utils/is-this-you.util";
 
 /**
- * "Is this you?": the person's Xovê profile as it is now (banner and its glow, picture, name, code)
+ * "Is this you?": the person's Xovê profile as it is now (banner and its glow, the round picture, name, code)
  * and their Google email. Continue goes in; Use another account opens Google's chooser.
  */
 export function IsThisYouPage() {
@@ -37,9 +39,9 @@ export function IsThisYouPage() {
       <EntryCard
         label="Is this you?"
         behind={
-          <div className={styles.glow} aria-hidden="true">
+          <EntryGlow>
             <ProfileBanner size="fill" {...banner} />
-          </div>
+          </EntryGlow>
         }
         top={
           <div className={styles.top} aria-hidden="true">
@@ -47,7 +49,9 @@ export function IsThisYouPage() {
           </div>
         }
       >
-        <IsThisYouPerson name={me.name} code={me.code} picture={me.picture} />
+        <div className={styles.who}>
+          <EntryPerson name={me.name} code={me.code} picture={me.picture} />
+        </div>
         <h1 className={styles.title}>Is this you?</h1>
         <p className={styles.email}>
           <GoogleMark size={14} label="Google" />

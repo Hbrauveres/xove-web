@@ -1,23 +1,14 @@
-/* The banner's glow behind the card: the same banner, blurred and brighter, a little above it. */
-.glow {
-  position: absolute;
-  top: var(--entry-glow-top);
-  left: calc(50% - var(--entry-glow-width) / 2);
-  width: var(--entry-glow-width);
-  height: var(--entry-glow-tall);
-  overflow: hidden;
-  border-radius: var(--entry-glow-corner);
-  opacity: var(--entry-glow-strength);
-  filter: var(--entry-ambilight);
-  pointer-events: none;
-}
-
 /* The banner along the card's top edge, fading down into it. */
 .top {
   position: relative;
   height: var(--entry-banner-height);
   margin: calc(-1 * var(--entry-card-pad-top)) calc(-1 * var(--entry-card-pad-x)) 0;
   mask-image: var(--entry-banner-fade);
+}
+
+/* The round face over the banner's lower edge, as in Set up your profile. */
+.who {
+  margin-top: var(--entry-who-pull);
 }
 
 .title {

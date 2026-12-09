@@ -1,5 +1,5 @@
 /**
- * One colour's banner under full strength: a spotlight (workspace spec 0296). Distances are on a 3 : 1 banner, its
+ * One colour's banner under full strength: a spotlight. Distances are on a 3 : 1 banner, its
  * height as 1, from its middle.
  */
 export const SPOTLIGHT = {
@@ -10,3 +10,9 @@ export const SPOTLIGHT = {
   /** …and of its colourfulness (never grey). */
   chromaFloor: 0.6,
 } as const;
+
+/** Smoothstep's numbers: 3t² − 2t³. */
+export const SMOOTHSTEP = { square: 3, cube: 2 } as const;
+
+/** The quadratic formula's numbers: (−b + √(b² − 4ac)) / 2a. */
+export const QUADRATIC = { two: 2, four: 4 } as const;

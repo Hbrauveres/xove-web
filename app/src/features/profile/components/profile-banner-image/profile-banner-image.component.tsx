@@ -5,7 +5,7 @@ import type { ProfileBannerImageProps } from "./types/profile-banner-image.types
 
 /**
  * The banner editor's Image tab, under the banner (which is what's kept, the photo dragged and zoomed on it): the
- * zoom and the recent banners, no full-picture preview (workspace spec 0296). The wheel zooms anywhere on it. Nothing
+ * zoom and the recent banners, no full-picture preview. The wheel zooms anywhere on it. Nothing
  * is saved here: the editor's Save does it.
  */
 export function ProfileBannerImage({ editor, onAdd }: ProfileBannerImageProps) {

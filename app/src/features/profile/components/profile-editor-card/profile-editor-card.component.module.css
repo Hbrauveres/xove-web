@@ -1,17 +1,7 @@
 /* The entry family's frosted card, a little wider: room for the banner and the tools. */
 .card {
-  position: relative;
-  display: flex;
-  box-sizing: border-box;
-  flex-direction: column;
-  width: min(var(--editor-card-width), 100vw - 2 * var(--gutter));
-  overflow: hidden;
-  border: var(--entry-card-edge);
-  border-radius: var(--entry-card-radius);
-  background: var(--entry-card-ground);
-  box-shadow: var(--entry-card-shadow);
-  backdrop-filter: var(--entry-card-blur);
-  text-align: left;
+  composes: surface from "../../../../shared/components/entry-card/entry-card.component.module.css";
+  width: var(--editor-card-fit);
 }
 
 /* Over the profile the card stands alone: no blur needed behind a dimmed page. */

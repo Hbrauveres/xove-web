@@ -3,7 +3,7 @@ import styles from "./profile-editor-card.component.module.css";
 import type { ProfileEditorCardProps } from "./types/profile-editor-card.types";
 
 /**
- * The picture's and the banner's editor, one card wherever it opens (workspace spec 0296): the banner edge to edge
+ * The picture's and the banner's editor, one card wherever it opens: the banner edge to edge
  * at its top, the picture over its edge, the title, the tools, and its bottom row. In Set up your profile it takes
  * the step's place; over the profile it opens as a window of its own, the page dimmed behind it.
  */

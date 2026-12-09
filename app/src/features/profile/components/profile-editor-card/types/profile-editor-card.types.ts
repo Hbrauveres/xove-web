@@ -1,7 +1,5 @@
 import type { ReactNode, WheelEventHandler } from "react";
-
-/** Where an editor's card is: in Set up your profile's place, or over the profile, the page dimmed behind it. */
-export type EditorPlace = "step" | "dialog";
+import type { EditorPlace } from "../../../types/editor-place.types";
 
 export type ProfileEditorCardProps = {
   /** Its title, which names it: "Your picture", "Your banner". */

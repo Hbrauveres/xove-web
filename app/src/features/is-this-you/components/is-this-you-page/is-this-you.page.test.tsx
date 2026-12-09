@@ -16,7 +16,7 @@ describe('"Is this you?"', () => {
 
     const card = await screen.findByRole("region", { name: "Is this you?" });
     expect(card).toHaveTextContent("Henrique BrauveresP000-0999Is this you?henrique@example.com");
-    expect(card.querySelector("[data-initial]")).toHaveAttribute("data-initial", "HB");
+    expect(card.querySelector("[data-initial]")).toHaveAttribute("data-initial", "H");
     expect(screen.getByRole("img", { name: "Google" })).toBeInTheDocument();
   });
 

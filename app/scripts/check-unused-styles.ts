@@ -51,6 +51,23 @@ function readsOf(importer: string, local: string): Set<string> | "all" {
   return names;
 }
 
+/** `composes: a b;` or `composes: a from "./other.module.css";`: those classes are read, there or in that module. */
+/** Every `composes:` value in a stylesheet, up to its `;`. */
+function composesIn(css: string): string[] {
+  const values: string[] = [];
+  for (let at = css.indexOf("composes:"); at >= 0; at = css.indexOf("composes:", at + 1)) {
+    const end = css.indexOf(";", at);
+    if (end >= 0) values.push(css.slice(at + "composes:".length, end));
+  }
+  return values;
+}
+
+/** One `composes`: its classes, and the module they come from (its path, or none for the same module). */
+function composed(value: string): { names: string[]; from: string | null } {
+  const [names = "", from] = value.split(" from ");
+  return { names: names.trim().split(" ").filter(Boolean), from: from ? from.trim().slice(1, -1) : null };
+}
+
 function unusedClasses(files: Map<string, string>): StyleFinding[] {
   const reads = new Map<string, Set<string> | "all">();
   for (const [file, code] of files) {
@@ -60,6 +77,15 @@ function unusedClasses(files: Map<string, string>): StyleFinding[] {
       const before = reads.get(module) ?? new Set<string>();
       const now = readsOf(code, m[1] ?? "");
       reads.set(module, before === "all" || now === "all" ? "all" : new Set([...before, ...now]));
+    }
+  }
+  for (const [file, css] of files) {
+    if (!file.endsWith(".module.css")) continue;
+    for (const value of composesIn(css)) {
+      const { names, from } = composed(value);
+      const module = from ? normalize(join(dirname(file), from)) : file;
+      const before = reads.get(module) ?? new Set<string>();
+      if (before !== "all") reads.set(module, new Set([...before, ...names]));
     }
   }
   return [...files].flatMap(([file, css]) => {

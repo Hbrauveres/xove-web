@@ -1,14 +1,17 @@
 import type { BannerColour } from "@services/xove-api-service";
 import { BANNER_ASPECT } from "../constants/banner-paint.constants";
 import { HALF, PERCENT } from "../constants/math.constants";
-import { SPOTLIGHT } from "../constants/spotlight.constants";
+import { QUADRATIC, SMOOTHSTEP, SPOTLIGHT } from "../constants/spotlight.constants";
 import { hexToOklch, hexToRgb, oklchToHex } from "./colour-space.util";
 
 const CHANNELS = 3;
 const RGB = Array.from({ length: CHANNELS }, (_, c) => c);
 const square = (n: number) => n * n;
-/** Eases at both ends, so the light has no edge where it starts or stops. */
-const smooth = (t: number) => t * t * (3 - 2 * t);
+/** Eases at both ends (smoothstep, 3t² − 2t³), so the light has no edge where it starts or stops. */
+const smooth = (t: number) => t * t * (SMOOTHSTEP.square - SMOOTHSTEP.cube * t);
+/** The nearer root of a t² + b t + c = 0 past zero (the quadratic formula). */
+const rootPast = (a: number, b: number, c: number) =>
+  (-b + Math.sqrt(square(b) - QUADRATIC.four * a * c)) / (QUADRATIC.two * a);
 
 /** The colour the spotlight fades to at the banner's border: itself, darker, by how far its strength is from 100. */
 export function spotlightEdge(colour: string, strength: number): string {
@@ -37,9 +40,9 @@ export function spotlightPixels(dot: BannerColour, width: number, height: number
       const ux = ((x + HALF) / width - HALF) * BANNER_ASPECT - dx;
       const uy = (y + HALF) / height - HALF - dy;
       const A = square(ux) / a2 + square(uy) / b2;
-      const B = 2 * ((dx * ux) / a2 + (dy * uy) / b2);
+      const B = QUADRATIC.two * ((dx * ux) / a2 + (dy * uy) / b2);
       // Where the line from the dot through this point meets the oval: this point's share of the way there.
-      const reach = A > 0 ? (-B + Math.sqrt(square(B) - 4 * A * inside)) / (2 * A) : Infinity;
+      const reach = A > 0 ? rootPast(A, B, inside) : Infinity;
       const share = 1 - smooth(Math.min(1, 1 / reach));
       const at = (y * width + x) * CHANNELS;
       for (const c of RGB) pixels[at + c] = Math.round((inner[c] ?? 0) * share + (outer[c] ?? 0) * (1 - share));

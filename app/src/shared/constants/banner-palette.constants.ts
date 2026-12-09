@@ -51,7 +51,7 @@ export const MUDDY = { from: 55, to: 135, lightAtLeast: 0.8 } as const;
 export const STRENGTH = { from: 50, to: 95 } as const;
 
 /**
- * The dice's places (workspace spec 0296): anywhere on the banner, across and down (in percent), at least `apart`
+ * The dice's places: anywhere on the banner, across and down (in percent), at least `apart`
  * from every other colour (on a 3 : 1 banner, its height as 1), never in the editor's picture's place (the middle at
  * the bottom), tried up to `tries` times each.
  */

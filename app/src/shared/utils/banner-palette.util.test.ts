@@ -110,7 +110,7 @@ describe("the dice", () => {
         [one!, two!],
         [one!, three!],
         [two!, three!],
-      ])
+      ] as const)
         expect(gap(a, b)).toBeGreaterThanOrEqual(0.45);
     }
   });

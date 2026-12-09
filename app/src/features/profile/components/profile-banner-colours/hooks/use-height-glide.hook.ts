@@ -4,7 +4,7 @@ import { HEIGHT_GLIDE_MS } from "../constants/profile-banner-colours.constants";
 
 /**
  * When `size` changes (how many colours are in use), the holder's height glides from what it was to what it is now,
- * so the card grows and shrinks smoothly (workspace spec 0296); its CSS gives the transition. Instant with reduced
+ * so the card grows and shrinks smoothly; its CSS gives the transition. Instant with reduced
  * motion.
  */
 export function useHeightGlide(holder: RefObject<HTMLElement | null>, size: number) {

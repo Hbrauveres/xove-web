@@ -6,8 +6,8 @@ import type { ProfileImageActionsProps } from "./types/profile-image-actions.typ
 
 /**
  * An image editor's bottom row, across the card: the image's own buttons on the left, small rounded squares
- * (the banner's dice on Colours; Change with its picture icon, and a red trash to remove it); the window's answer on the right, taller (Cancel as
- * words alone, then a white Save, greyed until something changed).
+ * (the banner's dice on Colours; Change with its picture icon, and a red trash to remove it); the window's answer
+ * on the right, taller (Cancel as words alone, then a white Save, greyed until something changed).
  */
 export function ProfileImageActions(props: ProfileImageActionsProps) {
   const { kind, lead, onChange, onRemove, onCancel, onSave, canSave, busy } = props;

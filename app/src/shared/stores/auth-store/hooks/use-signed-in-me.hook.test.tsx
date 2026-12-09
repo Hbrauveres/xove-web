@@ -10,6 +10,7 @@ function meWith(state: AuthState) {
     state,
     refresh: async () => {},
     signOut: async () => {},
+    setUp: async () => {},
     confirm: async () => {},
     retry: () => {},
   };

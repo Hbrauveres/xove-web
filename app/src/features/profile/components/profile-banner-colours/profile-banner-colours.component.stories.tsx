@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ProfileBannerColours } from "./profile-banner-colours.component";
 
 const open = { colour: false, strength: false, place: false };
-const kept = { colour: true, strength: true, place: true };
 const colours = [
   { colour: "#7b3fd6", strength: 70, x: 20, y: 30 },
   { colour: "#e0744a", strength: 80, x: 70, y: 40 },

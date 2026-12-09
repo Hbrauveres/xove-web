@@ -9,7 +9,7 @@ import type { ProfileColourRowProps } from "./types/profile-colour-row.types";
 /**
  * One colour of the banner: its swatch, which opens Xovê's colour picker, with its lock beside it; its strength,
  * with its lock at the slider's end. A locked part can't be changed by hand. Only the colours in use have a row, one
- * colour included: its strength makes it a spotlight (workspace spec 0296).
+ * colour included: its strength makes it a spotlight.
  */
 export function ProfileColourRow({ index, colour, locks, onColour, onStrength, onLock }: ProfileColourRowProps) {
   const swatch = useRef<HTMLButtonElement>(null);

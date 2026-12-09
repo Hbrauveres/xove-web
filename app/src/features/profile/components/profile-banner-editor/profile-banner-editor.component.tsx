@@ -16,7 +16,7 @@ import type { EditorTab } from "../../types/banner-draft.types";
 import type { ProfileBannerEditorProps } from "./types/profile-banner-editor.types";
 
 /**
- * My banner's editor, in its card (workspace spec 0296): the card's banner is the editor, my picture small under its
+ * My banner's editor, in its card: the card's banner is the editor, my picture small under its
  * edge, then two tabs. Colours makes it from colours, dragged on the banner by their numbers, the dice at the bottom
  * left; Image places a photo, dragged and zoomed on the banner itself, with the zoom and the recent banners. Each tab
  * shows its own: a photo being placed waits on Image while the colours are changed. It opens on what shows; the tab

@@ -8,7 +8,7 @@ import type { ProfileBannerColoursProps } from "./types/profile-banner-colours.t
 
 /**
  * The banner editor's Colours tab: the Palette (1, 2 or 3 colours), and a row for each colour in use, nothing else
- * (workspace spec 0296): the tab grows and shrinks smoothly with the count. The dice sit in the card's bottom row.
+ *: the tab grows and shrinks smoothly with the count. The dice sit in the card's bottom row.
  */
 export function ProfileBannerColours(props: ProfileBannerColoursProps) {
   const { palette, onCount, onColour, onStrength, onLock } = props;

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EditorPlace } from "../../profile-editor-card";
+import type { EditorPlace } from "../../../types/editor-place.types";
 import type { ImageSave } from "../../../types/image-editor.types";
 
 /** What the picture's editor calls: the page's save and removal, and closing it. */

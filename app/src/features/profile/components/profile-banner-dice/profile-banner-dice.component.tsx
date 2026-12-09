@@ -6,7 +6,7 @@ import type { ProfileBannerDiceProps } from "./types/profile-banner-dice.types";
 import { allKept } from "./utils/all-kept.util";
 
 /**
- * The banner's dice, at the left of its editor's bottom row on Colours (workspace spec 0296): new colours, keeping
+ * The banner's dice, at the left of its editor's bottom row on Colours: new colours, keeping
  * how many and what's locked. With everything locked, greyed, saying why.
  */
 export function ProfileBannerDice({ palette, onRoll }: ProfileBannerDiceProps) {
