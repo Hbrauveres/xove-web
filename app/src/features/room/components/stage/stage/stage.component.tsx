@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useHearing } from "../../../hooks/use-hearing.hook";
 import { StageInfo } from "../../stage-info/stage-info";
 import { StagePlayer } from "../stage-player";
 import { useVideoShape } from "./hooks/use-video-shape.hook";
@@ -15,10 +14,9 @@ import { shapeStyle } from "./utils/stage-look.util";
  */
 export function Stage() {
   const session = useRoomSession();
-  const { sharers, controls, stage, ambilight, others } = session.stage;
+  const { sharers, controls, stage, ambilight, others, hearing } = session.stage;
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const shape = useVideoShape(video);
-  const hearing = useHearing(sharers, stage.big?.person.id ?? null);
   return (
     <section className={styles.stage} aria-label="Shared screen">
       <div className={styles.box} style={shapeStyle(shape)}>

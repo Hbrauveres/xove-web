@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MemoryRouter } from "react-router";
 import { aSharer } from "@testing/factories/sharer.factory";
+import { hearsEveryone } from "@testing/factories/room-hearing.factory";
 import { PeopleDrawer } from "./people-drawer.component";
 
 const people = ["Henrique", "Marina", "Rafa", "Veres", "Lu", "Ana"].map((name, i) => ({
@@ -25,6 +26,7 @@ const meta = {
       arrivedAt: {},
       seats: { total: 20, taken: 6, waiting: 0 },
       meTalking: false,
+      hearOf: hearsEveryone,
     },
   },
   decorators: [

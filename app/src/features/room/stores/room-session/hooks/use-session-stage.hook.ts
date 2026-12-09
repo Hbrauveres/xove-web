@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { AmbilightPrefs } from "@services/preferences-service";
 import { canShareScreen } from "@services/media-devices-service";
+import { useHearing } from "../../../hooks/use-hearing.hook";
 import { useStage } from "../../../hooks/use-stage.hook";
 import { useWatchReport } from "./use-watch-report.hook";
 import type { RoomStoreValue } from "../types/room-store.types";
@@ -8,7 +9,8 @@ import type { SessionCore, SettingsOpen, StageSession } from "../types/room-sess
 
 /**
  * The stage's part: who's on it (the stage, the previews and the activity can change it, and the
- * API hears of it), who watches it, the others for an empty stage, and my buttons on it.
+ * API hears of it), who watches it, the others for an empty stage, my buttons on it, and what I hear
+ * from each person (read by the stage and the drawer alike).
  */
 export function useSessionStage(
   room: RoomStoreValue,
@@ -18,6 +20,7 @@ export function useSessionStage(
 ): StageSession {
   const { store, model, video } = room;
   const stage = useStage(core.sharers);
+  const hearing = useHearing(core.sharers, stage.big?.person.id ?? null);
   // A stream still loading counts as nothing watched yet ("In the room").
   const stagePersonId = stage.playing ? (stage.big?.person.id ?? null) : null;
   const onStage = useMemo(
@@ -59,7 +62,7 @@ export function useSessionStage(
     [core, video, settings],
   );
   return useMemo(
-    () => ({ sharers: core.sharers, stage, ambilight, others, controls }),
-    [core.sharers, stage, ambilight, others, controls],
+    () => ({ sharers: core.sharers, stage, ambilight, others, controls, hearing }),
+    [core.sharers, stage, ambilight, others, controls, hearing],
   );
 }

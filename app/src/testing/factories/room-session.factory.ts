@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import type { RoomSession } from "@features/room/stores/room-session";
 import type { StagePick } from "@features/room/types/stage.types";
 import type { Friend } from "@features/room/types/room-view.types";
+import { aRoomHearing } from "./room-hearing.factory";
 import { aStreamControls } from "./stream-controls.factory";
 
 /** Nobody on the stage, each action a spy. */
@@ -50,6 +51,7 @@ export function aRoomSession(over: { [K in keyof RoomSession]?: Partial<RoomSess
       arrivedAt: {},
       seats: null,
       meTalking: false,
+      hearOf: aRoomHearing().hearOf,
       ...over.people,
     },
     stage: {
@@ -58,6 +60,7 @@ export function aRoomSession(over: { [K in keyof RoomSession]?: Partial<RoomSess
       ambilight: { on: true, brightness: 0.9 },
       others: [],
       controls: aStreamControls(),
+      hearing: aRoomHearing(),
       ...over.stage,
     },
     settings: {

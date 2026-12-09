@@ -50,6 +50,13 @@ describe("the stage's part of the session", () => {
     expect(result.current.others.map((p) => p.id)).toEqual(["bruno", "ana", "rafa"]);
   });
 
+  it("keeps what I hear from each person, the one on the stage heard to start", () => {
+    const { room, core, settings, light } = setup();
+    const { hearing } = renderHook(() => useSessionStage(room, core, settings, light)).result.current;
+    expect(hearing.hearOf("bruno").voice.muted).toBe(false);
+    expect(hearing.hearOf("ana").voice.muted).toBe(true);
+  });
+
   it("gives my buttons the settings' state, my voice and my places", () => {
     const { room, core, settings, light } = setup();
     const { controls } = renderHook(() => useSessionStage(room, core, settings, light)).result.current;

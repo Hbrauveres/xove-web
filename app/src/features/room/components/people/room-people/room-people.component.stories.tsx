@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MemoryRouter } from "react-router";
 import { type RoomSession, RoomSessionContext } from "../../../stores/room-session";
+import { hearsEveryone } from "@testing/factories/room-hearing.factory";
 import { RoomPeople } from "./room-people.component";
 
 const people = ["Henrique", "Marina", "Rafa"].map((name, i) => ({
@@ -21,6 +22,7 @@ const session = {
     arrivedAt: {},
     seats: { total: 20, taken: 3, waiting: 0 },
     meTalking: false,
+    hearOf: hearsEveryone,
   },
 } as unknown as RoomSession;
 

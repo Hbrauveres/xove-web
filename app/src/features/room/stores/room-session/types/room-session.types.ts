@@ -12,6 +12,9 @@ import type { PeopleFacts } from "../../../types/people.types";
 import type { StreamControls } from "../../../types/stream-controls.types";
 import type { SettingsGoTo, SettingsSession } from "../../../types/settings.types";
 import type { useSessionCore } from "../hooks/use-session-core.hook";
+import type { PersonId } from "../../../types/room.types";
+import type { Hearing } from "../../../types/sound.types";
+import type { RoomHearing } from "../../../types/room-hearing.types";
 
 /** What the room's page hands the session once I'm in. */
 export type RoomSessionProviderProps = {
@@ -52,8 +55,10 @@ export type HeaderSession = {
 /** The room's people, for the drawer: who's here and live, on my stage, watching whom, arrivals, the seats. */
 export type PeopleSession = PeopleFacts & {
   seats: RoomSeatsState | null;
-  /** My voice is being sent: my live face turns green. */
+  /** My voice is being sent: my face turns green. */
   meTalking: boolean;
+  /** What I hear from each person (the stage's own), so a face lights only for a voice I hear. */
+  hearOf: (id: PersonId) => Hearing;
 };
 
 /** What each person shares, by their id. */
@@ -67,6 +72,8 @@ export type StageSession = {
   /** The others in the room, for the empty stage's row. */
   others: Friend[];
   controls: StreamControls;
+  /** What I hear from each person, for the stage and the drawer alike. */
+  hearing: RoomHearing;
 };
 
 /** What the room's areas read: each its own part, shaped as its pieces take it. */
