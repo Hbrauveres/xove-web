@@ -177,17 +177,23 @@ test("F-profile-comments.8 an admin deletes someone else's comment only with the
   await expect.soft(theirs.getByRole("button", { name: "Delete" })).toHaveCount(0);
 });
 
-test('F-profile-comments.9 zoomed to 250% and 400%, "Leave a comment" shows whole, inside its card', async ({
+test('F-profile-comments.9 zoomed in, "Leave a comment" stays inside its card: its words at 250%, its bubble alone at 400%', async ({
   page,
 }, info) => {
-  for (const percent of [250, 400]) {
+  for (const [percent, words] of [
+    [250, true],
+    [400, false],
+  ] as const) {
     await zoomTo(page, percent);
     await openScene(page, "page=person&code=P0000002&comments=1");
     const leave = card(page).getByRole("button", { name: "Leave a comment" });
     await observe(page, info, { leave }, () => page.mouse.move(1, 1));
     const [b, c] = [await boxOf(leave), await boxOf(card(page))];
     expect.soft(b.x + b.width, `${percent}%`).toBeLessThanOrEqual(c.x + c.width);
-    // Whole: its words aren't clipped.
-    expect.soft(await leave.evaluate((el) => el.scrollWidth <= el.clientWidth), `${percent}%`).toBe(true);
+    // Its words whole, or only its bubble, round, on the title's line.
+    await expect.soft(leave.getByText("Leave a comment"), `${percent}%`).toBeVisible({ visible: words });
+    if (!words) expect.soft(b.width, `${percent}%`).toBeCloseTo(b.height, 0);
+    const title = await boxOf(card(page).getByRole("heading", { name: "Comments" }));
+    expect.soft(Math.abs(b.y + b.height / 2 - (title.y + title.height / 2)), `${percent}%`).toBeLessThan(4);
   }
 });

@@ -7,6 +7,8 @@
   padding: var(--space-5) var(--space-5-5) var(--space-5-5);
   background: var(--soft-card);
   border-radius: var(--radius-4);
+  /* Its acts can tell when it's too tight for their words. */
+  container-type: inline-size;
 }
 
 /* The title and its act on one line; when they don't fit, the act drops under the title, whole. */
