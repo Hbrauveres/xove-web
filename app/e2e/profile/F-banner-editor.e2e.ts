@@ -271,6 +271,8 @@ test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, n
   const editor = await openEditor(page);
   const palette = editor.getByRole("radiogroup", { name: "Palette" });
   await palette.getByText("2", { exact: true }).click();
+  // The card glides to its new height: the dots are dragged once it's settled.
+  await untilStill(editor);
   // Two dots in the top corners: the emptiest spot would be the bottom middle, under my picture.
   const width = (await coverOf(editor).boundingBox())!.width;
   await dragDot(page, editor, 1, { x: 12, y: 10 });
