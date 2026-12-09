@@ -2,6 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Face } from "./face.component";
 import type { FaceProps } from "./types/face.types";
 
+/** A small drawn portrait, the stories' own: a photo as the API gives one. */
+const PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#3d6fa8"/>' +
+    '<circle cx="32" cy="26" r="12" fill="#f2c79a"/><ellipse cx="32" cy="62" rx="22" ry="17" fill="#2c1a2e"/></svg>',
+)}`;
+
 const meta = {
   title: "Shared/Face",
   component: Face,
@@ -21,6 +27,16 @@ export const LiveInside: Story = { args: { size: 52, onAir: true, ring: "inside"
 export const LiveTalking: Story = { args: { size: 30, onAir: true, talking: true } };
 /** Live, inside the edge, my voice being sent. */
 export const LiveInsideTalking: Story = { args: { size: 52, onAir: true, ring: "inside", talking: true } };
+/** Someone else heard talking while not live: the green ring alone. */
+export const HeardNotLive: Story = { args: { size: 30, talking: true } };
+/** In the room with a photo, not live: no ring. */
+export const Photo: Story = { args: { size: 30, photo: PHOTO } };
+/** A live photo: the same red ring around it as an initial's. */
+export const PhotoLive: Story = { args: { size: 30, photo: PHOTO, onAir: true } };
+/** A live photo on the stage, heard talking: the green ring inside its edge. */
+export const PhotoLiveInsideTalking: Story = {
+  args: { size: 52, photo: PHOTO, onAir: true, ring: "inside", talking: true },
+};
 /** The smallest, in a preview. */
 export const Small: Story = { args: { size: 16 } };
 /** On the account's pages, with no photo: the initial in the accent. */

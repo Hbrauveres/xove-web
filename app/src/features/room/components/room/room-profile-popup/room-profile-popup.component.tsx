@@ -16,7 +16,7 @@ import type { RoomProfilePopupProps } from "./types/room-profile-popup.types";
  * name. One floating thing inside what opened it: Escape or a press outside closes it, and the
  * keyboard goes back to what opened it. Its name opens the full profile, grown from the popup.
  */
-export function RoomProfilePopup({ opened, meId, onClose }: RoomProfilePopupProps) {
+export function RoomProfilePopup({ opened, meId, live, onClose }: RoomProfilePopupProps) {
   const panel = useRef<HTMLDialogElement>(null);
   const entry = useProfile(opened.code);
   const place = usePopupPlace(panel, opened);
@@ -41,7 +41,7 @@ export function RoomProfilePopup({ opened, meId, onClose }: RoomProfilePopupProp
       style={place ?? undefined}
       data-placed={place ? true : undefined}
     >
-      {entry.status === "ready" && <ProfileCard profile={entry.profile} mine={mine} onOpen={openProfile} />}
+      {entry.status === "ready" && <ProfileCard profile={entry.profile} mine={mine} onOpen={openProfile} live={live} />}
       {entry.status === "loading" && <p className={styles.note}>Loading…</p>}
       {entry.status === "missing" && <p className={styles.note}>{PROFILE_MISSING}</p>}
       {entry.status === "failed" && <p className={styles.note}>{entry.message}</p>}

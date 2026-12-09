@@ -6,6 +6,7 @@ import { observe } from "../support/observe.ts";
 import { computed, LOOK } from "../support/looks.ts";
 import { boxOf, inside } from "../support/geometry.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
+import { voiceOn } from "../support/harness.ts";
 import { HOVER_REST_MS, spend, untilStill, VOICE_LISTEN_MS } from "../support/timing.ts";
 import { recordCueLooks, ringColours } from "../support/cue.ts";
 import { myButtons } from "../settings/settings.ts";
@@ -189,7 +190,9 @@ test("F-people.7 it's one piece of glass, blurring on every frame of its opening
   expect.soft(broken).toEqual([]);
 });
 
-test("F-people.8 while my voice is sent, my face in the drawer turns green, nobody else's", async ({ page }, info) => {
+test("F-people.8 while my voice is sent, my face in the drawer turns green; a silent person's stays red", async ({
+  page,
+}, info) => {
   await openScene(page, "s=live");
   await iShareMyScreen(page);
   await wakeStage(page);
@@ -341,4 +344,53 @@ test("F-people.15 the drawer is lighter glass than a popup, its quiet words ligh
   await expect
     .soft(drawer.getByText("The room's chat isn't available yet."))
     .toHaveCSS("color", await computed(page, "color", LOOK.mutedOnDrawer));
+});
+
+test("F-people.16 a live person's photo wears the red ring, in the row and in the card it unfolds", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  const drawer = await openDrawer(page);
+  const row = rowsOf(drawer, "On screen").filter({ hasText: "Marina" });
+  const face = row.locator("[data-ring]");
+  await observe(page, info, { drawer }, () => pointAway(page));
+  const ringColour = await ringColours(page);
+  await expect.soft(face.locator("img")).toBeVisible();
+  expect.soft(ringColour(await face.evaluate((el) => getComputedStyle(el).boxShadow))).toBe("red");
+  // Unfolded, her card's face wears it too.
+  await row.getByRole("button").first().click();
+  const card = drawer.getByRole("article", { name: "Marina's profile" });
+  await card.waitFor();
+  await untilStill(drawer);
+  const cardFace = card.locator("[data-ring]");
+  await expect.soft(cardFace.locator("img")).toBeVisible();
+  expect.soft(ringColour(await cardFace.evaluate((el) => getComputedStyle(el).boxShadow))).toBe("red");
+});
+
+test("F-people.17 someone I hear talking turns green in the drawer; muted by me, they stay red", async ({
+  page,
+}, info) => {
+  // Rafa live with his photo, his voice on and talking on its pattern; Marina on the stage, silent.
+  await openScene(page, "s=live&panel=1");
+  await voiceOn(page, 3);
+  // A preview's voice plays once I turn it on, from its row (until then I don't hear him: no green).
+  const preview = page.getByRole("button", { name: "Watch Rafa · screen" });
+  await pointAt(page, preview);
+  await page.getByRole("button", { name: "Unmute Rafa's voice" }).click();
+  const drawer = await openDrawer(page);
+  const rafa = rowsOf(drawer, "On screen").filter({ hasText: "Rafa" }).locator("[data-ring]");
+  const marina = rowsOf(drawer, "On screen").filter({ hasText: "Marina" }).locator("[data-ring]");
+  const ringColour = await ringColours(page);
+  const heard = await recordCueLooks(page, { rafa, marina }, "");
+  await observe(page, info, { rafa, marina }, () => spend(page, VOICE_LISTEN_MS));
+  const frames = await heard();
+  expect.soft(new Set(frames.map((f) => ringColour(f.looks.rafa!)))).toEqual(new Set(["red", "green"]));
+  expect.soft(new Set(frames.map((f) => ringColour(f.looks.marina!)))).toEqual(new Set(["red"]));
+  // Muted from his preview: he talks on, and his face stays red.
+  await pointAt(page, preview);
+  await page.getByRole("button", { name: "Mute Rafa's voice" }).click();
+  await pointAway(page);
+  const muted = await recordCueLooks(page, { rafa }, "");
+  await spend(page, VOICE_LISTEN_MS);
+  expect.soft(new Set((await muted()).map((f) => ringColour(f.looks.rafa!)))).toEqual(new Set(["red"]));
 });

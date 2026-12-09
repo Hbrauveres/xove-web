@@ -7,54 +7,52 @@ import { initials } from "./utils/initials.util";
 
 /**
  * A person's face: their photo, or their initial; in the room, in their own colour, ringed while live
- * (red, glowing), the ring turning green while my own voice is sent; a tile, on the pages before the
- * room, with two initials. The initials are drawn by the CSS: they're part of the picture, not text
- * to read or to name a button by.
+ * (red, glowing), the ring turning green while their voice is heard (mine: while it's sent), photo or
+ * initial alike; a tile, on the pages before the room, with two initials. The initials are drawn by
+ * the CSS: they're part of the picture, not text to read or to name a button by.
  */
 export function Face(props: FaceProps) {
   const [broken, setBroken] = useState(false);
-  const size = props.look === "tile" ? undefined : props.size;
-  if (props.photo && !broken)
-    return (
-      <img
-        className={props.look === "tile" ? `${styles.photo} ${styles.tile}` : styles.photo}
-        src={props.photo}
-        alt=""
-        width={size}
-        height={size}
-        referrerPolicy="no-referrer"
-        onError={() => setBroken(true)}
-      />
-    );
-  if (props.look === "tile")
-    return (
-      <span className={`${styles.tile} ${styles.initial}`} data-initial={initials(props.name)} aria-hidden="true" />
-    );
-  const { name, hue, onAir, talking, ring } = props;
-  const initial = name.charAt(0).toUpperCase();
-  if (hue === undefined)
-    return (
-      <span
-        className={`${styles.photo} ${styles.initial}`}
-        style={{ width: size, height: size, fontSize: props.size * INITIAL_SHARE.account }}
-        data-initial={initial}
-        aria-hidden="true"
-      />
-    );
-  const { look, ...marks } = faceRing(onAir, ring, talking);
-  return (
-    <span
-      className={`${styles.room} ${look ? styles[look] : ""}`}
-      {...marks}
-      style={{
-        width: size,
-        height: size,
-        fontSize: props.size * INITIAL_SHARE.room,
-        background: `hsl(${hue} 42% 38%)`,
-        color: "var(--white)",
-      }}
-      data-initial={initial}
-      aria-hidden="true"
+  const photo = broken ? undefined : props.photo;
+  const tile = props.look === "tile";
+  const size = tile ? undefined : props.size;
+  const img = (className: string) => (
+    <img
+      className={className}
+      src={photo ?? undefined}
+      alt=""
+      width={size}
+      height={size}
+      referrerPolicy="no-referrer"
+      onError={() => setBroken(true)}
     />
   );
+  if (tile)
+    return photo ? (
+      img(`${styles.photo} ${styles.tile}`)
+    ) : (
+      <span className={`${styles.tile} ${styles.initial}`} data-initial={initials(props.name)} aria-hidden="true" />
+    );
+  const { look, ...marks } = faceRing(props.onAir, props.ring, props.talking);
+  const frame = { width: size, height: size };
+  // Ringed, a photo sits in the same frame as an initial, so the ring (inside the edge too) is drawn alike.
+  if (photo)
+    return look ? (
+      <span className={`${styles.room} ${styles.framed} ${styles[look]}`} {...marks} style={frame}>
+        {img(`${styles.photo} ${styles.fill}`)}
+      </span>
+    ) : (
+      img(styles.photo ?? "")
+    );
+  const initial = props.name.charAt(0).toUpperCase();
+  if (props.hue === undefined) {
+    const account = { ...frame, fontSize: props.size * INITIAL_SHARE.account };
+    return (
+      <span className={`${styles.photo} ${styles.initial}`} style={account} data-initial={initial} aria-hidden="true" />
+    );
+  }
+  const colour = `hsl(${props.hue} 42% 38%)`;
+  const room = { ...frame, fontSize: props.size * INITIAL_SHARE.room, background: colour, color: "var(--white)" };
+  const ringed = look ? `${styles.room} ${styles[look]}` : styles.room;
+  return <span className={ringed} {...marks} style={room} data-initial={initial} aria-hidden="true" />;
 }

@@ -79,3 +79,20 @@ it("closes with Escape, giving the keyboard back to what opened it", async () =>
   expect(onClose).toHaveBeenCalled();
   expect(button).toHaveFocus();
 });
+
+it("rings a live person's face red, never green: talking shows in the drawer and on the stage", async () => {
+  const server = installFakeApi();
+  server.profiles = [aProfile({ code: codeOf(7), name: "Marina" })];
+  render(
+    <RoomProfilePopup
+      opened={{ code: codeOf(7), anchor: opener(), side: "below" }}
+      meId={MY_CODE}
+      live
+      onClose={vi.fn()}
+    />,
+  );
+
+  const popup = await screen.findByRole("dialog", { name: "Marina's profile" });
+  expect(popup.querySelector("[data-ring]")).not.toBeNull();
+  expect(popup.querySelector("[data-talking]")).toBeNull();
+});

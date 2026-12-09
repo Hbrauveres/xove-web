@@ -27,6 +27,7 @@ describe("the people's part of the session", () => {
     const { bruno, me, core, stage } = setup();
     const { result } = renderHook(() => useSessionPeople(core, stage));
     expect(result.current).toEqual({
+      hearOf: stage.hearing.hearOf,
       people: [me, bruno.person],
       meId: "me",
       sharers: [bruno],

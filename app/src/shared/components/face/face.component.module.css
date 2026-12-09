@@ -61,9 +61,21 @@
 
 .photo {
   flex-shrink: 0;
+  /* Off the text's baseline, as an initial is: a photo takes no more room under it than its size. */
+  vertical-align: top;
   border-radius: 50%;
   object-fit: cover;
   background: var(--surface-raised);
+}
+
+/* A photo inside a ringed frame: no initial drawn, the photo fills the frame. */
+.framed::before {
+  content: none;
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
 }
 
 .initial {

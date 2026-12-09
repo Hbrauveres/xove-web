@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MemoryRouter } from "react-router";
 import { aSharer } from "@testing/factories/sharer.factory";
 import type { PeopleSession } from "../../../stores/room-session";
+import { hearsEveryone } from "@testing/factories/room-hearing.factory";
 import { PeopleList } from "./people-list.component";
 
 const NAMES = ["Henrique", "Marina", "Rafa", "Veres", "Lu", "Ana", "Bia", "João", "Caio", "Duda", "Tati", "Gabi"];
@@ -23,6 +24,7 @@ function facts(count: number, waiting = 0): PeopleSession {
     arrivedAt: Object.fromEntries(people.map((p, i) => [p.id, i])),
     seats: { total: 20, taken: count, waiting },
     meTalking: false,
+    hearOf: hearsEveryone,
   };
 }
 

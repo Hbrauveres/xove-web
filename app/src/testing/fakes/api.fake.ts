@@ -51,6 +51,7 @@ export function installFakeApi(
     /** Who has a seat, since when; undefined plays an older API that doesn't say. */
     here: undefined as
       { code: string; name: string; picture: string | null; since: string; mine: boolean }[] | undefined,
+    pictures: {} as Record<string, string>, // photos by code, where a stream or a seat says none
     /** What I reported with PUT /api/streams/watching. */
     myWatch: null as { sharerCode: string; kind: StreamKind } | null,
     /** What POST /api/room/enter answers: tests set "waiting" or "offered" to play a full room. */
@@ -82,14 +83,14 @@ export function installFakeApi(
     /** The next N matching requests get no answer, then the API answers again: key is "GET /api/me". */
     unreachableFor: new Map<string, number>(),
   };
-
+  const pictureOf = (p: { code: string; picture: string | null }) => p.picture ?? server.pictures[p.code] ?? null;
   const roomOf = () => ({
-    streams: server.streams.map((st) => ({ ...st, mine: st.code === MY_CODE })),
+    streams: server.streams.map((st) => ({ ...st, picture: pictureOf(st), mine: st.code === MY_CODE })),
     free: (server.places ?? 6) - server.streams.length,
     places: server.places,
     seated: server.seated,
     seats: server.seatsInfo,
-    here: server.here,
+    here: server.here?.map((h) => ({ ...h, picture: pictureOf(h) })),
     watching:
       server.watching &&
       (server.myWatch ? [...server.watching, { code: MY_CODE, ...server.myWatch, mine: true }] : server.watching),
