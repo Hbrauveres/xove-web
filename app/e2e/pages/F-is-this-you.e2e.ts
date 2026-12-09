@@ -37,7 +37,9 @@ test("F-is-this-you.2 Continue goes in", async ({ page }, info) => {
   await openScene(page, "page=is-this-you");
   const go = page.getByRole("button", { name: "Continue as Henrique" });
   await observe(page, info, { go }, async () => {
-    await go.click();
+    // From the keyboard: the room's floor leans from a pointer over it, and a pointer left where
+    // Continue was would lean it on some runs and not others.
+    await go.press("Enter");
   });
   await expect.soft(page.getByRole("button", { name: "Go live" })).toBeVisible();
   await expect.soft(page.getByRole("region", { name: "Is this you?" })).toHaveCount(0);

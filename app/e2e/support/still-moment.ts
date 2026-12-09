@@ -39,18 +39,41 @@ const holdEndless = (page: Page) =>
     }
   });
 
-/** How long a hold waits for the page to paint it, at most (ms): a held page clock paints no frame. */
-const PAINT_WAIT_MS = 100;
+/**
+ * How long a hold waits for the page to paint it, at most (ms): a held page clock paints no frame, and a
+ * busy machine can take a few hundred ms for one.
+ */
+const PAINT_WAIT_MS = 1_000;
 
 /**
  * Waits until the held animations are on screen: an animation run off the main thread can still draw
- * a frame of its own after it's held, so two painted frames; with the page's clock held there are no
- * frames, and the wait ends on the runner's clock.
+ * a frame of its own after it's held, so two rendered frames. Counted by a ResizeObserver, which the
+ * browser calls as it renders, held page clock or not (a held clock stops requestAnimationFrame): a
+ * hidden box is watched (its first report), then grown (its second).
  */
 const painted = (page: Page) =>
   Promise.race([
     page
-      .evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))))
+      .evaluate(
+        () =>
+          new Promise<void>((done) => {
+            const box = document.createElement("div");
+            box.style.cssText = "position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden";
+            let reports = 0;
+            const watch = new ResizeObserver(() => {
+              reports += 1;
+              if (reports === 1) {
+                box.style.width = "1px";
+                return;
+              }
+              watch.disconnect();
+              box.remove();
+              done();
+            });
+            document.body.append(box);
+            watch.observe(box);
+          }),
+      )
       .catch(() => undefined),
     page.waitForTimeout(PAINT_WAIT_MS),
   ]);
