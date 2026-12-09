@@ -1,16 +1,62 @@
-/* The drawer: the app's panel as a column at the room's right, its switch at the top-left, the up arrow at the
-   top-right, the people filling the rest. No lines inside: spacing separates its parts. */
-.drawer {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+/* The drawer's place: as wide as the drawer, as tall as the room leaves; its one row grows from nothing to the
+   drawer's height (`0fr` to `1fr`), so the drawer unrolls down from its top. Never a clip, a fade or a filter
+   on the glass or above it: those stop its blur. Rolled up, while the stage slides, it isn't drawn at all. */
+.unroll {
+  display: grid;
+  grid-template-rows: 0fr;
   width: var(--drawer-width);
   height: 100%;
-  padding: var(--space-4);
+  container-type: size;
+  transition: grid-template-rows var(--duration-150) ease-in;
+}
+
+.unroll[data-step="unroll"],
+.unroll[data-step="appear"],
+.unroll[data-step="open"],
+.unroll[data-step="fade"] {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--unroll);
+}
+
+.unroll[data-step="slide"] > .drawer,
+.unroll[data-step="return"] > .drawer {
+  display: none;
+}
+
+/* The drawer: the app's panel at the room's right, its height its place's row; what's inside keeps the open
+   drawer's size, cut by its edge while it moves. No lines inside: spacing separates its parts. */
+.drawer {
+  min-height: 0;
+  overflow: hidden;
   /* Beside the stage, over its light only: the drawer's lighter glass and its colours. */
   --panel: var(--panel-drawer);
   --text-muted-glass: var(--text-muted-drawer);
   --warn-glass: var(--warn-drawer);
+}
+
+/* Its switch at the top-left, the up arrow at the top-right, the people filling the rest, as tall as the open
+   drawer whatever the glass shows; hidden while it moves, fading in once it's open and out before it folds. */
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: var(--box-height);
+  padding: var(--space-4);
+  opacity: 0;
+  transition: opacity var(--duration-100) var(--ease-standard);
+}
+
+.unroll[data-step="appear"] .content,
+.unroll[data-step="open"] .content {
+  opacity: 1;
+  transition-duration: var(--duration-120);
+}
+
+/* Once the glass moves, its content is hidden whatever its fade had left: on a busy machine the roll-up can
+   begin a frame before the fade's end. */
+.unroll[data-step="rollUp"] .content {
+  transition: none;
 }
 
 .fold {

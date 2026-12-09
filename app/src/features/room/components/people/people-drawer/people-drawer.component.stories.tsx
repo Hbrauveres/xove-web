@@ -16,6 +16,7 @@ const meta = {
   component: PeopleDrawer,
   args: {
     open: true,
+    step: "open",
     onFold: () => {},
     facts: {
       people,

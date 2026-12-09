@@ -13,8 +13,8 @@ export const DRAWER_PARTS = {
 /** A place in the drawer marked for tracking, and what it shows (the row or the card). */
 export const PLACE = { place: '[data-tracked="place"]', content: '[data-tracked="place"] > *' };
 
-/** Within this many px, two sizes or places are the same. */
-const SAME = 1;
+/** Within this many px, two sizes or places are the same (a rolled-up drawer still shows its 2 px of border). */
+const SAME = 2;
 /** An opacity under this is hidden. */
 const HIDDEN = 0.05;
 
@@ -22,9 +22,11 @@ const h = (f: LiveFrame, name: string) => f.seen[name]?.box?.h ?? 0;
 const x = (f: LiveFrame, name: string) => f.seen[name]?.box?.x ?? 0;
 const opacity = (f: LiveFrame, name: string) => (f.seen[name]?.box ? (f.seen[name]?.opacity ?? 0) : 0);
 
-/** The frames (by time) where the stage was moving while the drawer had any height. */
-export function drawerWhileStageMoves(frames: readonly LiveFrame[], still: number): number[] {
-  return frames.filter((f) => Math.abs(x(f, "stage") - still) > SAME && h(f, "drawer") > SAME).map((f) => f.t);
+/** The frames (by time) where the stage was between its places at the start and the end while the drawer had height. */
+export function drawerWhileStageMoves(frames: readonly LiveFrame[]): number[] {
+  const [from, to] = [x(frames[0]!, "stage"), x(frames.at(-1)!, "stage")];
+  const moving = (f: LiveFrame) => Math.abs(x(f, "stage") - from) > SAME && Math.abs(x(f, "stage") - to) > SAME;
+  return frames.filter((f) => moving(f) && h(f, "drawer") > SAME).map((f) => f.t);
 }
 
 /** The frames where the drawer was between folded and open while its content showed. */

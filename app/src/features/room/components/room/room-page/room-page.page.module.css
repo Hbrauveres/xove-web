@@ -30,7 +30,8 @@
   justify-content: center;
 }
 
-/* The drawer's column: nothing while folded; opening it widens to the drawer, moving the stage. A layer over
+/* The drawer's column: nothing while folded; opening, it widens to the drawer first, moving the stage, and
+   narrows last when it folds, once the drawer has rolled up. A layer over
    the stage's: the stage's light, which spreads past its frame, glows behind the drawer's glass, never over its
    faces and words. */
 .drawerSide {
@@ -43,7 +44,7 @@
   transition: width var(--duration-220) var(--ease-standard);
 }
 
-.drawerSide[data-open] {
+.drawerSide:not([data-step="folded"], [data-step="return"]) {
   width: calc(var(--drawer-width) + var(--space-4));
 }
 

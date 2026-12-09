@@ -452,10 +452,9 @@ test("F-people.18 the drawer drops from its button: the stage slides first, then
   await expect(drawer.getByRole("tablist")).toBeVisible();
   await spend(page, HOVER_REST_MS);
   let frames = await stop();
-  const moved = await boxOf(stage);
   const open = (await boxOf(drawer)).height;
   // The stage slides with the drawer folded; then the drawer grows down from its top, its content hidden.
-  expect.soft(drawerWhileStageMoves(frames, moved.x)).toEqual([]);
+  expect.soft(drawerWhileStageMoves(frames)).toEqual([]);
   expect.soft(topMoves(frames)).toEqual([]);
   expect.soft(turns(frames, "drawer", "grow")).toEqual([]);
   expect.soft(between(frames, "drawer", 0, open)).toBeGreaterThan(1);
@@ -463,10 +462,11 @@ test("F-people.18 the drawer drops from its button: the stage slides first, then
   // Folding: the content goes first, then the drawer rolls up, and only then the stage slides back.
   stop = await trackLive(page, DRAWER_PARTS);
   await drawer.getByRole("button", { name: "Fold the people" }).click();
-  await rolledUp(drawer);
+  // Hidden from the click on, the drawer stays in the page until it has rolled up and the stage is back.
+  await page.locator(DRAWER_PARTS.drawer).waitFor({ state: "detached" });
   await untilStill(stage);
   frames = await stop();
-  expect.soft(drawerWhileStageMoves(frames, (await boxOf(stage)).x)).toEqual([]);
+  expect.soft(drawerWhileStageMoves(frames)).toEqual([]);
   expect.soft(turns(frames, "drawer", "shrink")).toEqual([]);
   expect.soft(between(frames, "drawer", 0, open)).toBeGreaterThan(1);
   expect.soft(contentWhileMoving(frames, open)).toEqual([]);
