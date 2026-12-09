@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
+import { zoomTo } from "../support/zoom.ts";
 import { computed } from "../support/looks.ts";
 import { observe } from "../support/observe.ts";
 import { HOVER_REST_MS, spend } from "../support/timing.ts";
@@ -625,5 +626,30 @@ test("F-profile-page.22 the code sits in a striped box of its own, the copy butt
     expect.soft(b.x + b.width - (c.x + c.width)).toBeLessThan(16);
     await button.click();
     await expect.soft(page.getByText(`${copied} ${code}`)).toBeVisible();
+  }
+});
+
+test("F-profile-page.23 zoomed to 200% and 250%, the columns stack, nothing cut", async ({ page }, info) => {
+  for (const percent of [200, 250]) {
+    await zoomTo(page, percent);
+    await openScene(page, "page=person&code=P0000002&comments=1");
+    const comments = page.getByRole("region", { name: "Comments" });
+    const findMe = page.getByRole("region", { name: "Find me on" });
+    await observe(page, info, { comments, findMe }, () => page.mouse.move(1, 1));
+    // Comments under the side column, each the full width.
+    const [f, c] = [await boxOf(findMe), await boxOf(comments)];
+    expect.soft(c.y).toBeGreaterThan(f.y + f.height);
+    expect.soft(c.width).toBeCloseTo(f.width, 0);
+    // Every button and heading inside its card.
+    for (const name of ["Find me on", "Profile code", "Comments"]) {
+      const region = page.getByRole("region", { name });
+      const r = await boxOf(region);
+      for (const part of await region.getByRole("button").or(region.getByRole("heading")).all()) {
+        const p = await part.boundingBox();
+        if (!p) continue;
+        expect.soft(p.x + p.width, `${percent}%: ${name}`).toBeLessThanOrEqual(r.x + r.width + 0.5);
+        expect.soft(p.x, `${percent}%: ${name}`).toBeGreaterThanOrEqual(r.x - 0.5);
+      }
+    }
   }
 });
