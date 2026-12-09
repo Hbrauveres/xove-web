@@ -385,7 +385,7 @@ One screen at `/u/<code>` (the code taken as typed; `/profile` opens mine; one n
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/`: `profile-screen/` (with `profile-message/` for loading, a failure or no one with the code) choosing `my-profile/` (my profile asked once, `hooks/use-my-profile`) or `someones-profile/`, the profile `profile-view/` with `profile-code-card/` | Here | New (#278); one screen, over the room or alone, layout B (#283); one layout for both, my pieces in its slots (#285) |
+| `features/profile/`: `profile-screen/` (with `profile-message/` for loading, a failure or no one with the code) choosing `my-profile/` (my profile asked once, `hooks/use-my-profile`) or `someones-profile/`, the profile `profile-view/` with `profile-code-card/` | Here | New (#278); one screen, over the room or alone, layout B (#283); one layout for both, my pieces in its slots (#285); the code in a striped box of its own (#327) |
 
 ### Comments
 
