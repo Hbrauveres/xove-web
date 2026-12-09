@@ -8,7 +8,7 @@ import type { ProfileAccountsOrderProps } from "./types/profile-accounts-order.t
 export function ProfileAccountsOrder({ ordering, onStart, onEnd }: ProfileAccountsOrderProps) {
   if (ordering)
     return (
-      <Button variant="light" onClick={onEnd}>
+      <Button variant="light" size="sm" pill onClick={onEnd}>
         {ACCOUNTS_DONE}
       </Button>
     );
