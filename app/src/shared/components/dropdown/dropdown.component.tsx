@@ -3,7 +3,6 @@ import { Panel } from "@shared/components/panel";
 import { useFloating } from "@shared/stores/floating-store";
 import styles from "./dropdown.component.module.css";
 import type { DropdownProps } from "./types/dropdown.types";
-import { useKeptInside } from "./hooks/use-kept-inside.hook";
 import { useMenuArrows } from "./hooks/use-menu-arrows.hook";
 import { useRoll } from "./hooks/use-roll.hook";
 import { rollProps } from "./utils/roll-props.util";
@@ -39,7 +38,6 @@ export function Dropdown({
   }, [open, role]);
 
   useMenuArrows(panel, open && role === "menu");
-  useKeptInside(panel, mounted && align === "middle");
 
   if (!mounted) return null;
   return (

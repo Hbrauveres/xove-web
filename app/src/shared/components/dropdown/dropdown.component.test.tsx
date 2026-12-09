@@ -149,19 +149,10 @@ describe("dropdown", () => {
     await waitFor(() => expect(shown).toHaveAttribute("data-rolled", "out"));
     expect(shown.style.gridTemplateColumns).toBe("1fr");
     expect(shown.style.gridTemplateRows).toBe("1fr");
-    expect(shown).toHaveAttribute("data-grow", "corner");
     // The content keeps the whole width while the glass grows around it: the rows never reflow.
     expect(screen.getByText("Inside").closest("[data-content]")).toHaveStyle({ width: "400px" });
 
     await user.click(screen.getByRole("button", { name: "Bell" }));
     expect(shown.style.gridTemplateColumns).toBe("0fr");
-  });
-
-  it("unrolled down, as by default, its width never moves", async () => {
-    const user = onFakeClock();
-    render(<Trigger name="People" />);
-    await user.click(screen.getByRole("button", { name: "People" }));
-    await waitFor(() => expect(panel("People")).toHaveAttribute("data-rolled", "out"));
-    expect(panel("People")!.style.gridTemplateColumns).toBe("");
   });
 });

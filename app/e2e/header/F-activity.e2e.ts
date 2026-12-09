@@ -3,6 +3,7 @@ import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { FIXED_TIME, openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
+import { glassUnderBreakingParentsWhile } from "../support/glass.ts";
 import { boxOf, inside, windowBox } from "../support/geometry.ts";
 import { ACTIVITY_WIDTH } from "../../src/features/room/components/header/header-bell/constants/bell.constants.ts";
 import { trackLive } from "../support/track-live.ts";
@@ -26,6 +27,9 @@ import { expectCut, expectTipOnRest, LONG_NAME, nameIn, tipOf } from "../support
 
 /** How far past the scene's moment the clock goes: an hour and a half, which rounded to nearest would read 2 h. */
 const LATER_MS = 90 * 60_000;
+
+/** Every event of F-activity.15's scene: three joins, three stops and Marina's start. */
+const SEVEN_NEW = 7;
 
 test("F-activity.1 at rest the bell counts what's new, its name says the latest and how long ago", async ({
   page,
@@ -199,11 +203,17 @@ test("F-activity.8 an event that does nothing lights when pointed at, but isn't 
   expect.soft(blinks(seen.frames, "row")).toEqual([]);
 });
 
-test("F-activity.9 it's one piece of glass, blurring on every frame of its unroll", async ({ page }) => {
+test("F-activity.9 it's one piece of glass, blurring on every frame of its opening and closing", async ({ page }) => {
   await openScene(page, "s=live");
-  const { broken, pieces } = await openAsGlass(page, headerOf(page).bell, activityList(page));
+  const list = activityList(page);
+  const { broken, pieces } = await openAsGlass(page, headerOf(page).bell, list);
   expect.soft(pieces).toBe(1);
   expect.soft(broken).toEqual([]);
+  const closing = await glassUnderBreakingParentsWhile(page, async () => {
+    await page.keyboard.press("Escape");
+    await rolledUp(list);
+  });
+  expect.soft(closing).toEqual([]);
 });
 
 test("F-activity.10 a time reads in whole units passed: 90 minutes ago is 1 h", async ({ page }, info) => {
@@ -271,7 +281,9 @@ const redsIn = (list: Locator) =>
     return [root, ...root.querySelectorAll("*")].flatMap((el) => {
       const s = getComputedStyle(el);
       const colours = [s.color, s.backgroundColor, s.borderTopColor, s.fill, s.stroke].filter(red);
-      const painted = colours.length && (el.textContent?.trim() || s.backgroundColor !== "rgba(0, 0, 0, 0)");
+      // What paints: text, a background, or a drawing (an icon takes its colour from its holder).
+      const drawn = el instanceof SVGElement || el.textContent?.trim() || s.backgroundColor !== "rgba(0, 0, 0, 0)";
+      const painted = colours.length && drawn;
       return painted ? [el.hasAttribute("data-new-dot") ? "dot" : el.className || el.tagName] : [];
     });
   });
@@ -335,9 +347,9 @@ test("F-activity.15 red only marks what's new; the stream on my stage says Watch
   const { bell } = headerOf(page);
   const list = activityList(page);
   await observe(page, info, { bell, list }, () => openFrom(bell, list));
-  const fresh = await list.locator("[data-unseen]").count();
-  expect.soft(fresh).toBeGreaterThan(0);
-  await expect.soft(list.locator("[data-new-dot]")).toHaveCount(fresh);
+  // Seven events since the room opened, none seen yet: each with its dot.
+  await expect.soft(list.locator("[data-unseen]")).toHaveCount(SEVEN_NEW);
+  await expect.soft(list.locator("[data-new-dot]")).toHaveCount(SEVEN_NEW);
   const reds = await redsIn(list);
   expect.soft(reds.filter((r) => r !== "dot")).toEqual([]);
   // Marina's stream is on my stage: "Watching", white, no pill.

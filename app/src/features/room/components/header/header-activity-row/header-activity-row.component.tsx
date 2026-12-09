@@ -53,7 +53,6 @@ export function HeaderActivityRow({ who, what, icon, face, ago, unseen, act, pre
         type="button"
         className={`${styles.row} ${styles.link}`}
         aria-label={press.label}
-        data-watching={act === "WATCHING" || undefined}
         data-unseen={unseen || undefined}
         onClick={press.onPress}
       >

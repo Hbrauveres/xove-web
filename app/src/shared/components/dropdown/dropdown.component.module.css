@@ -78,12 +78,6 @@
   bottom: calc(100% + var(--space-2));
 }
 
-/* Centred under its button, its own width, moved sideways only as far as the window needs. */
-.middle {
-  left: 50%;
-  transform: translateX(calc(-50% + var(--kept-shift, 0px)));
-}
-
 .center {
   left: 50%;
   width: min(var(--card-width), var(--vw-92));
@@ -92,8 +86,7 @@
 
 @media (--narrow) {
   .panel,
-  .center,
-  .middle {
+  .center {
     position: fixed;
     top: var(--space-18);
     left: var(--space-2);
@@ -112,6 +105,8 @@
   }
 }
 
+/* Each rule here matches its motion rule's own selector and comes after it: a more specific motion rule
+   added above would win over reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   .panel,
   .panel[data-grow="corner"][data-rolled],
