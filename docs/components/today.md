@@ -321,16 +321,21 @@ When the room is full: waiting for a seat, and the offer when one frees.
 </tr><tr>
 <td><img src="img/today/page-sign-in-waiting.webp" width="360" alt="While Google's window is open"><br><sub>While Google's window is open</sub></td>
 <td><img src="img/today/page-is-this-you.webp" width="360" alt="Is this you?"><br><sub>Is this you?</sub></td>
+</tr><tr>
+<td><img src="img/today/page-set-up.webp" width="360" alt="Set up your profile"><br><sub>Set up your profile</sub></td>
+<td></td>
 </tr></table>
 
-The way in, the next version's design: the landing page, Sign in and Create your account through Google's own window, and "Is this you?" for an account Xovê knew or after 3 days away.
+The way in, the next version's design: the landing page, Sign in and Create your account through Google's own window, "Is this you?" for an account Xovê knew or after 3 days away, and Set up your profile, once, for a new member (#296): the name, the Picture and Banner tiles (each opens its editor in the card's place), Continue.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
 | `features/home/components/home-page/` (the landing page, its effects; the mark is `Wordmark`'s `entry` symbol), `home-preview/` (the room's picture), `entry-lit/` (the neon flicker) | — | Rebuilt (#295) |
 | `features/sign-in/components/sign-in-page/` (Sign in and Create your account), `signed-in-page/` (where Google comes back) | — | New (#295) |
-| `features/is-this-you/components/is-this-you-page/`, `is-this-you-person/` | — | New (#295) |
+| `features/is-this-you/components/is-this-you-page/` | — | New (#295); the round face, `EntryPerson` (#296) |
+| `features/profile/components/profile-set-up-page/` (`SetUpPage`, `use-set-up`), `profile-set-up-card/`, `profile-set-up-tile/`, `profile-set-up-editor/` | — | New (#296) |
 | `shared/components/entry-shell/`, `entry-card/`, `entry-card-foot/`, `google-mark/` (was `home-google-mark/`), `google-wait/` | — | New (#295) |
+| `shared/components/entry-person/` (a person's round 100 px face, name and code; was `is-this-you-person/`), `entry-glow/` (the banner's glow) | — | New (#296) |
 
 ### Request access
 
@@ -400,21 +405,21 @@ On mine, each piece edits where it is; nothing editable shows at rest. Pointing 
 
 ### The image editors
 
-<img src="../images/design/profile-image-popup.png" width="480" alt="The picture's editor: the photo with its circle, the zoom, Recent and the answer row"> <img src="../images/design/banner-editor-image.png" width="240" alt="The banner editor on Image: the cover, the preview, the zoom and the answer row">
+<img src="../images/design/profile-picture-editor.png" width="240" alt="The picture's editor: my banner at the top, the round crop over its edge, the zoom, Recent and the answer row"> <img src="../images/design/banner-editor-image.png" width="240" alt="The banner editor on Image: the photo on the banner itself, the zoom, Recent and the answer row">
 
-The picture's editor and the banner's Image tab (#298), one pattern: the photo on the card's cover, drawn whole past what's kept (dimmed), dragged, moved by the arrow keys and zoomed there (the zoom row, the wheel anywhere on the editor); "Drag to move" until it moves; the title on the photo. Then Recent (+ for a new file, the photos used before, the one in the editor ringed, × to forget one), and the answer: Change and a red trash on the left, Cancel and a white Save on the right. A kept photo opens where it was saved, and Save keeps only a new crop of it. Remove asks in front of the editor, acts at once, and the editor stays, empty. A photo from before the originals opens at 100%.
+The picture's editor and the banner's Image tab (#298; one card since #296, `profile-editor-card/`, in Set up your profile's place or over the profile): the picture in a large round crop (140 px) over my banner's edge, "Click and drag to adjust" under it; the banner's photo on the banner itself, the hint on it. The photo is dragged, moved by the arrow keys and zoomed there (the zoom row, the wheel anywhere on the editor). Under the title Then Recent (+ for a new file, the photos used before, the one in the editor ringed, × to forget one), and the answer: Change and a red trash on the left, Cancel and a white Save on the right. A kept photo opens where it was saved, and Save keeps only a new crop of it. Remove asks in front of the editor, acts at once, and the editor stays, empty. A photo from before the originals opens at 100%.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/components/profile-image-popup/` (the picture's editor, `use-picture-editor`), `profile-image-stage/` (the photo area), `profile-recent-row/`, `profile-image-actions/` (the answer), `profile-crop-zoom/` (the zoom row), `profile-file-chooser/`; the editor's state in the feature's `hooks/use-image-editor` (with `use-photo-view`, `use-photo-drag`, `use-recent-images`, `use-image-removal`), its maths in `utils/crop-numbers`, `wheel-zoom`, `stage-place`, `editor-state`; on the shared Modal with its title on the cover; opening, loading and sending a photo `services/image-service/` | Here | New (#298), in place of the image's popup and its crop step |
+| `features/profile/components/profile-editor-card/` (the card, #296), `profile-picture-editor/` (the picture's editor, `use-picture-editor`; was `profile-image-popup/`), `profile-image-stage/` (the photo area), `profile-recent-row/`, `profile-image-actions/` (the answer), `profile-crop-zoom/` (the zoom row), `profile-file-chooser/`; the editor's state in the feature's `hooks/use-image-editor` (with `use-photo-view`, `use-photo-drag`, `use-recent-images`, `use-image-removal`), its maths in `utils/crop-numbers`, `wheel-zoom`, `stage-place`, `editor-state`; over the profile on the shared Modal's card size; opening, loading and sending a photo `services/image-service/` | Here | New (#298), in place of the image's popup and its crop step |
 
 ### The banner editor
 
-A narrow card over the page (#291), the banner large as its cover with "Your banner" on it, then the tabs Colours and Image. **Colours:** Palette (1–3) and the dice; each colour's row (its swatch and Xovê's colour picker, its strength, a lock for each); the dots dragged anywhere on the cover, each with its place lock, a new colour's dot at the emptiest spot (#308); the cover is the blend from dot to dot. **Image:** [the image editor](#the-image-editors) on the cover, with the preview under the tabs (its window dragged, or moved where it's pressed); a photo placed there waits while Colours shows the colours. It opens on what shows; the tab saved on says what shows next; Cancel, Esc or a click outside forget it.
+The editors' card (#291; #296), the banner itself its top, my picture small over its edge, "Your banner", then the tabs Colours and Image. **Colours:** Palette (1–3), a row for each colour in use (the card gliding as the count changes), the dice at the bottom row's left; each colour's row (its swatch and Xovê's colour picker, its strength, a lock for each); the dots dragged anywhere on the cover, each with its place lock, a new colour's dot at the emptiest spot (#308); the cover is the blend from dot to dot. **Image:** [the image editor](#the-image-editors) on the banner itself, no preview of the whole photo; a photo placed there waits while Colours shows the colours. It opens on what shows; the tab saved on says what shows next; Cancel, Esc or a click outside forget it.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/profile/components/profile-banner-editor/` (its state `use-banner-editor`, the colours' draft `use-banner-draft`, saving `use-editor-save`; the draft's rules, the emptiest spot and what's saved in its `utils/`), `profile-banner-cover/` (the dots, `use-dot-drag`, where a dot may go in `utils/dot-place`), `profile-banner-colours/`, `profile-colour-row/`, `profile-banner-image/` (the Image tab), `profile-crop-overview/` (the preview, `use-overview-drag`); the drawing from numbers (`shared/utils/banner-blend.util.ts`, the picture `bitmap.util.ts`, the CSS background `banner-paint.util.ts`, the fade `banner-fade.util.ts`) and the dice (`banner-palette.util.ts`) | Here | New (#291), in place of the banner's image popup; the Image tab is the image editor (#298) |
+| `features/profile/components/profile-banner-editor/` (its state `use-banner-editor`, the colours' draft `use-banner-draft`, saving `use-editor-save`; the draft's rules, the emptiest spot and what's saved in its `utils/`), `profile-banner-cover/` (the dots, `use-dot-drag`, where a dot may go in `utils/dot-place`), `profile-banner-colours/` (its height glide `use-height-glide`), `profile-colour-row/`, `profile-banner-dice/`, `profile-banner-image/` (the Image tab); the drawing from numbers (`shared/utils/banner-blend.util.ts`, the picture `bitmap.util.ts`, the CSS background `banner-paint.util.ts`, one colour's spotlight `spotlight-pixels.util.ts`, the fade `banner-fade.util.ts`) and the dice (`banner-palette.util.ts`) | Here | New (#291), in place of the banner's image popup; the Image tab is the image editor (#298) |
 
 ## Building blocks
 
