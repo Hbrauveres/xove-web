@@ -19,7 +19,7 @@ describe("an activity row", () => {
       who: "Bruno",
       what: "turned on their camera",
       kind: "camera",
-      isStream: true,
+      personId: "b",
       watchable: true,
       watched: false,
       opensProfile: false,
@@ -40,8 +40,22 @@ describe("an activity row", () => {
     );
     const joined: ActivityEvent = { id: "2", kind: "joined", actorId: "b", at: 0 };
     expect(activityRow(joined, { nameOf, meId: "me", isLive: live, watching: null })).toMatchObject({
-      isStream: false,
       watchable: false,
+    });
+  });
+});
+
+describe("who an activity row is about", () => {
+  it("is the person who did it, me included, and no one for a reconnection", () => {
+    const ctx = { nameOf, meId: "me", isLive: live, watching: null };
+    expect(activityRow({ id: "1", kind: "joined", actorId: "me", at: 0 }, ctx)).toMatchObject({
+      personId: "me",
+      who: "You",
+      what: "joined",
+    });
+    expect(activityRow({ id: "2", kind: "reconnected", actorId: "me", at: 0 }, ctx)).toMatchObject({
+      personId: null,
+      who: null,
     });
   });
 });

@@ -7,7 +7,7 @@ const row = (r: Partial<ActivityRow>): ActivityRow => ({
   who: "Ana",
   what: "started sharing",
   kind: "screen",
-  isStream: true,
+  personId: "a",
   watchable: false,
   watched: false,
   opensProfile: false,

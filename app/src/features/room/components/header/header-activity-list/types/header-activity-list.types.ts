@@ -30,14 +30,14 @@ export interface ActivityRowContext {
 export interface ActivityRow {
   /** The whole sentence, as its button says it. */
   text: string;
-  /** Who did it, drawn as a capped name; null for me ("You") or a reconnection. */
+  /** Who did it, drawn as a capped name ("You" for me); null for a reconnection. */
   who: string | null;
+  /** Whose face the row shows: who did it, me included; null for a reconnection. */
+  personId: string | null;
   /** The rest of the sentence ("started sharing"), or all of it when there's no one to name. */
   what: string;
   /** The stream it's about ("screen" for the people events, which have none). */
   kind: StreamKind;
-  /** About a stream starting or stopping: its icon is the accent's. */
-  isStream: boolean;
   /** A live stream's start: a button that puts it on the stage. */
   watchable: boolean;
   /** That stream is on my stage now. */

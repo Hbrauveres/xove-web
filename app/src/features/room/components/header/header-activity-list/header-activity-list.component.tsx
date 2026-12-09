@@ -7,11 +7,12 @@ import { HeaderActivityRow } from "../header-activity-row";
 import type { HeaderActivityListProps } from "./types/header-activity-list.types";
 import { activityIconOf } from "./utils/activity-icon.util";
 import { activityRow } from "./utils/activity-row.util";
+import { rowFace } from "./utils/row-face.util";
 import { rowLabel } from "./utils/row-label.util";
 
 /**
- * Everything that happened in the room, newest first. An event about a stream that's still live is
- * a button: WATCH puts it on the stage, WATCHING marks the one there.
+ * Everything that happened in the room, newest first, each with the face of who did it. An event about
+ * a stream that's still live is a button: WATCH puts it on the stage, Watching marks the one there.
  */
 export function HeaderActivityList({
   events,
@@ -38,7 +39,7 @@ export function HeaderActivityList({
               who={row.who}
               what={row.what}
               icon={activityIconOf(e)}
-              isStream={row.isStream}
+              face={rowFace(row.personId, people)}
               ago={ago}
               unseen={unseen.has(e.id)}
               act={row.watchable ? (row.watched ? "WATCHING" : "WATCH") : null}

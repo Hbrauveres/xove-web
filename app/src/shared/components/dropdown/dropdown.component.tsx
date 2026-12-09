@@ -6,6 +6,7 @@ import type { DropdownProps } from "./types/dropdown.types";
 import { useKeptInside } from "./hooks/use-kept-inside.hook";
 import { useMenuArrows } from "./hooks/use-menu-arrows.hook";
 import { useRoll } from "./hooks/use-roll.hook";
+import { rollProps } from "./utils/roll-props.util";
 import { takeFocus } from "./utils/take-focus.util";
 
 /**
@@ -41,8 +42,6 @@ export function Dropdown({
   useKeptInside(panel, mounted && align === "middle");
 
   if (!mounted) return null;
-  const corner = grow === "corner";
-  const track = rolledOut ? "1fr" : "0fr";
   return (
     <div
       ref={panel}
@@ -51,15 +50,14 @@ export function Dropdown({
       aria-label={label}
       tabIndex={-1}
       className={[styles.panel, styles[align], up && styles.up, className].filter(Boolean).join(" ")}
-      // The roll is the height only: a clip, fade or filter here would stop the glass's blur.
-      style={{ gridTemplateRows: track, gridTemplateColumns: corner ? track : undefined, width }}
-      data-rolled={rolledOut ? "out" : "up"}
-      data-grow={grow}
+      // The roll is the grid's tracks only (its height, and its width from a corner): a clip, fade or
+      // filter here would stop the glass's blur.
+      {...rollProps(grow, rolledOut, width)}
     >
       <Panel className={styles.glass}>
-        {corner ? (
+        {grow === "corner" ? (
           // Its whole width while the glass grows around it, so its rows never reflow.
-          <div className={styles.cornerContent} style={{ width }} data-corner-content>
+          <div className={styles.content} style={{ width }} data-content>
             {children}
           </div>
         ) : (

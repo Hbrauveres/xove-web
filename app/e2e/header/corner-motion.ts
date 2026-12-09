@@ -1,4 +1,4 @@
-// The frame checks for a popup that grows from its button's corner (the bell's list, #323): its top-right
+// The frame checks for a popup that grows from its button's corner (the bell's list): its top-right
 // corner stays put while its width and height grow, and its content shows only once it's still.
 import type { LiveFrame } from "../support/track-live.ts";
 

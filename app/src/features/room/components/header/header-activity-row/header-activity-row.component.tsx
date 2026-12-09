@@ -2,30 +2,43 @@ import { Icon } from "@shared/components/icon";
 import { PersonName } from "@shared/components/person-name";
 import { ONLY_THE_NAME } from "@shared/constants/person-name.constants";
 import { Tooltip } from "@shared/components/tooltip";
+import { HeaderActivityFace } from "../header-activity-face";
 import styles from "./header-activity-row.component.module.css";
+import { WATCHING_ICON_PX } from "./constants/header-activity-row.constants";
 import type { HeaderActivityRowProps } from "./types/header-activity-row.types";
 
 /**
- * One event of the activity list: its icon, who (a capped name) and what happened, WATCH, how long
- * ago. A row that does something is a button and carries its name's tooltip, so the keyboard reaches
- * it too; a plain row's name has its own.
+ * One event of the activity list: the person's face with the event on a badge, their name over what
+ * happened, and how long ago (or WATCH, or Watching); a red dot while it's new. Every row lights when
+ * pointed at. A row that does something is a button and carries its name's tooltip, so the keyboard
+ * reaches it too; a plain row's name has its own.
  */
-export function HeaderActivityRow({ who, what, icon, isStream, ago, unseen, act, press }: HeaderActivityRowProps) {
+export function HeaderActivityRow({ who, what, icon, face, ago, unseen, act, press }: HeaderActivityRowProps) {
   // Spaces between the parts: the row's words read apart, as its name says them.
   const inside = (
     <>
-      <span className={styles.icon} data-stream={isStream || undefined}>
-        <Icon name={icon} size={13} />
-      </span>{" "}
+      {unseen && <span className={styles.dot} data-new-dot aria-hidden="true" />}
+      <HeaderActivityFace face={face} icon={icon} />{" "}
       <span className={styles.text}>
         {who && (
           <>
-            <PersonName name={who} tip={!press} />{" "}
+            <span className={styles.who} data-line="who">
+              <PersonName name={who} tip={!press} />
+            </span>{" "}
           </>
         )}
-        {what}
+        <span className={styles.what} data-line="what">
+          {what}
+        </span>
       </span>{" "}
-      {act && <span className={styles.act}>{act}</span>} <time className={styles.time}>{ago}</time>
+      {act === "WATCH" && <span className={styles.act}>WATCH</span>}{" "}
+      {act === "WATCHING" ? (
+        <span className={styles.watching} data-watching-mark>
+          <Icon name="eye" size={WATCHING_ICON_PX} /> Watching
+        </span>
+      ) : (
+        <time className={styles.time}>{ago}</time>
+      )}
     </>
   );
   if (!press)

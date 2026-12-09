@@ -40,10 +40,10 @@ describe("what happened, in two parts", () => {
     });
   });
 
-  it("has no one to name for me or a reconnection: the words alone", () => {
+  it("names me You, and has no one to name for a reconnection: the words alone", () => {
     expect(eventParts(event({ kind: "joined", actorId: "me" }), nameOf, "me")).toEqual({
-      who: null,
-      what: "You joined",
+      who: "You",
+      what: "joined",
     });
     expect(eventParts(event({ kind: "reconnected" }), nameOf, "me")).toEqual({ who: null, what: "Reconnected" });
   });

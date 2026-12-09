@@ -139,10 +139,10 @@ test("F-activity.6 streams stopping and starting read in plain words", async ({ 
       /Rafa joined/,
       /Marina joined/,
     ]);
-  // Marina's start is live and on my stage: a button marked WATCHING.
+  // Marina's start is live and on my stage: a button marked Watching.
   const marina = list.getByRole("button", { name: "Marina started sharing: watching" });
   await expect.soft(marina).toBeVisible();
-  await expect.soft(marina.getByText("WATCHING", { exact: true })).toBeVisible();
+  await expect.soft(marina.getByText("Watching", { exact: true })).toBeVisible();
   // The stops aren't buttons: there's nothing to watch.
   await expect.soft(list.getByRole("button")).toHaveCount(1);
 });
@@ -191,7 +191,7 @@ test("F-activity.8 an event that does nothing lights when pointed at, but isn't 
   const rest = await styleOf(row, "background-color");
   const seen = await observe(page, info, { row }, () => pointAt(page, row));
   await expect.soft(list.getByRole("button")).toHaveCount(0);
-  // Lit as every row is, with the plain pointer: it does nothing yet (#335).
+  // Lit as every row is, with the plain pointer: it does nothing yet.
   expect.soft(await styleOf(row, "background-color")).not.toBe(rest);
   expect.soft(await styleOf(row, "cursor")).not.toBe("pointer");
   await row.click();

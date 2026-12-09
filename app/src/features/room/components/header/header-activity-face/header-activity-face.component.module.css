@@ -1,0 +1,31 @@
+/* An activity event's face, with the event on a badge on its corner; or the event's icon alone. */
+.face {
+  position: relative;
+  display: grid;
+}
+
+/* The event, on the face's corner: grey, ringed by the panel's dark so it reads apart from the face. */
+.badge {
+  position: absolute;
+  right: calc(-1 * var(--space-1-25));
+  bottom: calc(-1 * var(--space-1));
+  display: grid;
+  place-items: center;
+  width: var(--size-4-5);
+  height: var(--size-4-5);
+  border-radius: 50%;
+  background: var(--grey-40);
+  color: var(--text-muted-drawer);
+  box-shadow: 0 0 0 var(--border-0-5) var(--grey-15);
+}
+
+/* No one did it (a reconnection): the event's icon alone, in the face's place. */
+.icon {
+  display: grid;
+  place-items: center;
+  width: calc(2 * var(--size-4-25));
+  height: calc(2 * var(--size-4-25));
+  border-radius: 50%;
+  background: var(--panel-line);
+  color: var(--grey-202);
+}
