@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect } from "../support/fixtures.ts";
 
 /** "Click and drag to adjust" in an editor, shown: there and not faded out. */
-export async function expectHint(editor: Locator) {
+async function expectHint(editor: Locator) {
   const hint = editor.getByText("Click and drag to adjust", { exact: true });
   await expect.soft(hint).toBeVisible();
   await expect.soft(hint).toHaveCSS("opacity", "1");

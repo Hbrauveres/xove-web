@@ -61,6 +61,6 @@ export const ACTION_ICON = 17;
 const EDITOR_CROP = 140;
 const EDITOR_CROP_EDGE = 4;
 /** My initial in an editor's round crop, with no picture: the crop's inside, so its edge is even all round. */
-export const EDITOR_FACE = EDITOR_CROP - 2 * EDITOR_CROP_EDGE;
+export const EDITOR_FACE = EDITOR_CROP - EDITOR_CROP_EDGE - EDITOR_CROP_EDGE;
 /** My picture under the banner editor's banner, small. */
 export const EDITOR_SMALL_FACE = 56;

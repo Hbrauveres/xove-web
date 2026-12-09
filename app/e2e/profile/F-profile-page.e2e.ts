@@ -3,7 +3,7 @@ import { expect, test } from "../support/fixtures.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
-import { HOVER_REST_MS, spend, untilStill } from "../support/timing.ts";
+import { HOVER_REST_MS, spend } from "../support/timing.ts";
 import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
 import { headerOf, openMine } from "../header/header.ts";
@@ -269,14 +269,20 @@ test("F-profile-page.12 removing an image asks in front of its editor, which the
 
 const pageBannerImage = (page: Page) => page.getByRole("article").locator("[data-banner] img");
 
-test("F-profile-page.13 over the room, Esc closes only the window on my profile, one step at a time", async ({
-  page,
-}, info) => {
+/** The room, then my profile opened over it from my menu: its layer. */
+async function openMyProfileOverRoom(page: Page): Promise<Locator> {
   await openScene(page, "s=live");
   await openMine(page);
   await page.getByRole("button", { name: "Your profile" }).click();
   const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
   await layer.waitFor();
+  return layer;
+}
+
+test("F-profile-page.13 over the room, Esc closes only the window on my profile, one step at a time", async ({
+  page,
+}, info) => {
+  const layer = await openMyProfileOverRoom(page);
   await choosePicture(page);
   // The picture's editor: Esc with a new photo in it closes it, nothing kept.
   const popup = page.getByRole("dialog", { name: "Your picture" });
@@ -549,11 +555,7 @@ test("F-profile-page.21 the change-banner button keeps clear of the bar and line
   page,
 }, info) => {
   // Over the room: under the layer's floating bar.
-  await openScene(page, "s=live");
-  await openMine(page);
-  await page.getByRole("button", { name: "Your profile" }).click();
-  const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
-  await layer.waitFor();
+  const layer = await openMyProfileOverRoom(page);
   await layer.getByRole("button", { name: "Change your banner" }).waitFor({ state: "attached" });
   const bar = layer.getByRole("button", { name: "Back" }).locator("..");
   let button = await bannerButtonBox(layer);

@@ -641,17 +641,17 @@
      starts or stops (a smootherstep in 10 steps). */
   --editor-banner-fade: linear-gradient(
     180deg,
-    rgb(0 0 0 / 1) 58.0%,
+    rgb(0 0 0 / 1) 58%,
     rgb(0 0 0 / 0.991) 62.2%,
     rgb(0 0 0 / 0.942) 66.4%,
     rgb(0 0 0 / 0.837) 70.6%,
     rgb(0 0 0 / 0.683) 74.8%,
-    rgb(0 0 0 / 0.500) 79.0%,
+    rgb(0 0 0 / 0.5) 79%,
     rgb(0 0 0 / 0.317) 83.2%,
     rgb(0 0 0 / 0.163) 87.4%,
     rgb(0 0 0 / 0.058) 91.6%,
     rgb(0 0 0 / 0.009) 95.8%,
-    rgb(0 0 0 / 0) 100.0%
+    rgb(0 0 0 / 0) 100%
   );
   --set-up-face-lift: -4.5rem;
   --set-up-thumb: 2.75rem;

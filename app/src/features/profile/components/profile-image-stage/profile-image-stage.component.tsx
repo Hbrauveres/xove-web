@@ -5,8 +5,8 @@ import type { ProfileImageStageProps } from "./types/profile-image-stage.types";
 
 /**
  * An image editor's photo area: the picture's round crop, ringed in white, with "Click and drag to adjust" under it;
- * the banner's whole area, the words on it. The words stay while there's a photo to drag. With no photo, what shows instead (the
- * initial, the colours).
+ * the banner's whole area, the words on it. The words stay while there's a photo to drag. With no photo, what shows
+ * instead (the initial, the colours).
  */
 export function ProfileImageStage({ kind, photo, canvas, empty }: ProfileImageStageProps) {
   const size = STAGE_SIZE[kind];
