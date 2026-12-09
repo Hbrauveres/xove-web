@@ -1,3 +1,4 @@
+import { rootScale } from "@shared/utils/root-scale.util";
 import { type RefObject, useLayoutEffect, useState } from "react";
 import type { PickerPlace } from "../types/colour-picker.types";
 import { pickerPlace } from "../utils/picker-place.util";
@@ -9,7 +10,8 @@ export function usePickerPlace(anchor: RefObject<HTMLElement | null>, open: bool
     if (!open) return;
     const measure = () => {
       const button = anchor.current?.getBoundingClientRect();
-      if (button) setPlace(pickerPlace(button, { width: window.innerWidth, height: window.innerHeight }));
+      if (button)
+        setPlace(pickerPlace(button, { width: window.innerWidth, height: window.innerHeight, scale: rootScale() }));
     };
     measure();
     window.addEventListener("resize", measure);

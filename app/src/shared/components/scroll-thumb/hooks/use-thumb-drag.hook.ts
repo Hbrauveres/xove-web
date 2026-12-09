@@ -1,5 +1,6 @@
+import { rootScale } from "@shared/utils/root-scale.util";
+import { thumbClear } from "../utils/thumb-clear.util";
 import { type PointerEvent as ReactPointerEvent, type RefObject, useCallback, useMemo, useState } from "react";
-import { THUMB_CLEAR_BOX, THUMB_CLEAR_PAGE } from "../constants/scroll-thumb.constants";
 import { boxOf, scrollingElement } from "../utils/scroll-source.util";
 import { scrollPerPixel } from "../utils/thumb-geometry.util";
 
@@ -15,7 +16,7 @@ export function useThumbDrag(scroller: RefObject<HTMLElement | null> | undefined
       bar.setPointerCapture?.(e.pointerId);
       const from = e.clientY;
       const start = element.scrollTop;
-      const step = scrollPerPixel(boxOf(element), page ? THUMB_CLEAR_PAGE : THUMB_CLEAR_BOX);
+      const step = scrollPerPixel(boxOf(element), thumbClear(page, rootScale()));
       const move = (m: PointerEvent) => {
         element.scrollTop = start + (m.clientY - from) * step;
       };

@@ -1,3 +1,4 @@
+import { rem } from "@shared/utils/rem.util";
 import { MITER, STROKE, WIPE } from "../constants/mark.constants.ts";
 import type { Box, Corner, Frame4, Stroke } from "../types/mark.types.ts";
 import { pointsAttr } from "./mark.util.ts";
@@ -52,8 +53,11 @@ export const wipeAttrs = (frame: Frame4) => ({
   height: WIPE.height,
 });
 
-/** The drawing's box, at a height in px, its width following; with no height, the CSS sizes it. */
+/**
+ * The drawing's box, at a height in px at 1× (written in rem, so it grows with the room), its width
+ * following; with no height, the CSS sizes it.
+ */
 export const boxAttrs = (box: Box, height?: number) => ({
   viewBox: `${box.x} ${box.y} ${box.width} ${box.height}`,
-  ...(height === undefined ? {} : { height, width: (height * box.width) / box.height }),
+  ...(height === undefined ? {} : { height: rem(height), width: rem((height * box.width) / box.height) }),
 });

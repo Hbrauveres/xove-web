@@ -43,13 +43,14 @@
   white-space: nowrap;
 }
 
+/* A place may set its rows' two sizes (--row-name-size, --row-line-size); else these. */
 .name {
-  font-size: var(--text-sm);
+  font-size: var(--row-name-size, var(--text-sm));
   font-weight: 600;
 }
 
 /* The label above and the line under: small and muted. */
 .quiet {
   color: var(--text-muted);
-  font-size: var(--text-xs);
+  font-size: var(--row-line-size, var(--text-xs));
 }

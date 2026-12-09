@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { rootScale } from "@shared/utils/root-scale.util";
 import type { OpenRow } from "../../../../types/preview-tray.types";
 import { placeRow } from "../utils/place-row.util";
 import { slotBox } from "../utils/slot-box.util";
@@ -27,7 +28,12 @@ export function useRowPlace(open: OpenRow, onElement?: (el: HTMLElement | null) 
       const el = element.current;
       if (!el) return;
       // By the picture's slot, not where it's drawn: a swap's bounce never moves the row.
-      const at = placeRow(slotBox(open.anchor, open.picture), el.offsetHeight, window.innerHeight, below);
+      const at = placeRow(
+        slotBox(open.anchor, open.picture),
+        el.offsetHeight,
+        { height: window.innerHeight, scale: rootScale() },
+        below,
+      );
       if (below === null) setSide(at.below ? "below" : "above");
       below = at.below;
       el.style.left = `${at.left}px`;

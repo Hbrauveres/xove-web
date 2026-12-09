@@ -55,7 +55,7 @@ describe("the settings over the stage", () => {
     render(<Player {...given({ open: true })} />);
     const player = screen.getByTestId("player");
     expect(player.style.getPropertyValue("--cog-x")).toBe("920px");
-    expect(player.style.getPropertyValue("--above-row")).toBe("70px");
+    expect(player.style.getPropertyValue("--above-row")).toBe("calc(60px + 0.625rem)");
   });
 
   it("hold the controls up from the cog's click, and let go once closed", () => {

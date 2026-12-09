@@ -1,3 +1,4 @@
+import { rem } from "@shared/utils/rem.util";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Wordmark } from "./wordmark.component";
@@ -7,7 +8,7 @@ describe("the wordmark", () => {
     render(<Wordmark height={26} />);
     const mark = screen.getByLabelText("Xovê");
     expect(mark.tagName.toLowerCase()).toBe("svg");
-    expect(mark).toHaveAttribute("height", "26");
+    expect(mark).toHaveAttribute("height", rem(26));
     expect(mark.textContent).toBe("");
   });
 

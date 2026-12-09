@@ -3,7 +3,7 @@ import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
-import { computed, LOOK } from "../support/looks.ts";
+import { computed, LOOK, ROW_AND_CARD_PX, typeOf, widthOf } from "../support/looks.ts";
 import { boxOf, inside } from "../support/geometry.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { voiceOn } from "../support/harness.ts";
@@ -559,4 +559,28 @@ test("F-people.21 with reduced motion the drawer and a card reach each state at 
   await cardSettled(drawer);
   frames = await stop();
   expect.soft(between(frames, "place", row, (await boxOf(drawer.locator(PLACE.place))).height)).toBe(0);
+});
+
+test("F-people.22 a row and the card it opens speak one voice: the card a little bigger, a two-word name whole", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live&long=1");
+  const drawer = peopleDrawer(page);
+  await openFrom(headerOf(page).people, drawer);
+  const row = drawer.getByRole("button", { name: /^Ana's profile/ });
+  const card = drawer.getByRole("article", { name: "Your profile" });
+  await observe(page, info, { drawer }, async () => {
+    await drawer.getByRole("button", { name: /^Your profile/ }).click();
+    await card.waitFor();
+    await untilStill(card);
+  });
+  // The row: a 36 px face, its name at 14 px and what they're doing at 12.5 px.
+  expect.soft(await widthOf(row.locator("[data-initial]"))).toBe(ROW_AND_CARD_PX.rowFace);
+  expect.soft((await typeOf(row.getByText("Ana", { exact: true }))).size).toBe(ROW_AND_CARD_PX.rowName);
+  expect.soft((await typeOf(row.getByText(/^Camera ·/))).size).toBe(ROW_AND_CARD_PX.rowLine);
+  // The card: a 52 px face, the name in the body's font, semibold at 17 px, a two-word name whole.
+  expect.soft(await widthOf(card.locator("[data-initial]"))).toBe(ROW_AND_CARD_PX.cardFace);
+  const name = nameIn(card, "Henrique Brauveres");
+  expect.soft(await typeOf(name)).toEqual({ size: ROW_AND_CARD_PX.cardName, family: "IBM Plex Sans", weight: "600" });
+  await expectWhole(name);
 });

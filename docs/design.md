@@ -114,7 +114,7 @@ Dark only: Xovê is a room for watching screens, so the chrome stays out of the 
 | Font | Token | Use |
 | --- | --- | --- |
 | **Bricolage Grotesque** 500 / 700 / 800 | `--font-display` | Headings, the name of who's on the stage, big statements ("Go LIVE") |
-| **IBM Plex Sans** 400 / 500 / 600 | `--font-body` | Everything else: body, buttons, names in lists |
+| **IBM Plex Sans** 400 / 500 / 600 | `--font-body` | Everything else: body, buttons, names in lists and in the profile card |
 | **IBM Plex Mono** 400 / 500 | `--font-mono` | Counters and times: LIVE, `1:12:41`, section labels like "LIVE NOW" |
 | **Inter Tight** 200 / 500 | `--entry-font-title` | The pages before the room: the landing page's headline (200), the cards' titles (500) |
 | **Quicksand** 400 | `--entry-font-neon` | The landing page's neon LIVE |
@@ -195,7 +195,7 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 
 Every value the CSS uses has a name in `app/src/shared/styles/tokens.css`, and no other CSS file writes a value of its own: a colour, a size, a duration, an easing, a layer or a window size written anywhere else is a finding of the code check ([Architecture](architecture.md#the-checks)). So changing a gap or a shade is one line, and two places meant to match can't drift apart.
 
-- **Sizes are in rem,** 16 px at the browser's default text size, so the whole interface follows the reader's text-size setting: at 20 px everything is 1.25 times larger. Only the hairlines (`--hairline`, a one-pixel line) stay in px. The tables give each size in px at the default.
+- **Sizes are in rem,** 16 px at 1×. Only the hairlines (`--hairline`, a one-pixel line) and the slim scrollbar (`--scrollbar`, 4 px) stay in px. The tables give each size in px at 1×. **In the room a rem follows the window** ([The room's scale](#the-rooms-scale)); on the pages before it, it follows the reader's text-size setting (at 20 px everything is 1.25 times larger). A size the code gives (a face, an icon, a panel's width) is written in rem too (`rem()`), never in px.
 - **Names:** small spacing (padding, gaps, offsets, shadow distances) is one scale numbered as px ÷ 4 (`--space-3` is 12 px); small sizes, corners, lines and blurs have their own such scales; anything with a role is named for it (`--control-md`, `--card-width`, `--info-row`); colours by family and strength (`--white-10` is white at 10%); durations by their milliseconds; layers and window sizes by what they are. Equal values share one name.
 - **Proportions are tokens too:** a share of the window (`--vw-6`), of a box (`--box-width`, `--cqw-20`) or a line's length in characters (`--measure-42`); so is a colour mixed from tokens (`--live-45`). Only `%` and `fr`, which share out a layout, are written as they are.
 - **The pages before the room have their own family, `--entry-*`** (#295): the next version's colours, type, sizes, blurs and timings, kept apart from the room's so neither can drift into the other; `--entry-zoom` grows them in steps with the window.
@@ -214,7 +214,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Proportions: a share of the window (vw, vh, vmin), of the box a rule sits in (cqw, cqh), or a line's length in characters (measure-36 is 36 characters). They follow what they measure, not the text size.**
 
-`--box-height` 100cqh · `--box-width` 100cqw · `--cqw-20` 20cqw · `--measure-34` 34ch · `--measure-42` 42ch · `--vh-56` 56vh · `--vw-6` 6vw · `--vw-92` 92vw · `--window-height` 100dvh
+`--box-height` 100cqh · `--box-width` 100cqw · `--cqw-20` 20cqw · `--measure-34` 34ch · `--measure-42` 42ch · `--vh-56` 56vh · `--vw-6` 6vw · `--vw-92` 92vw · `--window-height` 100dvh · `--window-width` 100vw
 
 **Spacing: padding, gaps, offsets and shadow distances, numbered as px ÷ 4 (--space-3 is 12 px).**
 
@@ -222,7 +222,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Small sizes (icons, dots, bars), numbered as px ÷ 4.**
 
-`--size-0-5` 2 px · `--size-0-75` 3 px · `--size-1` 4 px · `--size-1-5` 6 px · `--size-2` 8 px · `--size-2-5` 10 px · `--size-2-75` 11 px · `--size-3` 12 px · `--size-3-5` 14 px · `--size-3-75` 15 px · `--size-4` 16 px · `--size-4-25` 17 px · `--size-4-5` 18 px · `--size-5` 20 px · `--size-5-5` 22 px · `--size-6` 24 px · `--size-6-5` 26 px · `--size-7` 28 px · `--size-7-5` 30 px · `--size-8` 32 px
+`--size-0-5` 2 px · `--size-0-75` 3 px · `--size-1-5` 6 px · `--size-2` 8 px · `--size-2-5` 10 px · `--size-2-75` 11 px · `--size-3` 12 px · `--size-3-5` 14 px · `--size-3-75` 15 px · `--size-4` 16 px · `--size-4-25` 17 px · `--size-4-5` 18 px · `--size-5` 20 px · `--size-5-5` 22 px · `--size-6` 24 px · `--size-6-5` 26 px · `--size-7` 28 px · `--size-7-5` 30 px · `--size-8` 32 px
 
 **Things with a role.**
 
@@ -274,7 +274,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Text sizes beyond the scale above, named by their px; letter spacing in hundredths of an em.**
 
-`--text-11` 11 px · `--text-13-5` 13.5 px · `--text-14` 14 px · `--text-23-2` 23.2 px · `--text-28` 28 px · `--text-inherit` 1em · `--tracking-1` 0.01em · `--tracking-2` 0.02em · `--tracking-6` 0.06em · `--tracking-8` 0.08em · `--tracking-10` 0.1em
+`--text-11` 11 px · `--text-12-5` 12.5 px · `--text-13-5` 13.5 px · `--text-14` 14 px · `--text-17` 17 px · `--text-23-2` 23.2 px · `--text-28` 28 px · `--text-inherit` 1em · `--tracking-1` 0.01em · `--tracking-2` 0.02em · `--tracking-6` 0.06em · `--tracking-8` 0.08em · `--tracking-10` 0.1em
 
 **Durations, in milliseconds (--duration-120 is 120 ms).**
 
@@ -528,7 +528,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 ![My face lit while my voice is sent, beside my face live and silent](images/design/my-face-talking.png) ![Marina's photo on the stage card, green while I hear her talk](images/design/face-heard.png)
 - **LIVE badge** (the `LiveBadge` block): "LIVE" in mono with a deep-red dot on red. Beside who's on the stage it's a small tag whose dot pulses; over my preview in the settings, a pill with a still dot.
 - **The live dot** (the `LiveDot` block): one red dot with a soft red glow (`--accent-70`, 8 px), or grey with no glow (quiet: "Reconnecting"), in two sizes: **M 8 px** first on a pill (Go live) and **S 6 px** on a tab (the settings' tab of what you're sending). Still for something live; **beating** for something you wait for ("Waiting for approval"): down to 30% and back every 1.6 s, as LIVE's dot, still with reduced motion. Screen readers don't hear it: the words around it say it.
-- **A person in a row** (the `PersonRow` block): their face at the place's size, the name (13 px semibold) and a quiet line under it (12 px, muted: an email, a role, what they're doing), then what ends the row (a time, a button, a badge, icons). My menu, the people drawer, request access's "Signed in as" (a quiet word above the name) and admin's requests and members. **Every list of people uses it.**
+- **A person in a row** (the `PersonRow` block): their face at the place's size, the name (13 px semibold; the people drawer's 14 px) and a quiet line under it (12 px, muted; the drawer's 12.5 px: an email, a role, what they're doing), then what ends the row (a time, a button, a badge, icons). My menu, the people drawer, request access's "Signed in as" (a quiet word above the name) and admin's requests and members. **Every list of people uses it.**
 
 ### On the stage
 
@@ -585,8 +585,9 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 - **The stage is three layers**: its **box**, the column's full width, takes the moves and presses and holds the settings sheet, the menus and the messages; a **view** inside it holds the picture, in its own shape, as big as the box allows, centred, with no black bars and its light around it; and the **picture's layer**, the view's size and place, holds **every control over the stream: they sit on the picture, never on the dark around it**, in fullscreen too. A wider picture makes the box shorter; a taller one keeps it as tall as the room allows, the picture narrower in it, its controls with it. When the picture's shape changes (the sharer resizes their window) the controls glide with its edges, at its speed (0.35 s; at once with reduced motion): the one time they move. A move or a press anywhere on the box, the dark sides included, shows them. On a window taller than 16:9 (a vertical monitor), the box may take all the height above the info row, so portrait pictures fill it. Empty and loading stages are 16:9.
 - **The ambilight** glows around the stage from the picture's edges, soft and slow.
 - **The info row** under the stage is exactly as wide as the 16:9 box.
-- **The people drawer** (#287) opens at the right, **beside the stage** (never over it): the stage slides aside first (220 ms), then the drawer **drops from its button**, unrolling down from its top edge (260 ms, like the header's menus), and its content fades in once it's open; folding, its content fades, it rolls back up, then the stage slides back. The stage keeps its width (the column had room to spare at 1280 and 1920); it spans from under the header to the info row's foot, 20 rem wide (`--drawer-width`), 16 px from the stage, on the [Panel](#the-panel)'s glass. Folded, it leaves the page. **Its header is its tab switch** (People 12 \| Chat, [in a pill](#tabs)) with an **up arrow** at its right that folds it back into the people button; the button and Escape fold it too. A reload starts folded.
+- **The people drawer** (#287) opens at the right, **beside the stage** (never over it): the stage slides aside first (220 ms), then the drawer **drops from its button**, unrolling down from its top edge (260 ms, like the header's menus), and its content fades in once it's open; folding, its content fades, it rolls back up, then the stage slides back. The stage keeps its width (the column had room to spare at 1280 and 1920); it spans from under the header to the info row's foot, 20 rem wide (`--drawer-width`, so about a sixth of the window at every size, growing with the room), 16 px from the stage, on the [Panel](#the-panel)'s glass. Folded, it leaves the page. **Its header is its tab switch** (People 12 \| Chat, [in a pill](#tabs)) with an **up arrow** at its right that folds it back into the people button; the button and Escape fold it too. A reload starts folded.
   - **People:** the seats ([a capacity](#counters-by-space), "12/20"), then past 8 people a search field, "Find a name", then the list in two sections, **On screen** (who's live, the stage's first) and **Watching** (me first, then by arrival), each headed in small capitals with its count; a section left empty by the search hides. Each person is a [person row](#avatars-and-live) with one line: what they share and for how long, or "Watching Rafa", "Watching you", "Hanging around". **The waiting line** ("Nobody is waiting for a seat.", or who waits, in amber) is pinned at the foot; only the list scrolls, fading at an edge with more.
+  - **Its rows are a touch bigger than a list's** (a 36 px face, the name 14 px, the line 12.5 px), and **the card a row opens is just a little bigger** (a 52 px face, the name in Plex Sans semibold 17 px), so the one you opened reads as opened without looking giant beside the others, and a two-word name fits whole; a longer one is cut with "…", whole in its tooltip. The same card opens from the stage's face.
   - **A row unfolds its card in place** (the shared Profile card), a click opening it and pointing only lighting it; **one at a time**. Opening, the row's words fade out (100 ms) and **the blank row waits at its height**, a faint light sweeping across it, until the whole profile and its pictures are there (at least 80 ms); then the place grows once to the card's height, turning the card's colour (220 ms), and the card's words fade in (120 ms). There are no grey stand-in shapes. Folding, the card's shape takes its colour at once, its words fade (100 ms), it shrinks in that colour (180 ms), and the row's words fade in as the colour goes (100 ms). A switch folds the open card first, then unfolds the next; folding the drawer folds an open card first. Once open, the list scrolls just enough to show the card whole. Its ✕, its top or Escape folds it (the focus back on the row); a second Escape folds the drawer. With reduced motion the steps keep their order without moving.
   - **Chat** says "The room's chat isn't available yet."
 
@@ -604,6 +605,15 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 - **Go live's halo hugs it:** a thin red line right on its outside edge and a soft glow going outward from there, never under the pill (nothing shows through its glass) and never a ring standing off it; it breathes.
 - **The scene shifts a touch with the pointer** (up to 10 px across and 6 px up and down, away from it, eased).
 - **Nothing lights the wall:** the ambilight is only for a shared picture. **Nothing is redrawn while it runs:** every motion is a transform or an opacity, so the graphics card moves the layers; with reduced motion, nothing moves.
+
+### The room's scale
+
+![The room at 1440p: the 1080p room grown by a third, the drawer keeping its share](images/design/room-1440.png)
+
+- **The room is one picture at the window's scale** (#320, ADR-0132): the 1080p room drawn bigger or smaller, every piece in proportion, the header, the stage, the drawer, the menus, popups and profiles over it alike.
+- **The scale is the window's width ÷ 1920, never more than its height ÷ 960, never under 0.8×**, with no top limit: a 1080p browser window (1920 × about 960) is 1×; 1440p is 1.33×; an ultrawide is held by its height (1.35× at 3440 × 1440), the extra width going to the stage; 4K at 100% is 2×; a laptop's 1366 × 768 shrinks a little, to 0.8×, so the people list never takes the room over. Browser zoom and the scale never add up: at 133% a 1440p window reports itself as 1920 wide, and the room draws at 1×.
+- **Resizing the window rescales it smoothly**, with no steps: the root's font size is the scale, in CSS (`--room-1x-width`, `--room-1x-height`, `--room-least-root`), and every rem follows it.
+- The pages before the room keep their own steps (`--entry-zoom`).
 
 ### Screens over the room
 
@@ -874,6 +884,12 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **No lines inside a panel** (a rule for the whole app, #287): spacing separates its parts.
 - **A capacity is a thin green glowing line and "x/y"** (a rule for the whole app, #287), labelled for screen readers.
 - **A tab switch's outline lines up with the content's left edge** (a rule for the whole app, #287).
+- **One scale for the room** (a rule for the whole app, #320): the whole room grows and shrinks as one picture, its pieces in proportion; nothing in it keeps a fixed px size but the hairlines and the slim scrollbar (4 px), which are lines, not pieces.
+- **The width sets the scale, capped by the height** (a rule for the whole app, #320): width ÷ 1920, never more than height ÷ 960.
+- **No upper limit; a lower limit of 0.8×** (a rule for the whole app, #320): a bigger screen never makes things smaller; a small one shrinks them a little, never under 0.8×.
+- **A panel is a share of the screen** (a rule for the whole app, #320): it grows with the room, so it keeps its share at every size.
+- **A row and the card it opens speak one voice** (a rule for the whole app, #320): names in Plex Sans in both; the card just a step bigger than its row, to read as the one you opened, never giant.
+- **A card's design is kept wherever it opens** (a rule for the whole app, #320): the same card, at the same sizes, in the drawer and from the stage's face.
 - **Faces sit 6 px in from the content's edge** (a rule for the whole app, #287), so a ring's glow stays inside the panel.
 - **A search field sits under a panel's summary, past 8 entries** (a rule for the whole app, #287); a section the search leaves empty hides.
 - **What sums up a list is pinned** (a rule for the whole app, #287): only the list scrolls, fading at the edge with more.

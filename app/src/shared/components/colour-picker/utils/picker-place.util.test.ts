@@ -22,4 +22,9 @@ describe("where the picker floats", () => {
   it("stays under its button in a window too short for either, never off its top", () => {
     expect(pickerPlace({ left: 10, top: 100, bottom: 130 }, { width: 800, height: 320 }).top).toBe(130 + PICKER.gap);
   });
+
+  it("grows its sizes with the room's scale, so it stays inside the window", () => {
+    const place = pickerPlace({ left: 1900, top: 300, bottom: 336 }, { ...roomy(), scale: 2 });
+    expect(place).toEqual({ left: 1920 - 2 * (PICKER.width + PICKER.margin), top: 336 + 2 * PICKER.gap });
+  });
 });

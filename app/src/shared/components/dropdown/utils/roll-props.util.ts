@@ -1,3 +1,4 @@
+import { rem } from "@shared/utils/rem.util";
 import type { RollProps } from "../types/roll-props.types";
 
 /**
@@ -8,5 +9,9 @@ export function rollProps(grow: "down" | "corner", rolledOut: boolean, width: nu
   const track = rolledOut ? "1fr" : "0fr";
   const tracks =
     grow === "corner" ? { gridTemplateRows: track, gridTemplateColumns: track } : { gridTemplateRows: track };
-  return { style: { ...tracks, width }, "data-rolled": rolledOut ? "out" : "up", "data-grow": grow };
+  return {
+    style: { ...tracks, width: width === undefined ? undefined : rem(width) },
+    "data-rolled": rolledOut ? "out" : "up",
+    "data-grow": grow,
+  };
 }

@@ -12,7 +12,7 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: var(--layer-raised);
-  height: calc(var(--profile-banner-card) - var(--space-16));
+  height: calc(var(--profile-banner-card) - var(--space-12));
   cursor: pointer;
 }
 

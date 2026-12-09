@@ -158,6 +158,24 @@ export const APP_PX = {
   adminFace: 36,
 } as const;
 
+/** The drawer's row and the card it opens, at 1× (px): the card just a little bigger than its row. */
+export const ROW_AND_CARD_PX = { rowFace: 36, rowName: 14, rowLine: 12.5, cardFace: 52, cardName: 17 } as const;
+
+/** An element's width (px). */
+export const widthOf = (target: Locator): Promise<number> =>
+  target.first().evaluate((el) => el.getBoundingClientRect().width);
+
+/** An element's type: its size (px), its family's first name and its weight. */
+export const typeOf = (target: Locator): Promise<{ size: number; family: string; weight: string }> =>
+  target.first().evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      size: parseFloat(s.fontSize),
+      family: s.fontFamily.split(",")[0]!.replace(/"/g, "").trim(),
+      weight: s.fontWeight,
+    };
+  });
+
 /** An element's computed `property`, to find a computed value inside it (a shadow, a gradient). */
 export const cssOf = (target: Locator, property: string): Promise<string> =>
   target.first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);

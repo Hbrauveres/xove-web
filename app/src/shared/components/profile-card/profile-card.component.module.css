@@ -11,7 +11,7 @@
   align-items: end;
   column-gap: var(--space-3);
   padding: 0 var(--space-4) var(--space-4);
-  margin-top: calc(-1 * var(--space-16));
+  margin-top: calc(-1 * var(--space-12));
 }
 
 /* The picture: ringed in the panel's colour, so it reads as cut out of the banner. */

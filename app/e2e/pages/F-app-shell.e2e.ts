@@ -2,13 +2,13 @@ import { chromium, type Locator, type Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { blinks } from "../support/frames.ts";
 import { boxOf, centreX, windowBox } from "../support/geometry.ts";
-import { computed, LOOK, pxOf, cssOf } from "../support/looks.ts";
+import { computed, LOOK, pxOf, cssOf, widthOf } from "../support/looks.ts";
 import { FIXED_TIME, openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { spend, WORDMARK_MS } from "../support/timing.ts";
 import { requestsSoFar, videoRoom } from "../support/harness.ts";
 import { stageOf } from "../support/stage.ts";
-import { headerOf, openMine } from "../header/header.ts";
+import { headerOf, openFrom, openMine, peopleDrawer } from "../header/header.ts";
 
 test("F-app-shell.1 a member lands in the room, with its header", async ({ page }, info) => {
   await openScene(page, "s=live");
@@ -483,5 +483,36 @@ test("F-app-shell.18 Xovê's scrollbar over a layer and a screen alone, clear of
     }
   } finally {
     await shown.close();
+  }
+});
+
+/** The room's scale (the window's width ÷ 1920, never more than its height ÷ 960, at least 0.8×) at a few windows. */
+const ROOM_WINDOWS = [
+  { width: 1920, height: 1080, scale: 1 },
+  { width: 2560, height: 1300, scale: 2560 / 1920 },
+  { width: 3440, height: 1300, scale: 1300 / 960 },
+  { width: 1366, height: 650, scale: 0.8 },
+  { width: 1280, height: 600, scale: 0.8 },
+] as const;
+/** At 1×: the root's size, the drawer's width and a row's face (px). */
+const AT_1X = { root: 16, drawer: 320, face: 36, logo: 32 } as const;
+
+test("F-app-shell.19 the room is one picture at the window's scale: its text, the logo, the drawer and a face grow and shrink together", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  const drawer = peopleDrawer(page);
+  await openFrom(headerOf(page).people, drawer);
+  const face = drawer.getByRole("button", { name: /^Ana's profile/ }).locator("[data-initial]");
+  const logo = page.locator('header svg[aria-label="Xovê"]').first();
+  for (const w of ROOM_WINDOWS) {
+    await page.setViewportSize({ width: w.width, height: w.height });
+    await observe(page, info, { drawer }, () => page.mouse.move(1, 1));
+    const root = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    expect.soft(root, `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.root * w.scale, 1);
+    expect.soft(await widthOf(drawer), `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.drawer * w.scale, 0);
+    expect.soft(await widthOf(face), `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.face * w.scale, 0);
+    const logoHeight = await logo.evaluate((e) => e.getBoundingClientRect().height);
+    expect.soft(logoHeight, `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.logo * w.scale, 0);
   }
 });

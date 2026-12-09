@@ -22,9 +22,9 @@ describe("an icon", () => {
     expect(container.querySelector("svg")).toHaveAttribute("viewBox", "0 0 24 24");
   });
 
-  it("takes the size it's given, or leaves it to its CSS", () => {
+  it("takes the size it's given, in rem so it follows the room's scale, or leaves it to its CSS", () => {
     const { container, rerender } = render(<Icon name="swap" size={16} />);
-    expect(container.querySelector("svg")).toHaveAttribute("width", "16");
+    expect(container.querySelector("svg")).toHaveAttribute("width", "1rem");
     rerender(<Icon name="swap" />);
     expect(container.querySelector("svg")).not.toHaveAttribute("width");
   });

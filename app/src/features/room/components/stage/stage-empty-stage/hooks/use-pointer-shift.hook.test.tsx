@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SHIFT_X, SHIFT_Y } from "../constants/pointer-shift.constants";
 import { usePointerShift } from "./use-pointer-shift.hook";
+import { rem } from "@shared/utils/rem.util";
 
 function Stage() {
   const scene = useRef<HTMLDivElement>(null);
@@ -33,9 +34,9 @@ describe("the scene's shift with the pointer", () => {
     reduced(false);
     const { getByTestId } = render(<Stage />);
     fireEvent.pointerMove(getByTestId("stage"), { clientX: 0, clientY: 0 });
-    expect(getByTestId("scene").style.transform).toBe(`translate3d(${SHIFT_X}px, ${SHIFT_Y}px, 0)`);
+    expect(getByTestId("scene").style.transform).toBe(`translate3d(${rem(SHIFT_X)}, ${rem(SHIFT_Y)}, 0)`);
     fireEvent.pointerLeave(getByTestId("stage"));
-    expect(getByTestId("scene").style.transform).toBe("translate3d(0px, 0px, 0)");
+    expect(getByTestId("scene").style.transform).toBe("translate3d(0rem, 0rem, 0)");
   });
 
   it("never moves it with reduced motion", () => {

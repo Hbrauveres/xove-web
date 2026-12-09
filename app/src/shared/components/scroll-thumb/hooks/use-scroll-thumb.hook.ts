@@ -1,5 +1,7 @@
+import { rootScale } from "@shared/utils/root-scale.util";
+import { thumbClear } from "../utils/thumb-clear.util";
 import { type RefObject, useEffect, useMemo, useState } from "react";
-import { THUMB_CLEAR_BOX, THUMB_CLEAR_PAGE, THUMB_HIDDEN } from "../constants/scroll-thumb.constants";
+import { THUMB_HIDDEN } from "../constants/scroll-thumb.constants";
 import type { Thumb } from "../types/scroll-thumb.types";
 import { boxOf, scrollingElement } from "../utils/scroll-source.util";
 import { sameThumb, thumbOf } from "../utils/thumb-geometry.util";
@@ -19,7 +21,7 @@ export function useScrollThumb(
   useEffect(() => {
     const element = scrollingElement(scroller, page);
     if (!element) return;
-    const clear = page ? THUMB_CLEAR_PAGE : THUMB_CLEAR_BOX;
+    const clear = thumbClear(page, rootScale());
     const update = () => {
       const next = thumbOf(boxOf(element), clear);
       setThumb((now) => (sameThumb(now, next) ? now : next));

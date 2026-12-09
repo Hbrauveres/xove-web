@@ -16,3 +16,9 @@ export interface StagePreviewTrayRowProps {
 
 /** What a row's events tell: the pointer or focus came in, it should go, its roll-back ended. */
 export type RowHandlers = { onEnter: () => void; onLeave: () => void; onRolledBack: () => void };
+
+/** The window a row is placed in: its height (px) and the room's scale (1 at 1080p). */
+export interface RowView {
+  height: number;
+  scale?: number | undefined;
+}

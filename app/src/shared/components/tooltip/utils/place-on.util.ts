@@ -1,3 +1,4 @@
+import { rootScale } from "@shared/utils/root-scale.util";
 import { NAME_GAP } from "../constants/tooltip.constants";
 import type { TipSide } from "../types/tooltip.types";
 import { placeTip } from "./place-tip.util";
@@ -13,7 +14,7 @@ export function placeOn(tip: HTMLElement, control: Element, name: Element | null
     on ? textBox(on) : control.getBoundingClientRect(),
     { width: tip.offsetWidth, height: tip.offsetHeight },
     window.innerWidth,
-    { side, gap: on ? NAME_GAP : undefined },
+    { side, gap: on ? NAME_GAP : undefined, scale: rootScale() },
   );
   tip.style.setProperty("left", `${at.left}px`);
   tip.style.setProperty("top", `${at.top}px`);

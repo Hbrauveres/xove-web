@@ -18,6 +18,16 @@ body,
   height: 100%;
 }
 
+/* The room is one picture at the window's scale: every rem in it follows the root's size,
+   1× at a 1080p window, growing with a bigger one, shrinking a little with a smaller one. The pages
+   before the room keep their own steps (--entry-zoom). */
+html:has([data-room]) {
+  font-size: max(
+    var(--room-least-root),
+    min(var(--window-width) / var(--room-1x-width), var(--window-height) / var(--room-1x-height))
+  );
+}
+
 /* No pull-to-refresh in the room only: dragging the volume down near the top reloaded the page. */
 html:has([data-room]),
 html:has([data-room]) body {
@@ -59,8 +69,8 @@ button {
    prefer that one, arrows included. Where a picture runs to the edge (a layer, a screen opened alone), Xovê
    draws its own over the content instead (ScrollThumb), and the browser's is hidden. */
 ::-webkit-scrollbar {
-  width: var(--size-1);
-  height: var(--size-1);
+  width: var(--scrollbar);
+  height: var(--scrollbar);
 }
 
 ::-webkit-scrollbar-button {
