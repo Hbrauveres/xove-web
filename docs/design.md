@@ -287,7 +287,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Window and box sizes**, named with `@custom-media` and used as `@media (--narrow)` or `@container (--tiny)`:
 
-`--short` max-height 20rem (320 px) · `--tiny` max-width 22.4375rem (359 px) · `--compact` max-width 40rem (640 px) · `--narrow` max-width 47.5rem (760 px) · `--entry-step-1` to `--entry-step-4`, the steps the pages before the room grow by (from 1440 × 810 to 1920 × 1080, both ways at once)
+`--short` max-height 20rem (320 px) · `--tiny` max-width 22.4375rem (359 px) · `--compact` max-width 40rem (640 px) · `--narrow` max-width 47.5rem (760 px) · `--card-tight` max-width 24rem (384 px), a soft card too tight for an act's words · `--profile-columns` max-width 46rem (736 px), the profile's columns' own room · `--entry-step-1` to `--entry-step-4`, the steps the pages before the room grow by (from 1440 × 810 to 1920 × 1080, both ways at once)
 
 ## Controls
 
@@ -778,6 +778,10 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 ![The Profile code card: the code in its striped box, the copy button at its end](images/design/profile-code.png)
 - **Side-by-side columns stack when they don't have room for both** (a rule for the whole app, #321): the profile's Find me on and Profile code sit beside Comments while their own room (inside the page's edges) has 46 rem for them (`--profile-columns`: the 20 rem side column, the gap, 25 rem for Comments), and stack below it, each the full width. **The room decides, not the window:** a browser zoomed to 200% on a 1920 × 1080 screen, a narrow window and the profile over the room all reflow the same way (a container query on the columns' room).
 - **A card's header never cuts its act** (#321): the title, its count and its act (Leave a comment) share a line. In a card too tight for the act's words (under 24 rem, `--card-tight`), the act shows its icon alone, round like the "…" beside it, and keeps its words as its name for screen readers. Should even that not fit, the act drops under the title.
+
+![A profile at 250% zoom: Find me on, Profile code, then Comments, stacked](images/design/profile-zoomed.png)
+
+![Comments in a tight card, at 400% zoom: Leave a comment's bubble alone on the title's line](images/design/card-tight.png)
 - **A name that opens a popup isn't underlined** (#282, narrowed by #283), pointed at or open (the stage's name): the pointer says it can be clicked. A name that opens the **full** profile (a popup's, Admin's members) shows the subtle underline when pointed at (`NameButton`).
 - **Previous names sit behind an arrow** (a rule for the whole app, #278): a small arrow right after a name opens the names they had; on my own, each has an × and there's "Remove all". Their panel hangs past whatever holds it (a popup's foot, a card in the people drawer's scrolling list), never clipped (#307): it's drawn in the browser's top layer, under its arrow (moved left only as far as it needs to stay 8 px inside the window), following it as the list scrolls (#287).
 - **A switch for a way of seeing goes with the menu's switches** (a rule for the whole app, #307): a choice of how things look (the ambilight, the Admin view) is a switch row in my menu's switches section, the same `Switch` row; the action rows (Your profile, Admin, Sign out) stay plain rows.

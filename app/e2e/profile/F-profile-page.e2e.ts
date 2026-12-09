@@ -637,8 +637,9 @@ test("F-profile-page.23 zoomed to 200% and 250%, the columns stack, nothing cut"
     const findMe = page.getByRole("region", { name: "Find me on" });
     await observe(page, info, { comments, findMe }, () => page.mouse.move(1, 1));
     // Comments under the side column, each the full width.
+    const code = await boxOf(page.getByRole("region", { name: "Profile code" }));
     const [f, c] = [await boxOf(findMe), await boxOf(comments)];
-    expect.soft(c.y).toBeGreaterThan(f.y + f.height);
+    expect.soft(c.y).toBeGreaterThan(code.y + code.height);
     expect.soft(c.width).toBeCloseTo(f.width, 0);
     // Every button and heading inside its card.
     for (const name of ["Find me on", "Profile code", "Comments"]) {

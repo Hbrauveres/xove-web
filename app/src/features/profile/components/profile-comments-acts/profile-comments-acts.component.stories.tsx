@@ -17,6 +17,17 @@ export const Mine: Story = {};
 /** On someone's: Leave a comment only. */
 export const Theirs: Story = { args: { canTurn: false } };
 
+/** In a card too tight for its words (a side column's width): Leave a comment's bubble alone, beside the "…". */
+export const Tight: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: "var(--profile-side-column)", containerType: "inline-size" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 /** The "…" open: the menu with its one switch, Comments, on. */
 const openOptions: Story["play"] = async ({ canvasElement }) => {
   await userEvent.click(within(canvasElement).getByRole("button", { name: "Comment options" }));
