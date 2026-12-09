@@ -18,8 +18,6 @@ export const ZOOM_STEP = 0.01;
 /** An arrow key moves the image this many of the frame's pixels; with Shift, ten times. */
 export const KEY_STEP = 8;
 export const KEY_STEP_BIG = 80;
-/** The overview's drawing: as wide as the tab, and as tall as the sketch's (shown at half). */
-export const OVERVIEW_SIZE = { width: 640, height: 192 } as const;
 /** The smallest crop the API keeps, on its short side: the zoom stops there. */
 export const MIN_CROP_SIDE = 64;
 /** How fast the wheel zooms: the zoom is multiplied by e^(−pixels scrolled × this), so a trackpad is smooth too. */

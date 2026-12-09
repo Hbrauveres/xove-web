@@ -16,7 +16,6 @@ const meta = {
   args: {
     palette: { count: 2, colours, locks: [open, open, open] },
     onCount: none,
-    onRoll: none,
     onColour: none,
     onStrength: none,
     onLock: none,
@@ -40,13 +39,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Two colours in Spotlights; the third greyed. */
+/** Two colours: two rows. */
 export const TwoColours: Story = {};
-/** One colour: a plain banner, the Type and strength greyed. */
+/** One colour: one row, its strength making a spotlight. */
 export const OneColour: Story = { args: { palette: { count: 1, colours, locks: [open, open, open] } } };
 /** Three colours. */
 export const ThreeColours: Story = { args: { palette: { count: 3, colours, locks: [open, open, open] } } };
-/** Everything kept: the dice greyed. */
-export const EverythingKept: Story = {
-  args: { palette: { count: 2, colours, locks: [kept, kept, open] } },
-};

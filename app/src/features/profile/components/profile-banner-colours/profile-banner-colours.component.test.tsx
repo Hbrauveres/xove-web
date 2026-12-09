@@ -20,7 +20,6 @@ const tab = (props: Partial<ProfileBannerColoursProps> = {}) =>
     <ProfileBannerColours
       palette={palette(2)}
       onCount={() => undefined}
-      onRoll={() => undefined}
       onColour={() => undefined}
       onStrength={() => undefined}
       onLock={() => undefined}
@@ -29,11 +28,24 @@ const tab = (props: Partial<ProfileBannerColoursProps> = {}) =>
   );
 
 describe("the Colours tab", () => {
-  it("shows all three colours, greying the ones past the Palette's count", () => {
-    tab();
-    expect(screen.getByRole("button", { name: "Colour 1" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Colour 2" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Colour 3" })).toBeDisabled();
+  it("shows only the colours in use, their strength included with one colour", () => {
+    const { rerender } = tab();
+    expect(screen.getAllByRole("button", { name: /^Colour \d$/ }).map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Colour 1",
+      "Colour 2",
+    ]);
+    rerender(
+      <ProfileBannerColours
+        palette={palette(1)}
+        onCount={() => undefined}
+        onColour={() => undefined}
+        onStrength={() => undefined}
+        onLock={() => undefined}
+      />,
+    );
+    expect(screen.getAllByRole("button", { name: /^Colour \d$/ })).toHaveLength(1);
+    expect(screen.getByRole("slider", { name: "Colour 1's strength" })).toBeEnabled();
+    expect(screen.getByText("Drag a colour to move it.")).toBeVisible();
   });
 
   it("sets the count, and has no Type to choose", async () => {
@@ -47,28 +59,9 @@ describe("the Colours tab", () => {
     expect(screen.queryByText("Bars")).toBeNull();
   });
 
-  it("rolls the dice, and greys them, saying why, when everything is kept", async () => {
-    const onRoll = vi.fn();
-    const { rerender } = tab({ onRoll });
-    await userEvent.click(screen.getByRole("button", { name: "Random colours" }));
-    expect(onRoll).toHaveBeenCalledOnce();
-    const kept = { colour: true, strength: true, place: true };
-    rerender(
-      <ProfileBannerColours
-        palette={palette(2, [kept, kept, open()])}
-        onCount={() => undefined}
-        onRoll={onRoll}
-        onColour={() => undefined}
-        onStrength={() => undefined}
-        onLock={() => undefined}
-      />,
-    );
-    const dice = screen.getByRole("button", { name: "Random colours" });
-    expect(dice).toHaveAttribute("aria-disabled", "true");
-    await userEvent.click(dice);
-    expect(onRoll).toHaveBeenCalledOnce();
-    fireEvent.focus(dice);
-    expect(await screen.findByText("Everything is kept. Unlock something to roll.")).toBeInTheDocument();
+  it("leaves the dice to the card's bottom row", () => {
+    tab();
+    expect(screen.queryByRole("button", { name: "Random colours" })).toBeNull();
   });
 
   it("passes each row's changes on with its place", async () => {

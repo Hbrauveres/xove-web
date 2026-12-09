@@ -11,12 +11,13 @@ import { canMove } from "./utils/dot-place.util";
 /**
  * The editor's cover: the banner as it would show, in its 3 : 1 shape, with a numbered dot where each colour sits.
  * A dot is dragged, or moved by the arrow keys; its place lock waits behind it, slides out to its top right when
- * it's pointed at, and stays out while locked. With one colour, or on Image, there are no dots.
+ * it's pointed at, and stays out while locked. One colour has its dot too: it moves its spotlight (workspace spec
+ * 0296). On Image there are no dots.
  */
 export function ProfileBannerCover({ paint, dots, onMove, onLockPlace, plain, children }: ProfileBannerCoverProps) {
   const cover = useRef<HTMLDivElement>(null);
   const { handlersFor, dragging } = useDotDrag(cover, dots, onMove);
-  const showDots = !plain && dots.count > 1;
+  const showDots = !plain;
   const style: CssVars = { "--banner-paint": paint };
   return (
     <div ref={cover} className={styles.cover} style={style} data-cover data-dragging={dragging || undefined}>

@@ -25,8 +25,13 @@ describe("the editor's cover", () => {
     expect(screen.getByRole("button", { name: "Keep colour 1's place" })).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("has no dots with one colour, or on Image, and shows what it's given", () => {
-    const { rerender } = shown({ dots: dots(1) });
+  it("shows one colour's dot too: it moves its spotlight", () => {
+    shown({ dots: dots(1) });
+    expect(screen.getAllByRole("button", { name: /^Colour \d's place$/ })).toHaveLength(1);
+  });
+
+  it("has no dots on Image, and shows what it's given", () => {
+    const { rerender } = shown({ dots: dots(2), plain: true });
     expect(screen.queryByRole("button")).toBeNull();
     rerender(
       <ProfileBannerCover paint="#123456" dots={dots(3)} plain onMove={() => undefined} onLockPlace={() => undefined}>

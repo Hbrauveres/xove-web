@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Face } from "@shared/components/face";
 import { answerRecent } from "@testing/factories/sky-photo.factory";
 import { ProfileBannerEditor } from "./profile-banner-editor.component";
 
@@ -14,6 +15,8 @@ const meta = {
   title: "Profile/Banner editor",
   component: ProfileBannerEditor,
   args: {
+    place: "dialog",
+    face: <Face name="Marina" hue={270} size={56} />,
     source: { banner: null, colours, shows: "colours", code: "K7Q4M2XP", hue: 270 },
     onSave: async () => {},
     onRemove: async () => {},
@@ -31,6 +34,8 @@ export const SavedColours: Story = {};
 /** Opened on colours saved as Bars, an older kind: drawn as the same blend, and saved back as spots. */
 export const SavedBars: Story = {
   args: {
+    place: "dialog",
+    face: <Face name="Marina" hue={270} size={56} />,
     source: {
       banner: null,
       colours: {

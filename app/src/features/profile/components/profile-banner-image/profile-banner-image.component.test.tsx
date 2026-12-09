@@ -19,12 +19,12 @@ function tab(list = [aRecentImage({ code: "INUSE001", inUse: true }), aRecentIma
   return { onAdd, view };
 }
 
-it("shows the photo in use whole, with its kept window, the zoom and Recent; + adds one", async () => {
+it("shows the zoom and Recent, no full-picture preview (the photo is placed on the banner itself); + adds one", async () => {
   const { onAdd, view } = tab();
 
   expect(await screen.findByRole("button", { name: "Add a new banner" })).toBeInTheDocument();
-  await vi.waitFor(() => expect(view.container.querySelector("[data-overview] [data-kept]")).not.toBeNull());
-  expect(screen.getByRole("slider")).toBeEnabled();
+  await vi.waitFor(() => expect(screen.getByRole("slider")).toBeEnabled());
+  expect(view.container.querySelector("[data-overview]")).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "Add a new banner" }));
 
   expect(onAdd).toHaveBeenCalled();

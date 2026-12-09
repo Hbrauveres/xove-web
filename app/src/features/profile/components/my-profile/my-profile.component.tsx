@@ -2,7 +2,7 @@ import { api } from "@services/xove-api-service";
 import { Face } from "@shared/components/face";
 import { ProfileBanner } from "@shared/components/profile-banner";
 import { hueOf } from "@shared/utils/person-colour.util";
-import { EDITOR_FACE } from "../../constants/image-editor.constants";
+import { EDITOR_FACE, EDITOR_SMALL_FACE } from "../../constants/image-editor.constants";
 import { ProfileAboutPiece } from "../profile-about-piece";
 import { ProfileAccountList } from "../profile-account-list";
 import { ProfileBannerEditor } from "../profile-banner-editor";
@@ -64,7 +64,15 @@ export function MyProfile({ place }: MyProfileProps) {
         banner: (
           <ProfileImageControl
             label="Change your banner"
-            window={(close) => <ProfileBannerEditor source={bannerSource} onClose={close} {...images.banner} />}
+            window={(close) => (
+              <ProfileBannerEditor
+                place="dialog"
+                face={<Face name={profile.name} hue={hue} photo={profile.picture} size={EDITOR_SMALL_FACE} />}
+                source={bannerSource}
+                onClose={close}
+                {...images.banner}
+              />
+            )}
           />
         ),
       }}

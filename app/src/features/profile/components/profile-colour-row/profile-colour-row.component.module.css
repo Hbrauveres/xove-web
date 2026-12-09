@@ -41,11 +41,6 @@
 }
 
 /* Past the Palette's count: greyed in place, as every unavailable control. */
-.row[data-unused] .swatch {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
 .strength {
   min-width: 0;
 }

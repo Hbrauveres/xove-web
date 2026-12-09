@@ -26,6 +26,8 @@ const editor = (props: Partial<ProfileBannerEditorProps> = {}, recent: RecentIma
   render(
     <ProfileBannerEditor
       source={{ banner: null, colours, shows: "colours", code: "K7Q4M2XP", hue: 270 }}
+      place="dialog"
+      face={<span>H</span>}
       random={() => 0.5}
       {...calls}
       {...props}
@@ -113,6 +115,22 @@ describe("the banner editor", () => {
       { kind: "image", save: { kind: "upload", file: png, crop: { x: 0, y: 0, w: 1800, h: 600 } } },
       { kind: "look", look: { shows: "image", colours } },
     ]);
+  });
+
+  it("keeps the dice in the bottom row's left on Colours, rolling and greyed as before; none on Image", async () => {
+    editor();
+    const row = () => screen.getByRole("button", { name: "Cancel" }).closest("[data-actions]")!;
+    expect(row()).toContainElement(screen.getByRole("button", { name: "Random colours" }));
+    await userEvent.click(screen.getByRole("button", { name: "Random colours" }));
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    await userEvent.click(screen.getByRole("tab", { name: "Image" }));
+    await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Random colours" })).toBeNull());
+  });
+
+  it("in Set up your profile, is the step's card itself, with the face under the banner", () => {
+    editor({ place: "step", face: <span>my face</span> });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("region", { name: "Your banner" })).toHaveTextContent("my face");
   });
 
   it("removes the banner's photo at once after asking, and stays open, empty", async () => {

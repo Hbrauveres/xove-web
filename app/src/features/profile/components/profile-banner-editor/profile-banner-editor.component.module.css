@@ -1,3 +1,12 @@
+/* My picture, small, over the banner's lower edge in the middle. */
+.face {
+  position: relative;
+  z-index: var(--layer-raised);
+  display: grid;
+  justify-items: center;
+  margin-top: var(--editor-face-lift);
+}
+
 /* The photo on the cover, over the whole of it. */
 .stage {
   position: absolute;

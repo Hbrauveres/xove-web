@@ -59,3 +59,5 @@ export const ACTION_ICON = 17;
 
 /** My initial in an editor's round crop, with no picture: as wide as the crop (workspace spec 0296). */
 export const EDITOR_FACE = 140;
+/** My picture under the banner editor's banner, small (workspace spec 0296). */
+export const EDITOR_SMALL_FACE = 56;

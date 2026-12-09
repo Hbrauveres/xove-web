@@ -1,23 +1,21 @@
-import { Icon } from "@shared/components/icon";
-import { IconButton } from "@shared/components/icon-button";
+import { useRef } from "react";
 import { Segmented } from "@shared/components/segmented";
-import { Tooltip } from "@shared/components/tooltip";
 import { ProfileColourRow } from "../profile-colour-row";
 import styles from "./profile-banner-colours.component.module.css";
 import { COLOURS_COPY, COUNTS } from "./constants/profile-banner-colours.constants";
+import { useHeightGlide } from "./hooks/use-height-glide.hook";
 import type { ProfileBannerColoursProps } from "./types/profile-banner-colours.types";
-import { allKept } from "./utils/all-kept.util";
 
 /**
- * The banner editor's Colours tab: the Palette (1, 2 or 3 colours) with the dice beside it, and the three colours'
- * rows. Nothing is hidden: rows past the Palette's count are greyed. With everything locked, the dice are greyed and
- * say why.
+ * The banner editor's Colours tab: the Palette (1, 2 or 3 colours), and a row for each colour in use, nothing else
+ * (workspace spec 0296): the tab grows and shrinks smoothly with the count. The dice sit in the card's bottom row.
  */
 export function ProfileBannerColours(props: ProfileBannerColoursProps) {
-  const { palette, onCount, onRoll, onColour, onStrength, onLock } = props;
-  const kept = allKept(palette);
+  const { palette, onCount, onColour, onStrength, onLock } = props;
+  const holder = useRef<HTMLDivElement>(null);
+  useHeightGlide(holder, palette.count);
   return (
-    <div className={styles.colours}>
+    <div className={styles.colours} ref={holder}>
       <div className={styles.setting}>
         <span className={styles.label}>{COLOURS_COPY.palette}</span>
         <Segmented
@@ -26,33 +24,19 @@ export function ProfileBannerColours(props: ProfileBannerColoursProps) {
           value={String(palette.count)}
           onChange={(n) => onCount(Number(n))}
         />
-        <Tooltip text={kept ? COLOURS_COPY.allKept : COLOURS_COPY.rollTip}>
-          <IconButton
-            variant="tile"
-            aria-label={COLOURS_COPY.roll}
-            unavailable={kept}
-            onClick={kept ? undefined : onRoll}
-          >
-            <Icon name="dice" />
-          </IconButton>
-        </Tooltip>
       </div>
-      {palette.colours.map((colour, i) => (
+      {palette.colours.slice(0, palette.count).map((colour, i) => (
         <ProfileColourRow
           key={i}
           index={i}
           colour={colour}
           locks={palette.locks[i] ?? { colour: false, strength: false, place: false }}
-          unused={i >= palette.count}
-          plain={palette.count === 1}
           onColour={(hex) => onColour(i, hex)}
           onStrength={(n) => onStrength(i, n)}
           onLock={(part) => onLock(i, part)}
         />
       ))}
-      <p className={styles.hint} data-quiet={palette.count === 1 || undefined}>
-        {COLOURS_COPY.hint}
-      </p>
+      <p className={styles.hint}>{COLOURS_COPY.hint}</p>
     </div>
   );
 }

@@ -634,6 +634,8 @@
   --editor-crop-lift: -5.75rem;
   --editor-crop-ring: 0.4375rem;
   --editor-crop-edge: 0.25rem solid var(--grey-7);
+  --editor-face: 3.5rem;
+  --editor-face-lift: -1.875rem;
 
   /* The cards: Sign in, Create your account, Is this you?, and the one while Google's window is open. */
   --entry-card-width: 21.25rem;
