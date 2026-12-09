@@ -16,7 +16,7 @@ import { keepTabInside } from "./utils/keep-tab-inside.util";
  * dimmed behind it with no blur (a blur over a playing video costs work on every frame); it scrolls
  * inside its rounded box, under a bar at its top with the back arrow and the screen's title. A window
  * may have a cover, edge to edge at its top, above its heading or with its heading on it, and close on
- * a click outside.
+ * a click outside. As a card, it holds a whole card of its own (an image's editor) and draws nothing round it.
  */
 export function Modal(props: ModalProps) {
   const { title, children, onCancel, actions, describedBy, keepOpen, cover, titleOnCover, closeOutside } = props;
@@ -24,6 +24,7 @@ export function Modal(props: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
   const layer = size === "layer";
+  const card = size === "card";
   const setDialog = useCallback(
     (element: HTMLDialogElement | null) => {
       dialog.current = element;
@@ -49,14 +50,17 @@ export function Modal(props: ModalProps) {
       ref={setDialog}
       className={`${styles.window} ${styles[size]}${cover ? ` ${styles.covered}` : ""}`}
       aria-modal="true"
-      aria-labelledby={heading}
+      aria-labelledby={card ? undefined : heading}
+      aria-label={card ? title : undefined}
       aria-describedby={describedBy}
       onKeyDown={keepTabInside}
       onCancel={answers.onCancel}
       onClose={answers.onClose}
       onWheel={onWheel}
     >
-      {layer ? (
+      {card ? (
+        children
+      ) : layer ? (
         <LayerScroll headingId={heading} title={title} barTitle={barTitle} onBack={onCancel}>
           {children}
         </LayerScroll>

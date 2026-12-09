@@ -25,6 +25,15 @@
   width: min(var(--profile-dialog-width), 100% - 2 * var(--gutter));
 }
 
+/* A card of its own: the window is only where it sits, the card draws itself. */
+.card {
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
 /* Everything behind it dimmed, as the room's other windows do. */
 .window::backdrop {
   background: var(--grey-7-70);

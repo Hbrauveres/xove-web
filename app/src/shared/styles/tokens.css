@@ -625,6 +625,12 @@
   --entry-glow-3-pace: 23s;
   --entry-glow-rise: 4px;
 
+  /* Set up your profile's card and the picture and banner editors' card (workspace spec 0296). */
+  --editor-card-width: 23.75rem;
+  --editor-card-top: 7.75rem;
+  --editor-card-pad: var(--space-3-5) var(--space-5) var(--space-5);
+  --editor-card-gap: var(--space-3-5);
+
   /* The cards: Sign in, Create your account, Is this you?, and the one while Google's window is open. */
   --entry-card-width: 21.25rem;
   --entry-card-pad-top: 2.5rem;

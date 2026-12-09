@@ -1,0 +1,39 @@
+/* The entry family's frosted card, a little wider: room for the banner and the tools. */
+.card {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  width: min(var(--editor-card-width), 100vw - 2 * var(--gutter));
+  overflow: hidden;
+  border: var(--entry-card-edge);
+  border-radius: var(--entry-card-radius);
+  background: var(--entry-card-ground);
+  box-shadow: var(--entry-card-shadow);
+  backdrop-filter: var(--entry-card-blur);
+  text-align: left;
+}
+
+/* Over the profile the card stands alone: no blur needed behind a dimmed page. */
+.card[data-place="dialog"] {
+  background: var(--surface);
+  backdrop-filter: none;
+}
+
+/* The top, edge to edge: what it holds sets its height. */
+.top {
+  position: relative;
+  flex: none;
+}
+
+.body {
+  display: grid;
+  gap: var(--editor-card-gap);
+  padding: var(--editor-card-pad);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
