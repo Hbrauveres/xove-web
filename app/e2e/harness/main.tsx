@@ -277,6 +277,14 @@ server.profiles = [
     name: "Henrique Brauveres",
     joined: "2024-01-15",
     previousNames: params.get("mynames") === "1" ? ["Henrique B.", "Rique"] : [],
+    accounts:
+      params.get("myaccounts") === "1"
+        ? [
+            { network: "STEAM", handle: "henrique.b", url: "https://steamcommunity.com/id/henrique.b" },
+            { network: "DISCORD", handle: "rique", url: null },
+            { network: "TWITCH", handle: "riquelive", url: "https://twitch.tv/riquelive" },
+          ]
+        : [],
   }),
   aProfile({
     code: "P0000002",
