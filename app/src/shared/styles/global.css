@@ -18,6 +18,16 @@ body,
   height: 100%;
 }
 
+/* The room is one picture at the window's scale (ADR-0132): every rem in it follows the root's size,
+   1× at a 1080p window, growing with a bigger one, shrinking a little with a smaller one. The pages
+   before the room keep their own steps (--entry-zoom). */
+html:has([data-room]) {
+  font-size: max(
+    var(--room-least-root),
+    min(100vw / var(--room-1x-width), var(--window-height) / var(--room-1x-height))
+  );
+}
+
 /* No pull-to-refresh in the room only: dragging the volume down near the top reloaded the page. */
 html:has([data-room]),
 html:has([data-room]) body {

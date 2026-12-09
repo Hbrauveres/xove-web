@@ -38,7 +38,8 @@ describe("a face", () => {
     const { container, rerender } = render(<Face name="Rafa" hue={20} photo={photo} size={34} onAir />);
     const frame = container.firstElementChild as HTMLElement;
     expect(frame).toHaveAttribute("data-ring", "outside");
-    expect(frame.style.width).toBe("34px");
+    // In rem, so it follows the room's scale (ADR-0132): 34 px at 1×.
+    expect(frame.style.width).toBe("2.125rem");
     expect(frame.querySelector("img")).toHaveAttribute("src", photo);
     rerender(<Face name="Rafa" hue={20} photo={photo} size={52} onAir ring="inside" talking />);
     expect(container.firstElementChild).toHaveAttribute("data-ring", "inside");
@@ -46,6 +47,7 @@ describe("a face", () => {
     // No ring: the plain photo, as everywhere else.
     rerender(<Face name="Rafa" hue={20} photo={photo} size={34} />);
     expect(container.firstElementChild?.tagName).toBe("IMG");
+    expect((container.firstElementChild as HTMLElement).style.width).toBe("2.125rem");
   });
 
   it("shows a user's photo, and their initial once the photo fails to load", () => {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { rem } from "@shared/utils/rem.util";
 import { INITIAL_SHARE } from "./constants/face.constants";
 import styles from "./face.component.module.css";
 import type { FaceProps } from "./types/face.types";
@@ -21,8 +22,7 @@ export function Face(props: FaceProps) {
       className={className}
       src={photo ?? undefined}
       alt=""
-      width={size}
-      height={size}
+      style={size === undefined ? undefined : { width: rem(size), height: rem(size) }}
       referrerPolicy="no-referrer"
       onError={() => setBroken(true)}
     />
@@ -34,7 +34,7 @@ export function Face(props: FaceProps) {
       <span className={`${styles.tile} ${styles.initial}`} data-initial={initials(props.name)} aria-hidden="true" />
     );
   const { look, ...marks } = faceRing(props.onAir, props.ring, props.talking);
-  const frame = { width: size, height: size };
+  const frame = size === undefined ? {} : { width: rem(size), height: rem(size) };
   // Ringed, a photo sits in the same frame as an initial, so the ring (inside the edge too) is drawn alike.
   if (photo)
     return look ? (
@@ -46,13 +46,13 @@ export function Face(props: FaceProps) {
     );
   const initial = props.name.charAt(0).toUpperCase();
   if (props.hue === undefined) {
-    const account = { ...frame, fontSize: props.size * INITIAL_SHARE.account };
+    const account = { ...frame, fontSize: rem(props.size * INITIAL_SHARE.account) };
     return (
       <span className={`${styles.photo} ${styles.initial}`} style={account} data-initial={initial} aria-hidden="true" />
     );
   }
   const colour = `hsl(${props.hue} 42% 38%)`;
-  const room = { ...frame, fontSize: props.size * INITIAL_SHARE.room, background: colour, color: "var(--white)" };
+  const room = { ...frame, fontSize: rem(props.size * INITIAL_SHARE.room), background: colour, color: "var(--white)" };
   const ringed = look ? `${styles.room} ${styles[look]}` : styles.room;
   return <span className={ringed} {...marks} style={room} data-initial={initial} aria-hidden="true" />;
 }

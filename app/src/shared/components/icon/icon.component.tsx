@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { ICONS } from "@shared/constants/icons.constants";
+import { rem } from "@shared/utils/rem.util";
 import type { IconDrawing, IconProps } from "@shared/types/icon.types";
 
 /** One of the app's icons, by name: decoration, so screen readers skip it and read its button instead. */
@@ -9,8 +10,8 @@ export function Icon({ name, size, className }: IconProps) {
     <svg
       data-icon={name}
       viewBox={viewBox}
-      width={size}
-      height={size}
+      width={size === undefined ? undefined : rem(size)}
+      height={size === undefined ? undefined : rem(size)}
       className={className}
       aria-hidden="true"
       {...svg}
