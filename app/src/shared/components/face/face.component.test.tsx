@@ -23,13 +23,29 @@ describe("a face", () => {
     expect(container.firstElementChild).not.toHaveAttribute("data-ring");
   });
 
-  it("turns a live face's ring to talking while that voice is sent, and only a live one", () => {
+  it("turns its ring to talking while that voice is heard, live or not", () => {
     const { container, rerender } = render(<Face name="Rafa" hue={20} size={52} onAir ring="inside" talking />);
     expect(container.firstElementChild).toHaveAttribute("data-talking");
     rerender(<Face name="Rafa" hue={20} size={52} onAir ring="inside" />);
     expect(container.firstElementChild).not.toHaveAttribute("data-talking");
     rerender(<Face name="Rafa" hue={20} size={52} talking />);
-    expect(container.firstElementChild).not.toHaveAttribute("data-talking");
+    expect(container.firstElementChild).toHaveAttribute("data-talking");
+    expect(container.firstElementChild).toHaveAttribute("data-ring", "outside");
+  });
+
+  it("rings a photo as it rings an initial: the photo inside the ringed frame, at the face's size", () => {
+    const photo = "https://example.com/rafa.jpg";
+    const { container, rerender } = render(<Face name="Rafa" hue={20} photo={photo} size={34} onAir />);
+    const frame = container.firstElementChild as HTMLElement;
+    expect(frame).toHaveAttribute("data-ring", "outside");
+    expect(frame.style.width).toBe("34px");
+    expect(frame.querySelector("img")).toHaveAttribute("src", photo);
+    rerender(<Face name="Rafa" hue={20} photo={photo} size={52} onAir ring="inside" talking />);
+    expect(container.firstElementChild).toHaveAttribute("data-ring", "inside");
+    expect(container.firstElementChild).toHaveAttribute("data-talking");
+    // No ring: the plain photo, as everywhere else.
+    rerender(<Face name="Rafa" hue={20} photo={photo} size={34} />);
+    expect(container.firstElementChild?.tagName).toBe("IMG");
   });
 
   it("shows a user's photo, and their initial once the photo fails to load", () => {
