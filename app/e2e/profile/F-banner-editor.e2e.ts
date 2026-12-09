@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { headerOf, openFrom, openMine, peopleDrawer } from "../header/header.ts";
+import { boxOf, overlap } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
 import { untilStill } from "../support/timing.ts";
@@ -261,16 +262,17 @@ test("F-banner-editor.9 a Save in the room shows in my card at once", async ({ p
   expect.soft(await paintOf(popup.locator("[data-banner]"))).toBe(drawn);
 });
 
-test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, never on another dot", async ({
+test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, never on another dot nor under the picture", async ({
   page,
 }, info) => {
   await openScene(page, "page=profile");
   const editor = await openEditor(page);
   const palette = editor.getByRole("radiogroup", { name: "Palette" });
   await palette.getByText("2", { exact: true }).click();
-  // Two dots close together: the third must find room away from both.
-  await dragDot(page, editor, 1, { x: 120, y: 60 });
-  await dragDot(page, editor, 2, { x: 200, y: 90 });
+  // Two dots in the top corners: the emptiest spot would be the bottom middle, under my picture.
+  const width = (await coverOf(editor).boundingBox())!.width;
+  await dragDot(page, editor, 1, { x: 12, y: 10 });
+  await dragDot(page, editor, 2, { x: width - 12, y: 10 });
   await observe(page, info, { cover: coverOf(editor) }, async () => {
     await palette.getByText("3", { exact: true }).click();
   });
@@ -278,6 +280,8 @@ test("F-banner-editor.10 a colour that comes into play gets the emptiest spot, n
   const [a, b, c] = [await dotAt(editor, 1), await dotAt(editor, 2), await dotAt(editor, 3)];
   for (const other of [a, b])
     expect.soft(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(c.width / 4 - 2);
+  const [third, face] = await Promise.all([boxOf(dot(editor, 3)), boxOf(editor.locator("[data-initial]").first())]);
+  expect.soft(overlap(third, face)).toBe(false);
 });
 
 test("F-banner-editor.11 the photo is dragged on the banner itself; there's no full-picture preview", async ({
