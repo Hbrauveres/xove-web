@@ -83,7 +83,11 @@
 
 /* The row's corners follow its holder's; its face sits 6 px in from the content's edge, so a ring's
    glow stays inside. */
+/* The drawer's rows: a touch bigger than a list's, so the card they open is just a step above. */
 .holder .row {
+  --row-name-size: var(--text-14);
+  --row-line-size: var(--text-12-5);
+
   padding-inline: var(--space-1-5);
   border-radius: var(--radius-3);
 }
