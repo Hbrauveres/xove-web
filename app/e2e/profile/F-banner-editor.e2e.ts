@@ -7,6 +7,7 @@ import { observe } from "../support/observe.ts";
 import { untilStill } from "../support/timing.ts";
 import { paintOf } from "./banner-paint.ts";
 import { choosePhoto } from "./profile-images.ts";
+import { expectHintThroughAnEdit } from "./editor-hint.ts";
 
 /** My banner's editor, opened from the banner's round button on my page. */
 async function openEditor(page: Page): Promise<Locator> {
@@ -343,4 +344,16 @@ test("F-banner-editor.12 Recent offers the banners used before: one is picked an
   await editor.getByRole("button", { name: "Cancel" }).click();
   await openEditor(page);
   await expect.soft(uses).toHaveCount(1);
+});
+
+test("F-banner-editor.14 the banner's Click and drag to adjust stays through dragging, holding and zooming", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&images=1");
+  const editor = await openEditor(page);
+  const photo = editor.getByLabel("Your banner: drag to move");
+  await photo.waitFor();
+  await observe(page, info, { editor }, async () => {
+    await expectHintThroughAnEdit(page, editor, photo);
+  });
 });

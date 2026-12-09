@@ -8,6 +8,7 @@ import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
 import { openMine } from "../header/header.ts";
 import { choosePhoto, dragPhoto } from "./profile-images.ts";
+import { expectHintThroughAnEdit } from "./editor-hint.ts";
 import { expectWhole, LONG_NAME, tipOf } from "../support/names.ts";
 
 const nameBox = (page: Page) => page.getByRole("textbox", { name: "Name" });
@@ -515,4 +516,22 @@ test("F-profile-page.19 with no photo, the picture editor's initial sits centred
   expect.soft(Math.abs(inner.x + inner.width / 2 - (outer.x + outer.width / 2))).toBeLessThanOrEqual(1);
   expect.soft(Math.abs(inner.y + inner.height / 2 - (outer.y + outer.height / 2))).toBeLessThanOrEqual(1);
   expect.soft(Math.abs(inner.width - (outer.width - 2 * edge))).toBeLessThanOrEqual(1);
+});
+
+test("F-profile-page.20 Click and drag to adjust stays through dragging, holding and zooming; with no photo there's none", async ({
+  page,
+}, info) => {
+  await openScene(page, "page=profile&images=1");
+  await page.getByRole("button", { name: "Change your picture" }).click();
+  const popup = page.getByRole("dialog", { name: "Your picture" });
+  const photo = popup.getByLabel("Your picture: drag to move");
+  await photo.waitFor();
+  await observe(page, info, { popup }, async () => {
+    await expectHintThroughAnEdit(page, popup, photo);
+  });
+  // Removed, the editor stays open on the initial: nothing to drag, no hint.
+  await popup.getByRole("button", { name: "Remove your picture" }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect.soft(popup.locator("[data-initial]")).toBeVisible();
+  await expect.soft(popup.getByText("Click and drag to adjust", { exact: true })).toHaveCount(0);
 });

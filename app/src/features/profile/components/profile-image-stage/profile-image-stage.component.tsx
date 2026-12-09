@@ -5,7 +5,7 @@ import type { ProfileImageStageProps } from "./types/profile-image-stage.types";
 
 /**
  * An image editor's photo area: the picture's round crop, ringed in white, with "Click and drag to adjust" under it;
- * the banner's whole area, the words on it. The words go once it's moved. With no photo, what shows instead (the
+ * the banner's whole area, the words on it. The words stay while there's a photo to drag. With no photo, what shows instead (the
  * initial, the colours).
  */
 export function ProfileImageStage({ kind, photo, canvas, empty }: ProfileImageStageProps) {
@@ -28,11 +28,9 @@ export function ProfileImageStage({ kind, photo, canvas, empty }: ProfileImageSt
             onKeyDown={photo.onKeyDown}
           />
           {kind === "picture" && <span className={styles.ring} data-kept aria-hidden="true" />}
-          {!photo.moved && (
-            <span className={styles.hint} aria-hidden="true">
-              {EDITOR_COPY.hint}
-            </span>
-          )}
+          <span className={styles.hint} aria-hidden="true">
+            {EDITOR_COPY.hint}
+          </span>
         </>
       ) : (
         empty
