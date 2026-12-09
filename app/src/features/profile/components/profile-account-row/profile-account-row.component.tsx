@@ -5,36 +5,59 @@ import styles from "./profile-account-row.component.module.css";
 import type { ProfileAccountRowProps } from "./types/profile-account-row.types";
 
 /**
- * One of my accounts on my page: its grip on the left, the tile, the name there and the link, then
- * change and remove; the grip and the acts show when the row is pointed at or holds the focus.
+ * One of my accounts on my page: the tile, the name there and the link, then change and remove when
+ * it's pointed at or holds the focus. While ordering, the whole row is one button that moves it (dragged,
+ * or the arrow keys), its grip at the end, the acts hidden.
  */
-export function ProfileAccountRow({ account, place, of, pastPopup, grip, onChange, onRemove }: ProfileAccountRowProps) {
+export function ProfileAccountRow({
+  account,
+  place,
+  of,
+  pastPopup,
+  ordering,
+  grip,
+  onChange,
+  onRemove,
+}: ProfileAccountRowProps) {
   const title = BRAND_ICONS[account.network].title;
-  return (
-    <li className={styles.row} data-past-popup={pastPopup || undefined}>
-      <button
-        type="button"
-        className={styles.grip}
-        aria-label={`Move ${title}, ${place} of ${of}`}
-        onPointerDown={grip.onPointerDown}
-        onPointerMove={grip.onPointerMove}
-        onPointerUp={grip.onPointerUp}
-        onPointerCancel={grip.onPointerUp}
-        onKeyDown={grip.onKeyDown}
-      >
-        <Icon name="grip" size={16} />
-      </button>
+  const body = (
+    <>
       <BrandTile network={account.network} size="md" />
       <span className={styles.text}>
         <span className={styles.handle}>{account.handle}</span>
         <span className={styles.link}>{account.url ?? "no link"}</span>
       </span>
-      <button type="button" className={styles.act} aria-label={`Change ${title}`} onClick={onChange}>
-        <Icon name="pencil" size={16} />
-      </button>
-      <button type="button" className={styles.act} aria-label={`Remove ${title}`} onClick={onRemove}>
-        <Icon name="close-fine" size={16} />
-      </button>
+    </>
+  );
+  return (
+    <li className={styles.row} data-past-popup={pastPopup || undefined}>
+      {ordering ? (
+        <button
+          type="button"
+          className={styles.move}
+          aria-label={`Move ${title}, ${place} of ${of}`}
+          onPointerDown={grip.onPointerDown}
+          onPointerMove={grip.onPointerMove}
+          onPointerUp={grip.onPointerUp}
+          onPointerCancel={grip.onPointerUp}
+          onKeyDown={grip.onKeyDown}
+        >
+          {body}
+          <span className={styles.grip}>
+            <Icon name="grip" size={16} />
+          </span>
+        </button>
+      ) : (
+        <>
+          {body}
+          <button type="button" className={styles.act} aria-label={`Change ${title}`} onClick={onChange}>
+            <Icon name="pencil" size={16} />
+          </button>
+          <button type="button" className={styles.act} aria-label={`Remove ${title}`} onClick={onRemove}>
+            <Icon name="close-fine" size={16} />
+          </button>
+        </>
+      )}
     </li>
   );
 }

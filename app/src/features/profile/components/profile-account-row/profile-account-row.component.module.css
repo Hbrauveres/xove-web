@@ -1,14 +1,13 @@
 /* One of my accounts on my page, on a soft fill; a hairline above the first the popup leaves out. */
 .row {
   display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: var(--space-2-5);
   padding: var(--space-1-5) var(--space-2);
   border-radius: var(--radius-3);
   background: var(--soft-fill);
 }
-
 .row[data-past-popup] {
   margin-top: var(--space-2);
   box-shadow: 0 calc(var(--space-1-5) * -1) 0 calc(var(--hairline) * -1) var(--line);
@@ -36,7 +35,6 @@
   font-size: var(--text-xs);
 }
 
-.grip,
 .act {
   display: grid;
   place-items: center;
@@ -50,38 +48,56 @@
   cursor: pointer;
 }
 
-/* Held by the pointer, the page doesn't scroll under it. */
-.grip {
-  cursor: grab;
-  touch-action: none;
-}
-
-.grip:active {
-  cursor: grabbing;
-}
-
-.grip:hover,
 .act:hover {
   background: var(--sel-hover);
   color: var(--text);
 }
 
-.grip:focus-visible,
-.act:focus-visible {
+.act:focus-visible,
+.move:focus-visible {
   outline: var(--border-0-5) solid var(--accent);
   outline-offset: var(--hairline);
 }
 
-/* At rest the row reads as anyone's: the grip and the acts show when it's pointed at or focused. */
-.grip,
+/* At rest the row reads as anyone's: its acts show when it's pointed at or focused. */
 .act {
   opacity: 0;
   transition: opacity var(--duration-120);
 }
 
-.row:hover .grip,
 .row:hover .act,
-.row:focus-within .grip,
 .row:focus-within .act {
   opacity: 1;
+}
+
+/* While ordering, the whole row is the button that moves it, its grip at the end; held, the page doesn't
+   scroll under it. */
+.move {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2-5);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: grab;
+  touch-action: none;
+}
+
+.move:active {
+  cursor: grabbing;
+}
+
+.grip {
+  display: grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  color: var(--text-muted);
 }

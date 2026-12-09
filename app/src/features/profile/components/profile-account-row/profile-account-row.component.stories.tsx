@@ -9,6 +9,7 @@ const meta = {
     place: 1,
     of: 3,
     pastPopup: false,
+    ordering: false,
     grip: { onPointerDown: () => {}, onPointerMove: () => {}, onPointerUp: () => {}, onKeyDown: () => {} },
     onChange: () => {},
     onRemove: () => {},
@@ -23,3 +24,5 @@ type Story = StoryObj<typeof meta>;
 export const Linked: Story = {};
 /** Without one: a click on the page copies the name. */
 export const NoLink: Story = { args: { account: { network: "DISCORD", handle: "veres", url: null } } };
+/** While ordering: the whole row moves it, its grip at the end, no change or remove. */
+export const Ordering: Story = { args: { ordering: true } };

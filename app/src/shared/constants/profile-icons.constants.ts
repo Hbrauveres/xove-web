@@ -73,6 +73,8 @@ export const PROFILE_ICONS = {
   "chevron-fine": { viewBox: "0 0 24 24", svg: FINE, parts: [["path", { d: "m7 10 5 5 5-5" }]] },
   /** Remove one of a list: a small cross. */
   "close-fine": { viewBox: "0 0 24 24", svg: FINE, parts: [["path", { d: "m7 7 10 10M17 7 7 17" }]] },
+  /** Start ordering a list: up and down arrows. */
+  reorder: { viewBox: "0 0 24 24", svg: FINE, parts: [["path", { d: "m8 9 4-4 4 4M8 15l4 4 4-4" }]] },
   /** Drag to reorder: six dots. */
   grip: {
     viewBox: "0 0 24 24",
