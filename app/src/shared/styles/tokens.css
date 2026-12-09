@@ -169,7 +169,6 @@
 
   /* Mixed shades: a colour token mixed with clear or with another token (live-45 is LIVE's red at 45%). */
   --accent-12: color-mix(in srgb, var(--accent) 12%, transparent);
-  --accent-18: color-mix(in srgb, var(--accent) 18%, transparent);
   --live-10: color-mix(in srgb, var(--live) 10%, transparent);
   --live-12: color-mix(in srgb, var(--live) 12%, transparent);
   --live-45: color-mix(in srgb, var(--live) 45%, transparent);

@@ -49,11 +49,11 @@ Xovê's name and mark, drawn with its red corner; it animates on hover.
 <td><img src="img/today/activity-list.webp" width="460" alt="Opened: the list of events"><br><sub>Opened: the list of events</sub></td>
 </tr></table>
 
-What happened in the room (someone joined, went live) and on my profile (a comment, a reply, which open it), behind a bell that counts what's new since I last looked and opens the list. While the connection is down, it turns yellow and says so.
+What happened in the room (someone joined, went live) and on my profile (a comment, a reply, which open it), behind a bell that counts what's new since I last looked and opens the list, hung from its corner: each event the face of who did it with the event on a grey badge, their name over what happened, a red dot while it's new. While the connection is down, it turns yellow and says so.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/header/header-bell/` (its seen marks a hook, the comments on my profile `use-comment-notices` merged in by time, the latest event and the count in its `utils/`), `header-activity-list/` and its row, `header-activity-row/` (a button carrying its name's tooltip when it does something, #286); the words in `features/room/utils/activity-text.util.ts`, how long ago in `shared/utils/time-ago.util.ts` | Here | Done (#189); the bell replaced the pill `header-activity-pill/` and its moving line `header-activity-ticker/`, both removed (#278) |
+| `features/room/components/header/header-bell/` (its seen marks a hook, the comments on my profile `use-comment-notices` merged in by time, the latest event and the count in its `utils/`), `header-activity-list/` and its row, `header-activity-row/` (a button carrying its name's tooltip when it does something, #286; two lines, every row lit when pointed at, #323), its face `header-activity-face/` (#323); the words in `features/room/utils/activity-text.util.ts`, how long ago in `shared/utils/time-ago.util.ts` | Here | Done (#189); the bell replaced the pill `header-activity-pill/` and its moving line `header-activity-ticker/`, both removed (#278); hung from the bell's corner, calmer, with faces (#323) |
 
 ### Search
 

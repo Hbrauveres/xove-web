@@ -1,9 +1,13 @@
+import type { Locator } from "@playwright/test";
 import { expect, test } from "../support/fixtures.ts";
 import { blinks, drift } from "../support/frames.ts";
 import { FIXED_TIME, openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
-import { boxOf, centreX, inside, windowBox } from "../support/geometry.ts";
-import { WINDOW_MARGIN_PX } from "../../src/shared/components/dropdown/constants/dropdown.constants.ts";
+import { glassUnderBreakingParentsWhile } from "../support/glass.ts";
+import { boxOf, inside, windowBox } from "../support/geometry.ts";
+import { ACTIVITY_WIDTH } from "../../src/features/room/components/header/header-bell/constants/bell.constants.ts";
+import { trackLive } from "../support/track-live.ts";
+import { CORNER_PARTS, contentWhileGrowing, cornerMoves, halfway, sizeTurns } from "./corner-motion.ts";
 import { pxOf, SIZE } from "../support/looks.ts";
 import { pointAt, pointAway } from "../support/pointer.ts";
 import { untilStill } from "../support/timing.ts";
@@ -23,6 +27,9 @@ import { expectCut, expectTipOnRest, LONG_NAME, nameIn, tipOf } from "../support
 
 /** How far past the scene's moment the clock goes: an hour and a half, which rounded to nearest would read 2 h. */
 const LATER_MS = 90 * 60_000;
+
+/** Every event of F-activity.15's scene: three joins, three stops and Marina's start. */
+const SEVEN_NEW = 7;
 
 test("F-activity.1 at rest the bell counts what's new, its name says the latest and how long ago", async ({
   page,
@@ -58,7 +65,7 @@ test("F-activity.2 pointed at, the bell lights and stays put; its tooltip says t
   expect.soft(blinks(seen.frames, "bell")).toEqual([]);
 });
 
-test("F-activity.3 a click opens the list, newest first, the new ones marked, the count gone", async ({
+test("F-activity.3 a click opens the list from the bell's corner, newest first, the new ones marked, the count gone", async ({
   page,
 }, info) => {
   await openScene(page, "s=live");
@@ -74,14 +81,13 @@ test("F-activity.3 a click opens the list, newest first, the new ones marked, th
   await expect.soft(bell).toHaveAccessibleName("Activity: Ana joined, now");
   await expect.soft(bell).toHaveAttribute("aria-expanded", "true");
   await expect.soft(list).toBeFocused();
-  // Centred under the bell, unless the window needs it moved in: inside the window, either way.
+  // Hung from the bell: its top-right corner under the bell's right edge, 400 px wide, inside the window.
   const b = await boxOf(bell);
   const l = await boxOf(list);
-  const win = windowBox(page);
-  const centred = Math.abs(centreX(l) - centreX(b)) < 1;
-  const pushedIn = Math.abs(l.x + l.width - (win.width - WINDOW_MARGIN_PX)) < 1;
-  expect.soft(centred || pushedIn).toBe(true);
-  expect.soft(inside(l, win)).toBe(true);
+  expect.soft(Math.abs(l.x + l.width - (b.x + b.width))).toBeLessThan(1);
+  expect.soft(Math.abs(l.y - (b.y + b.height) - (await pxOf(page, SIZE.popupGap)))).toBeLessThan(1);
+  expect.soft(Math.abs(l.width - ACTIVITY_WIDTH)).toBeLessThan(1);
+  expect.soft(inside(l, windowBox(page))).toBe(true);
   expect.soft(drift(seen.frames, "bell")).toBeLessThan(1);
   expect.soft(blinks(seen.frames, "bell")).toEqual([]);
 });
@@ -137,10 +143,10 @@ test("F-activity.6 streams stopping and starting read in plain words", async ({ 
       /Rafa joined/,
       /Marina joined/,
     ]);
-  // Marina's start is live and on my stage: a button marked WATCHING.
+  // Marina's start is live and on my stage: a button marked Watching.
   const marina = list.getByRole("button", { name: "Marina started sharing: watching" });
   await expect.soft(marina).toBeVisible();
-  await expect.soft(marina.getByText("WATCHING", { exact: true })).toBeVisible();
+  await expect.soft(marina.getByText("Watching", { exact: true })).toBeVisible();
   // The stops aren't buttons: there's nothing to watch.
   await expect.soft(list.getByRole("button")).toHaveCount(1);
 });
@@ -163,6 +169,8 @@ test("F-activity.7 a live stream's event shows WATCH when pointed at, and a clic
   await untilStill(row);
   await expect.soft(watch).toBeVisible();
   await expect.soft(row.locator("time")).toBeHidden();
+  // A grey glass pill: no red.
+  expect.soft(isGrey(await styleOf(watch, "background-color"))).toBe(true);
   const seen = await observe(page, info, { bell, row }, async () => {
     await row.click();
     await rolledUp(list);
@@ -174,7 +182,7 @@ test("F-activity.7 a live stream's event shows WATCH when pointed at, and a clic
   expect.soft(drift(seen.frames, "bell")).toBeLessThan(1);
 });
 
-test("F-activity.8 an event that can't be watched is only read: no button, no hover", async ({ page }, info) => {
+test("F-activity.8 an event that does nothing lights when pointed at, but isn't a button", async ({ page }, info) => {
   await openScene(page, "s=live");
   const { bell } = headerOf(page);
   const list = activityList(page);
@@ -187,17 +195,25 @@ test("F-activity.8 an event that can't be watched is only read: no button, no ho
   const rest = await styleOf(row, "background-color");
   const seen = await observe(page, info, { row }, () => pointAt(page, row));
   await expect.soft(list.getByRole("button")).toHaveCount(0);
-  expect.soft(await styleOf(row, "background-color")).toBe(rest);
+  // Lit as every row is, with the plain pointer: it does nothing yet.
+  expect.soft(await styleOf(row, "background-color")).not.toBe(rest);
   expect.soft(await styleOf(row, "cursor")).not.toBe("pointer");
+  await row.click();
   await expect.soft(list).toBeVisible();
   expect.soft(blinks(seen.frames, "row")).toEqual([]);
 });
 
-test("F-activity.9 it's one piece of glass, blurring on every frame of its unroll", async ({ page }) => {
+test("F-activity.9 it's one piece of glass, blurring on every frame of its opening and closing", async ({ page }) => {
   await openScene(page, "s=live");
-  const { broken, pieces } = await openAsGlass(page, headerOf(page).bell, activityList(page));
+  const list = activityList(page);
+  const { broken, pieces } = await openAsGlass(page, headerOf(page).bell, list);
   expect.soft(pieces).toBe(1);
   expect.soft(broken).toEqual([]);
+  const closing = await glassUnderBreakingParentsWhile(page, async () => {
+    await page.keyboard.press("Escape");
+    await rolledUp(list);
+  });
+  expect.soft(closing).toEqual([]);
 });
 
 test("F-activity.10 a time reads in whole units passed: 90 minutes ago is 1 h", async ({ page }, info) => {
@@ -247,4 +263,102 @@ test("F-activity.12 a long name inside a sentence is capped, whole in its toolti
   await expect.soft(row).toContainText(`${LONG_NAME} started sharing`);
   // The tooltip says the name alone, not the sentence.
   await expect.soft(tipOf(page)).not.toContainText("started");
+});
+
+/** A colour with no hue: its red, green and blue within a few steps of each other. */
+function isGrey(colour: string): boolean {
+  const [r = 0, g = 0, b = 0] = (colour.match(/[\d.]+/g) ?? []).map(Number);
+  return Math.max(r, g, b) - Math.min(r, g, b) <= 8;
+}
+
+/** Every colour shown in the list that has red's hue, with the element's mark: only the new-dots may. */
+const redsIn = (list: Locator) =>
+  list.evaluate((root) => {
+    const red = (c: string) => {
+      const [r = 0, g = 0, b = 0, a = 1] = (c.match(/[\d.]+/g) ?? []).map(Number);
+      return a > 0.05 && r > 150 && r - Math.max(g, b) > 60;
+    };
+    return [root, ...root.querySelectorAll("*")].flatMap((el) => {
+      const s = getComputedStyle(el);
+      const colours = [s.color, s.backgroundColor, s.borderTopColor, s.fill, s.stroke].filter(red);
+      // What paints: text, a background, or a drawing (an icon takes its colour from its holder).
+      const drawn = el instanceof SVGElement || el.textContent?.trim() || s.backgroundColor !== "rgba(0, 0, 0, 0)";
+      const painted = colours.length && drawn;
+      return painted ? [el.hasAttribute("data-new-dot") ? "dot" : el.className || el.tagName] : [];
+    });
+  });
+
+test("F-activity.13 the list grows from the bell's corner, its rows after; closing, the reverse", async ({ page }) => {
+  await openScene(page, "s=live");
+  const { bell } = headerOf(page);
+  const list = activityList(page);
+  let stop = await trackLive(page, CORNER_PARTS);
+  await openFrom(bell, list);
+  await untilStill(list);
+  let frames = await stop();
+  const glass = await boxOf(list.locator("> *"));
+  const full = { w: glass.width, h: glass.height };
+  expect.soft(cornerMoves(frames, glass.x + glass.width, glass.y)).toEqual([]);
+  expect.soft(sizeTurns(frames, "grow")).toEqual([]);
+  expect.soft(halfway(frames, full.w)).toBeGreaterThan(1);
+  expect.soft(contentWhileGrowing(frames, full)).toEqual([]);
+  // Closing: the rows go first, then it shrinks back into the corner.
+  stop = await trackLive(page, CORNER_PARTS);
+  await page.keyboard.press("Escape");
+  await rolledUp(list);
+  frames = await stop();
+  expect.soft(cornerMoves(frames, glass.x + glass.width, glass.y)).toEqual([]);
+  expect.soft(sizeTurns(frames, "shrink")).toEqual([]);
+  expect.soft(contentWhileGrowing(frames, full)).toEqual([]);
+  // With reduced motion, it's there at once.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  stop = await trackLive(page, CORNER_PARTS);
+  await openFrom(bell, list);
+  await untilStill(list);
+  frames = await stop();
+  expect.soft(halfway(frames, full.w)).toBe(0);
+});
+
+test("F-activity.14 each row is the person's face with its event's badge, their name, then what happened", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  const { bell } = headerOf(page);
+  const list = activityList(page);
+  await observe(page, info, { bell, list }, () => openFrom(bell, list));
+  const row = list.getByRole("listitem").filter({ hasText: "Rafa joined" });
+  await expect.soft(row.locator("[data-face] [data-initial], [data-face] img")).toHaveCount(1);
+  await expect.soft(row.locator("[data-badge]")).toHaveCount(1);
+  const who = await boxOf(row.locator("[data-line=who]"));
+  const what = await boxOf(row.locator("[data-line=what]"));
+  await expect.soft(row.locator("[data-line=who]")).toHaveText("Rafa");
+  await expect.soft(row.locator("[data-line=what]")).toHaveText("joined");
+  // Two lines: what happened under the name.
+  expect.soft(what.y).toBeGreaterThan(who.y + who.height - 1);
+  await expect.soft(row.locator("time")).toBeVisible();
+});
+
+test("F-activity.15 red only marks what's new; the stream on my stage says Watching in white", async ({
+  page,
+}, info) => {
+  await openScene(page, "s=live");
+  await everyoneStops(page);
+  await marinaGoesLive(page);
+  const { bell } = headerOf(page);
+  const list = activityList(page);
+  await observe(page, info, { bell, list }, () => openFrom(bell, list));
+  // Seven events since the room opened, none seen yet: each with its dot.
+  await expect.soft(list.locator("[data-unseen]")).toHaveCount(SEVEN_NEW);
+  await expect.soft(list.locator("[data-new-dot]")).toHaveCount(SEVEN_NEW);
+  const reds = await redsIn(list);
+  expect.soft(reds.filter((r) => r !== "dot")).toEqual([]);
+  // Marina's stream is on my stage: "Watching", white, no pill.
+  const watching = list.getByRole("button", { name: /^Marina started sharing/ }).getByText("Watching");
+  await expect.soft(watching).toBeVisible();
+  expect.soft(await styleOf(watching, "color")).toBe("rgb(255, 255, 255)");
+  // Seen: closed and opened again, no dot is left.
+  await page.keyboard.press("Escape");
+  await rolledUp(list);
+  await openFrom(bell, list);
+  await expect.soft(list.locator("[data-new-dot]")).toHaveCount(0);
 });

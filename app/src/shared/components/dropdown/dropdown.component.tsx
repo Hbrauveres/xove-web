@@ -3,9 +3,9 @@ import { Panel } from "@shared/components/panel";
 import { useFloating } from "@shared/stores/floating-store";
 import styles from "./dropdown.component.module.css";
 import type { DropdownProps } from "./types/dropdown.types";
-import { useKeptInside } from "./hooks/use-kept-inside.hook";
 import { useMenuArrows } from "./hooks/use-menu-arrows.hook";
 import { useRoll } from "./hooks/use-roll.hook";
+import { rollProps } from "./utils/roll-props.util";
 import { takeFocus } from "./utils/take-focus.util";
 
 /**
@@ -23,6 +23,7 @@ export function Dropdown({
   up = false,
   className,
   width,
+  grow = "down",
   children,
 }: DropdownProps) {
   const id = useId();
@@ -37,7 +38,6 @@ export function Dropdown({
   }, [open, role]);
 
   useMenuArrows(panel, open && role === "menu");
-  useKeptInside(panel, mounted && align === "middle");
 
   if (!mounted) return null;
   return (
@@ -48,11 +48,20 @@ export function Dropdown({
       aria-label={label}
       tabIndex={-1}
       className={[styles.panel, styles[align], up && styles.up, className].filter(Boolean).join(" ")}
-      // The roll is the height only: a clip, fade or filter here would stop the glass's blur.
-      style={{ gridTemplateRows: rolledOut ? "1fr" : "0fr", width }}
-      data-rolled={rolledOut ? "out" : "up"}
+      // The roll is the grid's tracks only (its height, and its width from a corner): a clip, fade or
+      // filter here would stop the glass's blur.
+      {...rollProps(grow, rolledOut, width)}
     >
-      <Panel className={styles.glass}>{children}</Panel>
+      <Panel className={styles.glass}>
+        {grow === "corner" ? (
+          // Its whole width while the glass grows around it, so its rows never reflow.
+          <div className={styles.content} style={{ width }} data-content>
+            {children}
+          </div>
+        ) : (
+          children
+        )}
+      </Panel>
     </div>
   );
 }

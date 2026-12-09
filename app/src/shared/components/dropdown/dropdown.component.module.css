@@ -29,6 +29,45 @@
   right: 0;
 }
 
+/*
+ * Grown from its top-right corner (the bell's list): its width grows with its height, from the right,
+ * then its content fades in; closing, the content goes first, then it shrinks back into the corner.
+ */
+.panel[data-grow="corner"] {
+  justify-content: end;
+}
+
+.panel[data-grow="corner"][data-rolled="out"] {
+  transition:
+    grid-template-rows var(--duration-260) var(--ease-out),
+    grid-template-columns var(--duration-260) var(--ease-out);
+}
+
+.panel[data-grow="corner"][data-rolled="up"] {
+  transition:
+    grid-template-rows var(--duration-150) var(--ease-standard) var(--duration-100),
+    grid-template-columns var(--duration-150) var(--ease-standard) var(--duration-100);
+}
+
+.panel[data-grow="corner"] .glass {
+  min-width: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-height: 0;
+  width: var(--dropdown-width);
+  opacity: 0;
+  transition: opacity var(--duration-100) var(--ease-standard);
+}
+
+.panel[data-grow="corner"][data-rolled="out"] .content {
+  opacity: 1;
+  transition: opacity var(--duration-120) var(--ease-out) var(--duration-260);
+}
+
 .start {
   left: 0;
 }
@@ -39,12 +78,6 @@
   bottom: calc(100% + var(--space-2));
 }
 
-/* Centred under its button, its own width, moved sideways only as far as the window needs. */
-.middle {
-  left: 50%;
-  transform: translateX(calc(-50% + var(--kept-shift, 0px)));
-}
-
 .center {
   left: 50%;
   width: min(var(--card-width), var(--vw-92));
@@ -53,8 +86,7 @@
 
 @media (--narrow) {
   .panel,
-  .center,
-  .middle {
+  .center {
     position: fixed;
     top: var(--space-18);
     left: var(--space-2);
@@ -62,10 +94,24 @@
     width: auto !important; /* full width in a narrow window, whatever the panel's own width */
     transform: none;
   }
+
+  /* Full width there: it grows by its height only, as every panel does. */
+  .panel[data-grow="corner"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .panel[data-grow="corner"] .content {
+    width: auto !important;
+  }
 }
 
+/* Each rule here matches its motion rule's own selector and comes after it: a more specific motion rule
+   added above would win over reduced motion. */
 @media (prefers-reduced-motion: reduce) {
-  .panel {
+  .panel,
+  .panel[data-grow="corner"][data-rolled],
+  .panel[data-grow="corner"] .content,
+  .panel[data-grow="corner"][data-rolled="out"] .content {
     transition: none;
   }
 }

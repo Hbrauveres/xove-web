@@ -23,7 +23,7 @@ export function eventParts(e: ActivityEvent, nameOf: (id: string) => string, meI
   if (!words) return { who: null, what: "Reconnected" };
   const me = e.actorId === meId;
   const what = words({ whose: me ? "your" : "their", camera: e.stream === "camera" });
-  return me ? { who: null, what: `You ${what}` } : { who: nameOf(e.actorId), what };
+  return { who: me ? "You" : nameOf(e.actorId), what };
 }
 
 /** What happened, in words: "Ana started sharing", "You joined", "Reconnected", "Ana commented on your profile". */

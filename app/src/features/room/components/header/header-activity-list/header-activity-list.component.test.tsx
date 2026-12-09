@@ -68,7 +68,7 @@ describe("the activity list", () => {
       items.map((t) =>
         t
           ?.replace(/ (\d+ min|now)$/, "")
-          .replace(/ WATCH(ING)?$/, "")
+          .replace(/ (WATCH|Watching)$/, "")
           .trim(),
       ),
     ).toEqual([
@@ -102,7 +102,7 @@ describe("the activity list", () => {
     setup({ personId: "P0000007", kind: "screen" });
 
     const watched = screen.getByRole("button", { name: "Bruno started sharing: watching" });
-    expect(watched).toHaveTextContent("WATCHING");
+    expect(watched).toHaveTextContent("Watching");
     expect(screen.queryByRole("button", { name: /Diego/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /joined|left|Reconnected/ })).not.toBeInTheDocument();
     expect(screen.getAllByRole("button")).toHaveLength(3);
@@ -166,7 +166,7 @@ it("caps a long name inside its sentence, whole in its tooltip", () => {
     />,
   );
   const name = screen.getByText(LONG_NAME, IN_PAGE);
-  expect(name.parentElement).toHaveTextContent(`${LONG_NAME} joined`);
+  expect(name.closest("li")).toHaveTextContent(`${LONG_NAME} joined`);
   laidOutCut(name);
   restOn(name);
   expect(tipShown()).toHaveTextContent(LONG_NAME);

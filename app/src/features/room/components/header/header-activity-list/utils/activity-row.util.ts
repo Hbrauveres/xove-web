@@ -11,7 +11,7 @@ export function activityRow(e: ActivityEvent, { nameOf, meId, isLive, watching }
     text: describeEvent(e, nameOf, meId),
     ...eventParts(e, nameOf, meId),
     kind,
-    isStream: e.kind === "started" || e.kind === "stopped",
+    personId: e.kind === "reconnected" ? null : e.actorId,
     watchable,
     watched: watchable && watching?.personId === e.actorId && watching.kind === kind,
     opensProfile: e.kind === "comment" || e.kind === "reply",

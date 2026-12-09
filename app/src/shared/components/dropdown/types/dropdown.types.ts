@@ -11,14 +11,19 @@ export interface DropdownProps {
   /** "menu" for a list of actions (account), "dialog" for a panel of content (activity, people). */
   role?: "menu" | "dialog";
   /**
-   * Under the end of its button (the right side), centred under it (`center`, a card's width), centred
-   * keeping its own width and moved only as far as the window needs (`middle`), or from its start.
+   * Under the end of its button (the right side), centred under it (`center`, a card's width), or from
+   * its start.
    */
-  align?: "end" | "center" | "middle" | "start";
+  align?: "end" | "center" | "start";
   /** Opens over its button instead of under it (a button near the window's bottom). */
   up?: boolean | undefined;
   className?: string | undefined;
   /** Its width, when not the usual 340 px. */
   width?: number;
+  /**
+   * How it opens: unrolled downward (`down`), or grown down and leftward from its top-right corner
+   * (`corner`, with `align="end"`), its content fading in once it's open and out before it shrinks.
+   */
+  grow?: "down" | "corner";
   children: ReactNode;
 }

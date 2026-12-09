@@ -102,6 +102,8 @@ export const pxOf = async (page: Page, value: string): Promise<number> =>
 
 /** The app's named sizes the cases check against, as CSS lengths. */
 export const SIZE = {
+  /** How far under its button a popup opens. */
+  popupGap: "var(--space-2)",
   /** A round button in L, my own row's. */
   buttonL: "var(--control-3xl)",
   /** A round button in M, the viewer bar's. */

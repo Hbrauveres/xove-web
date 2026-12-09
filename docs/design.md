@@ -210,7 +210,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 **Mixed shades: a colour token mixed with clear or with another token (live-45 is LIVE's red at 45%).**
 
-`--accent-12` color-mix(in srgb, var(--accent) 12%, transparent) · `--accent-18` color-mix(in srgb, var(--accent) 18%, transparent) · `--live-10` color-mix(in srgb, var(--live) 10%, transparent) · `--live-12` color-mix(in srgb, var(--live) 12%, transparent) · `--live-45` color-mix(in srgb, var(--live) 45%, transparent) · `--live-55` color-mix(in srgb, var(--live) 55%, transparent) · `--live-on-surface-18` color-mix(in srgb, var(--live) 18%, var(--surface)) · `--warn-55` color-mix(in srgb, var(--warn) 55%, transparent)
+`--accent-12` color-mix(in srgb, var(--accent) 12%, transparent) · `--live-10` color-mix(in srgb, var(--live) 10%, transparent) · `--live-12` color-mix(in srgb, var(--live) 12%, transparent) · `--live-45` color-mix(in srgb, var(--live) 45%, transparent) · `--live-55` color-mix(in srgb, var(--live) 55%, transparent) · `--live-on-surface-18` color-mix(in srgb, var(--live) 18%, var(--surface)) · `--warn-55` color-mix(in srgb, var(--warn) 55%, transparent)
 
 **Proportions: a share of the window (vw, vh, vmin), of the box a rule sits in (cqw, cqh), or a line's length in characters (measure-36 is 36 characters). They follow what they measure, not the text size.**
 
@@ -459,9 +459,10 @@ The sliders' rules stay one browser per rule, checked by `npm run check:styles` 
 
 ![My menu, with the switch and a slider](images/design/panel-account.png)
 
-- On the [Panel](#the-panel): one piece of glass, its sections parted by a hairline. 340 px wide (the activity list: up to 440 px, under the bell).
-- Open 8 px under their button; the activity list is **centred under the bell**, moved sideways only as far as it needs to **stay inside the window** (8 px from its edges), as every popup does; **one thing on screen at a time** (the [floating rule](#drop-ups)); they unroll by their height (260 ms).
-- **Activity:** the latest events, each with its icon, what happened and when. **Account:** me and my connection, the ambilight's switch and brightness, Admin for admins, Sign out.
+- On the [Panel](#the-panel): one piece of glass, its sections parted by a hairline. 340 px wide (the activity list: 400 px).
+- Open 8 px under their button, **inside the window** (8 px from its edges), as every popup does; **one thing on screen at a time** (the [floating rule](#drop-ups)); they unroll by their height (260 ms).
+- **The activity list hangs from the bell's corner:** its top-right corner under the bell's right edge. Opening, the empty glass grows down and to the left from that corner, by its width and height together (260 ms, `--ease-out`), then the rows fade in (120 ms); closing, the rows fade out (100 ms), then it shrinks back into the corner (150 ms). The glass is never clipped, faded or scaled; reduced motion makes it instant. (The Dropdown's `grow="corner"`.)
+- **Activity:** the latest events, newest first, each on two lines: **the person's face** (34 px) with the event on a small grey badge on its corner (a screen, a camera, a door, a speech bubble), **their name** in bold white on the first line ("You" for mine), what happened under it in the quiet grey, and the time at the right in the numbers' type. A reconnection has no person: its icon alone takes the face's place. **A row not seen yet has a small red dot** at its left, and reads brighter (the row white, what happened in the glass's light grey); nothing else in the list is red. **Every row lights** when pointed at; a live stream's row shows **WATCH**, a grey glass pill, in place of its time, and the stream on my stage says **Watching** in white with the eye, no pill. **Account:** me and my connection, the ambilight's switch and brightness, Admin for admins, Sign out.
 
 ### Menu rows
 
@@ -553,7 +554,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 
 ## Notifications and status
 
-- **The bell** (the header's right side, between the search and the people): a header button, with a **red count** of the events not seen yet on its corner. A click opens the activity list under it; a live stream's event puts it on the stage.
+- **The bell** (the header's right side, between the search and the people): a header button, with a **red count** of the events not seen yet on its corner. A click opens the activity list from its corner; a live stream's event puts it on the stage.
 - **Losing the connection** turns the bell **yellow** (`--warn`) until it's back. The account button's dot is green when connected.
 - **Stage messages** (`StageNotice`): centred over the stage, a title in `--text-lg` and a line under it (up to 42 characters wide, `--text-sm`), with a 22 px spinner while something loads ("Loading Marina's screen…"). **"Loading…" only while a stream starts:** when someone stops sharing, the stage goes straight to its empty state or the next stream, with no notice between.
 - **Times read in whole units passed, rounded down:** "now" under 45 s, then "1 min" up to 2 min, … "59 min", then "1 h" until 2 h (90 minutes is "1 h ago").
@@ -773,7 +774,7 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **Ambient motion costs nothing to draw** (a rule for the whole app): only transforms and opacity, never a canvas or anything drawn per frame; still with reduced motion.
 - **The header: the mark left, the search in the middle, the buttons right** (a rule for the whole app, #283): the search always open in the true middle; the bell, people and my picture at the right, in that order. A search's results are headed "People" and open the full profile.
 - **The header's buttons share one glass** (a rule for the whole app, #278): 40 px, the round buttons' glass; a button with a count or words is a pill of the same glass and height.
-- **A list whose rows do something lights them** (a rule for the whole app, #278): a row that opens something (a person in the people drawer, an activity) is a button, lit like a menu row when pointed at; a list of people that does nothing stays still.
+- **A list whose rows do something lights them** (a rule for the whole app, #278): a row that opens something (a person in the people drawer, an activity) is a button, lit like a menu row when pointed at; a list of people that does nothing stays still. The notifications list is the exception: every row lights, even one that does nothing yet, until every event opens what it's about.
 - **A popup has no icons; its name is the way in** (a rule for the whole app, #283): pointed at, the name in a popup shows a subtle underline (thin, half see-through) and a click grows the popup into the full profile; the acts (copy, edit) live on the full profile, as buttons with words. The popup's name sits beside the face, on the banner's foot.
 - **A profile code is written in few places** (a rule for the whole app, #278, #283): the full profile's Profile code card (with "Copy profile code"), the toast after copying ("Copied Marina's code K7Q4-M2XP") and a search result, where it tells people with the same name apart; never in a popup; always in capitals, with its dash.
 - **A code friends copy sits in a box of its own** (#327): the card's full width at its usual 16 px gap under the note, 10 px corners, the code in mono at 21 px (`--code-box-text`), left-aligned, and its copy button inside at the right end. **Its stripes are quieter than an empty slot's**: the same wide 45° bands as "No image yet" at about half their white, on a slightly darker slot, with no border (`--code-stripes`). An empty slot says "nothing here yet"; a striped box says "this is special".
@@ -886,6 +887,10 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **No placeholder that gets readjusted** (a rule for the whole app, #322): what loads waits at its current size until it's whole, then grows once to its real size; nothing stands in at a guessed size.
 - **A shape changing size keeps its colour** (a rule for the whole app, #322): growing, a blank takes the colour of what it becomes; shrinking, it keeps its colour until it's the smaller thing again. Nothing blinks or vanishes on the way.
 - **The shine is for waiting** (a rule for the whole app, #322): a faint band sweeps across what's waiting for its data (about every 1.6 s), and nowhere else; still with reduced motion.
+- **A popup hangs from its button's corner** (a rule for the whole app, #323): a popup from a button at the header's right has its top-right corner under the button's right edge and grows down and to the left from there, never centred on the button.
+- **Red is for alerts only** (a rule for the whole app, #323): a count on a button and a dot on what's new. Icons, backgrounds, actions and states are grey and white.
+- **A notification is a person first** (a rule for the whole app, #323): their face, with the kind of event on a small badge on its corner; their name, with what happened under it.
+- **Every row of the notifications list lights** (#323): pointing at any row lights it, even one that does nothing yet; the plain pointer tells it from a row that acts.
 
 ## Keeping this page current
 
