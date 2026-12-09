@@ -1,5 +1,5 @@
 /**
- * The room's people who have photos (discovery of #319: Marina and Rafa; Ana and Bruno keep their
+ * The room's people who have photos (Marina and Rafa; Ana and Bruno keep their
  * initials): small drawn portraits, the same on every run, as the API would give their addresses.
  */
 const portrait = (sky: string, skin: string, shirt: string) =>
