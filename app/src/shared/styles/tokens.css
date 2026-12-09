@@ -262,6 +262,8 @@
   --profile-edge-alone: 7.5rem;
   /* Find me on and the code card: the left column beside Comments. */
   --profile-side-column: 20rem;
+  /* The change-banner button's top: 16 px under the layer's floating bar (16 px in, 56 px tall). */
+  --profile-banner-button-top: 5.5rem;
   --profile-name-size: 2.5rem;
   /* A soft shadow behind words over a banner, so they always read. */
   --over-banner-shadow: 0 0.125rem 1.125rem rgb(0 0 0 / 0.45);

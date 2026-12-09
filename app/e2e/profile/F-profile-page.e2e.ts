@@ -3,10 +3,10 @@ import { expect, test } from "../support/fixtures.ts";
 import { boxOf } from "../support/geometry.ts";
 import { openScene } from "../support/open.ts";
 import { observe } from "../support/observe.ts";
-import { HOVER_REST_MS, spend } from "../support/timing.ts";
+import { HOVER_REST_MS, spend, untilStill } from "../support/timing.ts";
 import { stageOf } from "../support/stage.ts";
 import { MY_CODE } from "../../src/testing/factories/person-code.factory.ts";
-import { openMine } from "../header/header.ts";
+import { headerOf, openMine } from "../header/header.ts";
 import { choosePhoto, dragPhoto } from "./profile-images.ts";
 import { expectHintThroughAnEdit } from "./editor-hint.ts";
 import { expectWhole, LONG_NAME, tipOf } from "../support/names.ts";
@@ -534,4 +534,43 @@ test("F-profile-page.20 Click and drag to adjust stays through dragging, holding
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect.soft(popup.locator("[data-initial]")).toBeVisible();
   await expect.soft(popup.getByText("Click and drag to adjust", { exact: true })).toHaveCount(0);
+});
+
+/** The change-banner button's box, shown as when the banner is pointed at. */
+async function bannerButtonBox(scope: Page | Locator) {
+  const button = scope.getByRole("button", { name: "Change your banner" });
+  // Pointing at its spot points at the banner's top, which shows it.
+  await button.hover();
+  await expect(button).toHaveCSS("opacity", "1");
+  return boxOf(button);
+}
+
+test("F-profile-page.21 the change-banner button keeps clear of the bar and lines up with the page's content", async ({
+  page,
+}, info) => {
+  // Over the room: under the layer's floating bar.
+  await openScene(page, "s=live");
+  await openMine(page);
+  await page.getByRole("button", { name: "Your profile" }).click();
+  const layer = page.getByRole("dialog", { name: "Henrique Brauveres" });
+  await layer.waitFor();
+  await layer.getByRole("button", { name: "Change your banner" }).waitFor({ state: "attached" });
+  const bar = layer.getByRole("button", { name: "Back" }).locator("..");
+  let button = await bannerButtonBox(layer);
+  await observe(page, info, { layer }, async () => {
+    await page.mouse.move(button.x + button.width / 2, button.y + button.height / 2);
+  });
+  const [barBox, comments] = await Promise.all([boxOf(bar), boxOf(layer.getByRole("region", { name: "Comments" }))]);
+  expect.soft(button.y - (barBox.y + barBox.height)).toBeGreaterThanOrEqual(16);
+  expect.soft(Math.abs(button.x + button.width - (comments.x + comments.width))).toBeLessThanOrEqual(1);
+
+  // Opened alone: under the room's header, floating over the banner.
+  await openScene(page, "page=profile");
+  button = await bannerButtonBox(page);
+  const [header, alone] = await Promise.all([
+    boxOf(headerOf(page).bar),
+    boxOf(page.getByRole("region", { name: "Comments" })),
+  ]);
+  expect.soft(button.y - (header.y + header.height)).toBeGreaterThanOrEqual(16);
+  expect.soft(Math.abs(button.x + button.width - (alone.x + alone.width))).toBeLessThanOrEqual(1);
 });

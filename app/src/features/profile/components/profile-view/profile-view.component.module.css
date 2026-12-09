@@ -1,7 +1,14 @@
 /* Layout B: the banner behind the top (positioned by the banner), the id on its foot, then two columns. */
 .profile {
+  /* Where the page's words start and end: in from the layer's edges, or centred alone. */
+  --profile-edge: var(--space-10);
   position: relative;
   min-height: 100%;
+}
+
+.profile.alone {
+  /* Its words within a layer's width, centred: the banner still runs from edge to edge. */
+  --profile-edge: max(var(--profile-edge-alone), calc((100% - var(--screen-layer-max)) / 2 + var(--space-10)));
 }
 
 /* The banner's ground: as tall as the picture and the words on it, so its fade ends just under them. */
@@ -15,13 +22,11 @@
   display: flex;
   align-items: flex-end;
   gap: var(--space-5-5);
-  padding: var(--profile-id-top) var(--space-10) 0;
+  padding: var(--profile-id-top) var(--profile-edge) 0;
 }
 
 .alone .id {
-  /* Its words within a layer's width, centred: the banner still runs from edge to edge. */
-  padding: var(--profile-id-top-alone)
-    max(var(--profile-edge-alone), calc((100% - var(--screen-layer-max)) / 2 + var(--space-10))) 0;
+  padding-top: var(--profile-id-top-alone);
 }
 
 .face {
@@ -63,14 +68,15 @@
   color: var(--over-banner-quiet);
 }
 
-/* On my own, the images' round buttons (under the header, at the banner's top right; on the picture's
+/* On my own, the images' round buttons (under the bar, at the banner's top right; on the picture's
    lower edge), shown when their image is pointed at or they're focused. */
 .bannerButton {
   position: absolute;
   /* Beside the banner, not in it (its fade makes it a layer of its own): over the words on it. */
   z-index: var(--layer-raised);
-  top: var(--space-18);
-  right: var(--space-4);
+  /* Clear of the bar over it (or the room's header, alone), in line with the page's words. */
+  top: var(--profile-banner-button-top);
+  right: var(--profile-edge);
 }
 
 .pictureButton {
@@ -92,11 +98,7 @@
   grid-template-columns: var(--profile-side-column) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-4);
-  padding: var(--space-7-5) var(--space-10) var(--space-8-5);
-}
-
-.alone .grid {
-  padding-inline: max(var(--profile-edge-alone), calc((100% - var(--screen-layer-max)) / 2 + var(--space-10)));
+  padding: var(--space-7-5) var(--profile-edge) var(--space-8-5);
 }
 
 .side,
