@@ -195,7 +195,7 @@ Body line height is 1.5; headings balance their lines (`text-wrap: balance`). Fo
 
 Every value the CSS uses has a name in `app/src/shared/styles/tokens.css`, and no other CSS file writes a value of its own: a colour, a size, a duration, an easing, a layer or a window size written anywhere else is a finding of the code check ([Architecture](architecture.md#the-checks)). So changing a gap or a shade is one line, and two places meant to match can't drift apart.
 
-- **Sizes are in rem,** 16 px at 1×. Only the hairlines (`--hairline`, a one-pixel line) and the slim scrollbar (`--scrollbar`, 4 px) stay in px. The tables give each size in px at 1×. **In the room a rem follows the window** ([The room's scale](#the-rooms-scale)); on the pages before it, it follows the reader's text-size setting (at 20 px everything is 1.25 times larger). A size the code gives (a face, an icon, a panel's width) is written in rem too (`rem()`), never in px.
+- **Sizes are in rem,** 16 px at 1×. Only the hairlines (`--hairline`, a one-pixel line) and the slim scrollbar (`--scrollbar`, 4 px) stay in px. The tables give each size in px at 1×. **In the room a rem is a fixed share of the reader's size plus a little of the window** ([The room's scale](#the-rooms-scale)), so zoom and the text-size setting act on it; on the pages before it, it follows the reader's text-size setting (at 20 px everything is 1.25 times larger). A size the code gives (a face, an icon, a panel's width) is written in rem too (`rem()`), never in px.
 - **Names:** small spacing (padding, gaps, offsets, shadow distances) is one scale numbered as px ÷ 4 (`--space-3` is 12 px); small sizes, corners, lines and blurs have their own such scales; anything with a role is named for it (`--control-md`, `--card-width`, `--info-row`); colours by family and strength (`--white-10` is white at 10%); durations by their milliseconds; layers and window sizes by what they are. Equal values share one name.
 - **Proportions are tokens too:** a share of the window (`--vw-6`), of a box (`--box-width`, `--cqw-20`) or a line's length in characters (`--measure-42`); so is a colour mixed from tokens (`--live-45`). Only `%` and `fr`, which share out a layout, are written as they are.
 - **The pages before the room have their own family, `--entry-*`** (#295): the next version's colours, type, sizes, blurs and timings, kept apart from the room's so neither can drift into the other; `--entry-zoom` grows them in steps with the window.
@@ -609,11 +609,23 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 
 ### The room's scale
 
-![The room at 1440p: the 1080p room grown by a third, the drawer keeping its share](images/design/room-1440.png)
+![The room at 1440p: the 1080p room grown gently, the drawer keeping its share](images/design/room-1440.png)
 
-- **The room is one picture at the window's scale** (#320, ADR-0132): the 1080p room drawn bigger or smaller, every piece in proportion, the header, the stage, the drawer, the menus, popups and profiles over it alike.
-- **The scale is the window's width ÷ 1920, never more than its height ÷ 960, never under 0.8×**, with no top limit: a 1080p browser window (1920 × about 960) is 1×; 1440p is 1.33×; an ultrawide is held by its height (1.35× at 3440 × 1440), the extra width going to the stage; 4K at 100% is 2×; a laptop's 1366 × 768 shrinks a little, to 0.8×, so the people list never takes the room over. Browser zoom and the scale never add up: at 133% a 1440p window reports itself as 1920 wide, and the room draws at 1×.
-- **Resizing the window rescales it smoothly**, with no steps: the root's font size is the scale, in CSS (`--room-1x-width`, `--room-1x-height`, `--room-least-root`), and every rem follows it.
+- **The room is one picture at one scale** (ADR-0132): every piece in proportion, the header, the stage, the drawer, the menus, popups and profiles over it alike.
+- **It grows gently with the screen, and browser zoom is the reader's own control** (#347): the root's size is a fixed 76% of the browser's own size, which zoom and the reader's text-size setting act on, plus a little of the window (`0.2vw`, never more than `0.4dvh`), never under 87.5%. At 100% zoom:
+
+  | Window | Root | Scale |
+  | --- | --- | --- |
+  | 1920 × 1080 (and the e2e cases) | 16 px | 1× |
+  | 2560 × 1440 | 17.28 px | 1.08× |
+  | 3840 × 2160 | 19.84 px | 1.24× |
+  | an ultrawide 3440 × 1440 screen (a window about 1300 tall, held by its height) | 17.36 px | 1.085× |
+  | 1280 × 720 | 14.72 px | 0.92× |
+  | 1024 wide or smaller | 14 px | 0.875× (the floor) |
+
+  Browser zoom works on top: at 125% the room is about 1.18 times bigger, at 80% about 0.86 times.
+- **Resizing the window rescales it smoothly**, with no steps: the rule is one CSS line on the root (`--room-fixed-share`, `--room-per-width`, `--room-per-height`, `--room-least-root`), and every rem follows it.
+- **Panels take a share of the screen; their contents grow gently:** the people drawer is a sixth of the window (320 px at 1920 wide), never narrower than 17 rem on a small laptop.
 - The pages before the room keep their own steps (`--entry-zoom`).
 
 ### Screens over the room
@@ -886,9 +898,10 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A capacity is a thin green glowing line and "x/y"** (a rule for the whole app, #287), labelled for screen readers.
 - **A tab switch's outline lines up with the content's left edge** (a rule for the whole app, #287).
 - **One scale for the room** (a rule for the whole app, #320): the whole room grows and shrinks as one picture, its pieces in proportion; nothing in it keeps a fixed px size but the hairlines and the slim scrollbar (4 px), which are lines, not pieces.
-- **The width sets the scale, capped by the height** (a rule for the whole app, #320): width ÷ 1920, never more than height ÷ 960.
-- **No upper limit; a lower limit of 0.8×** (a rule for the whole app, #320): a bigger screen never makes things smaller; a small one shrinks them a little, never under 0.8×.
-- **A panel is a share of the screen** (a rule for the whole app, #320): it grows with the room, so it keeps its share at every size.
+- **The room grows gently with the screen** (a rule for the whole app, #347, replacing #320's "the width sets the scale"): about 8% bigger at 1440p and a quarter bigger at 4K, smoothly, never in jumps; the height caps it, so an ultrawide is drawn like a 1440p screen.
+- **Browser zoom is the reader's own control** (a rule for the whole app, #347): the room's scale never cancels it.
+- **Small windows shrink a little, with a floor** (a rule for the whole app, #347, replacing #320's 0.8×): about 0.92× at 1280 wide, never under 0.875×.
+- **A panel is a share of the screen; its contents grow gently** (a rule for the whole app, #320, #347): the panel keeps its share at every size (the people drawer a sixth, never under 17 rem), while its text and faces follow the room's gentle scale.
 - **A row and the card it opens speak one voice** (a rule for the whole app, #320): names in Plex Sans in both; the card just a step bigger than its row, to read as the one you opened, never giant.
 - **A card's design is kept wherever it opens** (a rule for the whole app, #320): the same card, at the same sizes, in the drawer and from the stage's face.
 - **Faces sit 6 px in from the content's edge** (a rule for the whole app, #287), so a ring's glow stays inside the panel.

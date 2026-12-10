@@ -486,18 +486,23 @@ test("F-app-shell.18 Xovê's scrollbar over a layer and a screen alone, clear of
   }
 });
 
-/** The room's scale (the window's width ÷ 1920, never more than its height ÷ 960, at least 0.8×) at a few windows. */
+/**
+ * The room's root size: 76% of the browser's 16 px plus 0.2% of the window's width, never more than
+ * plus 0.4% of its height, never under 14 px (px).
+ */
+const rootAt = (width: number, height: number) => Math.max(14, Math.min(12.16 + 0.002 * width, 12.16 + 0.004 * height));
+/** A few windows: 1×, 1440p, an ultrawide held by its height, two laptops. */
 const ROOM_WINDOWS = [
-  { width: 1920, height: 1080, scale: 1 },
-  { width: 2560, height: 1300, scale: 2560 / 1920 },
-  { width: 3440, height: 1300, scale: 1300 / 960 },
-  { width: 1366, height: 650, scale: 0.8 },
-  { width: 1280, height: 600, scale: 0.8 },
+  { width: 1920, height: 1080 },
+  { width: 2560, height: 1300 },
+  { width: 3440, height: 1300 },
+  { width: 1366, height: 650 },
+  { width: 1280, height: 600 },
 ] as const;
-/** At 1×: the root's size, the drawer's width and a row's face (px). */
-const AT_1X = { root: 16, drawer: 320, face: 36, logo: 32 } as const;
+/** At 1×: the root's size, a row's face and the logo (px); the drawer is a sixth of the window, at least 17 rem. */
+const AT_1X = { root: 16, face: 36, logo: 32, drawerLeast: 17 } as const;
 
-test("F-app-shell.19 the room is one picture at the window's scale: its text, the logo, the drawer and a face grow and shrink together", async ({
+test("F-app-shell.19 the room is one picture at one scale, growing gently with the window: its text, the logo and a face together, the drawer a sixth of the width", async ({
   page,
 }, info) => {
   await openScene(page, "s=live");
@@ -508,11 +513,15 @@ test("F-app-shell.19 the room is one picture at the window's scale: its text, th
   for (const w of ROOM_WINDOWS) {
     await page.setViewportSize({ width: w.width, height: w.height });
     await observe(page, info, { drawer }, () => page.mouse.move(1, 1));
+    const want = rootAt(w.width, w.height);
+    const scale = want / AT_1X.root;
     const root = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-    expect.soft(root, `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.root * w.scale, 1);
-    expect.soft(await widthOf(drawer), `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.drawer * w.scale, 0);
-    expect.soft(await widthOf(face), `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.face * w.scale, 0);
+    expect.soft(root, `${w.width} × ${w.height}`).toBeCloseTo(want, 1);
+    expect
+      .soft(await widthOf(drawer), `${w.width} × ${w.height}`)
+      .toBeCloseTo(Math.max(AT_1X.drawerLeast * want, w.width / 6), 0);
+    expect.soft(await widthOf(face), `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.face * scale, 0);
     const logoHeight = await logo.evaluate((e) => e.getBoundingClientRect().height);
-    expect.soft(logoHeight, `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.logo * w.scale, 0);
+    expect.soft(logoHeight, `${w.width} × ${w.height}`).toBeCloseTo(AT_1X.logo * scale, 0);
   }
 });
