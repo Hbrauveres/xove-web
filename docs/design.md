@@ -898,9 +898,10 @@ Its content stays clear of the phone's bars (the browser's safe areas).
 - **A capacity is a thin green glowing line and "x/y"** (a rule for the whole app, #287), labelled for screen readers.
 - **A tab switch's outline lines up with the content's left edge** (a rule for the whole app, #287).
 - **One scale for the room** (a rule for the whole app, #320): the whole room grows and shrinks as one picture, its pieces in proportion; nothing in it keeps a fixed px size but the hairlines and the slim scrollbar (4 px), which are lines, not pieces.
-- **The width sets the scale, capped by the height** (a rule for the whole app, #320): width ÷ 1920, never more than height ÷ 960.
-- **No upper limit; a lower limit of 0.8×** (a rule for the whole app, #320): a bigger screen never makes things smaller; a small one shrinks them a little, never under 0.8×.
-- **A panel is a share of the screen** (a rule for the whole app, #320): it grows with the room, so it keeps its share at every size.
+- **The room grows gently with the screen** (a rule for the whole app, #347, replacing #320's "the width sets the scale"): about 8% bigger at 1440p and a quarter bigger at 4K, smoothly, never in jumps; the height caps it, so an ultrawide is drawn like a 1440p screen.
+- **Browser zoom is the reader's own control** (a rule for the whole app, #347): the room's scale never cancels it.
+- **Small windows shrink a little, with a floor** (a rule for the whole app, #347, replacing #320's 0.8×): about 0.92× at 1280 wide, never under 0.875×.
+- **A panel is a share of the screen; its contents grow gently** (a rule for the whole app, #320, #347): the panel keeps its share at every size (the people drawer a sixth, never under 17 rem), while its text and faces follow the room's gentle scale.
 - **A row and the card it opens speak one voice** (a rule for the whole app, #320): names in Plex Sans in both; the card just a step bigger than its row, to read as the one you opened, never giant.
 - **A card's design is kept wherever it opens** (a rule for the whole app, #320): the same card, at the same sizes, in the drawer and from the stage's face.
 - **Faces sit 6 px in from the content's edge** (a rule for the whole app, #287), so a ring's glow stays inside the panel.
