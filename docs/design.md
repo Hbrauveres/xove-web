@@ -609,11 +609,23 @@ Xovê is for computers: laptops and desktops get the app, in one layout (theater
 
 ### The room's scale
 
-![The room at 1440p: the 1080p room grown by a third, the drawer keeping its share](images/design/room-1440.png)
+![The room at 1440p: the 1080p room grown gently, the drawer keeping its share](images/design/room-1440.png)
 
-- **The room is one picture at the window's scale** (#320, ADR-0132): the 1080p room drawn bigger or smaller, every piece in proportion, the header, the stage, the drawer, the menus, popups and profiles over it alike.
-- **The scale is the window's width ÷ 1920, never more than its height ÷ 960, never under 0.8×**, with no top limit: a 1080p browser window (1920 × about 960) is 1×; 1440p is 1.33×; an ultrawide is held by its height (1.35× at 3440 × 1440), the extra width going to the stage; 4K at 100% is 2×; a laptop's 1366 × 768 shrinks a little, to 0.8×, so the people list never takes the room over. Browser zoom and the scale never add up: at 133% a 1440p window reports itself as 1920 wide, and the room draws at 1×.
-- **Resizing the window rescales it smoothly**, with no steps: the root's font size is the scale, in CSS (`--room-1x-width`, `--room-1x-height`, `--room-least-root`), and every rem follows it.
+- **The room is one picture at one scale** (ADR-0132): every piece in proportion, the header, the stage, the drawer, the menus, popups and profiles over it alike.
+- **It grows gently with the screen, and browser zoom is the reader's own control** (#347): the root's size is a fixed 76% of the browser's own size, which zoom and the reader's text-size setting act on, plus a little of the window (`0.2vw`, never more than `0.4dvh`), never under 87.5%. At 100% zoom:
+
+  | Window | Root | Scale |
+  | --- | --- | --- |
+  | 1920 × 1080 (and the e2e cases) | 16 px | 1× |
+  | 2560 × 1440 | 17.28 px | 1.08× |
+  | 3840 × 2160 | 19.84 px | 1.24× |
+  | an ultrawide 3440 × 1440 screen (a window about 1300 tall, held by its height) | 17.36 px | 1.085× |
+  | 1280 × 720 | 14.72 px | 0.92× |
+  | 1024 wide or smaller | 14 px | 0.875× (the floor) |
+
+  Browser zoom works on top: at 125% the room is about 1.18 times bigger, at 80% about 0.86 times.
+- **Resizing the window rescales it smoothly**, with no steps: the rule is one CSS line on the root (`--room-fixed-share`, `--room-per-width`, `--room-per-height`, `--room-least-root`), and every rem follows it.
+- **Panels take a share of the screen; their contents grow gently:** the people drawer is a sixth of the window (320 px at 1920 wide), never narrower than 17 rem on a small laptop.
 - The pages before the room keep their own steps (`--entry-zoom`).
 
 ### Screens over the room
