@@ -115,17 +115,17 @@ test("F-pickers.6 opening it in a panel moves nothing: the controls under it sta
 }, info) => {
   const panel = await settingsOn(page, "Camera");
   const pill = panel.getByRole("button", { name: "Camera: Webcam C920" });
-  const quality = panel.getByRole("radiogroup", { name: "Camera quality" });
+  const mode = panel.getByRole("radiogroup", { name: "Camera mode" });
   const tabs = panel.getByRole("tablist");
   // On a short window the panel scrolls: brought into view first, as a person would, so the drift
   // measured is the action's alone.
   await pill.scrollIntoViewIfNeeded();
-  const seen = await observe(page, info, { pill, quality, tabs }, async () => {
+  const seen = await observe(page, info, { pill, mode, tabs }, async () => {
     await pill.click();
     await panel.getByRole("menu", { name: "Camera" }).waitFor();
   });
   expect.soft(drift(seen.frames, "pill")).toBeLessThan(1);
-  expect.soft(drift(seen.frames, "quality")).toBeLessThan(1);
+  expect.soft(drift(seen.frames, "mode")).toBeLessThan(1);
   expect.soft(drift(seen.frames, "tabs")).toBeLessThan(1);
 });
 
