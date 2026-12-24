@@ -48,6 +48,6 @@ describe("how I send my streams", () => {
     localStorage.setItem("xove.camera.quality", "480p");
     const { hook } = settings(false);
     expect(hook.result.current.prefs.screen).toEqual({ quality: "720p", mode: "sharp" });
-    expect(hook.result.current.prefs.camera.quality).toBe("480p");
+    expect(hook.result.current.prefs.camera.quality).toBe("720p");
   });
 });

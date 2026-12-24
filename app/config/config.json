@@ -1,1 +1,1 @@
-{"streamPlaces": {{env "XOVE_STREAM_PLACES" | default "null"}}}
+{"streamPlaces": {{env "XOVE_STREAM_PLACES" | default "null"}}, "screenQualities": {{env "XOVE_SCREEN_QUALITIES" | toJson}}, "cameraQualities": {{env "XOVE_CAMERA_QUALITIES" | toJson}}}

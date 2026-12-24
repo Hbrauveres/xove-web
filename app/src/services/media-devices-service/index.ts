@@ -1,15 +1,13 @@
 export {
   ANALYSER_SIZE,
   ATTACK_TIME_CONSTANT,
-  BEST_SCREEN,
   CAMERA_BLOCKED,
   CAMERA_MISSING,
-  CAMERA_QUALITIES,
   GATE_CLOSED,
   HOLD_MS,
   NO_DEVICES,
+  QUALITY_SIZES,
   RELEASE_TIME_CONSTANT,
-  SHARE_QUALITIES,
   TICK_MS,
 } from "./constants/devices.constants";
 export { listDevices, watchDevices } from "./device-list.service";
@@ -27,4 +25,5 @@ export type {
 } from "./types/devices.types";
 export { gateStep, levelOf } from "./utils/audio-level.util";
 export { HANDHELD_QUERY, isHandheld } from "./utils/is-handheld.util";
+export { offeredPresets } from "./utils/offered-presets.util";
 export { canShareScreen } from "./utils/screen-picker.util";

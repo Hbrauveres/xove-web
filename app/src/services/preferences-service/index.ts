@@ -3,7 +3,6 @@ export {
   DEFAULT_VOICE,
   MIC_DEVICE_KEY,
   PROFILE_INVITE_KEY,
-  STREAM_QUALITIES,
 } from "./constants/preferences.constants";
 export {
   loadAdminView,

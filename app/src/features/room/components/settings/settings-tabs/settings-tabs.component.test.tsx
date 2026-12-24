@@ -4,6 +4,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_VOICE } from "@services/preferences-service";
 import type { SettingsSession, SettingsTab } from "../../../types/settings.types";
+import { readsAppConfig, THREE_AND_TWO } from "../../../../../testing/factories/app-config.factory";
 import { SettingsTabs } from "./settings-tabs.component";
 
 function Holder({
@@ -47,6 +48,7 @@ describe("the settings' tabs", () => {
   });
 
   it("hand each tab its own values: the quality to its stream, the voice's to the voice", async () => {
+    await readsAppConfig(THREE_AND_TWO);
     const onVoicePrefs = vi.fn();
     const s = session({ voicePrefs: DEFAULT_VOICE, onVoicePrefs, mics: [] });
     render(<Holder settings={s} />);

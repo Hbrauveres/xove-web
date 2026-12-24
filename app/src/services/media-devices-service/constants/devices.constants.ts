@@ -1,5 +1,5 @@
-import { STREAM_QUALITIES } from "@services/preferences-service";
-import type { DeviceList, GateState, StreamPreset } from "../types/devices.types";
+import type { StreamQuality } from "@services/xove-api-service";
+import type { DeviceList, GateState } from "../types/devices.types";
 
 /** What a refused camera says: like any app, it asks once, and says how to allow it later. */
 export const CAMERA_BLOCKED =
@@ -8,23 +8,15 @@ export const CAMERA_BLOCKED =
 /** What the room says when no camera is there. */
 export const CAMERA_MISSING = "No camera found.";
 
-/**
- * From best to lowest. The ceilings are well above what a screen usually needs, so
- * nobody is held back by them, only by their own connection; the browser and LiveKit
- * lower the bitrate by themselves when a connection can't keep up. The server's monthly
- * traffic is watched outside the app.
- */
-export const BEST_SCREEN: StreamPreset = { id: "1080p", width: 1920, height: 1080, fps: 30, maxBitrate: 8_000_000 };
-export const SHARE_QUALITIES: readonly StreamPreset[] = [
-  BEST_SCREEN,
-  { id: "720p", width: 1280, height: 720, fps: 30, maxBitrate: 4_000_000 },
-  { id: "480p", width: 854, height: 480, fps: 30, maxBitrate: 2_000_000 },
-];
+/** The size a screen is captured at. */
+export const BEST_SCREEN = { width: 1920, height: 1080, fps: 30 } as const;
 
-/** A camera goes up to 720p: no need for more, and it spares the upload of someone sending a screen and a camera. */
-export const CAMERA_QUALITIES: readonly StreamPreset[] = SHARE_QUALITIES.filter((q) =>
-  STREAM_QUALITIES.camera.includes(q.id),
-);
+/** Each quality's size; all are sent at 30 frames a second. */
+export const QUALITY_SIZES: Record<StreamQuality, { width: number; height: number; fps: number }> = {
+  "1080p": BEST_SCREEN,
+  "720p": { width: 1280, height: 720, fps: 30 },
+  "480p": { width: 854, height: 480, fps: 30 },
+};
 
 /** How often the noise gate reads the level. */
 export const TICK_MS = 10;

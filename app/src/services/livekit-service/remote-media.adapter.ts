@@ -1,6 +1,6 @@
 import { Track, VideoQuality, type RemoteParticipant, type RemoteTrackPublication } from "livekit-client";
 import type { StreamKind } from "@services/xove-api-service";
-import { SHARE_QUALITIES } from "@services/media-devices-service";
+import { QUALITY_SIZES } from "@services/media-devices-service";
 import { SOURCE } from "./constants/livekit.constants";
 import type { ReadVideo, RemoteMedia, RemoteVideo, ViewQuality } from "./types/livekit.types";
 
@@ -86,7 +86,7 @@ export class RemoteMediaReader {
     let action = this.qualities.get(publication);
     if (!action) {
       action = (q) => {
-        const preset = SHARE_QUALITIES.find((s) => s.id === q);
+        const preset = q === "auto" ? undefined : QUALITY_SIZES[q];
         // A fixed quality caps what the server sends this viewer; Auto lets adaptive stream
         // pick what fits the player and the connection.
         if (preset) publication.setVideoDimensions({ width: preset.width, height: preset.height });

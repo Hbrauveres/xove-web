@@ -1,5 +1,6 @@
-import { APP_CONFIG_URL, APP_CONFIG_WAIT_MS, NO_APP_CONFIG } from "./constants/app-config.constants";
-import type { AppConfig } from "./types/app-config.types";
+import type { StreamKind } from "@services/xove-api-service";
+import { APP_CONFIG_URL, APP_CONFIG_WAIT_MS, DEFAULT_QUALITIES, NO_APP_CONFIG } from "./constants/app-config.constants";
+import type { AppConfig, OfferedQualities } from "./types/app-config.types";
 import { parseAppConfig } from "./utils/parse-app-config.util";
 
 /**
@@ -26,6 +27,12 @@ class AppConfigService {
   /** The settings as read; unsaid until `load` has run. */
   read(): AppConfig {
     return this.#current;
+  }
+
+  /** The qualities offered for a screen or a camera, best first: the setting's, or the defaults. */
+  qualities(kind: StreamKind): OfferedQualities {
+    const set = kind === "screen" ? this.#current.screenQualities : this.#current.cameraQualities;
+    return set ?? DEFAULT_QUALITIES[kind];
   }
 
   /** Back to unread: the tests' shared setup calls it after each test. */

@@ -1,9 +1,9 @@
-import { VideoPreset, type TrackPublishOptions, type VideoCaptureOptions, type VideoQuality } from "livekit-client";
-import type { StreamMode, StreamQuality } from "@services/xove-api-service";
-import { BEST_SCREEN, CAMERA_QUALITIES, SHARE_QUALITIES } from "@services/media-devices-service";
+import { VideoPreset, VideoQuality, type TrackPublishOptions, type VideoCaptureOptions } from "livekit-client";
+import { appConfig, nearestQuality } from "@services/app-config-service";
+import type { StreamKind, StreamMode, StreamQuality } from "@services/xove-api-service";
+import { offeredPresets } from "@services/media-devices-service";
 import type { StreamPreset } from "@services/media-devices-service";
 import type { VoicePrefs } from "@services/preferences-service";
-import { TOP_LAYER } from "../constants/livekit.constants";
 
 /**
  * How screens and cameras are sent. LiveKit's defaults are tuned for slides and voice calls
@@ -21,24 +21,25 @@ export const degradationOf = (mode: StreamMode): RTCDegradationPreference =>
 const layersUnder = (presets: readonly StreamPreset[]) =>
   presets.slice(1).map((l) => new VideoPreset(l.width, l.height, l.maxBitrate, l.fps));
 
-/** The best preset of a list; every list has one. */
-const bestOf = (presets: readonly StreamPreset[]): StreamPreset => presets[0] ?? BEST_SCREEN;
+/** Copies only when there's more than one quality: asked for copies with none listed, LiveKit adds its own. */
+const hasCopies = (presets: readonly StreamPreset[]) => presets.length > 1;
 
 /**
- * How the screen is sent: VP9 (VP8 where the browser can't), always with one layer per quality
- * (1080p, 720p, 480p). The sharer's chosen quality is a cap on top of that (`capOf`), so it can
+ * How the screen is sent: VP9 (VP8 where the browser can't), always with one copy per offered
+ * quality. The sharer's chosen quality is a cap on top of that (`capOf`), so it can
  * go up or down while sharing, with no reload.
  */
 export function screenPublishOptions(mode: StreamMode): TrackPublishOptions {
-  const best = bestOf(SHARE_QUALITIES);
+  const presets = offeredPresets("screen");
+  const best = presets[0];
   return {
     videoCodec: "vp9",
     backupCodec: { codec: "vp8" },
-    // VP9 as real layers ("L1T3" per layer), so a viewer gets exactly 1080p, 720p or 480p.
-    simulcast: true,
+    // VP9 as real layers ("L1T3" per layer), so a viewer gets exactly an offered quality.
+    simulcast: hasCopies(presets),
     scalabilityMode: "L1T3",
     screenShareEncoding: { maxBitrate: best.maxBitrate, maxFramerate: best.fps },
-    screenShareSimulcastLayers: layersUnder(SHARE_QUALITIES),
+    screenShareSimulcastLayers: layersUnder(presets),
     // Smooth: lower the resolution before the frame rate. Sharp: the other way round.
     degradationPreference: degradationOf(mode),
     // Stereo at music quality, and no silence skipping (it chops quiet moments).
@@ -53,7 +54,7 @@ export function screenPublishOptions(mode: StreamMode): TrackPublishOptions {
  * track when it's sent). `ideal`: when the camera picked is gone, the browser uses another.
  */
 export function cameraCaptureOptions(deviceId?: string | null): VideoCaptureOptions {
-  const best = bestOf(CAMERA_QUALITIES);
+  const best = offeredPresets("camera")[0];
   return {
     resolution: { width: best.width, height: best.height, frameRate: best.fps },
     ...(deviceId ? { deviceId: { ideal: deviceId } } : {}),
@@ -72,21 +73,28 @@ export function micCaptureOptions(prefs: VoicePrefs) {
   };
 }
 
-/** How a camera is sent: like a screen (VP9, VP8 fallback), with a 720p and a 480p layer. */
+/** How a camera is sent: like a screen (VP9, VP8 fallback), one copy per offered quality. */
 export function cameraPublishOptions(mode: StreamMode): TrackPublishOptions {
-  const best = bestOf(CAMERA_QUALITIES);
+  const presets = offeredPresets("camera");
+  const best = presets[0];
   return {
     videoCodec: "vp9",
     backupCodec: { codec: "vp8" },
-    simulcast: true,
+    simulcast: hasCopies(presets),
     scalabilityMode: "L1T3",
     videoEncoding: { maxBitrate: best.maxBitrate, maxFramerate: best.fps },
-    videoSimulcastLayers: layersUnder(CAMERA_QUALITIES),
+    videoSimulcastLayers: layersUnder(presets),
     degradationPreference: degradationOf(mode),
   };
 }
 
-/** The highest layer to send for a chosen quality. */
-export function capOf(quality: StreamQuality): VideoQuality {
-  return TOP_LAYER[quality];
+/**
+ * The highest layer to send for a chosen quality. LiveKit counts layers from the lowest, so with two
+ * copies the smaller one is LOW; the best one is always HIGH, which sends them all.
+ */
+export function capOf(kind: StreamKind, quality: StreamQuality): VideoQuality {
+  const offered = appConfig.qualities(kind);
+  const at = offered.findIndex((q) => q.id === nearestQuality(quality, offered));
+  if (at === 0) return VideoQuality.HIGH;
+  return at === offered.length - 1 ? VideoQuality.LOW : VideoQuality.MEDIUM;
 }

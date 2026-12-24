@@ -1,7 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { readsAppConfig, THREE_AND_TWO } from "../../../../../../testing/factories/app-config.factory";
 import { viewerQualities } from "./viewer-qualities.util";
 
 describe("what a viewer can pick", () => {
+  beforeEach(() => readsAppConfig(THREE_AND_TWO));
+
+  it("goes down to 720p as offered by default, and a cap that's gone counts as the nearest", async () => {
+    await readsAppConfig({});
+    expect(viewerQualities(1080)).toEqual(["1080p", "720p"]);
+    expect(viewerQualities(1080, 3, "480p")).toEqual(["720p"]);
+  });
+
   it("offers the sharer's quality and the ones below it, down to 480p", () => {
     expect(viewerQualities(1080)).toEqual(["1080p", "720p", "480p"]);
     expect(viewerQualities(720)).toEqual(["720p", "480p"]);

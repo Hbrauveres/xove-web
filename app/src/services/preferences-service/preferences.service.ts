@@ -1,3 +1,4 @@
+import { appConfig, nearestQuality } from "@services/app-config-service";
 import type { StreamKind, StreamSettings } from "@services/xove-api-service";
 import {
   ADMIN_VIEW_KEY,
@@ -5,14 +6,14 @@ import {
   CAMERA_DEVICE_KEY,
   DEFAULT_AMBILIGHT,
   DEFAULT_HEARING,
-  DEFAULT_STREAM_SETTINGS,
+  DEFAULT_STREAM_MODE,
   DEFAULT_VOICE,
   HEARING_KEYS,
   MIC_DEVICE_KEY,
   MIC_PROCESSING_KEY,
   PROFILE_INVITE_KEY,
   STREAM_KEYS,
-  STREAM_QUALITIES,
+  SAVABLE_QUALITIES,
 } from "./constants/preferences.constants";
 import type { AmbilightPrefs, HearingOf, HearingPrefs, VoiceFlag, VoicePrefs } from "./types/preferences.types";
 import { between0and1, isMode, processingFrom } from "./utils/preference-values.util";
@@ -29,10 +30,12 @@ export function loadAllStreamSettings(): Record<StreamKind, StreamSettings> {
 export function loadStreamSettings(kind: StreamKind): StreamSettings {
   const quality = readStored(STREAM_KEYS[kind].quality);
   const mode = readStored(STREAM_KEYS[kind].mode);
-  const allowed = STREAM_QUALITIES[kind].find((q) => q === quality);
+  const saved = SAVABLE_QUALITIES[kind].find((q) => q === quality);
+  const offered = appConfig.qualities(kind);
   return {
-    quality: allowed ?? DEFAULT_STREAM_SETTINGS[kind].quality,
-    mode: isMode(mode) ? mode : DEFAULT_STREAM_SETTINGS[kind].mode,
+    // A saved quality that isn't offered becomes the nearest one that is.
+    quality: nearestQuality(saved ?? offered[0].id, offered),
+    mode: isMode(mode) ? mode : DEFAULT_STREAM_MODE,
   };
 }
 

@@ -57,7 +57,7 @@ export class SendService {
     tracks.video.mediaStreamTrack.contentHint = contentHintOf(prefs.mode);
     const video = await me.publishTrack(tracks.video, { ...options, source: SOURCE[kind] });
     if (tracks.audio) await me.publishTrack(tracks.audio, { ...options, source: Track.Source.ScreenShareAudio });
-    tracks.video.setPublishingQuality(capOf(prefs.quality));
+    tracks.video.setPublishingQuality(capOf(kind, prefs.quality));
     if (kind === "camera") this.watchCameraEnd(tracks.video);
     this.ctx.refreshLocal();
     if (!me.sid || !video.trackSid) return null;
@@ -85,7 +85,7 @@ export class SendService {
     track.mediaStreamTrack.contentHint = contentHintOf(prefs.mode);
     // Viewers' apps also stop asking for more than the cap (they read it from the API), so
     // LiveKit stops sending the layers above it (dynacast).
-    track.setPublishingQuality(capOf(prefs.quality));
+    track.setPublishingQuality(capOf(kind, prefs.quality));
     await track.setDegradationPreference(degradationOf(prefs.mode)).catch(() => {
       /* An older browser keeps the previous preference; the content hint still applies. */
     });
