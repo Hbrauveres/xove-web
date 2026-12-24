@@ -40,7 +40,7 @@ Sound is captured as music: no echo cancellation, no noise suppression, no autom
 - **A camera list** switches the camera being sent (`restartTrack` on the same track).
 - **Stop:** the lit button, or the browser's own "Stop sharing" bar, ends the stream.
 
-**Cameras** are asked for only on that click, or while the settings' Camera tab is open (the browser asks for permission the first time, like any app; refused or missing, the room and the Camera tab say so, and how to allow it) (a preview only the sharer sees, sent as is if the camera button is pressed then, kept if the camera is turned off with the tab open, and stopped when the tab closes), never with the microphone, and go up to 720p: enough for a face, and it spares the upload of someone sending a screen too. They're sent like a screen, with a 720p and a 480p layer.
+**Cameras** are asked for only on that click, or while the settings' Camera tab is open (the browser asks for permission the first time, like any app; refused or missing, the room and the Camera tab say so, and how to allow it) (a preview only the sharer sees, sent as is if the camera button is pressed then, kept if the camera is turned off with the tab open, and stopped when the tab closes), never with the microphone, and go up to 720p: enough for a face, and it spares the upload of someone sending a screen too. They're sent like a screen, as the one quality offered (720p): no lighter copy.
 
 ## The voice
 
@@ -56,16 +56,18 @@ A sharer can talk to the room, alongside their screen or camera, never alone:
 
 ## Quality and modes
 
-The sharer picks a quality and a mode in the settings, before sharing or while sharing.
+The sharer picks a quality and a mode in the settings, before sharing or while sharing. **Which qualities exist, and their bitrates, come from two settings** the app's server hands over in `/config.json` (`XOVE_SCREEN_QUALITIES`, `XOVE_CAMERA_QUALITIES`, each `name:Mbit/s`, best first; the API reads the same). Without them:
 
-| Quality                         | Size        | Frame rate | Up to    |
-| ------------------------------- | ----------- | ---------- | -------- |
-| 1080p (the default for screens) | 1920 × 1080 | 30 fps     | 8 Mbit/s |
-| 720p (the default for cameras)  | 1280 × 720  | 30 fps     | 4 Mbit/s |
-| 480p                            | 854 × 480   | 30 fps     | 2 Mbit/s |
+| Quality                  | Size        | Frame rate | Up to      | Offered for         |
+| ------------------------ | ----------- | ---------- | ---------- | ------------------- |
+| 1080p (a screen's start) | 1920 × 1080 | 30 fps     | 12 Mbit/s  | screens             |
+| 720p (a camera's start)  | 1280 × 720  | 30 fps     | 3.5 Mbit/s | screens             |
+| 720p                     | 1280 × 720  | 30 fps     | 4 Mbit/s   | cameras, the only one |
 
-- **Always three layers.** A screen is sent in VP9 (VP8 where the browser can't) as three separate layers, one per quality (`simulcast` with `scalabilityMode: "L1T3"`). The chosen quality is a **cap**: the layers above it aren't sent. So a change of quality is live: same stream, no reload.
-- **No tight limits.** The ceilings are well above what a screen usually needs, so only the sharer's and each viewer's computer and connection limit the picture; the browser and LiveKit lower the bitrate themselves when a connection can't keep up. The sharer uploads every layer up to the cap (about 14 Mbit/s at 1080p on a great connection); each viewer downloads one.
+The app also knows 480p (854 × 480), offered only if a setting lists it. A saved quality that isn't offered becomes the nearest one. A choice with one option isn't shown: today the camera has no Quality.
+
+- **One copy per quality.** A screen is sent in VP9 (VP8 where the browser can't) as separate copies, one per offered quality (`simulcast` with `scalabilityMode: "L1T3"`); with a single quality, copies are off, or LiveKit would add its own. The chosen quality is a **cap**: the copies above it aren't sent. So a change of quality is live: same stream, no reload.
+- **No tight limits.** The ceilings are well above what a screen usually needs, so only the sharer's and each viewer's computer and connection limit the picture; the browser and LiveKit lower the bitrate themselves when a connection can't keep up. The sharer uploads every copy up to the cap (about 15.5 Mbit/s for a screen at 1080p on a great connection); each viewer downloads one.
 - **Two modes:**
   - **Smooth** (games, videos; the default): the track is marked as motion (`contentHint`), and when the connection is tight the picture gets softer while the frame rate holds (`maintain-framerate`).
   - **Sharp** (text, code): marked as detail; the picture keeps its detail and the frame rate drops (`maintain-resolution`).

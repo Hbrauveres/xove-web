@@ -283,7 +283,7 @@ The room's problem in one line (the shared Error notice), over the bottom of the
 <td><img src="img/today/settings-panel.webp" width="326" alt="Screen, camera and voice settings"><br><sub>Screen, camera and voice settings</sub></td>
 </tr></table>
 
-What I send: the screen, the camera and the voice, each a tab, with its quality and devices, and a mic test.
+What I send: the screen, the camera and the voice, each a tab, with its quality (shown only where there's a choice) and devices, and a mic test.
 
 | Today | Goes to | What happens |
 | --- | --- | --- |

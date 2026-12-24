@@ -351,7 +351,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 ### Segmented controls
 
-`shared/components/segmented`: every choice between a few options (Quality, Mode) is one, real radios drawn as a track.
+`shared/components/segmented`: every choice between a few options (Quality, Mode) is one, real radios drawn as a track. **A choice with one option isn't shown**, anywhere in the app: no label and no lone button (today the camera's Quality, while one quality is offered).
 
 - A light translucent **track** as tall as the panel's controls, and **one dark pill** (`--sel-bg`, a 1 px inner line, `--sel-shadow`) that slides under the chosen option in 200 ms.
 - An option pointed at gets **a soft light that fades only sideways** (white at 6% in the middle, nothing at its ends, the track's full height), fading in 160 ms, and its text goes from muted to white. **The chosen option doesn't react**: it's already chosen.
@@ -403,7 +403,7 @@ The settings for what you send, from the cog on my own stream or, with nobody li
 - On the one [Panel](#the-panel). **One control height:** 30 px. **Each control's name** is a [Control label](#labels-by-space).
 - **Tabs Screen, Camera and Voice**, on the shared [Tabs](#tabs), with the **live dot** on the tab of what you're sending. **Where a screen can't be shared, the Screen tab is greyed out**: it stays in its place, says why ("This browser can't share a screen"), and the panel opens on Camera.
 - **Screen:** while you share, what's shared and **Change** (the dark pill, on the row's panel look) (and, when the screen has no sound, a line saying how to share it); while you don't, one line saying these are used next time. **No preview**: the stage and the browser's picker already show it. Then Quality and Mode.
-- **Camera:** your camera's preview under its own **Preview** heading, like every other group, in Also live's [video frame](#rules-for-new-work), centred under it: **LIVE** while it's sent, **"Only you see this"**, a label pill, while it's off (the camera turns on for you alone while the tab is open). Like any app, the browser asks for the camera the first time; refused or missing, the preview's place says so, and how to allow it. Then the camera's picker, Quality and Mode.
+- **Camera:** your camera's preview under its own **Preview** heading, like every other group, in Also live's [video frame](#rules-for-new-work), centred under it: **LIVE** while it's sent, **"Only you see this"**, a label pill, while it's off (the camera turns on for you alone while the tab is open). Like any app, the browser asks for the camera the first time; refused or missing, the preview's place says so, and how to allow it. Then the camera's picker and Mode (Quality only when more than one is offered).
 - **Voice:** the **Microphone** picker; **Mic level**, one row: the sensitivity, a [threshold slider](#sliders) (sound under its line isn't sent) with my live level drawn in its track (faint under the line, green over it, when it's sent), and **Test**, the dark pill (XS) that plays my voice back to me for 5 s ("Stop · 5", counting down); the level and Test work once my voice is on (the mic is asked for only then), Test greyed until it is; then **Voice processing**, four [settings rows](#switch): echo cancellation, noise suppression and automatic volume (on), voice isolation (off, greyed where the browser can't). Applied at once, remembered.
 
 ![The Voice tab](images/design/voice-tab.png)
