@@ -20,7 +20,7 @@ sequenceDiagram
   X->>A: POST /api/streams (the screen, its connection and track ids)
 ```
 
-1. **The picker.** Xovê opens the browser's picker itself (`getDisplayMedia`) instead of through LiveKit, because `livekit-client` drops the `windowAudio` option. It always captures the best quality, 1080p at 30 fps, so the sharer can raise the quality later without picking again. It can't pick its own tab (that would show the room inside the room). In Chrome, it asks the browser to stay on Xovê after the pick (`CaptureController.setFocusBehavior`), so the sharer sees that it started and can adjust it right there instead of jumping to the shared window.
+1. **The picker.** Xovê opens the browser's picker itself (`getDisplayMedia`) instead of through LiveKit, because `livekit-client` drops the `windowAudio` option. It always captures the best quality, 1080p, at the chosen frame rate (30 fps, or 60), so the sharer can raise the quality later without picking again. It can't pick its own tab (that would show the room inside the room). In Chrome, it asks the browser to stay on Xovê after the pick (`CaptureController.setFocusBehavior`), so the sharer sees that it started and can adjust it right there instead of jumping to the shared window.
 2. **One click.** The pick is sent at once with the settings remembered in this browser (the defaults the first time: 1080p and Smooth for a screen, 720p and Smooth for a camera). Closing the picker leaves everything as it was.
 3. **Publishing** sends the tracks to LiveKit, then tells the API, which lists the stream for everyone. Up to 6 streams are live at once (someone with a screen and a camera uses 2); with 6 live, Go live's ways to start wait: nobody is pushed out. A phone that can't share a screen offers only the camera.
 
@@ -74,12 +74,26 @@ The app also knows 480p (854 × 480), offered only if a setting lists it. A save
 - **Changing them** while sharing: the sharer's browser applies the new cap and mode right away and tells the API (`POST /api/streams/{kind}/settings`). Every viewer gets the new settings at once, as the stream's event, and follows them: Auto asks for no more than the cap. Since no viewer asks for the layers above the cap, LiveKit stops sending them (dynacast), and the sharer's upload really drops.
 - **Browsers:** Firefox (no VP9) and Safari send a single layer, so viewers get only the sharer's quality, with nothing lower to step down to. In Safari, Sharp behaves like Smooth.
 
+## A screen at 60 fps
+
+The sharer picks 30 (the start) or 60 fps in the settings. The choice stays in the browser: the API isn't told. At 30, everything is as above.
+
+At 60 with the quality at 1080p, where the browser says the graphics card can encode it (`mediaCapabilities`; Chrome or Edge, typically on Windows), the card sends the screen (`card-codec.adapter.ts`, `screen-send.service.ts`):
+
+- **Two tracks, not copies:** `screen` (1080p) and `screen-low` (720p), H.264 profile `42001f` only, at the 1080p and 720p bitrates, keeping the size when the connection is tight. The card takes one copy per track. LiveKit has no option for the profile, so the browser's two codec-preference methods are replaced while these tracks are published, then put back.
+- **Keeping up:** each second the frames captured and sent are compared. Under 75% for 5 seconds, with more than 35 captured and somebody watching, the sharer is told and goes back to 30 fps.
+- **Viewers** get `screen-low` in previews and `screen` on the big player. A big picture frozen for more than 1 s within 6 s moves to `screen-low` and tries again 30 s later. Each viewer unsubscribes from the track it doesn't show, so only one is downloaded.
+
+Without a card (or at 720p quality), 60 fps is sent as VP9, which may drop the picture to 720p.
+
+Changing how a screen is sent while live publishes the new tracks first, registers the new one with the API, then removes the old ones, so the stream never ends.
+
 ## What a viewer downloads
 
 - **The size it shows.** The room connects with `adaptiveStream`: each video is downloaded at the size it's shown, counted in the screen's real pixels (`pixelDensity: "screen"`), so previews and the small view come in small and a scaled screen (Windows at 150%, many Macs) isn't sent a smaller copy stretched. With `dynacast`, layers nobody watches aren't sent at all.
 - **Always Auto.** There's no quality to pick while watching: each video comes at the size it's shown, steps down by itself when the connection can't keep up, and never asks for more than the sharer sends.
 - **Sound.** Each person's screen sound and voice have one on/off and one volume, kept for the visit and following them wherever they are (`features/room/hooks/use-hearing.hook.ts`, its rules in `features/room/utils/hearing.util.ts`): until I touch it, a person is heard while on the stage and off while small; once I do, my choice holds, small or big, so any number of previews can be heard at once, each at its own volume; a sound's button shows a volume of 0 as off, like a muted one. **A preview's sounds are downloaded only while I hear them**; the person on the stage's stay downloaded while muted, so unmuting is instant: that's why who's heard talking (a face's green ring) reads my mute as well as their speaking (`features/room/utils/heard-talking.util.ts`). What I hear is kept once by the room's session, for the stage and the people drawer. Someone sharing sees their own streams like everyone else, without their sound. There's no slider on iPhones and iPads, which ignore a page's volume: each sound is on and off.
-- **Remembered.** Each browser keeps its choices in `localStorage`: `xove.share.*` (quality, mode), `xove.camera.*` (quality, mode, device), `xove.mic.*` (the mic picked; its processing and line), `xove.watch.*` and `xove.voice.*` (the volume a screen's sound and a voice start at) and `xove.ambilight.*` (on, brightness).
+- **Remembered.** Each browser keeps its choices in `localStorage`: `xove.share.*` (quality, frame rate, mode), `xove.camera.*` (quality, mode, device), `xove.mic.*` (the mic picked; its processing and line), `xove.watch.*` and `xove.voice.*` (the volume a screen's sound and a voice start at) and `xove.ambilight.*` (on, brightness).
 
 To see what really happens, open `chrome://webrtc-internals` in the sharer's or a viewer's browser: the codec, frame rate, size, bitrate, and why the quality drops ("cpu": the sharer's computer can't keep up; "bandwidth": the connection can't).
 

@@ -6,6 +6,8 @@ export const STREAM_KEYS: Record<StreamKind, { quality: string; mode: string }> 
   screen: { quality: "xove.share.quality", mode: "xove.share.mode" },
   camera: { quality: "xove.camera.quality", mode: "xove.camera.mode" },
 };
+/** The screen's frame rate, kept apart: only screens have one. */
+export const FRAME_RATE_KEY = "xove.share.fps";
 export const HEARING_KEYS: Record<HearingOf, { volume: string; muted: string }> = {
   stream: { volume: "xove.watch.volume", muted: "xove.watch.muted" },
   voice: { volume: "xove.voice.volume", muted: "xove.voice.muted" },

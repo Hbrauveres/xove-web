@@ -20,3 +20,6 @@ export const DEFAULT_ERROR_MESSAGE = "Something went wrong. Try again.";
 
 /** The status the API answers when there's no session: the person is signed out. */
 export const SIGNED_OUT_STATUS = 401;
+
+/** The frame rates a screen can be sent at. */
+export const FPS = { standard: 30, high: 60 } as const;

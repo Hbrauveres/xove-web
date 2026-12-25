@@ -58,6 +58,7 @@ export function localParticipantOf(emit: Emit) {
       if (source === Track.Source.Microphone) return local.mic ?? undefined;
       return undefined;
     },
+    getTrackPublications: () => [...local.screens],
     /** The camera (never asked with a microphone by the app: tests check `audio: false`). */
     createTracks: vi.fn(async (_options?: { video?: unknown; audio?: unknown }) => {
       // The microphone alone: my voice, never with the camera.
@@ -110,20 +111,26 @@ export function localParticipantOf(emit: Emit) {
       emit(RoomEvent.LocalTrackPublished);
       return local.screenAudio;
     }),
-    unpublishTrack: vi.fn(async (track: FakeLocalTrack) => {
+    unpublishTrack: vi.fn(async (track: FakeLocalTrack, stopOnUnpublish = true) => {
+      // As LiveKit: a track that isn't published is left alone, its capture running.
+      const published = [...local.screens, local.screenAudio, local.camera, local.mic].some((p) => p?.track === track);
+      if (!published) return undefined;
       local.screens = local.screens.filter((s) => s.track !== track);
       if (local.screenAudio?.track === track) local.screenAudio = null;
       if (local.camera?.track === track) local.camera = null;
       if (local.mic?.track === track) local.mic = null;
-      track.stop();
+      if (stopOnUnpublish) track.stop();
       emit(RoomEvent.LocalTrackUnpublished);
       return undefined;
     }),
     setScreenShareEnabled: vi.fn(async (enabled: boolean) => {
       if (!enabled) {
-        for (const s of local.screens) s.track.stop();
+        // As LiveKit: the first screen track only, and the sound only along with it.
+        const [first, ...rest] = local.screens;
+        if (!first) return undefined;
+        first.track.stop();
         local.screenAudio?.track.stop();
-        local.screens = [];
+        local.screens = rest;
         local.screenAudio = null;
         emit(RoomEvent.LocalTrackUnpublished);
       }

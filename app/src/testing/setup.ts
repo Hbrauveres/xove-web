@@ -115,6 +115,8 @@ const startEnv = { ...process.env };
 function resetBrowserStandIns() {
   window.matchMedia = desktopMatchMedia as never;
   Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: fakeMediaDevices });
+  // jsdom has none: a test that plays a graphics card adds it.
+  Reflect.deleteProperty(navigator, "mediaCapabilities");
   HTMLCanvasElement.prototype.getContext = noCanvas;
   document.head.innerHTML = startHead;
   const root = document.documentElement;

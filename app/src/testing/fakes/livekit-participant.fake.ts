@@ -9,9 +9,14 @@ export type FakeRemotePublication = {
   isMuted?: boolean;
   dimensions?: { width: number; height: number } | undefined;
   trackInfo?: { layers: unknown[] } | undefined;
+  /** Where it comes from and its name: what tells a card share's two tracks apart. */
+  source?: string;
+  trackName?: string;
   setVideoQuality: ReturnType<typeof vi.fn>;
   setVideoDimensions: ReturnType<typeof vi.fn>;
   isSubscribed: boolean;
+  /** Whether this browser asked for it, arrived or not. */
+  readonly isDesired: boolean;
   setSubscribed: ReturnType<typeof vi.fn>;
 };
 
@@ -24,6 +29,9 @@ export function remotePublication(track: FakeTrack | undefined, height?: number,
     setVideoQuality: vi.fn(),
     setVideoDimensions: vi.fn(),
     isSubscribed: true,
+    get isDesired() {
+      return this.isSubscribed;
+    },
     setSubscribed: vi.fn(),
   };
   return publication;
@@ -40,6 +48,10 @@ export class FakeParticipant {
   constructor(identity: string, name: string) {
     this.identity = identity;
     this.name = name;
+  }
+  /** What they publish, video or not: the app tells them apart by their source. */
+  get videoTrackPublications() {
+    return this.publications;
   }
   getTrackPublication(source: string) {
     const publication = this.publications.get(source);

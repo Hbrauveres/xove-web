@@ -52,3 +52,21 @@ describe("reading what someone sends", () => {
     expect(room.soundPublication("P0000002")?.setSubscribed).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("a screen sent through the graphics card", () => {
+  it("shows the small track, and the big one once it's on the big player", () => {
+    const { room, person } = someone();
+    const { high, low } = room.publishCardScreen("P0000002");
+    const changed: RemoteParticipant[] = [];
+    const reader = new RemoteMediaReader((p) => changed.push(p));
+
+    const small = reader.read(person)!.screen!;
+    expect(small.video).toBe(low);
+    expect(small).toMatchObject({ height: 1080, layers: 2 });
+
+    small.showBig?.(true);
+    expect(changed).toEqual([person]);
+    expect(reader.read(person)!.screen!.video).toBe(high);
+    reader.close();
+  });
+});

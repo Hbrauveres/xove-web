@@ -287,7 +287,7 @@ What I send: the screen, the camera and the voice, each a tab, with its quality 
 
 | Today | Goes to | What happens |
 | --- | --- | --- |
-| `features/room/components/settings/` (ADR-0106): the panel `settings-panel/` (a native `<dialog>` on the shared Panel; sliding, the cue, the camera's preview and the focus each a hook), the tabs `settings-tabs/` on the shared Tabs, `settings-screen-tab/`, `settings-camera-tab/`, `settings-voice-tab/`, the quality and mode `settings-quality-mode/`, the camera's preview `settings-camera-preview/` (in the stage's video frame, "Only you see this" a label pill), the mic test `settings-mic-test/` (the threshold slider, Test the dark pill), a tab's line `settings-hint/` | Here | Done (#193) |
+| `features/room/components/settings/` (ADR-0106): the panel `settings-panel/` (a native `<dialog>` on the shared Panel; sliding, the cue, the camera's preview and the focus each a hook), the tabs `settings-tabs/` on the shared Tabs, `settings-screen-tab/`, `settings-camera-tab/`, `settings-voice-tab/`, the quality, frame rate (screens) and mode `settings-quality-mode/`, the camera's preview `settings-camera-preview/` (in the stage's video frame, "Only you see this" a label pill), the mic test `settings-mic-test/` (the threshold slider, Test the dark pill), a tab's line `settings-hint/` | Here | Done (#193) |
 
 ### Room footer
 

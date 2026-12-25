@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import type { StreamKind, StreamMode, StreamSettings } from "@services/xove-api-service";
+import type { FrameRate, StreamKind, StreamMode, StreamSettings } from "@services/xove-api-service";
 import type { LiveKitAdapter, Capture } from "@services/livekit-service";
 import { loadCameraDevice, saveCameraDevice } from "@services/preferences-service";
 
@@ -15,7 +15,8 @@ export function useRememberedCamera(adapter: LiveKitAdapter) {
   }, []);
 
   const capture = useCallback(
-    (kind: StreamKind, mode: StreamMode): Promise<Capture | null> => adapter.capture(kind, mode, savedCamera),
+    (kind: StreamKind, mode: StreamMode, fps?: FrameRate): Promise<Capture | null> =>
+      adapter.capture(kind, mode, savedCamera, fps),
     [adapter, savedCamera],
   );
 

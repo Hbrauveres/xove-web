@@ -6,6 +6,11 @@ import { rooms } from "./livekit-rooms.fake";
 
 export class FakeTrack {
   readonly attached: HTMLMediaElement[] = [];
+  /** What a test says the track's sender or receiver reports. */
+  stats: Record<string, unknown>[] = [];
+  async getRTCStatsReport() {
+    return new Map(this.stats.map((s, i) => [String(i), s]));
+  }
   /** The browser's track: a voice's real sound where a test gives it one; a capture's for local tracks. */
   mediaStreamTrack?: MediaStreamTrack | FakeMediaStreamTrack;
   attach(element: HTMLMediaElement) {
@@ -23,7 +28,27 @@ export class FakeTrack {
 /** The browser's captured screen, as a MediaStreamTrack. */
 export class FakeMediaStreamTrack {
   contentHint = "";
+  /** What the capture gives: its size and frames a second. */
+  height = 1080;
+  frameRate = 30;
+  /** Another track of the same capture; ending the capture ends it too. */
+  readonly clones: FakeMediaStreamTrack[] = [];
+  clone() {
+    const copy = new FakeMediaStreamTrack(this.deviceId);
+    Object.assign(copy, { displaySurface: this.displaySurface });
+    copy.contentHint = this.contentHint;
+    copy.height = this.height;
+    copy.frameRate = this.frameRate;
+    this.clones.push(copy);
+    return copy;
+  }
+  readonly applyConstraints = vi.fn(async (constraints: { frameRate?: number }) => {
+    this.frameRate = constraints.frameRate ?? this.frameRate;
+  });
   stopped = false;
+  get readyState() {
+    return this.stopped ? "ended" : "live";
+  }
   /** For a camera: which one. */
   readonly deviceId: string | undefined;
   /** For a picked screen: what was picked ("window", "browser" for a tab, "monitor"). */
@@ -32,7 +57,12 @@ export class FakeMediaStreamTrack {
     this.deviceId = deviceId;
   }
   getSettings() {
-    return { deviceId: this.deviceId, displaySurface: this.displaySurface };
+    return {
+      deviceId: this.deviceId,
+      displaySurface: this.displaySurface,
+      height: this.height,
+      frameRate: this.frameRate,
+    };
   }
   readonly listeners: (() => void)[] = [];
   addEventListener(event: string, listener: () => void) {
@@ -77,6 +107,14 @@ export class FakeLocalTrack extends FakeTrack {
 
 /** The captured screen. */
 export class FakeLocalScreenTrack extends FakeLocalTrack {
+  /** The sender's parameters, as the app left them. */
+  parameters = { encodings: [{}] as { maxFramerate?: number; scaleResolutionDownBy?: number }[] };
+  readonly sender = {
+    getParameters: () => this.parameters,
+    setParameters: vi.fn(async (parameters: FakeLocalScreenTrack["parameters"]) => {
+      this.parameters = parameters;
+    }),
+  };
   readonly setPublishingQuality = vi.fn();
   readonly setDegradationPreference = vi.fn(async () => undefined);
   constructor(mediaStreamTrack = new FakeMediaStreamTrack(), source: string = Track.Source.ScreenShare) {

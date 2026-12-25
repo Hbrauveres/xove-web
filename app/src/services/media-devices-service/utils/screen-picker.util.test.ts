@@ -43,3 +43,10 @@ describe("sharing a screen at all", () => {
     expect(canShareScreen()).toBe(false);
   });
 });
+
+describe("the frame rate asked of the picker", () => {
+  it("is 30 unless 60 is chosen", () => {
+    expect(screenCaptureRequest(false).video).toMatchObject({ frameRate: 30 });
+    expect(screenCaptureRequest(false, 60).video).toMatchObject({ frameRate: 60 });
+  });
+});

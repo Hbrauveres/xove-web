@@ -16,6 +16,12 @@ export function useBigQuality(main: LiveFeed | null, isMe: boolean): void {
     setQuality.current = remote?.setQuality;
   });
   const video = remote?.video;
+  // A card share's track is chosen by whether it's big; the same function for as long as it's theirs.
+  const showBig = remote?.showBig;
+  useEffect(() => {
+    showBig?.(true);
+    return () => showBig?.(false);
+  }, [showBig]);
   const request = askedQuality(main);
   useEffect(() => {
     const set = setQuality.current;

@@ -1,3 +1,4 @@
+import { apiSettings } from "./utils/api-settings.util";
 import type {
   AccessRequestView,
   LiveKitAccess,
@@ -55,9 +56,9 @@ class ApiClient {
 
   readonly streams = {
     start: (kind: StreamKind, connection: SharingConnection, settings: StreamSettings) =>
-      this.#request<StreamsState>("POST", "/api/streams", { kind, ...connection, ...settings }),
+      this.#request<StreamsState>("POST", "/api/streams", { kind, ...connection, ...apiSettings(settings) }),
     settings: (kind: StreamKind, settings: StreamSettings) =>
-      this.#request<StreamsState>("POST", `/api/streams/${kind}/settings`, settings),
+      this.#request<StreamsState>("POST", `/api/streams/${kind}/settings`, apiSettings(settings)),
     stop: (kind: StreamKind) => this.#request<StreamsState>("POST", `/api/streams/${kind}/stop`),
     /** What's on my stage: someone's screen or camera, or null for an empty stage. */
     watching: (target: WatchingTarget) => this.#request<void>("PUT", "/api/streams/watching", target ?? {}),

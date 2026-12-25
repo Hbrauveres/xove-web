@@ -1,5 +1,5 @@
 import { Track, type Room } from "livekit-client";
-import type { StreamMode, StreamSettings } from "@services/xove-api-service";
+import { FPS, type FrameRate, type StreamMode, type StreamSettings } from "@services/xove-api-service";
 import { pickScreen } from "@services/media-devices-service";
 import { isDomError } from "./utils/capture.util";
 import { screenSound } from "./screen-sound.service";
@@ -23,7 +23,7 @@ export class ScreenChangeService {
     const room = this.ctx.room();
     const video = this.sending.sent("screen");
     if (!room || !video) return null;
-    const stream = await this.pick();
+    const stream = await this.pick(prefs.fps);
     if (!stream) return null;
     const [screen] = stream.getVideoTracks();
     const [sound] = stream.getAudioTracks();
@@ -41,7 +41,8 @@ export class ScreenChangeService {
       // Not provided by us: LiveKit stops the old capture and watches the new one's end.
       await video.replaceTrack(screen, { userProvidedTrack: false });
       swapped = true;
-      await this.sending.applySettings("screen", prefs);
+      await this.sending.rescaleScreen(screen);
+      await this.sending.adjust("screen", prefs);
       await this.followSound(room, sound, prefs.mode);
       this.ctx.refreshLocal();
       return { hasSound: sound !== undefined };
@@ -57,10 +58,10 @@ export class ScreenChangeService {
   }
 
   /** The browser's picker. Closing it keeps the current share, and isn't an error. */
-  private async pick(): Promise<MediaStream | null> {
+  private async pick(fps: FrameRate = FPS.standard): Promise<MediaStream | null> {
     try {
       this.ctx.update({ error: null });
-      return await pickScreen();
+      return await pickScreen(fps);
     } catch (e) {
       if (!isDomError(e, "NotAllowedError")) this.ctx.update({ error: COULDNT.change });
       return null;
