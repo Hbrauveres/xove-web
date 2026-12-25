@@ -351,7 +351,7 @@ The colours above, the type scale and the fonts are tokens too. The rest:
 
 ### Segmented controls
 
-`shared/components/segmented`: every choice between a few options (Quality, Mode) is one, real radios drawn as a track. **A choice with one option isn't shown**, anywhere in the app: no label and no lone button (today the camera's Quality, while one quality is offered).
+`shared/components/segmented`: every choice between a few options (Quality, Frame rate, Mode) is one, real radios drawn as a track. **A choice with one option isn't shown**, anywhere in the app: no label and no lone button (today the camera's Quality, while one quality is offered).
 
 - A light translucent **track** as tall as the panel's controls, and **one dark pill** (`--sel-bg`, a 1 px inner line, `--sel-shadow`) that slides under the chosen option in 200 ms.
 - An option pointed at gets **a soft light that fades only sideways** (white at 6% in the middle, nothing at its ends, the track's full height), fading in 160 ms, and its text goes from muted to white. **The chosen option doesn't react**: it's already chosen.
@@ -402,7 +402,7 @@ The settings for what you send, from the cog on my own stream or, with nobody li
 - **Over the cog:** a popover **centred on the cog** (or on Go live), **10 px above the round buttons** (never behind them) and never past the player's sides; it fades in and rises 6 px. **Every tab has the same height**, the tallest one's, so switching tabs never moves the tabs under the pointer; at least 240 px, at most the room above the buttons (then it scrolls inside). Its width follows the player: a fifth of it, **280 to 320 px**. **Another stream taking the stage closes the settings:** they belong to the buttons they opened from. The ✕, the cog or Escape closes it.
 - On the one [Panel](#the-panel). **One control height:** 30 px. **Each control's name** is a [Control label](#labels-by-space).
 - **Tabs Screen, Camera and Voice**, on the shared [Tabs](#tabs), with the **live dot** on the tab of what you're sending. **Where a screen can't be shared, the Screen tab is greyed out**: it stays in its place, says why ("This browser can't share a screen"), and the panel opens on Camera.
-- **Screen:** while you share, what's shared and **Change** (the dark pill, on the row's panel look) (and, when the screen has no sound, a line saying how to share it); while you don't, one line saying these are used next time. **No preview**: the stage and the browser's picker already show it. Then Quality and Mode.
+- **Screen:** while you share, what's shared and **Change** (the dark pill, on the row's panel look) (and, when the screen has no sound, a line saying how to share it); while you don't, one line saying these are used next time. **No preview**: the stage and the browser's picker already show it. Then Quality, Frame rate (30 fps, 60 fps) and Mode.
 - **Camera:** your camera's preview under its own **Preview** heading, like every other group, in Also live's [video frame](#rules-for-new-work), centred under it: **LIVE** while it's sent, **"Only you see this"**, a label pill, while it's off (the camera turns on for you alone while the tab is open). Like any app, the browser asks for the camera the first time; refused or missing, the preview's place says so, and how to allow it. Then the camera's picker and Mode (Quality only when more than one is offered).
 - **Voice:** the **Microphone** picker; **Mic level**, one row: the sensitivity, a [threshold slider](#sliders) (sound under its line isn't sent) with my live level drawn in its track (faint under the line, green over it, when it's sent), and **Test**, the dark pill (XS) that plays my voice back to me for 5 s ("Stop · 5", counting down); the level and Test work once my voice is on (the mic is asked for only then), Test greyed until it is; then **Voice processing**, four [settings rows](#switch): echo cancellation, noise suppression and automatic volume (on), voice isolation (off, greyed where the browser can't). Applied at once, remembered.
 
@@ -507,7 +507,7 @@ A number that changes takes the look of **its space**, and each space's look is 
 
 ![The Field: its label at the box's border](images/design/field.png)
 
-- **Over a control in a panel:** the `ControlLabel`, 11 px capitals, muted (Quality, Mode, Camera).
+- **Over a control in a panel:** the `ControlLabel`, 11 px capitals, muted (Quality, Frame rate, Mode, Camera).
 - **Over a field in a form:** the `Field`'s label, 13 px, bright and semibold, **starting exactly at the box's border**; a quiet word after it ("(optional)") in muted. Its counter sits under the box, the form's button at the row's end.
 - **Starting a part of a page:** a `SoftCard`'s title, 16 px in the display type, its count beside it and a quiet 13 px line under it saying what it holds.
 

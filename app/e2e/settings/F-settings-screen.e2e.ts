@@ -31,11 +31,12 @@ const ICONS = ["screenIcon", "cameraIcon", "voiceIcon", "cogIcon", "screenTabIco
 /** And the controls beside the option: the other options and Change. */
 const BESIDE = ["screenButton", "cameraButton", "change", "smooth", "best"];
 
-/** The quality and mode picked in F-settings-screen.8 (720p, Sharp), still chosen. */
+/** The quality, frame rate and mode picked in F-settings-screen.8 (720p, 60 fps, Sharp), still chosen. */
 async function chosenStay(page: Page): Promise<void> {
   const choice = (group: string, option: string) =>
     page.getByRole("radiogroup", { name: group }).getByRole("radio", { name: option });
   await expect.soft(choice("Screen quality", "720p")).toBeChecked();
+  await expect.soft(choice("Screen frame rate", "60 fps")).toBeChecked();
   await expect.soft(choice("Screen mode", "Sharp")).toBeChecked();
 }
 
@@ -162,10 +163,11 @@ test("F-settings-screen.7 clicking a mode changes only that: no icon blinks, not
   expect.soft(greyed).toEqual([]);
 });
 
-test("F-settings-screen.8 the chosen quality and mode are remembered", async ({ page }, info) => {
+test("F-settings-screen.8 the chosen quality, frame rate and mode are remembered", async ({ page }, info) => {
   await myStream(page);
   await openSettings(page);
   await optionOf(page, "Screen quality", "720p").click();
+  await optionOf(page, "Screen frame rate", "60 fps").click();
   await optionOf(page, "Screen mode", "Sharp").click();
   await page.keyboard.press("Escape");
   await expect.soft(panelOf(page)).toHaveCount(0);
