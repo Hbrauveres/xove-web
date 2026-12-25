@@ -285,7 +285,7 @@ Every rule a tool can measure runs in the commit checks as `3 · Code checks`, o
 
 **The size budget.**
 
-- **Today:** JavaScript 334 kB and styles 32 kB, compressed (kB as Vite prints them); the last rise in JavaScript is the graphics card's path for 60 fps screens. The styles grew when every value became a token: a `var(--name)` is longer than the value it names; both grew with the profiles (the popup, the profile screen, the image crop, the comments, the header's search and bell), and with the banner editor (its card, the colour picker, the locks, the crop on the cover).
+- **Today:** JavaScript 345 kB and styles 32 kB, compressed (kB as Vite prints them); the last rise in JavaScript is the graphics card's path for 60 fps screens. The styles grew when every value became a token: a `var(--name)` is longer than the value it names; both grew with the profiles (the popup, the profile screen, the image crop, the comments, the header's search and bell), and with the banner editor (its card, the colour picker, the locks, the crop on the cover).
 - **Over budget fails.** So does falling more than 10% under it: a lighter app lowers its budget, so the room it freed isn't quietly used up.
 - **Raising a budget** is a deliberate change in `checks/size-budget.json`, in the PR that needs it, saying why.
 
