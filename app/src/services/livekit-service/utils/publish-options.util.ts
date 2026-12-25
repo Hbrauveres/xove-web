@@ -35,9 +35,11 @@ export function screenPublishOptions(mode: StreamMode): TrackPublishOptions {
   return {
     videoCodec: "vp9",
     backupCodec: { codec: "vp8" },
-    // VP9 as real layers ("L1T3" per layer), so a viewer gets exactly an offered quality.
+    // VP9 as real copies, so a viewer gets exactly an offered quality. No temporal layers ("L1T1"):
+    // with three of them the smaller copy was sent at a few frames a second and the sharer's
+    // bitrate stayed low for good.
     simulcast: hasCopies(presets),
-    scalabilityMode: "L1T3",
+    scalabilityMode: "L1T1",
     screenShareEncoding: { maxBitrate: best.maxBitrate, maxFramerate: best.fps },
     screenShareSimulcastLayers: layersUnder(presets),
     // Smooth: lower the resolution before the frame rate. Sharp: the other way round.

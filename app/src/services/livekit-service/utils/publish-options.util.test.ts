@@ -31,7 +31,7 @@ describe("share presets", () => {
     expect(publish.backupCodec).toEqual({ codec: "vp8" });
     // VP9 as real layers (one stream per quality), so viewers get exactly 1080p or 720p.
     expect(publish.simulcast).toBe(true);
-    expect(publish.scalabilityMode).toBe("L1T3");
+    expect(publish.scalabilityMode).toBe("L1T1");
     expect(publish.screenShareEncoding).toEqual({ maxBitrate: 12_000_000, maxFramerate: 30 });
     expect(
       publish.screenShareSimulcastLayers?.map((l) => [l.height, l.encoding.maxBitrate, l.encoding.maxFramerate]),
