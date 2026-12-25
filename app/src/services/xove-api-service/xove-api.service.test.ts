@@ -36,7 +36,8 @@ describe("api client", () => {
     await api.streams.start(
       "screen",
       { participantSid: "PA_me", trackSid: "TR_screen" },
-      { quality: "720p", mode: "sharp" },
+      // The frame rate stays in the browser: the API isn't told.
+      { quality: "720p", mode: "sharp", fps: 60 },
     );
 
     expect(server.calls.at(-1)!.path).toBe("/api/streams");

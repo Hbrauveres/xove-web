@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { StreamKind, StreamSettings } from "@services/xove-api-service";
 import { loadAllStreamSettings, saveStreamSettings } from "@services/preferences-service";
 import { SettingsQueue } from "../../../../../services/settings-queue-service";
@@ -9,7 +9,8 @@ import type { StreamSettingsInputs } from "../types/stream-settings.types";
  * once: to the video right away, and to the API, which tells every viewer's app. Changes go one
  * after another; a refused one puts the last accepted settings back.
  */
-export function useStreamSettings({ live, publishing, applySettings, changeAtApi }: StreamSettingsInputs) {
+export function useStreamSettings(inputs: StreamSettingsInputs) {
+  const { live, publishing, applySettings, changeAtApi, register, cardGaveUp } = inputs;
   const [prefs, setPrefsState] = useState(loadAllStreamSettings);
   const [queue] = useState(() => new SettingsQueue(prefs));
 
@@ -27,11 +28,16 @@ export function useStreamSettings({ live, publishing, applySettings, changeAtApi
           kind,
           next,
           async (settings) => {
-            await applySettings(kind, settings);
-            return changeAtApi(kind, settings);
+            const moved = await applySettings(kind, settings);
+            if (!moved) return changeAtApi(kind, settings);
+            // Sent another way, on another track: the API takes the new one before the old one goes.
+            const accepted = await register(kind, moved.connection, settings).catch(() => false);
+            await moved.finish(accepted);
+            return accepted;
           },
           async (back) => {
-            await applySettings(kind, back);
+            const moved = await applySettings(kind, back);
+            if (moved) await moved.finish(await register(kind, moved.connection, back).catch(() => false));
             remember(kind, back);
           },
         )
@@ -39,8 +45,16 @@ export function useStreamSettings({ live, publishing, applySettings, changeAtApi
           /* A change that failed on its way: the next one goes on; the settings shown stay mine. */
         });
     },
-    [live, publishing, applySettings, changeAtApi, queue, remember],
+    [live, publishing, applySettings, changeAtApi, register, queue, remember],
   );
+
+  // The graphics card stopped keeping up: 30 fps, which VP9 sends.
+  const handled = useRef(cardGaveUp);
+  useEffect(() => {
+    if (handled.current === cardGaveUp) return;
+    handled.current = cardGaveUp;
+    setPrefs("screen", { ...prefs.screen, fps: 30 });
+  }, [cardGaveUp, prefs.screen, setPrefs]);
 
   return useMemo(() => ({ prefs, setPrefs, queue }), [prefs, setPrefs, queue]);
 }

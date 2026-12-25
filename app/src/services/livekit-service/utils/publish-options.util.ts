@@ -1,9 +1,10 @@
 import { VideoPreset, VideoQuality, type TrackPublishOptions, type VideoCaptureOptions } from "livekit-client";
 import { appConfig, nearestQuality } from "@services/app-config-service";
-import type { StreamKind, StreamMode, StreamQuality } from "@services/xove-api-service";
+import { FPS, type FrameRate, type StreamKind, type StreamMode, type StreamQuality } from "@services/xove-api-service";
 import { offeredPresets } from "@services/media-devices-service";
 import type { StreamPreset } from "@services/media-devices-service";
 import type { VoicePrefs } from "@services/preferences-service";
+import type { CardCopy } from "../types/livekit.types";
 
 /**
  * How screens and cameras are sent. LiveKit's defaults are tuned for slides and voice calls
@@ -18,8 +19,8 @@ export const degradationOf = (mode: StreamMode): RTCDegradationPreference =>
   mode === "smooth" ? "maintain-framerate" : "maintain-resolution";
 
 /** The lower layers under a stream's best one, as LiveKit's simulcast layers. */
-const layersUnder = (presets: readonly StreamPreset[]) =>
-  presets.slice(1).map((l) => new VideoPreset(l.width, l.height, l.maxBitrate, l.fps));
+const layersUnder = (presets: readonly StreamPreset[], fps?: FrameRate) =>
+  presets.slice(1).map((l) => new VideoPreset(l.width, l.height, l.maxBitrate, fps ?? l.fps));
 
 /** Copies only when there's more than one quality: asked for copies with none listed, LiveKit adds its own. */
 const hasCopies = (presets: readonly StreamPreset[]) => presets.length > 1;
@@ -29,7 +30,7 @@ const hasCopies = (presets: readonly StreamPreset[]) => presets.length > 1;
  * quality. The sharer's chosen quality is a cap on top of that (`capOf`), so it can
  * go up or down while sharing, with no reload.
  */
-export function screenPublishOptions(mode: StreamMode): TrackPublishOptions {
+export function screenPublishOptions(mode: StreamMode, fps: FrameRate = FPS.standard): TrackPublishOptions {
   const presets = offeredPresets("screen");
   const best = presets[0];
   return {
@@ -40,14 +41,33 @@ export function screenPublishOptions(mode: StreamMode): TrackPublishOptions {
     // bitrate stayed low for good.
     simulcast: hasCopies(presets),
     scalabilityMode: "L1T1",
-    screenShareEncoding: { maxBitrate: best.maxBitrate, maxFramerate: best.fps },
-    screenShareSimulcastLayers: layersUnder(presets),
+    screenShareEncoding: { maxBitrate: best.maxBitrate, maxFramerate: fps },
+    screenShareSimulcastLayers: layersUnder(presets, fps),
     // Smooth: lower the resolution before the frame rate. Sharp: the other way round.
     degradationPreference: degradationOf(mode),
     // Stereo at music quality, and no silence skipping (it chops quiet moments).
     audioPreset: { maxBitrate: 128_000 },
     forceStereo: true,
     dtx: false,
+  };
+}
+
+/**
+ * How one of a card share's two tracks is sent: H.264, one copy (the graphics card takes one per
+ * track), keeping the picture's size when the connection is tight.
+ */
+export function cardPublishOptions(mode: StreamMode, copy: CardCopy): TrackPublishOptions {
+  const presets = offeredPresets("screen");
+  const preset = presets.find((p) => p.height === copy.height) ?? presets[0];
+  return {
+    ...screenPublishOptions(mode, FPS.high),
+    name: copy.name,
+    videoCodec: "h264",
+    backupCodec: false,
+    simulcast: false,
+    screenShareSimulcastLayers: [],
+    screenShareEncoding: { maxBitrate: preset.maxBitrate, maxFramerate: FPS.high },
+    degradationPreference: "maintain-resolution",
   };
 }
 

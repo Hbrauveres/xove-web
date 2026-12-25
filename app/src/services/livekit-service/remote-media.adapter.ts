@@ -2,6 +2,8 @@ import { Track, VideoQuality, type RemoteParticipant, type RemoteTrackPublicatio
 import type { StreamKind } from "@services/xove-api-service";
 import { QUALITY_SIZES } from "@services/media-devices-service";
 import { SOURCE } from "./constants/livekit.constants";
+import { ScreenCopyService } from "./screen-copy.service";
+import { cardTracksOf } from "./utils/screen-publications.util";
 import type { ReadVideo, RemoteMedia, RemoteVideo, ViewQuality } from "./types/livekit.types";
 
 /**
@@ -9,19 +11,55 @@ import type { ReadVideo, RemoteMedia, RemoteVideo, ViewQuality } from "./types/l
  * quality) are made once per publication, so an unchanged person keeps equal entries.
  */
 export class RemoteMediaReader {
+  private readonly copies: ScreenCopyService;
   private readonly subscribers = new WeakMap<RemoteTrackPublication, (on: boolean) => void>();
   private readonly qualities = new WeakMap<RemoteTrackPublication, (quality: ViewQuality) => void>();
   private readonly videos = new WeakMap<RemoteTrackPublication, ReadVideo>();
 
+  constructor(changed: (p: RemoteParticipant) => void = () => {}) {
+    this.copies = new ScreenCopyService(changed);
+  }
+
+  /** Stops watching what's read from someone who left. */
+  forget(identity: string) {
+    this.copies.forget(identity);
+  }
+
+  close() {
+    this.copies.close();
+  }
+
   /** What someone sends, or nothing when they send nothing. */
   read(p: RemoteParticipant): RemoteMedia | undefined {
-    const screen = this.videoOf(p, "screen");
+    const screen = this.screenOf(p);
     const camera = this.videoOf(p, "camera");
     const sound = this.soundOf(p);
     const voice = this.voiceOf(p);
     const sendsAudio = sound.hasSound || this.publicationOf(p, Track.Source.Microphone) !== undefined;
     if (!screen && !camera && !sendsAudio) return undefined;
     return { ...(screen ? { screen } : {}), ...(camera ? { camera } : {}), ...sound, ...voice };
+  }
+
+  /** Their screen: one video, or the card share's track chosen for me. */
+  private screenOf(p: RemoteParticipant): RemoteVideo | undefined {
+    const card = this.copies.read(p);
+    if (!card) return this.videoOf(p, "screen");
+    const { publication, showBig } = card;
+    const track = publication.track;
+    if (!track) return undefined;
+    const known = this.videos.get(publication);
+    if (known?.track === track) return known.video;
+    const video: RemoteVideo = {
+      video: track,
+      get height() {
+        return cardTracksOf(p)?.high.dimensions?.height;
+      },
+      layers: 2,
+      showBig,
+      setQuality: this.noop,
+    };
+    this.videos.set(publication, { track, video });
+    return video;
   }
 
   /**

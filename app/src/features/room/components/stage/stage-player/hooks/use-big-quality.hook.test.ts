@@ -47,4 +47,15 @@ describe("the quality asked of the big stream", () => {
     hook.rerender({ main: { ...capped.main, settings: { quality: "1080p", mode: "sharp" } } });
     expect(capped.setQuality).toHaveBeenLastCalledWith("auto");
   });
+
+  it("says a card share is on the big player, and that it left", () => {
+    const showBig = vi.fn();
+    const { main } = feed("1080p");
+    const card = { ...main, remote: { ...main.remote!, showBig } };
+
+    const hook = renderHook(() => useBigQuality(card, false));
+    expect(showBig).toHaveBeenLastCalledWith(true);
+    hook.unmount();
+    expect(showBig).toHaveBeenLastCalledWith(false);
+  });
 });

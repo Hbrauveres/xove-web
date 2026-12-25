@@ -1,3 +1,4 @@
+import type { FrameRate } from "@services/xove-api-service";
 import type { ScreenCaptureRequest } from "../types/devices.types";
 import { offeredPresets } from "./offered-presets.util";
 
@@ -10,12 +11,12 @@ const isSafari = () => /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(nav
  * The browser's screen picker: always the best offered quality (so the sharer can raise it
  * later without picking again), and the sound as played.
  */
-export function screenCaptureRequest(safari = isSafari()): ScreenCaptureRequest {
+export function screenCaptureRequest(safari = isSafari(), fps: FrameRate = 30): ScreenCaptureRequest {
   const preset = offeredPresets("screen")[0];
   // As LiveKit does: Safari needs `max`, the others take `ideal`.
   const size = (px: number) => (safari ? { max: px } : { ideal: px });
   return {
-    video: { width: size(preset.width), height: size(preset.height), frameRate: preset.fps },
+    video: { width: size(preset.width), height: size(preset.height), frameRate: fps },
     // Sharing this very tab would show the room inside the room.
     selfBrowserSurface: "exclude",
     // Music and game sound, not a voice: no microphone filters, both channels. Without

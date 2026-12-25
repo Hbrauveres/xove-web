@@ -1,3 +1,4 @@
+import type { FrameRate } from "@services/xove-api-service";
 import type { CaptureControllerLike } from "./types/devices.types";
 import { screenCaptureRequest } from "./utils/screen-picker.util";
 
@@ -16,9 +17,12 @@ export function newCaptureController(): CaptureControllerLike | undefined {
  * Opens the browser's picker, and asks it to stay on Xovê once something is picked: by
  * default Chrome switches to the picked window or tab, and the sharer never sees the room.
  */
-export async function pickScreen(): Promise<MediaStream> {
+export async function pickScreen(fps?: FrameRate): Promise<MediaStream> {
   const controller = newCaptureController();
-  const request: DisplayMediaStreamOptions = { ...screenCaptureRequest(), ...(controller ? { controller } : {}) };
+  const request: DisplayMediaStreamOptions = {
+    ...screenCaptureRequest(undefined, fps),
+    ...(controller ? { controller } : {}),
+  };
   const stream = await navigator.mediaDevices.getDisplayMedia(request);
   // First thing after the answer, before any other await: Chrome only accepts it now.
   try {

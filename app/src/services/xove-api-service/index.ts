@@ -1,3 +1,4 @@
+export { FPS } from "./constants/api.constants";
 export {
   DEFAULT_ERROR_MESSAGE,
   GOOGLE_CHOOSER_URL,
@@ -15,6 +16,7 @@ export type {
   StreamKind,
   StreamMode,
   StreamQuality,
+  FrameRate,
   StreamSettings,
   StreamsState,
   WatchingTarget,

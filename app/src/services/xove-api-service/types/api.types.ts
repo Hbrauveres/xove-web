@@ -1,3 +1,4 @@
+import type { FPS } from "../constants/api.constants";
 import type { BannerColours, BannerShows } from "./profile.types";
 /** Shapes returned by the Java API. Keep in sync with the records in api/. */
 
@@ -52,10 +53,15 @@ export type StreamQuality = "1080p" | "720p" | "480p";
 /** Smooth keeps motion fluid when the connection is tight; Sharp keeps detail readable. */
 export type StreamMode = "smooth" | "sharp";
 
+/** Frames a second a screen is sent at. */
+export type FrameRate = (typeof FPS)[keyof typeof FPS];
+
 /** What a stream is sent with; its person can change it while sharing. */
 export type StreamSettings = {
   quality: StreamQuality;
   mode: StreamMode;
+  /** A screen at 60 fps: this browser's choice, which the API isn't told. Absent: 30. */
+  fps?: FrameRate;
 };
 
 /** One live stream, as GET /api/streams lists it. `since` is an ISO timestamp. */

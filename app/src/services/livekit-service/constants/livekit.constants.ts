@@ -52,6 +52,7 @@ export const START: VideoRoomState = {
   others: [],
   remote: {},
   cameraProblem: null,
+  cardGaveUp: 0,
   presence: [],
   error: null,
 };
@@ -62,3 +63,28 @@ export const START: VideoRoomState = {
  */
 export const ACTIVITY_LINE = 0.02;
 export const ACTIVITY_TICK_MS = 33;
+
+/** A card share's two tracks: the names viewers tell them apart by, and each one's height. */
+export const CARD_HIGH = { name: "screen", height: 1080 } as const;
+export const CARD_LOW = { name: "screen-low", height: 720 } as const;
+
+/** H.264 as the graphics card encodes it (constrained baseline, level 3.1's profile id). */
+export const CARD_PROFILE = "42001f";
+
+/** What the sharer reads when the card stopped keeping up. */
+export const CARD_GAVE_UP = "Your graphics card couldn't keep up at 60 fps. Now sending at 30 fps.";
+
+/** How often both sides look at a card share's numbers. */
+export const CARD_WATCH_MS = 1000;
+/** Seconds in a row the card must fall behind before it's given up on. */
+export const CARD_BEHIND_SECONDS = 5;
+/** Under this many frames captured a second, sending fewer says nothing about the card. */
+export const CARD_MIN_CAPTURED = 35;
+/** The share of the captured frames the card must send. */
+export const CARD_SENT_SHARE = 0.75;
+
+/** A viewer's big picture frozen this long within the window goes to the small track... */
+export const FROZEN_SECONDS = 1;
+export const FROZEN_WINDOW = 6;
+/** ...and tries the big one again after this long. */
+export const RETRY_HIGH_MS = 30_000;

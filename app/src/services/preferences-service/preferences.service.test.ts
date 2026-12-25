@@ -205,3 +205,14 @@ describe("my voice's choices", () => {
     expect(loadHearing("voice").volume).toBe(1);
   });
 });
+
+describe("the screen's frame rate", () => {
+  it("is 30 until 60 is chosen, and remembered for screens only", () => {
+    expect(loadStreamSettings("screen").fps).toBeUndefined();
+    saveStreamSettings("screen", { quality: "1080p", mode: "smooth", fps: 60 });
+    expect(loadStreamSettings("screen").fps).toBe(60);
+    expect(loadStreamSettings("camera").fps).toBeUndefined();
+    saveStreamSettings("screen", { quality: "1080p", mode: "smooth", fps: 30 });
+    expect(loadStreamSettings("screen").fps).toBeUndefined();
+  });
+});

@@ -58,6 +58,7 @@ export function localParticipantOf(emit: Emit) {
       if (source === Track.Source.Microphone) return local.mic ?? undefined;
       return undefined;
     },
+    getTrackPublications: () => [...local.screens],
     /** The camera (never asked with a microphone by the app: tests check `audio: false`). */
     createTracks: vi.fn(async (_options?: { video?: unknown; audio?: unknown }) => {
       // The microphone alone: my voice, never with the camera.

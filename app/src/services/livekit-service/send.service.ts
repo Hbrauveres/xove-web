@@ -2,7 +2,8 @@ import { Track, type Room } from "livekit-client";
 import type { SharingConnection, StreamKind, StreamSettings } from "@services/xove-api-service";
 import { startFailed } from "./utils/capture.util";
 import { COULDNT, NOT_CONNECTED, SOURCE } from "./constants/livekit.constants";
-import type { Capture, CapturedTracks, RoomContext, StartedStream, WithMediaTrack } from "./types/livekit.types";
+import type { Capture, CapturedTracks, Moved, RoomContext, StartedStream, WithMediaTrack } from "./types/livekit.types";
+import { ScreenSendService } from "./screen-send.service";
 import {
   cameraCaptureOptions,
   cameraPublishOptions,
@@ -17,12 +18,21 @@ import { isLocalVideo } from "./utils/track-kind.util";
 export class SendService {
   private readonly ctx: RoomContext;
 
+  private readonly screen: ScreenSendService;
+
   constructor(ctx: RoomContext) {
     this.ctx = ctx;
+    this.screen = new ScreenSendService(ctx);
+  }
+
+  /** A new window picked: the card's small track, when there is one, plays it too. */
+  async followPick(screen: MediaStreamTrack) {
+    await this.screen.low?.replaceTrack(screen.clone(), { userProvidedTrack: false });
   }
 
   /** The track of mine being sent for a kind. */
   sent(kind: StreamKind) {
+    if (kind === "screen" && this.screen.main) return this.screen.main;
     const track = this.ctx.room()?.localParticipant.getTrackPublication(SOURCE[kind])?.track;
     return isLocalVideo(track) ? track : undefined;
   }
@@ -53,21 +63,30 @@ export class SendService {
 
   private async send(room: Room, kind: StreamKind, tracks: CapturedTracks, prefs: StreamSettings) {
     const me = room.localParticipant;
-    const options = kind === "screen" ? screenPublishOptions(prefs.mode) : cameraPublishOptions(prefs.mode);
     tracks.video.mediaStreamTrack.contentHint = contentHintOf(prefs.mode);
-    const video = await me.publishTrack(tracks.video, { ...options, source: SOURCE[kind] });
-    if (tracks.audio) await me.publishTrack(tracks.audio, { ...options, source: Track.Source.ScreenShareAudio });
+    let connection: SharingConnection | null;
+    if (kind === "screen") {
+      connection = await this.screen.publish(room, tracks.video, prefs);
+      if (tracks.audio) {
+        const options = screenPublishOptions(prefs.mode);
+        await me.publishTrack(tracks.audio, { ...options, source: Track.Source.ScreenShareAudio });
+      }
+    } else {
+      const options = cameraPublishOptions(prefs.mode);
+      const video = await me.publishTrack(tracks.video, { ...options, source: SOURCE.camera });
+      connection = me.sid && video.trackSid ? { participantSid: me.sid, trackSid: video.trackSid } : null;
+      this.watchCameraEnd(tracks.video);
+    }
     tracks.video.setPublishingQuality(capOf(kind, prefs.quality));
-    if (kind === "camera") this.watchCameraEnd(tracks.video);
     this.ctx.refreshLocal();
-    if (!me.sid || !video.trackSid) return null;
-    return { participantSid: me.sid, trackSid: video.trackSid, hasSound: tracks.audio !== undefined };
+    return connection ? { ...connection, hasSound: tracks.audio !== undefined } : null;
   }
 
   async stop(kind: StreamKind) {
     const room = this.ctx.room();
     if (!room) return;
     if (kind === "screen") {
+      await this.screen.stop();
       await room.localParticipant.setScreenShareEnabled(false);
     } else {
       // Turning a camera off unpublishes it (LiveKit's own "disable" only mutes it), so the API
@@ -78,8 +97,12 @@ export class SendService {
     this.ctx.refreshLocal();
   }
 
-  /** A new quality or mode, live. */
-  async applySettings(kind: StreamKind, prefs: StreamSettings) {
+  /**
+   * A new quality, mode or frame rate, live. A screen that has to change how it's sent answers
+   * with the move, for the API to hear.
+   */
+  async applySettings(kind: StreamKind, prefs: StreamSettings): Promise<Moved | undefined> {
+    const moved = kind === "screen" ? await this.screen.apply(prefs) : undefined;
     const track = this.sent(kind);
     if (!track) return;
     track.mediaStreamTrack.contentHint = contentHintOf(prefs.mode);
@@ -89,6 +112,7 @@ export class SendService {
     await track.setDegradationPreference(degradationOf(prefs.mode)).catch(() => {
       /* An older browser keeps the previous preference; the content hint still applies. */
     });
+    return moved;
   }
 
   /**
@@ -124,6 +148,7 @@ export class SendService {
 
   /** Where a stream of mine comes from, for the API. */
   connectionOf(kind: StreamKind): SharingConnection | null {
+    if (kind === "screen" && this.screen.main) return this.screen.connectionOf();
     const me = this.ctx.room()?.localParticipant;
     const trackSid = me?.getTrackPublication(SOURCE[kind])?.trackSid;
     return me?.sid && trackSid ? { participantSid: me.sid, trackSid } : null;

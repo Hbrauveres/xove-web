@@ -37,7 +37,7 @@ export function useMyStreams({ store, video, capture, prefs, queue, takePreview,
       step(kind, "picking");
       try {
         const preview = kind === "camera" ? takePreview() : null;
-        const captured = preview ?? (await capture(kind, prefs[kind].mode));
+        const captured = preview ?? (await capture(kind, prefs[kind].mode, prefs[kind].fps));
         if (captured) await send(captured, prefs[kind]);
       } finally {
         if (busy(kind)) step(kind, "off");

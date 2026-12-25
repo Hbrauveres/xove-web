@@ -38,4 +38,20 @@ describe("a stream's quality and mode", () => {
     await userEvent.click(screen.getByRole("radio", { name: "480p" }));
     expect(onChange).toHaveBeenLastCalledWith({ quality: "480p", mode: "smooth" });
   });
+
+  it("offers a screen 30 or 60 frames a second, 30 until chosen", async () => {
+    const onChange = vi.fn();
+    render(<SettingsQualityMode kind="screen" prefs={{ quality: "1080p", mode: "smooth" }} onChange={onChange} />);
+    const rates = within(screen.getByRole("radiogroup", { name: "Screen frame rate" }));
+
+    await userEvent.click(rates.getByRole("radio", { name: "60 fps" }));
+
+    expect(onChange).toHaveBeenCalledWith({ quality: "1080p", mode: "smooth", fps: 60 });
+  });
+
+  it("offers a camera no frame rate", () => {
+    render(<SettingsQualityMode kind="camera" prefs={{ quality: "720p", mode: "smooth" }} onChange={vi.fn()} />);
+    expect(screen.queryByRole("radiogroup", { name: "Screen frame rate" })).toBeNull();
+    expect(screen.queryByText("Frame rate")).toBeNull();
+  });
 });

@@ -86,6 +86,20 @@ export class Room {
     return track;
   }
 
+  /** Someone's screen through the graphics card: two tracks, named apart. */
+  publishCardScreen(identity: string) {
+    const p = this.remoteParticipants.get(identity) ?? this.join(identity, identity);
+    const [high, low] = [new FakeTrack(), new FakeTrack()];
+    const publish = (key: string, trackName: string, track: FakeTrack, height: number) => {
+      const publication = { ...remotePublication(track, height, 1), source: Track.Source.ScreenShare, trackName };
+      p.publications.set(key, publication);
+      this.emit(RoomEvent.TrackSubscribed, track, publication, p);
+    };
+    publish(Track.Source.ScreenShare, "screen", high, 1080);
+    publish("screen-low", "screen-low", low, 720);
+    return { p, high, low };
+  }
+
   /** Someone's screen gets sound (they changed to a window or tab with sound). */
   publishSound(identity: string) {
     const p = this.remoteParticipants.get(identity) ?? this.join(identity, identity);

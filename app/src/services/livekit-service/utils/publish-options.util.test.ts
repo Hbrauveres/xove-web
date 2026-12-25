@@ -3,12 +3,14 @@ import { readsAppConfig } from "../../../testing/factories/app-config.factory";
 import { DEFAULT_VOICE } from "../../preferences-service";
 import {
   cameraCaptureOptions,
+  cardPublishOptions,
   cameraPublishOptions,
   capOf,
   micCaptureOptions,
   contentHintOf,
   screenPublishOptions,
 } from "./publish-options.util";
+import { CARD_HIGH, CARD_LOW } from "../constants/livekit.constants";
 import type { StreamMode } from "../../xove-api-service";
 
 const modes: StreamMode[] = ["smooth", "sharp"];
@@ -45,6 +47,26 @@ describe("share presets", () => {
 
   it("caps at the nearest offered quality: the best sends every layer, the smaller only the low one", () => {
     expect([capOf("screen", "1080p"), capOf("screen", "720p"), capOf("screen", "480p")]).toEqual([2, 0, 0]);
+  });
+});
+
+describe("a screen at 60", () => {
+  it("asks every VP9 copy for 60", () => {
+    const publish = screenPublishOptions("smooth", 60);
+    expect(publish.screenShareEncoding?.maxFramerate).toBe(60);
+    expect(publish.screenShareSimulcastLayers?.map((l) => l.encoding.maxFramerate)).toEqual([60]);
+  });
+
+  it("goes through the card as H.264, one named copy a track, keeping the size", () => {
+    expect(cardPublishOptions("smooth", CARD_LOW)).toMatchObject({
+      name: "screen-low",
+      videoCodec: "h264",
+      backupCodec: false,
+      simulcast: false,
+      screenShareEncoding: { maxBitrate: 3_500_000, maxFramerate: 60 },
+      degradationPreference: "maintain-resolution",
+    });
+    expect(cardPublishOptions("smooth", CARD_HIGH).screenShareEncoding?.maxBitrate).toBe(12_000_000);
   });
 });
 

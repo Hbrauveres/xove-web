@@ -26,7 +26,7 @@ export class LiveKitAdapter {
   private state = START;
   private presenceCount = 0;
   private readonly listeners = new Set<() => void>();
-  private readonly reader = new RemoteMediaReader();
+  private readonly reader = new RemoteMediaReader((p) => this.refreshPerson(p));
   private readonly ctx: RoomContext = {
     room: () => this.room,
     state: () => this.state,
@@ -84,6 +84,7 @@ export class LiveKitAdapter {
     this.room = null;
     this.voice.closeVoice();
     this.speakers.close();
+    this.reader.close();
     void left?.disconnect();
     if (left) this.update({ connection: "disconnected" });
   };
@@ -144,6 +145,7 @@ export class LiveKitAdapter {
 
   private left(r: Room, p: RemoteParticipant) {
     this.speakers.forget(p.identity);
+    this.reader.forget(p.identity);
     this.update({
       presence: this.presence("left", p),
       remote: withPerson(this.state.remote, p.identity, undefined),

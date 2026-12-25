@@ -1,5 +1,5 @@
 import { LocalVideoTrack, Track, type Room } from "livekit-client";
-import type { StreamKind, StreamMode } from "@services/xove-api-service";
+import type { FrameRate, StreamKind, StreamMode } from "@services/xove-api-service";
 import { CAMERA_BLOCKED, CAMERA_MISSING, pickScreen } from "@services/media-devices-service";
 import { isDomError, startFailed } from "./utils/capture.util";
 import { screenSound } from "./screen-sound.service";
@@ -20,7 +20,12 @@ export class CaptureService {
    * Opens the browser's screen picker, or asks for the camera (`cameraId`, or the browser's
    * default). Null if the person closed the picker or refused.
    */
-  async capture(kind: StreamKind, mode: StreamMode, cameraId: string | null = null): Promise<Capture | null> {
+  async capture(
+    kind: StreamKind,
+    mode: StreamMode,
+    cameraId: string | null = null,
+    fps: FrameRate = 30,
+  ): Promise<Capture | null> {
     const room = this.ctx.room();
     if (!room) {
       this.ctx.update({ error: NOT_CONNECTED });
@@ -30,7 +35,7 @@ export class CaptureService {
       this.ctx.update({ error: null });
       // Always the best quality: the sharer can lower it, or raise it back, while sharing.
       const tracks =
-        kind === "screen" ? await this.captureScreen(room, mode) : await this.captureCamera(room, cameraId);
+        kind === "screen" ? await this.captureScreen(room, mode, fps) : await this.captureCamera(room, cameraId);
       if (!tracks) {
         this.ctx.update({ error: startFailed(kind) });
         return null;
@@ -77,8 +82,8 @@ export class CaptureService {
   }
 
   /** The browser's screen picker, asked directly because livekit-client drops `windowAudio`. */
-  private async captureScreen(room: Room, mode: StreamMode): Promise<CapturedTracks | null> {
-    const stream = await pickScreen();
+  private async captureScreen(room: Room, mode: StreamMode, fps: FrameRate): Promise<CapturedTracks | null> {
+    const stream = await pickScreen(fps);
     const [screen] = stream.getVideoTracks();
     const [sound] = stream.getAudioTracks();
     if (!screen) {

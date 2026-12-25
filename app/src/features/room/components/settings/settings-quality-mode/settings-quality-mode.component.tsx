@@ -1,7 +1,8 @@
 import { ControlLabel } from "@shared/components/control-label";
 import { Segmented } from "@shared/components/segmented";
 import { offeredPresets } from "@services/media-devices-service";
-import type { StreamMode, StreamQuality } from "@services/xove-api-service";
+import { FPS, type FrameRate, type StreamMode, type StreamQuality } from "@services/xove-api-service";
+import { FRAME_RATE_OPTIONS } from "./constants/frame-rates.constants";
 import { MODE_OPTIONS } from "./constants/stream-modes.constants";
 import styles from "./settings-quality-mode.component.module.css";
 import type { SettingsQualityModeProps } from "./types/settings-quality-mode.types";
@@ -22,6 +23,18 @@ export function SettingsQualityMode({ kind, prefs, onChange, busy = false }: Set
             value={prefs.quality}
             disabled={busy}
             onChange={(quality) => onChange({ ...prefs, quality })}
+          />
+        </div>
+      )}
+      {kind === "screen" && (
+        <div className={styles.group}>
+          <ControlLabel>Frame rate</ControlLabel>
+          <Segmented<`${FrameRate}`>
+            label="Screen frame rate"
+            options={FRAME_RATE_OPTIONS}
+            value={`${prefs.fps ?? FPS.standard}`}
+            disabled={busy}
+            onChange={(rate) => onChange({ ...prefs, fps: rate === `${FPS.high}` ? FPS.high : FPS.standard })}
           />
         </div>
       )}

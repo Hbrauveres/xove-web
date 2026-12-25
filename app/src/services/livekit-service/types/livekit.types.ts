@@ -1,5 +1,5 @@
 import type { NoiseGate } from "../noise-gate.adapter";
-import type { LocalAudioTrack, LocalTrack, LocalVideoTrack, Room } from "livekit-client";
+import type { LocalAudioTrack, LocalTrack, LocalVideoTrack, RemoteTrackPublication, Room } from "livekit-client";
 import type { SharingConnection, StreamKind } from "@services/xove-api-service";
 import type { CameraProblem, ScreenSurface } from "@services/media-devices-service";
 
@@ -19,6 +19,8 @@ export type RemoteVideo = {
   readonly height?: number | undefined;
   /** How many qualities the sharer sends (1 from Firefox and Safari); read as it is now. */
   readonly layers?: number | undefined;
+  /** A card share only: says it's on the big player, which gets the big track. */
+  showBig?: ((big: boolean) => void) | undefined;
   /** Asks the server for this quality ("auto": whatever fits the player). */
   setQuality: (quality: ViewQuality) => void;
 };
@@ -80,6 +82,8 @@ export type VideoRoomState = LocalMedia & {
   /** What others send, by identity. */
   remote: Record<string, RemoteMedia>;
   cameraProblem: CameraProblem;
+  /** How many times the graphics card stopped keeping up with a 60 fps screen. */
+  cardGaveUp: number;
   presence: PresenceEvent[];
   error: string | null;
 };
@@ -122,3 +126,29 @@ export type ScreenChange = { hasSound: boolean };
 
 /** A video read from someone's publication: the track, and what the stage is given for it. */
 export type ReadVideo = { track: MediaTrack; video: RemoteVideo };
+
+/** One of a card share's two tracks: its name and height. */
+export type CardCopy = { name: string; height: number };
+
+/** The screen tracks I'm sending: one (VP9), or the card's two, with the watch on the card. */
+export type ScreenTracks = { main: LocalVideoTrack; low?: LocalVideoTrack; stopWatching?: () => void };
+
+/**
+ * A screen that changed its way of being sent: the new connection for the API, and the end of the
+ * move (`false`: the API didn't take it, so the old tracks stay).
+ */
+export type Moved = { connection: SharingConnection; finish: (accepted: boolean) => Promise<void> };
+
+/** A second of a card share: frames captured and sent, and whether anyone takes them. */
+export type CardSample = { captured: number; sent: number; active: boolean };
+
+/** What I hold about watching someone's card share. `retry` is set while the big track is rested. */
+export type CopyState = {
+  big: boolean;
+  showBig: (big: boolean) => void;
+  watch?: number;
+  retry?: number | undefined;
+};
+
+/** The card share's track to show, and how the page says it's on the big player. */
+export type ShownCopy = { publication: RemoteTrackPublication; showBig: (big: boolean) => void };

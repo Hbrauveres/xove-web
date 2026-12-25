@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import type { StreamKind } from "@services/xove-api-service";
+import { useCallback, useMemo } from "react";
+import type { SharingConnection, StreamKind, StreamSettings } from "@services/xove-api-service";
 import { useCameraPreview } from "./use-camera-preview.hook";
 import { useCameraSwitch } from "./use-camera-switch.hook";
 import { useChangeWindow } from "./use-change-window.hook";
@@ -19,6 +19,12 @@ export function useMySending(room: RoomStoreValue, camera: RememberedCamera, myL
     publishing: video.publishing,
     applySettings: store.video.applySettings,
     changeAtApi: store.changeStreamSettings,
+    register: useCallback(
+      async (kind: StreamKind, connection: SharingConnection, settings: StreamSettings) =>
+        (await store.startStream(kind, connection, settings)) === "ok",
+      [store],
+    ),
+    cardGaveUp: video.cardGaveUp,
   });
   const preview = useCameraPreview({
     capture: camera.capture,

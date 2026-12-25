@@ -4,6 +4,7 @@ export type {
   Capture,
   ConnectionState,
   MediaTrack,
+  Moved,
   RemoteMedia,
   RemoteVideo,
   RoomPerson,

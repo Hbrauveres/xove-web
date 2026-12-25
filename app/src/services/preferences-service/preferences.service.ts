@@ -1,5 +1,5 @@
 import { appConfig, nearestQuality } from "@services/app-config-service";
-import type { StreamKind, StreamSettings } from "@services/xove-api-service";
+import { FPS, type StreamKind, type StreamSettings } from "@services/xove-api-service";
 import {
   ADMIN_VIEW_KEY,
   AMBILIGHT_KEYS,
@@ -8,6 +8,7 @@ import {
   DEFAULT_HEARING,
   DEFAULT_STREAM_MODE,
   DEFAULT_VOICE,
+  FRAME_RATE_KEY,
   HEARING_KEYS,
   MIC_DEVICE_KEY,
   MIC_PROCESSING_KEY,
@@ -36,12 +37,14 @@ export function loadStreamSettings(kind: StreamKind): StreamSettings {
     // A saved quality that isn't offered becomes the nearest one that is.
     quality: nearestQuality(saved ?? offered[0].id, offered),
     mode: isMode(mode) ? mode : DEFAULT_STREAM_MODE,
+    ...(kind === "screen" && readStored(FRAME_RATE_KEY) === String(FPS.high) ? { fps: FPS.high } : {}),
   };
 }
 
 export function saveStreamSettings(kind: StreamKind, settings: StreamSettings): void {
   writeStored(STREAM_KEYS[kind].quality, settings.quality);
   writeStored(STREAM_KEYS[kind].mode, settings.mode);
+  if (kind === "screen") writeStored(FRAME_RATE_KEY, String(settings.fps ?? FPS.standard));
 }
 
 /** The camera picked in the camera's menu, or null for the browser's default. */
