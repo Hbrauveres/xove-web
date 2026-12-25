@@ -46,6 +46,9 @@ export class FakeMediaStreamTrack {
     this.frameRate = constraints.frameRate ?? this.frameRate;
   });
   stopped = false;
+  get readyState() {
+    return this.stopped ? "ended" : "live";
+  }
   /** For a camera: which one. */
   readonly deviceId: string | undefined;
   /** For a picked screen: what was picked ("window", "browser" for a tab, "monitor"). */

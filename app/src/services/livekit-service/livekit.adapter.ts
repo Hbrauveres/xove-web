@@ -84,6 +84,7 @@ export class LiveKitAdapter {
     this.room = null;
     this.voice.closeVoice();
     this.speakers.close();
+    this.sending.close();
     this.reader.close();
     void left?.disconnect();
     if (left) this.update({ connection: "disconnected" });
@@ -162,6 +163,8 @@ export class LiveKitAdapter {
       if (remote) byPerson(remote);
     };
     r.on(RoomEvent.ConnectionStateChanged, (s: LkState) => here() && this.update({ connection: CONNECTION[s] }))
+      // A full reconnect publishes the tracks anew, without the small one's scaling.
+      .on(RoomEvent.Reconnected, () => here() && void this.sending.rescaleScreen())
       .on(RoomEvent.ParticipantConnected, (p: RemoteParticipant) => {
         if (!here()) return;
         this.update({ presence: this.presence("joined", p) });

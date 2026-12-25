@@ -8,12 +8,14 @@ const report = (sent: number) =>
   ]) as unknown as RTCStatsReport;
 
 describe("watching the card", () => {
-  it("gives up once, after the card stayed behind", async () => {
+  it("gives up after the card stayed behind, and says so again only after as long", async () => {
     vi.useFakeTimers();
     const gaveUp = vi.fn();
     watchCard(async () => report(20), gaveUp);
-    await vi.advanceTimersByTimeAsync(20_000);
+    await vi.advanceTimersByTimeAsync(5_500);
     expect(gaveUp).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(gaveUp).toHaveBeenCalledTimes(2);
   });
 
   it("says nothing once stopped", async () => {

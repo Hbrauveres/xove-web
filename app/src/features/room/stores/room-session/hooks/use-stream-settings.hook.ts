@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { StreamKind, StreamSettings } from "@services/xove-api-service";
+import { FPS, type StreamKind, type StreamSettings } from "@services/xove-api-service";
 import { loadAllStreamSettings, saveStreamSettings } from "@services/preferences-service";
 import { SettingsQueue } from "../../../../../services/settings-queue-service";
 import type { StreamSettingsInputs } from "../types/stream-settings.types";
@@ -51,9 +51,10 @@ export function useStreamSettings(inputs: StreamSettingsInputs) {
   // The graphics card stopped keeping up: 30 fps, which VP9 sends.
   const handled = useRef(cardGaveUp);
   useEffect(() => {
-    if (handled.current === cardGaveUp) return;
+    const before = handled.current;
     handled.current = cardGaveUp;
-    setPrefs("screen", { ...prefs.screen, fps: 30 });
+    // Only a new time counts: the number starts over when the room is joined again.
+    if (cardGaveUp > before) setPrefs("screen", { ...prefs.screen, fps: FPS.standard });
   }, [cardGaveUp, prefs.screen, setPrefs]);
 
   return useMemo(() => ({ prefs, setPrefs, queue }), [prefs, setPrefs, queue]);

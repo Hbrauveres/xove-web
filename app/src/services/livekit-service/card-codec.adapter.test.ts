@@ -14,21 +14,26 @@ describe("the graphics card's codec", () => {
   });
 
   it("can't in a browser that can't say", async () => {
+    const card = withGraphicsCard();
+    card.encodingInfo.mockRejectedValueOnce(new TypeError("webrtc isn't a type it knows"));
     expect(await cardCanEncode()).toBe(false);
   });
 
-  it("is the only one offered while publishing, and the browser is as before after", async () => {
+  it("is the only one offered for the screen's tracks, and the browser is as before after", async () => {
     const card = withGraphicsCard();
     const prefer = card.Transceiver.prototype.setCodecPreferences;
     const add = card.PeerConnection.prototype.addTransceiver;
+    const screen = { kind: "video" } as MediaStreamTrack;
+    const camera = { kind: "video" } as MediaStreamTrack;
 
-    await withCardCodecOnly(async () => {
+    await withCardCodecOnly([screen], async () => {
       const connection = new RTCPeerConnection();
-      const sender = connection.addTransceiver({ kind: "video" } as MediaStreamTrack);
-      sender.setCodecPreferences([]);
+      connection.addTransceiver(screen).setCodecPreferences([]);
+      // A camera turned on at the same moment keeps what LiveKit asks for.
+      connection.addTransceiver(camera).setCodecPreferences([]);
     });
 
-    expect(card.offered).toEqual([card.cardCodecs, card.cardCodecs]);
+    expect(card.offered).toEqual([card.cardCodecs, card.cardCodecs, []]);
     expect(card.Transceiver.prototype.setCodecPreferences).toBe(prefer);
     expect(card.PeerConnection.prototype.addTransceiver).toBe(add);
   });
@@ -36,7 +41,7 @@ describe("the graphics card's codec", () => {
   it("puts the browser back when publishing fails", async () => {
     const card = withGraphicsCard();
     const add = card.PeerConnection.prototype.addTransceiver;
-    await expect(withCardCodecOnly(() => Promise.reject(new Error("no")))).rejects.toThrow("no");
+    await expect(withCardCodecOnly([], () => Promise.reject(new Error("no")))).rejects.toThrow("no");
     expect(card.PeerConnection.prototype.addTransceiver).toBe(add);
   });
 });

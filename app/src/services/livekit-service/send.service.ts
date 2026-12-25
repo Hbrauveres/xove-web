@@ -25,9 +25,14 @@ export class SendService {
     this.screen = new ScreenSendService(ctx);
   }
 
-  /** A new window picked: the card's small track, when there is one, plays it too. */
-  async followPick(screen: MediaStreamTrack) {
-    await this.screen.low?.replaceTrack(screen.clone(), { userProvidedTrack: false });
+  /** A new window picked (the card's small track plays it too), or LiveKit reconnected. */
+  rescaleScreen(window?: MediaStreamTrack) {
+    return this.screen.rescale(window);
+  }
+
+  /** Leaving the room. */
+  close() {
+    this.screen.close();
   }
 
   /** The track of mine being sent for a kind. */
@@ -87,7 +92,6 @@ export class SendService {
     if (!room) return;
     if (kind === "screen") {
       await this.screen.stop();
-      await room.localParticipant.setScreenShareEnabled(false);
     } else {
       // Turning a camera off unpublishes it (LiveKit's own "disable" only mutes it), so the API
       // hears that the stream ended.
@@ -103,6 +107,12 @@ export class SendService {
    */
   async applySettings(kind: StreamKind, prefs: StreamSettings): Promise<Moved | undefined> {
     const moved = kind === "screen" ? await this.screen.apply(prefs) : undefined;
+    await this.adjust(kind, prefs);
+    return moved;
+  }
+
+  /** The settings on what's being sent, without changing how it's sent. */
+  async adjust(kind: StreamKind, prefs: StreamSettings) {
     const track = this.sent(kind);
     if (!track) return;
     track.mediaStreamTrack.contentHint = contentHintOf(prefs.mode);
@@ -112,7 +122,6 @@ export class SendService {
     await track.setDegradationPreference(degradationOf(prefs.mode)).catch(() => {
       /* An older browser keeps the previous preference; the content hint still applies. */
     });
-    return moved;
   }
 
   /**

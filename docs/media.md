@@ -82,7 +82,7 @@ At 60 with the quality at 1080p, where the browser says the graphics card can en
 
 - **Two tracks, not copies:** `screen` (1080p) and `screen-low` (720p), H.264 profile `42001f` only, at the 1080p and 720p bitrates, keeping the size when the connection is tight. The card takes one copy per track. LiveKit has no option for the profile, so the browser's two codec-preference methods are replaced while these tracks are published, then put back.
 - **Keeping up:** each second the frames captured and sent are compared. Under 75% for 5 seconds, with more than 35 captured and somebody watching, the sharer is told and goes back to 30 fps.
-- **Viewers** get `screen-low` in previews and `screen` on the big player. A big picture frozen for more than 1 s within 6 s moves to `screen-low` and tries again 30 s later. LiveKit stops sending whichever track no video shows.
+- **Viewers** get `screen-low` in previews and `screen` on the big player. A big picture frozen for more than 1 s within 6 s moves to `screen-low` and tries again 30 s later. Each viewer unsubscribes from the track it doesn't show, so only one is downloaded.
 
 Without a card (or at 720p quality), 60 fps is sent as VP9, which may drop the picture to 720p.
 

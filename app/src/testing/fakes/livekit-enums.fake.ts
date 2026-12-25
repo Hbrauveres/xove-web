@@ -1,6 +1,7 @@
 /** The names and values `livekit-client` exports that the app reads, as LiveKit has them. */
 
 export const RoomEvent = {
+  Reconnected: "reconnected",
   ConnectionStateChanged: "connectionStateChanged",
   ParticipantConnected: "participantConnected",
   ParticipantDisconnected: "participantDisconnected",

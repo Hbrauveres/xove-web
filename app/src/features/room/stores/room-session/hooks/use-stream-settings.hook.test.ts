@@ -94,4 +94,17 @@ describe("how I send my streams", () => {
     expect(hook.result.current.prefs.screen.fps).toBe(30);
     expect(applySettings).toHaveBeenCalledWith("screen", expect.objectContaining({ fps: 30 }));
   });
+
+  it("leaves a chosen 60 alone when the count starts over on rejoining", async () => {
+    localStorage.setItem("xove.share.fps", "60");
+    const { hook, applySettings } = settings();
+    await act(async () => hook.rerender({ cardGaveUp: 1 }));
+    await act(async () => hook.result.current.setPrefs("screen", { quality: "1080p", mode: "smooth", fps: 60 }));
+    applySettings.mockClear();
+
+    await act(async () => hook.rerender({ cardGaveUp: 0 }));
+
+    expect(hook.result.current.prefs.screen.fps).toBe(60);
+    expect(applySettings).not.toHaveBeenCalled();
+  });
 });

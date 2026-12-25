@@ -45,7 +45,7 @@ export class ScreenSendService {
   /**
    * New settings on the screen being sent. When they need the other way of sending, the new tracks
    * are published beside the old ones, so the stream never stops: the caller tells the API the new
-   * connection and then finishes the move.
+   * connection and then finishes the move. A Stop (or leaving) meanwhile ends the new tracks too.
    */
   async apply(prefs: StreamSettings): Promise<Moved | undefined> {
     const room = this.ctx.room();
@@ -57,29 +57,48 @@ export class ScreenSendService {
     const after = before.low
       ? await this.sendAsVp9(room, video, prefs)
       : await this.sendByCard(room, video, prefs).catch(() => null);
-    if (!after) return undefined;
-    before.stopWatching?.();
-    const connection = this.connectionFor(after.main);
+    if (!after) {
+      video.mediaStreamTrack.stop();
+      return undefined;
+    }
+    const connection = this.tracks === before && this.ctx.room() === room ? this.connectionFor(after.main) : null;
     if (!connection) {
       await this.remove(after);
       return undefined;
     }
     this.use(after);
-    return {
-      connection,
-      finish: async (accepted) => {
-        if (accepted) return this.remove(before);
-        this.use(before);
-        await this.remove(after);
-      },
-    };
+    return { connection, finish: (accepted) => this.finish(accepted, before, after) };
   }
 
-  /** Stops sending every screen track. */
+  /** The card's small track, scaled again: a new window, or LiveKit published it anew. */
+  async rescale(window?: MediaStreamTrack) {
+    const low = this.tracks?.low;
+    if (!low) return;
+    if (window) await low.replaceTrack(window.clone(), { userProvidedTrack: false });
+    await this.shrink(low).catch(() => {});
+  }
+
+  /** Stops sending the screen: its sound goes with it, then whatever video is left. */
   async stop() {
     const tracks = this.tracks;
     this.tracks = null;
+    tracks?.stopWatching?.();
+    await this.ctx.room()?.localParticipant.setScreenShareEnabled(false);
     if (tracks) await this.remove(tracks);
+  }
+
+  /** Leaving the room: nothing left to watch. */
+  close() {
+    this.tracks?.stopWatching?.();
+    this.tracks = null;
+  }
+
+  private async finish(accepted: boolean, before: ScreenTracks, after: ScreenTracks) {
+    // Stopped while the API was answering: neither stays.
+    if (this.tracks !== after) return this.remove(before);
+    if (accepted) return this.remove(before);
+    this.use(before);
+    await this.remove(after);
   }
 
   private async wantsCard({ fps, quality }: StreamSettings) {
@@ -126,7 +145,7 @@ export class ScreenSendService {
         source: Track.Source.ScreenShare,
       });
     try {
-      await withCardCodecOnly(async () => {
+      await withCardCodecOnly([video.mediaStreamTrack, low.mediaStreamTrack], async () => {
         await send(video, CARD_HIGH);
         await send(low, CARD_LOW);
       });
@@ -137,8 +156,12 @@ export class ScreenSendService {
       await room.localParticipant.unpublishTrack(video, false).catch(() => {});
       throw e;
     }
-    const stopWatching = watchCard(
-      () => video.getRTCStatsReport(),
+    const stopWatching: () => void = watchCard(
+      async () => {
+        // The browser's own "Stop sharing" ends the capture: nothing left to watch.
+        if (video.mediaStreamTrack.readyState === "ended") stopWatching();
+        return video.getRTCStatsReport();
+      },
       () => this.gaveUp(),
     );
     return { main: video, low, stopWatching };
@@ -176,12 +199,16 @@ export class ScreenSendService {
     return participantSid && trackSid ? { participantSid, trackSid } : null;
   }
 
+  /** Takes tracks away, published or not, and ends their captures. */
   private async remove({ main, low, stopWatching }: ScreenTracks) {
     stopWatching?.();
-    const me = this.ctx.room()?.localParticipant;
-    if (!me) return;
     for (const track of [low, main]) {
-      if (track) await me.unpublishTrack(track, true).catch(() => {});
+      if (!track) continue;
+      await this.ctx
+        .room()
+        ?.localParticipant.unpublishTrack(track, true)
+        .catch(() => {});
+      track.mediaStreamTrack.stop();
     }
     this.ctx.refreshLocal();
   }

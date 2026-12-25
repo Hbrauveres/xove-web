@@ -1,5 +1,5 @@
 import { LocalVideoTrack, Track, type Room } from "livekit-client";
-import type { FrameRate, StreamKind, StreamMode } from "@services/xove-api-service";
+import { FPS, type FrameRate, type StreamKind, type StreamMode } from "@services/xove-api-service";
 import { CAMERA_BLOCKED, CAMERA_MISSING, pickScreen } from "@services/media-devices-service";
 import { isDomError, startFailed } from "./utils/capture.util";
 import { screenSound } from "./screen-sound.service";
@@ -24,7 +24,7 @@ export class CaptureService {
     kind: StreamKind,
     mode: StreamMode,
     cameraId: string | null = null,
-    fps: FrameRate = 30,
+    fps: FrameRate = FPS.standard,
   ): Promise<Capture | null> {
     const room = this.ctx.room();
     if (!room) {

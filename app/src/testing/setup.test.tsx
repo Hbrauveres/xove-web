@@ -139,10 +139,12 @@ describe("after every test, the browser's devices and canvas are setup's", { shu
   it("1. leaves other devices and a canvas that draws", () => {
     Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { left: true } });
     HTMLCanvasElement.prototype.getContext = (() => ({ left: true })) as never;
+    Object.defineProperty(navigator, "mediaCapabilities", { configurable: true, value: { left: true } });
   });
   it("2. finds setup's screen picker and a canvas that draws nothing", () => {
     expect(typeof navigator.mediaDevices.getDisplayMedia).toBe("function");
     expect(document.createElement("canvas").getContext("2d")).toBeNull();
+    expect("mediaCapabilities" in navigator).toBe(false);
   });
 });
 
