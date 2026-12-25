@@ -34,7 +34,11 @@ export class Room {
     this.emit(RoomEvent.AudioPlaybackStatusChanged, true);
   });
 
-  constructor() {
+  /** What the room was made with. */
+  readonly options: object | undefined;
+
+  constructor(options?: object) {
+    this.options = options;
     rooms.push(this);
   }
 

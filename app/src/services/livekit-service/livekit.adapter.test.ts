@@ -37,6 +37,11 @@ describe("the connection", () => {
     expect(adapter.getState().connection).toBe("connected");
   });
 
+  it("asks for each video at the real pixels it covers, so a scaled screen isn't sent a smaller copy", async () => {
+    await connected();
+    expect(lastRoom().options).toEqual({ adaptiveStream: { pixelDensity: "screen" }, dynacast: true });
+  });
+
   it("says why the room can't be joined", () => {
     const adapter = new LiveKitAdapter();
     adapter.fail("You need a seat first.");

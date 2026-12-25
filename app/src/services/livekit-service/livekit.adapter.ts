@@ -6,7 +6,7 @@ import {
   type RemoteParticipant,
 } from "livekit-client";
 import { CaptureService } from "./capture.service";
-import { CANT_CONNECT, CONNECTION, PRESENCE_KEPT, START } from "./constants/livekit.constants";
+import { CANT_CONNECT, CONNECTION, PRESENCE_KEPT, ROOM_OPTIONS, START } from "./constants/livekit.constants";
 import type { Capture, CapturedTracks, LocalMedia, RoomContext, VideoRoomState } from "./types/livekit.types";
 import { readLocalMedia } from "./utils/local-media.util";
 import { RemoteMediaReader } from "./remote-media.adapter";
@@ -62,7 +62,7 @@ export class LiveKitAdapter {
 
   /** Joins the room with the access the API gave. A later `connect` or `disconnect` replaces it. */
   connect = async (url: string, token: string) => {
-    const next = new Room({ adaptiveStream: true, dynacast: true });
+    const next = new Room(ROOM_OPTIONS);
     this.listen(next);
     this.room = next;
     this.state = { ...START, cameraProblem: this.state.cameraProblem };
