@@ -15,6 +15,8 @@ export type FakeRemotePublication = {
   setVideoQuality: ReturnType<typeof vi.fn>;
   setVideoDimensions: ReturnType<typeof vi.fn>;
   isSubscribed: boolean;
+  /** Whether this browser asked for it, arrived or not. */
+  readonly isDesired: boolean;
   setSubscribed: ReturnType<typeof vi.fn>;
 };
 
@@ -27,6 +29,9 @@ export function remotePublication(track: FakeTrack | undefined, height?: number,
     setVideoQuality: vi.fn(),
     setVideoDimensions: vi.fn(),
     isSubscribed: true,
+    get isDesired() {
+      return this.isSubscribed;
+    },
     setSubscribed: vi.fn(),
   };
   return publication;

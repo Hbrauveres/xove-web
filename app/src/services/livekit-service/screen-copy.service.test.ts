@@ -28,10 +28,23 @@ describe("which of a card share's tracks I watch", () => {
     expect(shown()).toBe(false);
   });
 
+  it("downloads only the one shown", () => {
+    const { copies, p, card } = watching();
+    copies.read(p);
+    expect(card.subscribed()).toEqual([false, true]);
+    copies.read(p)?.showBig(true);
+    // The big one is asked for; the small one goes once it's there.
+    copies.read(p);
+    copies.read(p);
+    expect(card.subscribed()).toEqual([true, false]);
+  });
+
   it("goes to the small one when the big one freezes, and tries again later", async () => {
     const { copies, p, shown, freeze } = watching();
     freeze(0);
     copies.read(p)?.showBig(true);
+    // As the page does on hearing of the change.
+    expect(shown()).toBe(true);
     await vi.advanceTimersByTimeAsync(2_000);
     freeze(2);
     await vi.advanceTimersByTimeAsync(2_000);

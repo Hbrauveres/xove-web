@@ -6,7 +6,7 @@ import { cardTracksOf } from "./utils/screen-publications.util";
 
 /**
  * Which of a card share's two tracks I watch: the small one, unless it's on my big player and my
- * connection keeps up with the big one. LiveKit stops sending whichever track no video shows.
+ * connection keeps up with the big one. The other one isn't downloaded.
  */
 export class ScreenCopyService {
   private readonly states = new Map<string, CopyState>();
@@ -25,8 +25,11 @@ export class ScreenCopyService {
     }
     const state = this.stateOf(p);
     const wanted = state.big && state.retry === undefined ? tracks.high : tracks.low;
-    // Until the wanted one arrives, the other shows.
-    const publication = wanted.track ? wanted : wanted === tracks.high ? tracks.low : tracks.high;
+    const other = wanted === tracks.high ? tracks.low : tracks.high;
+    // Only one is downloaded. Until the wanted one arrives, the other shows.
+    if (!wanted.isDesired) wanted.setSubscribed(true);
+    if (wanted.track && other.isDesired) other.setSubscribed(false);
+    const publication = wanted.track ? wanted : other;
     return { publication, showBig: state.showBig };
   }
 

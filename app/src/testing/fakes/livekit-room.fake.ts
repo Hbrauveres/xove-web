@@ -91,13 +91,23 @@ export class Room {
     const p = this.remoteParticipants.get(identity) ?? this.join(identity, identity);
     const [high, low] = [new FakeTrack(), new FakeTrack()];
     const publish = (key: string, trackName: string, track: FakeTrack, height: number) => {
-      const publication = { ...remotePublication(track, height, 1), source: Track.Source.ScreenShare, trackName };
+      const publication = Object.assign(remotePublication(track, height, 1), {
+        source: Track.Source.ScreenShare,
+        trackName,
+      });
+      // As LiveKit: unsubscribed, the track is gone; subscribed again, it arrives.
+      publication.setSubscribed.mockImplementation((on: boolean) => {
+        publication.isSubscribed = on;
+        publication.track = on ? track : undefined;
+        this.emit(on ? RoomEvent.TrackSubscribed : RoomEvent.TrackUnsubscribed, track, publication, p);
+      });
       p.publications.set(key, publication);
       this.emit(RoomEvent.TrackSubscribed, track, publication, p);
     };
     publish(Track.Source.ScreenShare, "screen", high, 1080);
     publish("screen-low", "screen-low", low, 720);
-    return { p, high, low };
+    const subscribed = () => [...p.publications.values()].map((t) => t.isSubscribed);
+    return { p, high, low, subscribed };
   }
 
   /** Someone's screen gets sound (they changed to a window or tab with sound). */
