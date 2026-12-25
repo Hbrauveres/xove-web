@@ -68,7 +68,7 @@ describe("room: sharing", () => {
     expect(take?.body).toMatchObject({ kind: "screen", quality: "720p", mode: "sharp" });
     expect(
       (lastRoom().localParticipant.lastCapture[0] as FakeLocalScreenTrack).setPublishingQuality,
-    ).toHaveBeenLastCalledWith(capOf("720p"));
+    ).toHaveBeenLastCalledWith(capOf("screen", "720p"));
   });
   it("starts at once with the defaults the first time, sending the CSRF token, the kind, the connection and the settings", async () => {
     document.cookie = "XSRF-TOKEN=abc123";

@@ -49,11 +49,12 @@ There's no reverse proxy and no API in front of it locally, so this only shows t
 
 ## Environment variables
 
-| Name                 | Used by                           | Meaning                                                                                                                                                                                                  |
-| -------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_ENV`            | Compose                           | The environment's name; anything locally. It goes into the container's name                                                                                                                              |
-| `IMAGE_TAG`          | Compose                           | Which published image to run. Unset means "build it locally"                                                                                                                                             |
-| `XOVE_STREAM_PLACES` | The container (and `npm run dev`) | How many streams can be live at once, 1 to 6; 6 when unset in Compose, the API's answer decides when unset in dev. Served to the app as `/config.json` ([Architecture](architecture.md#the-rooms-state)) |
+| Name                                             | Used by                           | Meaning                                                                                                                                                                                                  |
+| ------------------------------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                                        | Compose                           | The environment's name; anything locally. It goes into the container's name                                                                                                                              |
+| `IMAGE_TAG`                                      | Compose                           | Which published image to run. Unset means "build it locally"                                                                                                                                             |
+| `XOVE_STREAM_PLACES`                             | The container (and `npm run dev`) | How many streams can be live at once, 1 to 6; 6 when unset in Compose, the API's answer decides when unset in dev. Served to the app as `/config.json` ([Architecture](architecture.md#the-rooms-state)) |
+| `XOVE_SCREEN_QUALITIES`, `XOVE_CAMERA_QUALITIES` | The container (and `npm run dev`) | The qualities offered and their bitrates, `name:Mbit/s`, best first (names 1080p, 720p, 480p; a camera up to 720p); unset or wrong, `1080p:12,720p:3.5` and `720p:4`. Served as `/config.json` too       |
 
 The web app holds no secret: everything else comes from the API at run time.
 

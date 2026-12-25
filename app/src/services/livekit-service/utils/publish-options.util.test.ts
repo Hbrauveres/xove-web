@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CAMERA_QUALITIES, SHARE_QUALITIES } from "../../media-devices-service";
-import { DEFAULT_VOICE, STREAM_QUALITIES } from "../../preferences-service";
+import { readsAppConfig } from "../../../testing/factories/app-config.factory";
+import { DEFAULT_VOICE } from "../../preferences-service";
 import {
   cameraCaptureOptions,
   cameraPublishOptions,
@@ -14,48 +14,37 @@ import type { StreamMode } from "../../xove-api-service";
 const modes: StreamMode[] = ["smooth", "sharp"];
 
 describe("share presets", () => {
-  it("has a preset for exactly the qualities each kind of stream may be sent at", () => {
-    expect(SHARE_QUALITIES.map((q) => q.id)).toEqual(STREAM_QUALITIES.screen);
-    expect(CAMERA_QUALITIES.map((q) => q.id)).toEqual(STREAM_QUALITIES.camera);
-  });
-
-  it("offers 1080p, 720p and 480p at 30 fps", () => {
-    expect(SHARE_QUALITIES.map((q) => [q.id, q.height, q.fps])).toEqual([
-      ["1080p", 1080, 30],
-      ["720p", 720, 30],
-      ["480p", 480, 30],
-    ]);
-  });
-
   it.each(modes)("%s: has its content hint", (mode) => {
     expect(contentHintOf(mode)).toBe(mode === "smooth" ? "motion" : "detail");
   });
 
-  it.each(modes)("%s: VP9 with a VP8 fallback, always 1080p, 720p and 480p layers", (mode) => {
+  it.each(modes)("%s: VP9 with a VP8 fallback, a 1080p copy and a 720p one", (mode) => {
     const publish = screenPublishOptions(mode);
 
     expect(publish.videoCodec).toBe("vp9");
     expect(publish.backupCodec).toEqual({ codec: "vp8" });
-    // VP9 as real layers (one stream per quality), so viewers get exactly 1080p, 720p or 480p.
+    // VP9 as real layers (one stream per quality), so viewers get exactly 1080p or 720p.
     expect(publish.simulcast).toBe(true);
-    expect(publish.scalabilityMode).toBe("L1T3");
-    expect(publish.screenShareEncoding).toEqual({ maxBitrate: 8_000_000, maxFramerate: 30 });
+    expect(publish.scalabilityMode).toBe("L1T1");
+    expect(publish.screenShareEncoding).toEqual({ maxBitrate: 12_000_000, maxFramerate: 30 });
     expect(
       publish.screenShareSimulcastLayers?.map((l) => [l.height, l.encoding.maxBitrate, l.encoding.maxFramerate]),
-    ).toEqual([
-      [720, 4_000_000, 30],
-      [480, 2_000_000, 30],
-    ]);
+    ).toEqual([[720, 3_500_000, 30]]);
     expect(publish.degradationPreference).toBe(mode === "smooth" ? "maintain-framerate" : "maintain-resolution");
   });
 
-  it("sets ceilings high enough that only the connection limits the picture", () => {
-    // Well above LiveKit's own presets (1080p at 30 fps is 5 Mbit/s there).
-    expect(SHARE_QUALITIES.map((q) => q.maxBitrate)).toEqual([8_000_000, 4_000_000, 2_000_000]);
+  it("follows the setting: its qualities and bitrates, and the layers counted from them", async () => {
+    await readsAppConfig({ screenQualities: "1080p:9,720p:4,480p:2", cameraQualities: "720p:3,480p:1" });
+    const screen = screenPublishOptions("smooth");
+    expect(screen.screenShareEncoding?.maxBitrate).toBe(9_000_000);
+    expect(screen.screenShareSimulcastLayers?.map((l) => l.height)).toEqual([720, 480]);
+    expect([capOf("screen", "1080p"), capOf("screen", "720p"), capOf("screen", "480p")]).toEqual([2, 1, 0]);
+    expect(cameraPublishOptions("smooth").videoSimulcastLayers?.map((l) => l.height)).toEqual([480]);
+    expect([capOf("camera", "720p"), capOf("camera", "480p")]).toEqual([2, 0]);
   });
 
-  it("turns the chosen quality into the highest layer sent", () => {
-    expect([capOf("1080p"), capOf("720p"), capOf("480p")]).toEqual([2, 1, 0]);
+  it("caps at the nearest offered quality: the best sends every layer, the smaller only the low one", () => {
+    expect([capOf("screen", "1080p"), capOf("screen", "720p"), capOf("screen", "480p")]).toEqual([2, 0, 0]);
   });
 });
 
@@ -69,13 +58,6 @@ describe("screen sound", () => {
 });
 
 describe("camera presets", () => {
-  it("offers 720p and 480p at 30 fps", () => {
-    expect(CAMERA_QUALITIES.map((q) => [q.id, q.height, q.fps])).toEqual([
-      ["720p", 720, 30],
-      ["480p", 480, 30],
-    ]);
-  });
-
   it("asks the camera for 720p at 30 fps", () => {
     expect(cameraCaptureOptions().resolution).toEqual({ width: 1280, height: 720, frameRate: 30 });
     expect(cameraCaptureOptions().deviceId).toBeUndefined();
@@ -86,21 +68,18 @@ describe("camera presets", () => {
     expect(cameraCaptureOptions("cam-2").deviceId).toEqual({ ideal: "cam-2" });
   });
 
-  it.each(modes)("%s: VP9 with a VP8 fallback, a 720p and a 480p layer", (mode) => {
+  it.each(modes)("%s: VP9 with a VP8 fallback, one 720p copy and no others", (mode) => {
     const publish = cameraPublishOptions(mode);
 
     expect(publish.videoCodec).toBe("vp9");
     expect(publish.backupCodec).toEqual({ codec: "vp8" });
-    expect(publish.simulcast).toBe(true);
+    // Copies asked for with none listed would bring LiveKit's own.
+    expect(publish.simulcast).toBe(false);
     expect(publish.scalabilityMode).toBe("L1T3");
     expect(publish.videoEncoding).toEqual({ maxBitrate: 4_000_000, maxFramerate: 30 });
-    expect(publish.videoSimulcastLayers?.map((l) => l.height)).toEqual([480]);
+    expect(publish.videoSimulcastLayers).toEqual([]);
     expect(publish.degradationPreference).toBe(mode === "smooth" ? "maintain-framerate" : "maintain-resolution");
-  });
-
-  it("caps a camera at its own layers: 720p is the top one", () => {
-    expect(capOf("720p")).toBe(1);
-    expect(capOf("480p")).toBe(0);
+    expect(capOf("camera", "720p")).toBe(2);
   });
 });
 

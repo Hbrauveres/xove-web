@@ -37,8 +37,9 @@ describe("choices saved before", () => {
     };
     for (const [key, value] of Object.entries(saved)) localStorage.setItem(key, value);
 
-    expect(loadStreamSettings("screen")).toEqual({ quality: "480p", mode: "sharp" });
-    expect(loadStreamSettings("camera")).toEqual({ quality: "480p", mode: "sharp" });
+    // 480p isn't offered: the saved choice becomes the nearest that is.
+    expect(loadStreamSettings("screen")).toEqual({ quality: "720p", mode: "sharp" });
+    expect(loadStreamSettings("camera")).toEqual({ quality: "720p", mode: "sharp" });
     expect(loadCameraDevice()).toBe("cam-9");
     expect(loadAmbilight()).toEqual({ on: false, brightness: 0.3 });
     expect(loadHearing("stream")).toEqual({ volume: 0.2, muted: true });
@@ -85,8 +86,8 @@ describe("the camera's choices", () => {
 
   it("are remembered apart from the screen's", () => {
     saveStreamSettings("screen", { quality: "1080p", mode: "sharp" });
-    saveStreamSettings("camera", { quality: "480p", mode: "smooth" });
-    expect(loadStreamSettings("camera")).toEqual({ quality: "480p", mode: "smooth" });
+    saveStreamSettings("camera", { quality: "720p", mode: "sharp" });
+    expect(loadStreamSettings("camera")).toEqual({ quality: "720p", mode: "sharp" });
     expect(loadStreamSettings("screen")).toEqual({ quality: "1080p", mode: "sharp" });
   });
 

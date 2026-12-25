@@ -1,5 +1,5 @@
-import { BEST_SCREEN } from "../constants/devices.constants";
 import type { ScreenCaptureRequest } from "../types/devices.types";
+import { offeredPresets } from "./offered-presets.util";
 
 /** Some browsers can't share a screen at all. */
 export const canShareScreen = () => typeof navigator.mediaDevices?.getDisplayMedia === "function";
@@ -7,11 +7,11 @@ export const canShareScreen = () => typeof navigator.mediaDevices?.getDisplayMed
 const isSafari = () => /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 
 /**
- * The browser's screen picker: always the best quality (so the sharer can raise it
+ * The browser's screen picker: always the best offered quality (so the sharer can raise it
  * later without picking again), and the sound as played.
  */
 export function screenCaptureRequest(safari = isSafari()): ScreenCaptureRequest {
-  const preset = BEST_SCREEN;
+  const preset = offeredPresets("screen")[0];
   // As LiveKit does: Safari needs `max`, the others take `ideal`.
   const size = (px: number) => (safari ? { max: px } : { ideal: px });
   return {

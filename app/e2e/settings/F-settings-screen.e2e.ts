@@ -31,11 +31,11 @@ const ICONS = ["screenIcon", "cameraIcon", "voiceIcon", "cogIcon", "screenTabIco
 /** And the controls beside the option: the other options and Change. */
 const BESIDE = ["screenButton", "cameraButton", "change", "smooth", "best"];
 
-/** The quality and mode picked in F-settings-screen.8 (480p, Sharp), still chosen. */
+/** The quality and mode picked in F-settings-screen.8 (720p, Sharp), still chosen. */
 async function chosenStay(page: Page): Promise<void> {
   const choice = (group: string, option: string) =>
     page.getByRole("radiogroup", { name: group }).getByRole("radio", { name: option });
-  await expect.soft(choice("Screen quality", "480p")).toBeChecked();
+  await expect.soft(choice("Screen quality", "720p")).toBeChecked();
   await expect.soft(choice("Screen mode", "Sharp")).toBeChecked();
 }
 
@@ -109,11 +109,11 @@ test("F-settings-screen.4 not sharing, the Screen tab says its settings are for 
   await expect.soft(page.getByRole("radiogroup", { name: "Screen quality" })).toBeVisible();
 });
 
-test("F-settings-screen.5 the qualities are 1080p, 720p and 480p; a click picks one", async ({ page }, info) => {
+test("F-settings-screen.5 the qualities are 1080p and 720p; a click picks one", async ({ page }, info) => {
   await myStream(page);
   await openSettings(page);
   const group = page.getByRole("radiogroup", { name: "Screen quality" });
-  await expect.soft(group.getByRole("radio")).toHaveCount(3);
+  await expect.soft(group.getByRole("radio")).toHaveCount(2);
   await expect.soft(group.getByRole("radio", { name: "1080p" })).toBeChecked();
   const option = optionOf(page, "Screen quality", "720p");
   // On a short window the panel scrolls: brought into view first, as a person would, so the drift
@@ -165,7 +165,7 @@ test("F-settings-screen.7 clicking a mode changes only that: no icon blinks, not
 test("F-settings-screen.8 the chosen quality and mode are remembered", async ({ page }, info) => {
   await myStream(page);
   await openSettings(page);
-  await optionOf(page, "Screen quality", "480p").click();
+  await optionOf(page, "Screen quality", "720p").click();
   await optionOf(page, "Screen mode", "Sharp").click();
   await page.keyboard.press("Escape");
   await expect.soft(panelOf(page)).toHaveCount(0);

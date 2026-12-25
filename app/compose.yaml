@@ -12,6 +12,8 @@ services:
     environment:
       # Streams (screens and cameras) live at once, 1 to 6: a setting both apps share.
       XOVE_STREAM_PLACES: ${XOVE_STREAM_PLACES:-6}
+      XOVE_SCREEN_QUALITIES: ${XOVE_SCREEN_QUALITIES:-1080p:12,720p:3.5}
+      XOVE_CAMERA_QUALITIES: ${XOVE_CAMERA_QUALITIES:-720p:4}
     # "Healthy" is defined here, with the app: the server's deploy and CI both wait for it.
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost/ | grep -q '<div id=\"root\">'"]

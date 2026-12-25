@@ -87,11 +87,11 @@ test("F-settings-camera.3 the camera picker lists my cameras and picks one", asy
   const pane = await cameraTab(page);
   const pill = pane.getByRole("button", { name: /^Camera: / });
   await expect.soft(pill).toHaveAccessibleName("Camera: Webcam C920");
-  const quality = optionOf(page, "Camera quality", "720p");
+  const mode = optionOf(page, "Camera mode", "Smooth");
   // On a short window the panel scrolls: brought into view first, as a person would, so the drift
   // measured is the action's alone.
   await pill.scrollIntoViewIfNeeded();
-  const seen = await observe(page, info, { pill, quality }, async () => {
+  const seen = await observe(page, info, { pill, mode }, async () => {
     await openList(page, pill);
   });
   const list = page.getByRole("menu", { name: "Camera" });
@@ -101,7 +101,7 @@ test("F-settings-camera.3 the camera picker lists my cameras and picks one", asy
   await expect.soft(list.getByRole("menuitemradio", { name: "OBS Virtual Camera" })).toBeVisible();
   // The list floats: nothing under it moves.
   expect.soft(drift(seen.frames, "pill")).toBeLessThan(1);
-  expect.soft(drift(seen.frames, "quality")).toBeLessThan(1);
+  expect.soft(drift(seen.frames, "mode")).toBeLessThan(1);
   await list.getByRole("menuitemradio", { name: "OBS Virtual Camera" }).click();
   await expect.soft(list).toHaveCount(0);
   await expect.soft(pill).toHaveAccessibleName("Camera: OBS Virtual Camera");
@@ -139,26 +139,24 @@ test("F-settings-camera.4 long camera names keep to one line and never widen the
   expect.soft(drift(seen.frames, "pill")).toBeLessThan(1);
 });
 
-test("F-settings-camera.5 the camera's qualities are 720p and 480p, and its modes Smooth and Sharp", async ({
+test("F-settings-camera.5 the camera has no quality to choose, only its modes Smooth and Sharp", async ({
   page,
 }, info) => {
-  await cameraTab(page);
-  const quality = page.getByRole("radiogroup", { name: "Camera quality" });
+  const pane = await cameraTab(page);
   const mode = page.getByRole("radiogroup", { name: "Camera mode" });
-  await expect.soft(quality.getByRole("radio")).toHaveCount(2);
-  await expect.soft(quality.getByRole("radio", { name: "720p" })).toBeChecked();
-  await expect.soft(quality.getByRole("radio", { name: "1080p" })).toHaveCount(0);
+  await expect.soft(page.getByRole("radiogroup", { name: "Camera quality" })).toHaveCount(0);
+  await expect.soft(pane.getByText("Quality", { exact: true })).toHaveCount(0);
   await expect.soft(mode.getByRole("radio", { name: "Smooth" })).toBeChecked();
-  const option = optionOf(page, "Camera quality", "480p");
+  const option = optionOf(page, "Camera mode", "Sharp");
   await observe(page, info, { option }, async () => {
     await option.click();
   });
-  await expect.soft(quality.getByRole("radio", { name: "480p" })).toBeChecked();
+  await expect.soft(mode.getByRole("radio", { name: "Sharp" })).toBeChecked();
   // The screen's own settings don't follow.
-  const screenBest = page
-    .getByRole("radiogroup", { name: "Screen quality", includeHidden: true })
-    .getByRole("radio", { name: "1080p", includeHidden: true });
-  await expect.soft(screenBest).toBeChecked();
+  const screenMode = page
+    .getByRole("radiogroup", { name: "Screen mode", includeHidden: true })
+    .getByRole("radio", { name: "Smooth", includeHidden: true });
+  await expect.soft(screenMode).toBeChecked();
 });
 
 test("F-settings-camera.6 leaving the Camera tab ends the preview; my camera was never sent", async ({

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { readsAppConfig } from "../../../testing/factories/app-config.factory";
 import { canShareScreen, screenCaptureRequest } from "./screen-picker.util";
 
 describe("the screen picker's request", () => {
@@ -8,6 +9,15 @@ describe("the screen picker's request", () => {
     // Safari needs a ceiling instead, as LiveKit asks it.
     expect(screenCaptureRequest(true).video).toEqual({ width: { max: 1920 }, height: { max: 1080 }, frameRate: 30 });
     expect(request.selfBrowserSurface).toBe("exclude");
+  });
+
+  it("captures at the best offered size, so the top copy is the size it's named", async () => {
+    await readsAppConfig({ screenQualities: "720p:4" });
+    expect(screenCaptureRequest(false).video).toEqual({
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: 30,
+    });
   });
 
   it("captures the sound as played: no voice filters, stereo, without Xovê's own sound", () => {

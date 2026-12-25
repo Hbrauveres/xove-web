@@ -11,7 +11,10 @@ const appConfig = (): Plugin => ({
     server.middlewares.use("/config.json", (_req, res) => {
       res.setHeader("Content-Type", "application/json");
       res.setHeader("Cache-Control", "no-store");
-      res.end(`{"streamPlaces": ${process.env.XOVE_STREAM_PLACES ?? "null"}}`);
+      const { XOVE_STREAM_PLACES, XOVE_SCREEN_QUALITIES, XOVE_CAMERA_QUALITIES } = process.env;
+      res.end(
+        `{"streamPlaces": ${XOVE_STREAM_PLACES ?? "null"}, "screenQualities": ${JSON.stringify(XOVE_SCREEN_QUALITIES ?? "")}, "cameraQualities": ${JSON.stringify(XOVE_CAMERA_QUALITIES ?? "")}}`,
+      );
     });
   },
 });

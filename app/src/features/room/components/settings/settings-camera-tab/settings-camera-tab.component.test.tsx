@@ -28,7 +28,7 @@ function setup(props: Partial<SettingsCameraTabProps> = {}) {
 const pill = () => screen.getByRole("button", { name: /^Camera: / });
 
 describe("the Camera tab", () => {
-  it("has the preview alone in its own group, then the camera, quality and mode", () => {
+  it("has the preview alone in its own group, then the camera and mode", () => {
     const { container } = render(
       <SettingsCameraTab
         live={false}
@@ -36,7 +36,7 @@ describe("the Camera tab", () => {
         stream={{ prefs: { quality: "720p", mode: "smooth" }, onChange: () => {} }}
       />,
     );
-    const names = ["Preview", "Camera", "Quality", "Mode"];
+    const names = ["Preview", "Camera", "Mode"];
     expect(
       [...container.querySelectorAll("p")].map((p) => p.textContent).filter((t) => names.includes(t ?? "")),
     ).toEqual(names);

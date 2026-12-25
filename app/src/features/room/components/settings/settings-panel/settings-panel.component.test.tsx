@@ -19,6 +19,7 @@ import { RoomSessionContext } from "../../../stores/room-session";
 import type { SettingsSession } from "../../../types/settings.types";
 import { PANEL_MS } from "./constants/settings-panel.constants";
 import { SettingsPanel } from "./settings-panel.component";
+import { readsAppConfig, THREE_AND_TWO } from "../../../../../testing/factories/app-config.factory";
 
 function setup(props: Partial<SettingsSession> = {}) {
   const handlers = { onClose: vi.fn(), onPreviewCamera: vi.fn(), onPrefsChange: vi.fn() };
@@ -128,20 +129,21 @@ describe("room: changing my streams from the settings", () => {
     const local = lastRoom().localParticipant;
     const video = local.screens[0]!.track;
 
-    await pickInMenu(user, "480p");
+    await pickInMenu(user, "720p");
 
     await waitFor(() => {
-      expect(myLiveStream(server)?.settings).toEqual({ quality: "480p", mode: "smooth" });
-      expect(video.setPublishingQuality).toHaveBeenLastCalledWith(capOf("480p"));
+      expect(myLiveStream(server)?.settings).toEqual({ quality: "720p", mode: "smooth" });
+      expect(video.setPublishingQuality).toHaveBeenLastCalledWith(capOf("screen", "720p"));
     });
     // No new track and no reload for viewers.
     expect(local.publishTrack).toHaveBeenCalledTimes(2);
     expect(local.unpublishTrack).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: "You" })).toBeInTheDocument();
-    expect(localStorage.getItem("xove.share.quality")).toBe("480p");
+    expect(localStorage.getItem("xove.share.quality")).toBe("720p");
   });
 
   it("changes the camera's quality live from the settings, apart from the screen's", async () => {
+    await readsAppConfig(THREE_AND_TWO);
     const server = installFakeApi({ me: member() });
     const user = await readyRoom();
     await startSharing(user);
@@ -155,7 +157,7 @@ describe("room: changing my streams from the settings", () => {
 
     await waitFor(() => {
       expect(myLiveStream(server, "camera")?.settings.quality).toBe("480p");
-      expect(camera.setPublishingQuality).toHaveBeenLastCalledWith(capOf("480p"));
+      expect(camera.setPublishingQuality).toHaveBeenLastCalledWith(capOf("camera", "480p"));
     });
     expect(myLiveStream(server, "screen")?.settings.quality).toBe("1080p");
     await openMenu(user, "Screen");

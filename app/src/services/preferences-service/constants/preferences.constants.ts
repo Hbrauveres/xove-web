@@ -19,15 +19,13 @@ export const MIC_PROCESSING_KEY = "xove.mic.processing";
 /** Set once the invite to set up a profile was answered here, either way: it never shows again. */
 export const PROFILE_INVITE_KEY = "xove.profile.invite.answered";
 
-/** The qualities each kind of stream may be sent at, best first: a camera goes up to 720p. */
-export const STREAM_QUALITIES: Record<StreamKind, readonly StreamQuality[]> = {
+/** How each kind of stream is sent until its person picks: motion first, at the best quality offered. */
+export const DEFAULT_STREAM_MODE: StreamSettings["mode"] = "smooth";
+
+/** The qualities a browser may have saved, for each kind: a camera never went above 720p. */
+export const SAVABLE_QUALITIES: Record<StreamKind, readonly StreamQuality[]> = {
   screen: ["1080p", "720p", "480p"],
   camera: ["720p", "480p"],
-};
-
-export const DEFAULT_STREAM_SETTINGS: Record<StreamKind, StreamSettings> = {
-  screen: { quality: "1080p", mode: "smooth" },
-  camera: { quality: "720p", mode: "smooth" },
 };
 
 export const DEFAULT_HEARING: HearingPrefs = { volume: 1, muted: false };

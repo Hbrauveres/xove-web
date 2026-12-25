@@ -23,7 +23,7 @@ describe("change window", () => {
     expect(before.stopped).toBe(true);
     expect(video.mediaStreamTrack).not.toBe(before);
     expect(video.mediaStreamTrack.contentHint).toBe("detail");
-    expect(video.setPublishingQuality).toHaveBeenLastCalledWith(capOf("720p"));
+    expect(video.setPublishingQuality).toHaveBeenLastCalledWith(capOf("screen", "720p"));
     expect(local.unpublishTrack).not.toHaveBeenCalled();
   });
 

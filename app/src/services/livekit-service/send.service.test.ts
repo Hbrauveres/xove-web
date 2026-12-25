@@ -85,14 +85,14 @@ describe("sending my screen and camera", () => {
       source: "screen_share_audio",
     });
     expect(video?.mediaStreamTrack.contentHint).toBe("motion");
-    expect((video as FakeLocalScreenTrack).setPublishingQuality).toHaveBeenLastCalledWith(capOf("720p"));
+    expect((video as FakeLocalScreenTrack).setPublishingQuality).toHaveBeenLastCalledWith(capOf("screen", "720p"));
   });
 
   it("sends Sharp marked for detail, capped at its quality", async () => {
     const { local } = await sendScreen("480p", "sharp");
     const video = local.lastCapture[0] as FakeLocalScreenTrack;
     expect(video.mediaStreamTrack.contentHint).toBe("detail");
-    expect(video.setPublishingQuality).toHaveBeenLastCalledWith(capOf("480p"));
+    expect(video.setPublishingQuality).toHaveBeenLastCalledWith(capOf("screen", "480p"));
   });
 
   it("sends my camera with the camera's options, capped at its quality", async () => {
@@ -102,7 +102,7 @@ describe("sending my screen and camera", () => {
     const local = lastRoom().localParticipant;
     const camera = local.lastCamera;
     expect(local.publishTrack).toHaveBeenCalledWith(camera, { ...cameraPublishOptions("smooth"), source: "camera" });
-    expect(camera?.setPublishingQuality).toHaveBeenLastCalledWith(capOf("720p"));
+    expect(camera?.setPublishingQuality).toHaveBeenLastCalledWith(capOf("camera", "720p"));
   });
 
   it("stops and says so when the sent screen can't be identified", async () => {
@@ -121,7 +121,7 @@ describe("sending my screen and camera", () => {
     await act(async () => adapter.applySettings("screen", { quality: "720p", mode: "sharp" }));
     expect(video?.mediaStreamTrack.contentHint).toBe("detail");
     expect(video?.setDegradationPreference).toHaveBeenLastCalledWith("maintain-resolution");
-    expect(video?.setPublishingQuality).toHaveBeenLastCalledWith(capOf("720p"));
+    expect(video?.setPublishingQuality).toHaveBeenLastCalledWith(capOf("screen", "720p"));
   });
 
   it("stops my screen with its sound: nothing left sent, every track stopped", async () => {
