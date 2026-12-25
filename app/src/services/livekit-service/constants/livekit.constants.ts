@@ -28,6 +28,12 @@ export const CONNECTION: Record<LkState, ConnectionState> = {
   [LkState.Disconnected]: "disconnected",
 };
 
+/**
+ * How the room is made. A video is asked for at the screen's real pixels (unset, LiveKit counts one
+ * per page pixel up to 200% scaling), and copies nobody watches aren't sent.
+ */
+export const ROOM_OPTIONS = { adaptiveStream: { pixelDensity: "screen" }, dynacast: true } as const;
+
 /** How many joins and leaves the room keeps. */
 export const PRESENCE_KEPT = 30;
 
