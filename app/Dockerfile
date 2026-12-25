@@ -29,10 +29,12 @@ FROM caddy:2-alpine
 # Pick up Alpine security fixes released after the base image was built, swap in
 # our Caddy (allowed to bind port 80 without root, see setcap above) and run as a
 # non-root user. REFRESH re-runs the upgrade once a day too, or the build cache
-# would keep the first day's packages.
+# would keep the first day's packages. busybox is named with a version too (CVE-2026-38754,
+# CVE-2026-124747), so a day's cached layer with the older one is built again.
 ARG REFRESH=local
 RUN echo "refresh: $REFRESH" \
  && apk upgrade --no-cache \
+ && apk add --no-cache 'busybox>=1.37.0-r35' \
  && adduser -S -D -H -u 1000 -s /sbin/nologin web \
  && chown -R web /config /data
 COPY --from=caddy /caddy /usr/bin/caddy
