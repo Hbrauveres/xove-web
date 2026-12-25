@@ -9,7 +9,7 @@ export const CAMERA_BLOCKED =
 export const CAMERA_MISSING = "No camera found.";
 
 /** The size a screen is captured at. */
-export const BEST_SCREEN = { width: 1920, height: 1080, fps: 30 } as const;
+const BEST_SCREEN = { width: 1920, height: 1080, fps: 30 } as const;
 
 /** Each quality's size; all are sent at 30 frames a second. */
 export const QUALITY_SIZES: Record<StreamQuality, { width: number; height: number; fps: number }> = {

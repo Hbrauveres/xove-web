@@ -3,10 +3,13 @@ import type { OfferedQualities, OfferedQuality } from "../types/app-config.types
 
 const isId = (value: string): value is OfferedQuality["id"] => Object.hasOwn(QUALITY_HEIGHTS, value);
 
+/** Plain digits, with an optional decimal part: what the API accepts too. */
+const isBitrate = (mbit: string) => /^\d+(\.\d+)?$/.test(mbit) && Number(mbit) > 0;
+
 /** One "name:Mbit/s" of the list; null when the name or the number is wrong, or it's over the height. */
 function parseEntry(entry: string, maxHeight: number): OfferedQuality | null {
   const [id = "", mbit = "", ...rest] = entry.trim().split(":");
-  if (rest.length > 0 || !isId(id) || QUALITY_HEIGHTS[id] > maxHeight || !(Number(mbit) > 0)) return null;
+  if (rest.length > 0 || !isId(id) || QUALITY_HEIGHTS[id] > maxHeight || !isBitrate(mbit)) return null;
   return { id, maxBitrate: Math.round(Number(mbit) * BITS_PER_MBIT) };
 }
 

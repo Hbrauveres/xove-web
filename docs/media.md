@@ -1,6 +1,6 @@
 # Media
 
-How the web app sends a screen or a camera, how it plays what others send, and how the ambilight is drawn. How streams are sent lives in `app/src/services/livekit-service/` (`publish-options.util.ts`, and the services that capture, send and change them) and the browser's side in `app/src/services/media-devices-service/` (the presets' sizes and bitrates in `devices.constants.ts`), as plain functions and small classes with their own tests. The room's state and the LiveKit connection are in [Architecture](architecture.md); how the controls look is in the [design sheet](design.md).
+How the web app sends a screen or a camera, how it plays what others send, and how the ambilight is drawn. How streams are sent lives in `app/src/services/livekit-service/` (`publish-options.util.ts`, and the services that capture, send and change them) and the browser's side in `app/src/services/media-devices-service/` (the presets' sizes in `devices.constants.ts`; which qualities are offered and their bitrates come from the app's settings), as plain functions and small classes with their own tests. The room's state and the LiveKit connection are in [Architecture](architecture.md); how the controls look is in the [design sheet](design.md).
 
 LiveKit's defaults suit slides and voice calls: 15 fps, sharpness first, voice filters on the sound. Xovê is for games and videos, so it changes most of them.
 
@@ -16,7 +16,7 @@ sequenceDiagram
   P->>X: Share my screen
   X->>B: getDisplayMedia (the picker)
   B-->>X: the picked screen, window or tab, with its sound
-  X->>L: publish the video (three layers) and the sound
+  X->>L: publish the video (one copy per quality) and the sound
   X->>A: POST /api/streams (the screen, its connection and track ids)
 ```
 
@@ -61,7 +61,7 @@ The sharer picks a quality and a mode in the settings, before sharing or while s
 | Quality                  | Size        | Frame rate | Up to      | Offered for         |
 | ------------------------ | ----------- | ---------- | ---------- | ------------------- |
 | 1080p (a screen's start) | 1920 × 1080 | 30 fps     | 12 Mbit/s  | screens             |
-| 720p (a camera's start)  | 1280 × 720  | 30 fps     | 3.5 Mbit/s | screens             |
+| 720p                     | 1280 × 720  | 30 fps     | 3.5 Mbit/s | screens             |
 | 720p                     | 1280 × 720  | 30 fps     | 4 Mbit/s   | cameras, the only one |
 
 The app also knows 480p (854 × 480), offered only if a setting lists it. A saved quality that isn't offered becomes the nearest one. A choice with one option isn't shown: today the camera has no Quality.

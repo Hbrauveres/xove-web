@@ -19,6 +19,7 @@ import { RoomSessionContext } from "../../../stores/room-session";
 import type { SettingsSession } from "../../../types/settings.types";
 import { PANEL_MS } from "./constants/settings-panel.constants";
 import { SettingsPanel } from "./settings-panel.component";
+import { readsAppConfig, THREE_AND_TWO } from "../../../../../testing/factories/app-config.factory";
 
 function setup(props: Partial<SettingsSession> = {}) {
   const handlers = { onClose: vi.fn(), onPreviewCamera: vi.fn(), onPrefsChange: vi.fn() };
@@ -114,7 +115,6 @@ describe("the settings panel", () => {
     expect(within(panel()).getByRole("button", { name: "Change" }).querySelector("[data-cue]")).not.toBeNull();
   });
 });
-import { readsAppConfig, THREE_AND_TWO } from "../../../../../testing/factories/app-config.factory";
 
 // The wiring: the stage over the real room session, its steps in testing/factories/stage-steps.
 describe("room: changing my streams from the settings", () => {

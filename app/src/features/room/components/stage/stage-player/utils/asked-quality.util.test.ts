@@ -22,4 +22,9 @@ describe("the quality asked of the big stream", () => {
     expect(askedQuality(feed("720p"))).toBe("720p");
     expect(askedQuality(feed("480p"))).toBe("480p");
   });
+
+  it("is Auto for the best that's offered, whatever it is", async () => {
+    await readsAppConfig({ screenQualities: "720p:4" });
+    expect(askedQuality(feed("720p"))).toBe("auto");
+  });
 });

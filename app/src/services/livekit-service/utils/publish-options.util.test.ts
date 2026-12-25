@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-import { appConfig } from "../../app-config-service";
+import { describe, expect, it } from "vitest";
+import { readsAppConfig } from "../../../testing/factories/app-config.factory";
 import { DEFAULT_VOICE } from "../../preferences-service";
 import {
   cameraCaptureOptions,
@@ -12,12 +12,6 @@ import {
 import type { StreamMode } from "../../xove-api-service";
 
 const modes: StreamMode[] = ["smooth", "sharp"];
-
-/** The app's settings as its server hands them over. */
-async function offering(file: object) {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(file))));
-  await appConfig.load();
-}
 
 describe("share presets", () => {
   it.each(modes)("%s: has its content hint", (mode) => {
@@ -40,7 +34,7 @@ describe("share presets", () => {
   });
 
   it("follows the setting: its qualities and bitrates, and the layers counted from them", async () => {
-    await offering({ screenQualities: "1080p:9,720p:4,480p:2", cameraQualities: "720p:3,480p:1" });
+    await readsAppConfig({ screenQualities: "1080p:9,720p:4,480p:2", cameraQualities: "720p:3,480p:1" });
     const screen = screenPublishOptions("smooth");
     expect(screen.screenShareEncoding?.maxBitrate).toBe(9_000_000);
     expect(screen.screenShareSimulcastLayers?.map((l) => l.height)).toEqual([720, 480]);
