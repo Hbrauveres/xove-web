@@ -1,1 +1,1 @@
-{"streamPlaces": {{env "XOVE_STREAM_PLACES" | default "null"}}, "screenQualities": {{env "XOVE_SCREEN_QUALITIES" | toJson}}, "cameraQualities": {{env "XOVE_CAMERA_QUALITIES" | toJson}}}
+{"streamPlaces": {{env "XOVE_STREAM_PLACES" | default "null"}}, "screenQualities": {{env "XOVE_SCREEN_QUALITIES" | toJson}}, "cameraQualities": {{env "XOVE_CAMERA_QUALITIES" | toJson}}, "desktopMinVersion": {{env "XOVE_DESKTOP_MIN_VERSION" | regexFind "^(0|[1-9][0-9]*)([.](0|[1-9][0-9]*)){2}$" | toJson}}}

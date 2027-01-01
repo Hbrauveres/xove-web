@@ -157,6 +157,8 @@ sequenceDiagram
 
 **The stream places.** How many streams can be live at once (1 to 6) is a setting of the environment, `XOVE_STREAM_PLACES`, which both the API and the web app's container get. The container serves it as `/config.json` (Caddy's templates fill it in; the Vite dev server serves the same file), and `main.tsx` reads it before the app shows. The room's model takes its places from there; when it's missing, from the API's streams answer (`places`); and when that's missing too, from the free places plus the live streams. The places' dots, "… of N live" and the full room's message follow it.
 
+**The oldest desktop version allowed.** `/config.json` also carries `desktopMinVersion` (`XOVE_DESKTOP_MIN_VERSION`, such as `"1.4.0"`), which only the desktop app reads. The container checks it as it fills in the file: anything but three whole numbers comes out as `""`, which allows every version, so a mistake locks nobody out. In dev the same rule is `scripts/config-file.ts`, and its test holds the two to the same words.
+
 **When the API restarts.** The API keeps the room in memory ([how](https://github.com/Hbrauveres/xove-api/blob/main/docs/architecture.md#memory-and-the-database)). After a restart (or a deploy), the tab's stream opens again on the new API, whose snapshot has no seat for me; the room asks for its seat again at once, with its LiveKit connection, and registers again what it's still sending; if the places filled up meanwhile, it stops sending. Nobody has to reload.
 
 **Reloading while sharing.** The page sees that the API lists a stream of its own that nothing sends, and ends it.
@@ -314,7 +316,7 @@ app/                  the web app: everything its image is built from
   Dockerfile, Caddyfile, caddy/   the image: the Vite build served by Caddy, built from source
   config/             config.json, the settings the server fills in from its environment (`/config.json`)
   compose.yaml        runs the image (locally and in the checks)
-  scripts/            the checks (guard, check-code, check-unused-styles, check-styles, check-size, lint-plugin: our oxlint rules; text-scan: strings and comments found without a regex), test-alone, brand-icons.mjs (the favicon from the mark's geometry)
+  scripts/            the checks (guard, check-code, check-unused-styles, check-styles, check-size, lint-plugin: our oxlint rules; text-scan: strings and comments found without a regex), test-alone, config-file (what `/config.json` says in dev), brand-icons.mjs (the favicon from the mark's geometry)
   e2e/                the end-to-end tests, one per feature case at 1920 × 1080, and their harness (harness/: the app on its fakes; support/: open, observe, frames) ([Testing](testing.md#end-to-end-every-feature-at-1920--1080))
   checks/             the guard's list of known findings (empty), the size budget
   .oxlintrc.json, .jscpd.json, knip.json, .prettierrc.json   the checks' settings

@@ -3,18 +3,16 @@ import react from "@vitejs/plugin-react";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { configFile } from "./scripts/config-file.ts";
 
-/** In dev, /config.json as the container's Caddy serves it (Caddyfile), from the same variable. */
+/** In dev, /config.json as the container's Caddy serves it (Caddyfile), from the same variables. */
 const appConfig = (): Plugin => ({
   name: "xove-app-config",
   configureServer(server) {
     server.middlewares.use("/config.json", (_req, res) => {
       res.setHeader("Content-Type", "application/json");
       res.setHeader("Cache-Control", "no-store");
-      const { XOVE_STREAM_PLACES, XOVE_SCREEN_QUALITIES, XOVE_CAMERA_QUALITIES } = process.env;
-      res.end(
-        `{"streamPlaces": ${XOVE_STREAM_PLACES ?? "null"}, "screenQualities": ${JSON.stringify(XOVE_SCREEN_QUALITIES ?? "")}, "cameraQualities": ${JSON.stringify(XOVE_CAMERA_QUALITIES ?? "")}}`,
-      );
+      res.end(configFile(process.env));
     });
   },
 });

@@ -115,6 +115,18 @@ jobs:
           docker network create web
           docker compose -f app/compose.yaml up -d --no-build --wait --wait-timeout 150 web
 
+      - name: The settings it serves name the oldest desktop version, or none
+        # The real image fills in config/config.json: a version comes out as it is; anything else, or
+        # nothing, as "" (every version allowed), and the file is still JSON.
+        run: |
+          oldest() {
+            XOVE_DESKTOP_MIN_VERSION="$1" docker compose -f app/compose.yaml up -d --no-build --wait --wait-timeout 150 web >&2
+            docker compose -f app/compose.yaml exec -T web wget -qO- http://localhost/config.json | jq -c .desktopMinVersion
+          }
+          test "$(oldest 1.4.0)" = '"1.4.0"'
+          test "$(oldest v1.4)" = '""'
+          test "$(oldest '')" = '""'
+
       - name: Show logs
         if: failure()
         run: docker compose -f app/compose.yaml logs --tail 200
