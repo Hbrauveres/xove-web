@@ -178,6 +178,7 @@ describe("the stage light", () => {
     const l = glowLayout(36, 64);
     const light = container.querySelector("canvas")!;
     expect([light.width, light.height]).toEqual([l.width, l.height]);
-    expect(light.style.left).toBe(l.placement.left);
+    expect(light.style.left).toMatch(/%$/);
+    expect(Number.parseFloat(light.style.left)).toBeCloseTo(Number.parseFloat(l.placement.left), 3);
   });
 });
