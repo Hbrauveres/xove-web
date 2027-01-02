@@ -58,6 +58,12 @@ afterEach(() => {
   resetBrowserStandIns();
 });
 
+// jsdom follows a pointer only when it's a real one, and the tests' events aren't.
+Element.prototype.setPointerCapture = () => undefined;
+Element.prototype.releasePointerCapture = () => undefined;
+// Vitest's own can't read jsdom's files. Without it, the fake API answers with a made-up address.
+Object.defineProperty(URL, "createObjectURL", { configurable: true, writable: true, value: undefined });
+
 // jsdom lacks these browser APIs.
 // No canvas: drawing is the browser's to prove. Without this jsdom warns on every render of the
 // stage's light; a test that draws stubs its own context.
