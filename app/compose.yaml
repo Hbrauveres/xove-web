@@ -1,7 +1,7 @@
 # The web app on its own: what the server deploys as the app xove-web (spec 0063).
 # Locally and in the checks: docker compose -f app/compose.yaml up -d --build
-# It needs APP_ENV (and IMAGE_TAG, set by the deploy) (ADR-0062), and the settings it shares with
-# the API, served to the browser as /config.json.
+# It needs APP_ENV (and IMAGE_TAG, set by the deploy) (ADR-0062), and the settings it serves as
+# /config.json: those it shares with the API, and the oldest desktop version allowed.
 
 services:
   web:
@@ -14,6 +14,8 @@ services:
       XOVE_STREAM_PLACES: ${XOVE_STREAM_PLACES:-6}
       XOVE_SCREEN_QUALITIES: ${XOVE_SCREEN_QUALITIES:-1080p:12,720p:3.5}
       XOVE_CAMERA_QUALITIES: ${XOVE_CAMERA_QUALITIES:-720p:4}
+      # The oldest version of the desktop app still allowed, such as 1.4.0; empty, every one is.
+      XOVE_DESKTOP_MIN_VERSION: ${XOVE_DESKTOP_MIN_VERSION:-}
     # "Healthy" is defined here, with the app: the server's deploy and CI both wait for it.
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost/ | grep -q '<div id=\"root\">'"]
